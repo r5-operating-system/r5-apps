@@ -56,7 +56,6 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             scripts
-            distro/apps/sendan
             distro/third_party/pugixml
 
       - name: Policy checks
@@ -104,7 +103,6 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             scripts
-            distro/apps/sendan
             distro/third_party/pugixml
 
       - name: Install cppcheck and clang-tidy

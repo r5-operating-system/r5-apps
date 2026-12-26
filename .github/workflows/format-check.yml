@@ -57,8 +57,6 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             scripts
-            distro/apps/sendan
-            distro/third_party/pugixml
 
       - name: Which haiku-format
         id: which

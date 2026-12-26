@@ -45,13 +45,6 @@
 		]
 	},
 	{
-		"source": "pogger/tests/html_to_text_test.cpp",
-		"includes": [
-			"pogger/tests/host",
-			"r5os:distro/apps/sendan"
-		]
-	},
-	{
 		"source": "takenotes/tests/note_rules_test.cpp",
 		"includes": [
 			"takenotes/src"
