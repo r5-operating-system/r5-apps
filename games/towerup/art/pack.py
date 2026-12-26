@@ -10,6 +10,7 @@
 #
 # Needs Pillow.
 
+import concurrent.futures
 import glob
 import os
 import struct
@@ -20,11 +21,24 @@ from PIL import Image
 SMALL = 4
 
 
+def pack_one(job):
+    path, out, small = job
+    image = Image.open(path).convert('RGBA')
+    if image.getextrema()[3][0] == 255:
+        image = image.convert('RGB')
+    image.save(out, 'WEBP', quality=90, method=6)
+    half = image.convert('RGBa') if image.mode == 'RGBA' else image
+    half = half.resize((image.width // SMALL, image.height // SMALL),
+                       Image.LANCZOS).convert(image.mode)
+    half.save(small, 'WEBP', quality=94, method=6)
+
+
 def pack(source, folder):
     for size in ('large', 'small'):
         os.makedirs(os.path.join(folder, size), exist_ok=True)
     files = glob.glob(os.path.join(source, '*.png')) \
         + glob.glob(os.path.join(source, 'people', 'person-*.png'))
+    jobs = []
     for path in sorted(files):
         name = os.path.splitext(os.path.basename(path))[0] + '.webp'
         out = os.path.join(folder, 'large', name)
@@ -32,14 +46,11 @@ def pack(source, folder):
         if os.path.exists(small) \
                 and os.path.getmtime(small) > os.path.getmtime(path):
             continue
-        image = Image.open(path).convert('RGBA')
-        if image.getextrema()[3][0] == 255:
-            image = image.convert('RGB')
-        image.save(out, 'WEBP', quality=90, method=6)
-        half = image.convert('RGBa') if image.mode == 'RGBA' else image
-        half = half.resize((image.width // SMALL, image.height // SMALL),
-                           Image.LANCZOS).convert(image.mode)
-        half.save(small, 'WEBP', quality=94, method=6)
+        jobs.append((path, out, small))
+    # not on every processor: the renders may still run
+    with concurrent.futures.ProcessPoolExecutor(6) as pool:
+        for job, _ in zip(jobs, pool.map(pack_one, jobs)):
+            print(os.path.basename(job[0]))
 
 
 def raw(folder, out):

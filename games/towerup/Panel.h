@@ -1,0 +1,75 @@
+/*
+ * SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
+ * SPDX-License-Identifier: MIT
+ *
+ * A sheet of glass that floats over the tower. It is a window of its own, so
+ * that the compositor can blur what the tower's window draws behind it;
+ * without a graphics card it is a plain panel. The window of the game says
+ * where it lies.
+ */
+#ifndef PANEL_H
+#define PANEL_H
+
+
+#include <Messenger.h>
+#include <StringView.h>
+#include <Window.h>
+
+
+class BGroupLayout;
+class PanelView;
+
+
+// Text on glass, over the blur
+class GlassLabel : public BStringView {
+public:
+								GlassLabel(const char* text,
+									bool quiet = false);
+
+	virtual	void				AttachedToWindow();
+	virtual	void				MessageReceived(BMessage* message);
+
+private:
+			void				_SetColor();
+
+			bool				fQuiet;
+};
+
+
+class Panel : public BWindow {
+public:
+			// Round ends in every theme, or the corners of a card. Only one
+			// with `keys` takes the keyboard.
+								Panel(BWindow* over, const char* name,
+									orientation direction, float spacing,
+									bool round, bool keys = false);
+
+			BGroupLayout*		Content();
+			// A press on the panel itself tells the game's window this.
+			void				SetPressMessage(uint32 what);
+			// The size it wants, at most this; the panel is locked.
+			BSize				WantedSize(BSize most);
+			// The corners belong to the theme and the size.
+			void				Place(BPoint where, BSize size);
+			// The game's window ends it.
+			void				End();
+
+	virtual	void				Show();
+	virtual	void				DispatchMessage(BMessage* message,
+									BHandler* handler);
+	virtual	void				MessageReceived(BMessage* message);
+	virtual	bool				QuitRequested();
+
+private:
+			BMessenger			fOver;
+			PanelView*			fView;
+			bool				fRound;
+			bool				fKeys;
+			bool				fGlass;
+			uint32				fPress;
+			bool				fMayEnd;
+			float				fRadius;
+};
+
+
+#endif	// PANEL_H

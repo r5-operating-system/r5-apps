@@ -2,8 +2,7 @@
  * SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
  * SPDX-License-Identifier: MIT
  *
- * The window of TowerUp: what can be built at the left, the tower in the
- * middle, and at the right what was clicked.
+ * The window of TowerUp: the tower, with panels of glass that float over it.
  */
 #ifndef TOWER_WINDOW_H
 #define TOWER_WINDOW_H
@@ -13,23 +12,25 @@
 #include <Window.h>
 
 #include <deque>
+#include <vector>
 
 #include "GameSounds.h"
 #include "World.h"
 
 
 class BButton;
-class BMenu;
+class BControl;
 class BMessageRunner;
 class BStringView;
 class BuildPalette;
+class IconButton;
 class InfoPanel;
 class MapView;
+class Panel;
 class TowerView;
 
 namespace BAppearanceKit {
 	class BAccentButton;
-	class BChromeView;
 	class BSegmentedControl;
 	class BToolButton;
 }
@@ -43,6 +44,12 @@ public:
 	virtual	void				Show();
 	virtual	bool				QuitRequested();
 	virtual	void				Minimize(bool minimize);
+	virtual	void				FrameMoved(BPoint where);
+	virtual	void				FrameResized(float width, float height);
+	virtual	void				ScreenChanged(BRect frame,
+									color_space space);
+	virtual	void				DispatchMessage(BMessage* message,
+									BHandler* handler);
 	virtual	void				MessageReceived(BMessage* message);
 
 private:
@@ -52,6 +59,18 @@ private:
 		kPeopleFigure,
 		kStarsFigure,
 		kFigures
+	};
+	enum {
+		kSpeedPanel = 0,
+		kFiguresPanel,
+		kButtonsPanel,
+		kInfoPanel,
+		kCardsPanel,
+		kDockPanel,
+		kNewsPanel,
+		kMapPanel,
+		kTaskPanel,
+		kPanels
 	};
 	enum Sound {
 		kSoundBuild = 0,
@@ -71,7 +90,17 @@ private:
 	};
 
 			void				_MakeLayout();
-			BView*				_MakeFigure(int which, const char* note);
+			BView*				_MakeFigure(int which);
+			void				_MakePanels();
+			void				_PlacePanels();
+			void				_ShowPanel(int which, bool shows);
+			void				_EndPanels();
+			void				_ShowGroup(int group);
+			void				_ShowTowerPage();
+			void				_ChooseNothing();
+			bool				_IsOn(int panel, BControl* control);
+			BRect				_ScreenFrame(int panel, BView* view);
+			void				_SetLine(const BString& text);
 			void				_LoadSettings();
 			void				_SaveSettings();
 			bool				_Save();
@@ -83,7 +112,7 @@ private:
 			void				_ShowHelp();
 			void				_TakeNews();
 			void				_Update();
-			void				_UpdateTask(const World& world);
+			void				_UpdateTask(int task, int money);
 			void				_Pick(int room, int lift, int person);
 			void				_SetSpeed(int speed);
 			void				_PutToolAway();
@@ -96,21 +125,22 @@ private:
 			BuildPalette*		fPalette;
 			MapView*			fMap;
 			InfoPanel*			fInfo;
-			BAppearanceKit::BChromeView* fTop;
-			BAppearanceKit::BChromeView* fLeft;
-			BAppearanceKit::BChromeView* fRight;
-			BAppearanceKit::BChromeView* fBottom;
+			// A lock of a panel comes after the window's and before the
+			// tower's; never the other way.
+			Panel*				fPanels[kPanels];
+			bool				fShows[kPanels];
+			BView*				fInfoScroll;
 			BAppearanceKit::BSegmentedControl* fSpeeds;
-			BAppearanceKit::BToolButton* fMood;
-			BAppearanceKit::BToolButton* fRent;
-			BAppearanceKit::BToolButton* fRemove;
-			BAppearanceKit::BToolButton* fSide;
+			IconButton*			fMood;
+			IconButton*			fRent;
 			BAppearanceKit::BToolButton* fMore;
-			BAppearanceKit::BToolButton* fNewsButton;
+			IconButton*			fNewsButton;
+			std::vector<IconButton*> fGroups;
+			IconButton*			fRemove;
+			int					fGroup;		// whose cards show, or -1
 			BStringView*		fValues[kFigures];
 			BStringView*		fNotes[kFigures];
 			BStringView*		fLine;
-			BView*				fTask;		// a fire or a threat
 			BStringView*		fTaskText;
 			BAppearanceKit::BAccentButton* fTaskMain;
 			BButton*			fTaskOther;

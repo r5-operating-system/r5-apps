@@ -206,10 +206,13 @@ for dir in preferences/r5ui preferences/r5icons preferences/r5game kits/tracker 
 		kits/translation kits/interface kits/game kits/locale kits system/libroot; do
 	LIBDIRS+=(-L"$REL/$dir" -Wl,-rpath-link,"$REL/$dir")
 done
-mkdir -p "$STAGE/apps" "$STAGE/data/deskbar/menu/Applications" \
+FOLDER=apps
+# what a program reads beside itself comes with it, in a folder of its own
+[[ "$GAME" != towerup ]] || FOLDER="apps/$NAME"
+mkdir -p "$STAGE/$FOLDER" "$STAGE/data/deskbar/menu/Applications" \
 	"$STAGE/data/licenses" "$STAGE/data/locale/catalogs/$SIGNATURE" \
 	"$STAGE/documentation/packages/$GAME"
-APP="$STAGE/apps/$NAME"
+APP="$STAGE/$FOLDER/$NAME"
 "$CXX" --sysroot="$CROSS/sysroot" -Wl,--no-undefined "${LIBDIRS[@]}" \
 	-o "$APP" "$WORK"/obj/*.o \
 	-lr5ui -lr5icons -lr5game -lgame "${MORE_LIBS[@]}" -llocalestub -lbe
@@ -219,7 +222,7 @@ APP="$STAGE/apps/$NAME"
 "$RC" -o "$WORK/$NAME.rsrc" "$WORK"/src/*.rdef
 "$XRES" -o "$APP" "$WORK/$NAME.rsrc"
 "$MIMESET" --mimedb "$MIMEDB" -f "$APP"
-ln -s "../../../../apps/$NAME" "$STAGE/data/deskbar/menu/Applications/$NAME"
+ln -s "../../../../$FOLDER/$NAME" "$STAGE/data/deskbar/menu/Applications/$NAME"
 
 # --- the translations ---
 # -P: collectcatkeys does not read past the line marks of a preprocessor
@@ -227,10 +230,12 @@ ln -s "../../../../apps/$NAME" "$STAGE/data/deskbar/menu/Applications/$NAME"
 "$COLLECT" -s "$SIGNATURE" -w -o "$WORK/en.catkeys" "$WORK/texts.pre"
 (( $(wc -l < "$WORK/en.catkeys") > 15 )) || { echo "ERROR: the texts were not found" >&2; exit 1; }
 mkdir "$WORK/none" "$WORK/locales"
-	# none of the seven had translations that fit these texts
+# the makers of the games had no translations that fit these texts
 for language in de fr nl; do
-	cat "$HERE/common/locales/$language.tsv" "$HERE/$GAME/locales/$language.tsv" \
-		> "$WORK/locales/$language.tsv"
+	# TowerUp uses only some of the common texts, and has all of its own
+	texts=("$HERE/common/locales/$language.tsv" "$HERE/$GAME/locales/$language.tsv")
+	[[ "$GAME" != towerup ]] || texts=("${texts[1]}")
+	cat "${texts[@]}" > "$WORK/locales/$language.tsv"
 done
 python3 -I "$R5APPS/scripts/make-catalogs.py" "$WORK/en.catkeys" \
 	"$WORK/none" "$WORK/locales" "$WORK/catkeys"
@@ -239,6 +244,24 @@ for keys in "$WORK"/catkeys/*.catkeys; do
 	"$LINK" "$keys" -l "$language" -s "$SIGNATURE" \
 		-o "$STAGE/data/locale/catalogs/$SIGNATURE/$language.catalog"
 done
+
+# --- pictures and sounds ---
+if [[ "$GAME" == towerup ]]; then
+	cp -r "$HERE/towerup/pictures" "$STAGE/$FOLDER/pictures"
+	mkdir "$STAGE/$FOLDER/sounds"
+	python3 -I "$HERE/towerup/make-sounds.py" "$STAGE/$FOLDER/sounds"
+	# the pictures that the program asks for are there, small and large, and
+	# no others
+	g++ -std=c++17 -O1 -I "$WORK/src" -o "$WORK/names" \
+		-x c++ - "$WORK"/src/Shelf.cpp \
+		"$WORK"/src/{World,People}.cpp -lpthread \
+		< <(tr -d "\r" < "$HERE/tests/towerup_names.cpp")
+	for size in small large; do
+		diff <("$WORK/names" | LC_ALL=C sort) \
+			<(cd "$STAGE/$FOLDER/pictures/$size" && ls | LC_ALL=C sort) \
+			|| { echo "ERROR: the pictures in $size are not right" >&2; exit 1; }
+	done
+fi
 
 # --- checks on what was built ---
 if grep -qa "/boot/home" "$APP"; then
@@ -264,6 +287,9 @@ done
 		echo "The puzzles are made by $PUZZLE.c of Simon Tatham's Portable Puzzle"
 		echo "Collection, unchanged: $PUZZLES_URL"
 		echo "  commit $PUZZLES_COMMIT"
+	elif [[ "$GAME" == towerup ]]; then
+		echo "R5's own game. The people are made with MakeHuman's shapes (CC0), and"
+		echo "the pictures with Blender, from the scripts in games/towerup/art."
 	else
 		echo "The game it comes from: $URL"
 	fi
@@ -274,7 +300,7 @@ LICENSES='	"MIT"'
 if [[ -n "$PUZZLE" ]]; then
 	tr -d '\r' < "$WORK/puzzles/LICENCE" > "$STAGE/data/licenses/Simon Tatham's Puzzles"
 	LICENSES+=$'\n''	"Simon Tatham'"'"'s Puzzles"'
-else
+elif [[ "$GAME" != towerup ]]; then
 	# the text of the game it comes from, with its copyright line
 	tr -d '\r' < "$HERE/$GAME/LICENSE" > "$STAGE/data/licenses/$NAME"
 	LICENSES+=$'\n'"	\"$NAME\""

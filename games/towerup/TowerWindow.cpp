@@ -2,8 +2,7 @@
  * SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
  * SPDX-License-Identifier: MIT
  *
- * The window of TowerUp: what can be built at the left, the tower in the
- * middle, and at the right what was clicked.
+ * The window of TowerUp: the tower, with panels of glass that float over it.
  */
 
 
@@ -11,6 +10,7 @@
 
 #include <Alert.h>
 #include <Application.h>
+#include <Autolock.h>
 #include <Button.h>
 #include <Catalog.h>
 #include <Entry.h>
@@ -19,7 +19,6 @@
 #include <MessageRunner.h>
 #include <PopUpMenu.h>
 #include <Roster.h>
-#include <SpaceLayoutItem.h>
 #include <StringView.h>
 
 #include <algorithm>
@@ -33,13 +32,14 @@
 #include <SegmentedControl.h>
 #include <TextField.h>
 #include <ToolButton.h>
-#include <WindowEffects.h>
 
 #include "BuildPalette.h"
 #include "GameSettings.h"
 #include "HelpWindow.h"
+#include "IconButton.h"
 #include "InfoPanel.h"
 #include "MapView.h"
+#include "Panel.h"
 #include "Texts.h"
 #include "Towers.h"
 #include "TowerView.h"
@@ -50,7 +50,6 @@
 
 
 using BAppearanceKit::BAccentButton;
-using BAppearanceKit::BChromeView;
 using BAppearanceKit::BOverlayScrollView;
 using BAppearanceKit::BSegmentedControl;
 using BAppearanceKit::BTextField;
@@ -66,7 +65,9 @@ enum {
 	kMsgRemoveTool = 'rmtl',
 	kMsgZoomIn = 'zmin',
 	kMsgZoomOut = 'zmou',
-	kMsgSidePanel = 'side',
+	kMsgMap = 'mapp',
+	kMsgTowerPage = 'towr',
+	kMsgGroup = 'grup',
 	kMsgMore = 'more',
 	kMsgNewsList = 'nwls',
 	kMsgTaskMain = 'tmai',
@@ -74,7 +75,7 @@ enum {
 	kMsgSave = 'save',
 	kMsgNew = 'newt',
 	kMsgOpen = 'opnt',
-	kMsgRenameTower = 'rent',
+	kMsgRenameTower = 'rnam',
 	kMsgNewName = 'nnam',
 	kMsgFolder = 'fold',
 	kMsgSound = 'sond',
@@ -91,7 +92,7 @@ enum {
 
 static const char* const kSettings = "TowerUp";
 static const char* const kFields[] = { "window frame", "tower", "sound",
-	"card", "panel", "zoom", "left", "floor" };
+	"card", "map", "zoom", "left", "floor" };
 static const bigtime_t kSaveTime = 60 * 1000000LL;
 static const bigtime_t kHoverTime = 4 * 1000000LL;
 static const int kSpeedSteps[] = { 0, 1, 3, 10 };
@@ -162,6 +163,9 @@ TowerWindow::TowerWindow()
 	:
 	BWindow(BRect(0, 0, 1240, 780), "TowerUp", B_TITLED_WINDOW,
 		B_ASYNCHRONOUS_CONTROLS | B_AUTO_UPDATE_SIZE_LIMITS),
+	fPanels(),
+	fShows(),
+	fGroup(-1),
 	fTaskKind(kNoTask),
 	fSounds("sounds", kSounds, kSoundCount),
 	fHoverUntil(0),
@@ -173,8 +177,8 @@ TowerWindow::TowerWindow()
 	fTurn(0),
 	fSaveRunner(NULL)
 {
-	BAppearanceKit::set_window_glass(this, true);
 	_MakeLayout();
+	_MakePanels();
 
 	AddShortcut('S', B_COMMAND_KEY, new BMessage(kMsgSave));
 	AddShortcut('N', B_COMMAND_KEY, new BMessage(kMsgNew));
@@ -182,6 +186,7 @@ TowerWindow::TowerWindow()
 	AddShortcut('=', B_COMMAND_KEY, new BMessage(kMsgZoomIn));
 	AddShortcut('-', B_COMMAND_KEY, new BMessage(kMsgZoomOut));
 	AddShortcut('P', B_COMMAND_KEY, new BMessage(kMsgPause));
+	AddShortcut('M', B_COMMAND_KEY, new BMessage(kMsgMap));
 	AddShortcut('?', B_COMMAND_KEY, new BMessage(B_ABOUT_REQUESTED));
 	AddShortcut('/', B_COMMAND_KEY | B_SHIFT_KEY,
 		new BMessage(B_ABOUT_REQUESTED));
@@ -196,20 +201,29 @@ TowerWindow::~TowerWindow()
 }
 
 
+void
+TowerWindow::_MakeLayout()
+{
+	fTower = new TowerView();
+	const float unit = be_plain_font->Size() / 12;
+	fTower->SetExplicitMinSize(BSize(980 * unit, 600 * unit));
+	BLayoutBuilder::Group<>(this, B_VERTICAL, 0)
+		.Add(fTower);
+}
+
+
 BView*
-TowerWindow::_MakeFigure(int which, const char* note)
+TowerWindow::_MakeFigure(int which)
 {
 	BGroupView* const figure = new BGroupView(B_VERTICAL, 0);
-	fValues[which] = new BStringView("value", "");
+	fValues[which] = new GlassLabel("");
 	fValues[which]->SetFont(be_bold_font);
-	fNotes[which] = new BStringView("note", note);
+	fNotes[which] = new GlassLabel("", true);
 	BFont small(be_plain_font);
-	small.SetSize(roundf(small.Size() * 0.9f));
+	small.SetSize(roundf(small.Size() * 0.92f));
 	fNotes[which]->SetFont(&small);
-	fNotes[which]->SetHighColor(mix_color(ui_color(B_PANEL_BACKGROUND_COLOR),
-		ui_color(B_PANEL_TEXT_COLOR), 160));
 	const float width = roundf(be_plain_font->Size()
-		* (which == kStarsFigure ? 6 : 10));
+		* (which == kStarsFigure ? 5.5f : 10.5f));
 	for (BStringView* const view : { fValues[which], fNotes[which] }) {
 		view->SetExplicitSize(BSize(width, B_SIZE_UNSET));
 		view->SetTruncation(B_TRUNCATE_END);
@@ -220,13 +234,16 @@ TowerWindow::_MakeFigure(int which, const char* note)
 
 
 void
-TowerWindow::_MakeLayout()
+TowerWindow::_MakePanels()
 {
-	fTower = new TowerView();
-	fPalette = new BuildPalette();
-	fMap = new MapView(fTower);
-	fInfo = new InfoPanel(fTower);
+	const float unit = be_plain_font->Size() / 12;
+	const auto inset = [unit](Panel* panel, float x, float y) {
+		panel->Content()->SetInsets(roundf(x * unit), roundf(y * unit),
+			roundf(x * unit), roundf(y * unit));
+	};
 
+	Panel* panel = fPanels[kSpeedPanel] = new Panel(this, "speed",
+		B_HORIZONTAL, 0, true);
 	fSpeeds = new BSegmentedControl("speed", new BMessage(kMsgSpeed));
 	fSpeeds->AddSegment(B_TRANSLATE("Pause"));
 	fSpeeds->AddSegment("1\xC3\x97");
@@ -235,115 +252,278 @@ TowerWindow::_MakeLayout()
 	fSpeeds->SetAccentChosen(true);
 	fSpeeds->SetValue(1);
 	fSpeeds->SetToolTip(B_TRANSLATE("How fast the time goes by"));
+	fSpeeds->SetTarget(this);
+	panel->Content()->AddView(fSpeeds);
+	inset(panel, 9, 8);
 
-	const auto button = [](const char* name, int32 glyph, uint32 what,
-			const char* tip, bool toggle) {
-		BToolButton* const made = new BToolButton(name, glyph,
-			new BMessage(what));
-		made->SetToolTip(tip);
-		made->SetToggle(toggle);
-		return made;
-	};
-	fMood = button("mood", R5_GLYPH_PEOPLE, kMsgMood,
-		B_TRANSLATE("Show how people like it"), true);
-	fRent = button("rent", R5_GLYPH_CARD, kMsgRentView,
-		B_TRANSLATE("Show the rents"), true);
-	fRemove = button("remove", R5_GLYPH_CROSS, kMsgRemoveTool,
-		B_TRANSLATE("Remove something"), true);
-	fSide = button("side", R5_GLYPH_PANEL, kMsgSidePanel,
-		B_TRANSLATE("Show the panel at the right"), true);
-	fSide->SetValue(B_CONTROL_ON);
-	fMore = button("more", R5_GLYPH_MORE, kMsgMore, B_TRANSLATE("More"),
+	panel = fPanels[kFiguresPanel] = new Panel(this, "figures",
+		B_HORIZONTAL, roundf(16 * unit), true);
+	for (int i = 0; i < kFigures; i++)
+		panel->Content()->AddView(_MakeFigure(i));
+	panel->SetPressMessage(kMsgTowerPage);
+	inset(panel, 24, 7);
+
+	panel = fPanels[kButtonsPanel] = new Panel(this, "buttons",
+		B_HORIZONTAL, roundf(4 * unit), true);
+	fMood = new IconButton(kIconPeople, 24, "", new BMessage(kMsgMood));
+	fMood->SetToggle(true);
+	fMood->SetToolTip(B_TRANSLATE("Show how people like it"));
+	fRent = new IconButton(kIconCalculator, 24, "",
+		new BMessage(kMsgRentView));
+	fRent->SetToggle(true);
+	fRent->SetToolTip(B_TRANSLATE("Show the rents"));
+	fMore = new BToolButton("more", R5_GLYPH_MORE, new BMessage(kMsgMore));
+	fMore->SetToolTip(B_TRANSLATE("More"));
+	for (BControl* const button : { (BControl*)fMood, (BControl*)fRent,
+			(BControl*)fMore }) {
+		button->SetTarget(this);
+		panel->Content()->AddView(button);
+	}
+	inset(panel, 12, 6);
+
+	// What was clicked
+	panel = fPanels[kInfoPanel] = new Panel(this, "info", B_VERTICAL,
+		roundf(8 * unit), false, true);
+	GlassLabel* const title = new GlassLabel("");
+	title->SetFont(be_bold_font);
+	title->SetTruncation(B_TRUNCATE_END);
+	title->SetExplicitMinSize(BSize(20, B_SIZE_UNSET));
+	title->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET));
+	BToolButton* const close = new BToolButton("close", R5_GLYPH_CROSS,
+		new BMessage(kMsgCloseInfo));
+	close->SetToolTip(B_TRANSLATE("Close"));
+	close->SetTarget(this);
+	fInfo = new InfoPanel(fTower, title);
+	fInfoScroll = new BOverlayScrollView("scroll", fInfo, 0, false, true,
+		B_NO_BORDER);
+	BGroupView* const head = new BGroupView(B_HORIZONTAL, 4);
+	head->GroupLayout()->AddView(title);
+	head->GroupLayout()->AddView(close);
+	panel->Content()->AddView(head, 0);
+	panel->Content()->AddView(fInfoScroll, 1);
+	inset(panel, 12, 10);
+
+	// What can be built
+	panel = fPanels[kCardsPanel] = new Panel(this, "cards", B_VERTICAL, 0,
 		false);
-	BToolButton* const closer = new BToolButton("closer", "+",
-		new BMessage(kMsgZoomIn));
-	closer->SetToolTip(B_TRANSLATE("Closer"));
-	BToolButton* const farther = new BToolButton("farther", "\xE2\x88\x92",
-		new BMessage(kMsgZoomOut));
-	farther->SetToolTip(B_TRANSLATE("Farther away"));
+	fPalette = new BuildPalette();
+	panel->Content()->AddView(fPalette);
+	inset(panel, 12, 12);
 
-	fTop = new BChromeView("top", B_HORIZONTAL, 8,
-		BAppearanceKit::B_CHROME_EDGE_BOTTOM);
-	BLayoutBuilder::Group<>(fTop->GroupLayout())
-		.SetInsets(12, 7, 12, 8)
-		.Add(fSpeeds)
-		.Add(new BToolSeparator())
-		.Add(_MakeFigure(kTimeFigure, ""))
-		.Add(_MakeFigure(kMoneyFigure, ""))
-		.Add(_MakeFigure(kPeopleFigure, ""))
-		.Add(_MakeFigure(kStarsFigure, ""))
-		.AddGlue()
-		.Add(fMood)
-		.Add(fRent)
-		.Add(new BToolSeparator())
-		.Add(farther)
-		.Add(closer)
-		.Add(new BToolSeparator())
-		.Add(fRemove)
-		.Add(fSide)
-		.Add(fMore);
+	panel = fPanels[kDockPanel] = new Panel(this, "dock", B_HORIZONTAL,
+		roundf(2 * unit), true);
+	for (int i = 0; i < BuildPalette::CountGroups(); i++) {
+		BMessage* const message = new BMessage(kMsgGroup);
+		message->AddInt32("group", i);
+		IconButton* const button = new IconButton(kNoIcon, 0,
+			BuildPalette::GroupName(i), message);
+		button->SetTarget(this);
+		panel->Content()->AddView(button);
+		fGroups.push_back(button);
+	}
+	fRemove = new IconButton(kNoIcon, 0, B_TRANSLATE("Remove"),
+		new BMessage(kMsgRemoveTool));
+	fRemove->SetToggle(true);
+	fRemove->SetTarget(this);
+	BToolSeparator* const line = new BToolSeparator();
+	panel->Content()->AddView(line);
+	panel->Content()->AddView(fRemove);
+	inset(panel, 8, 7);
 
-	fLeft = new BChromeView("left", B_VERTICAL, 12,
-		BAppearanceKit::B_CHROME_EDGE_RIGHT);
-	fPalette->SetExplicitMinSize(BSize(roundf(be_plain_font->Size() * 19),
-		B_SIZE_UNSET));
-	fPalette->SetExplicitMaxSize(BSize(roundf(be_plain_font->Size() * 19),
-		B_SIZE_UNSET));
-	BLayoutBuilder::Group<>(fLeft->GroupLayout())
-		.SetInsets(12)
-		.Add(fPalette, 1)
-		.Add(fMap, 0);
-
-	fRight = new BChromeView("right", B_VERTICAL, 0,
-		BAppearanceKit::B_CHROME_EDGE_LEFT);
-	BOverlayScrollView* const scroll = new BOverlayScrollView("scroll",
-		fInfo, 0, false, true, B_NO_BORDER);
-	BLayoutBuilder::Group<>(fRight->GroupLayout())
-		.SetInsets(12, 12, 12, 12)
-		.Add(scroll);
-
-	fBottom = new BChromeView("bottom", B_HORIZONTAL, 8,
-		BAppearanceKit::B_CHROME_EDGE_TOP);
-	fNewsButton = new BToolButton("news", R5_GLYPH_BULLETED_LIST,
+	panel = fPanels[kNewsPanel] = new Panel(this, "news", B_HORIZONTAL,
+		roundf(6 * unit), true);
+	fNewsButton = new IconButton(kIconLetter, 22, "",
 		new BMessage(kMsgNewsList));
 	fNewsButton->SetToolTip(B_TRANSLATE("What happened"));
-	fLine = new BStringView("line", "");
+	fNewsButton->SetTarget(this);
+	fLine = new GlassLabel("");
 	fLine->SetTruncation(B_TRUNCATE_END);
-	fLine->SetExplicitMinSize(BSize(100, B_SIZE_UNSET));
-	fLine->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET));
-	BLayoutBuilder::Group<>(fBottom->GroupLayout())
-		.SetInsets(12, 5, 12, 5)
-		.Add(fNewsButton)
-		.Add(fLine);
+	panel->Content()->AddView(fNewsButton);
+	panel->Content()->AddView(fLine);
+	inset(panel, 12, 4);
 
-	BChromeView* const task = new BChromeView("task", B_HORIZONTAL, 10,
-		BAppearanceKit::B_CHROME_EDGE_TOP);
-	fTask = task;
-	fTaskText = new BStringView("text", "");
+	panel = fPanels[kMapPanel] = new Panel(this, "map", B_VERTICAL, 0,
+		false);
+	fMap = new MapView(fTower);
+	panel->Content()->AddView(fMap);
+	inset(panel, 8, 8);
+
+	// A fire or a threat asks for a choice.
+	panel = fPanels[kTaskPanel] = new Panel(this, "task", B_HORIZONTAL,
+		roundf(10 * unit), false);
+	fTaskText = new GlassLabel("");
 	fTaskText->SetFont(be_bold_font);
-	fTaskText->SetTruncation(B_TRUNCATE_END);
-	fTaskText->SetExplicitMinSize(BSize(100, B_SIZE_UNSET));
-	fTaskText->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET));
 	fTaskMain = new BAccentButton("main", "", new BMessage(kMsgTaskMain));
 	fTaskOther = new BButton("other", "", new BMessage(kMsgTaskOther));
-	BLayoutBuilder::Group<>(task->GroupLayout())
-		.SetInsets(14, 10, 14, 10)
-		.Add(fTaskText)
-		.Add(fTaskOther)
-		.Add(fTaskMain);
+	fTaskMain->SetTarget(this);
+	fTaskOther->SetTarget(this);
+	panel->Content()->AddView(fTaskText);
+	panel->Content()->AddView(fTaskOther);
+	panel->Content()->AddView(fTaskMain);
+	inset(panel, 14, 10);
 
-	BLayoutBuilder::Group<>(this, B_VERTICAL, 0)
-		.Add(fTop)
-		.AddGroup(B_HORIZONTAL, 0, 1)
-			.Add(fLeft, 0)
-			.AddGroup(B_VERTICAL, 0, 1)
-				.Add(fTower, 1)
-				.Add(fTask, 0)
-				.End()
-			.Add(fRight, 0)
-			.End()
-		.Add(fBottom);
-	fTask->Hide();
+	for (int i = 0; i < kPanels; i++) {
+		fShows[i] = i != kInfoPanel && i != kCardsPanel && i != kTaskPanel;
+	}
+}
+
+
+// #pragma mark - the panels
+
+
+void
+TowerWindow::_PlacePanels()
+{
+	if (!fStarted || fClosing)
+		return;
+	const float unit = be_plain_font->Size() / 12;
+	const float gap = roundf(16 * unit);
+	const float near = roundf(10 * unit);
+	const BRect area = ConvertToScreen(Bounds()).InsetByCopy(gap, gap);
+	BSize sizes[kPanels];
+	for (int i = 0; i < kPanels; i++) {
+		BAutolock lock(fPanels[i]);
+		BSize most = area.Size();
+		if (i == kInfoPanel) {
+			fInfoScroll->SetExplicitMinSize(BSize(B_SIZE_UNSET, 60));
+			fInfoScroll->SetExplicitPreferredSize(BSize(
+				fInfo->PreferredSize().width, fInfo->PreferredSize().height));
+		}
+		if (i == kNewsPanel) {
+			// Up to the bar in the middle, which has its size by now
+			const float room = (area.Width() - sizes[kDockPanel].width) / 2
+				- gap - 60 * unit;
+			fLine->SetExplicitSize(BSize(std::max(40 * unit, std::min(room,
+				ceilf(fLine->StringWidth(fLine->Text())) + 4)),
+				B_SIZE_UNSET));
+		}
+		sizes[i] = fPanels[i]->WantedSize(most);
+	}
+	const auto middle = [&area](const BSize& size) {
+		return roundf((area.left + area.right - size.width) / 2);
+	};
+
+	BPoint places[kPanels];
+	places[kSpeedPanel] = area.LeftTop();
+	places[kButtonsPanel] = BPoint(area.right - sizes[kButtonsPanel].width,
+		area.top);
+	places[kFiguresPanel] = BPoint(std::max(middle(sizes[kFiguresPanel]),
+		area.left + sizes[kSpeedPanel].width + near), area.top);
+	const float under = area.top + sizes[kFiguresPanel].height + near;
+	places[kTaskPanel] = BPoint(middle(sizes[kTaskPanel]), under);
+	places[kDockPanel] = BPoint(middle(sizes[kDockPanel]),
+		area.bottom - sizes[kDockPanel].height);
+	places[kNewsPanel] = BPoint(area.left,
+		area.bottom - sizes[kNewsPanel].height);
+	places[kMapPanel] = area.RightBottom() - BPoint(sizes[kMapPanel].width,
+		sizes[kMapPanel].height);
+
+	// The cards lie beside the map, or above it when the window is narrow.
+	const BSize cards = sizes[kCardsPanel];
+	float bottom = area.bottom - sizes[kDockPanel].height - near;
+	float left = middle(cards);
+	if (fShows[kMapPanel]) {
+		left = std::min(left, places[kMapPanel].x - near - cards.width);
+		if (left < area.left) {
+			left = middle(cards);
+			bottom = places[kMapPanel].y - near;
+		}
+	}
+	places[kCardsPanel] = BPoint(std::max(area.left, left),
+		bottom - cards.height);
+
+	const float low = fShows[kMapPanel] ? places[kMapPanel].y - near
+		: area.bottom;
+	BSize& info = sizes[kInfoPanel];
+	info.height = std::min(info.height, std::max(120.0f, low - under));
+	places[kInfoPanel] = BPoint(area.right - info.width, under);
+
+	for (int i = 0; i < kPanels; i++) {
+		BAutolock lock(fPanels[i]);
+		fPanels[i]->Place(places[i], sizes[i]);
+	}
+}
+
+
+void
+TowerWindow::_ShowPanel(int which, bool shows)
+{
+	if (fShows[which] == shows)
+		return;
+	fShows[which] = shows;
+	if (!fStarted || fClosing)
+		return;
+	_PlacePanels();
+	if (shows)
+		fPanels[which]->Show();
+	else
+		fPanels[which]->Hide();
+}
+
+
+void
+TowerWindow::_EndPanels()
+{
+	for (int i = 0; i < kPanels; i++) {
+		if (fPanels[i] != NULL && fPanels[i]->Lock())
+			fPanels[i]->End();
+		fPanels[i] = NULL;
+	}
+}
+
+
+// The cards of a group; -1 puts them away.
+void
+TowerWindow::_ShowGroup(int group)
+{
+	fGroup = group;
+	if (group >= 0) {
+		BAutolock lock(fPanels[kCardsPanel]);
+		fPalette->ShowGroup(group);
+	}
+	{
+		BAutolock lock(fPanels[kDockPanel]);
+		for (int i = 0; i < (int)fGroups.size(); i++)
+			fGroups[i]->SetValue(i == group);
+	}
+	_ShowPanel(kCardsPanel, group >= 0);
+	_PlacePanels();
+}
+
+
+void
+TowerWindow::FrameMoved(BPoint where)
+{
+	BWindow::FrameMoved(where);
+	_PlacePanels();
+}
+
+
+void
+TowerWindow::FrameResized(float width, float height)
+{
+	BWindow::FrameResized(width, height);
+	_PlacePanels();
+}
+
+
+void
+TowerWindow::ScreenChanged(BRect frame, color_space space)
+{
+	BWindow::ScreenChanged(frame, space);
+	// Another scale needs other pictures.
+	fHasPictures = false;
+	_PlacePanels();
+}
+
+
+void
+TowerWindow::DispatchMessage(BMessage* message, BHandler* handler)
+{
+	// Keys that a panel passes on
+	if (message->what == B_KEY_DOWN && handler == this)
+		handler = fTower;
+	BWindow::DispatchMessage(message, handler);
 }
 
 
@@ -353,13 +533,16 @@ TowerWindow::Show()
 	BWindow::Show();
 	if (fStarted || IsHidden())
 		return;
-	fStarted = true;
 	if (Lock()) {
-		for (BView* const view : { (BView*)fTop, (BView*)fLeft,
-				(BView*)fRight, (BView*)fBottom, fTask }) {
-			BAppearanceKit::set_chrome_glass(view);
-		}
+		fStarted = true;
 		fTower->MakeFocus();
+		_PlacePanels();
+		for (int i = 0; i < kPanels; i++) {
+			// Every panel must run; those with nothing to show stay hidden.
+			if (!fShows[i])
+				fPanels[i]->Hide();
+			fPanels[i]->Show();
+		}
 		Unlock();
 	}
 	fTower->Start();
@@ -397,8 +580,10 @@ TowerWindow::QuitRequested()
 	}
 	// A card that draws may need this window until its thread has stopped:
 	// it says so with kMsgPainterStopped, and that closes the window.
-	if (!fTower->IsRunning())
+	if (!fTower->IsRunning()) {
+		_EndPanels();
 		return true;
+	}
 	fTower->Stop();
 	return false;
 }
@@ -415,10 +600,7 @@ TowerWindow::_LoadSettings()
 	fSounds.SetEnabled(settings.GetBool("sound", true));
 	fUsesCard = settings.GetBool("card", true);
 	fTower->SetUseCard(fUsesCard);
-	if (!settings.GetBool("panel", true)) {
-		fSide->SetValue(B_CONTROL_OFF);
-		fRight->Hide();
-	}
+	fShows[kMapPanel] = settings.GetBool("map", true);
 
 	BRect frame;
 	if (settings.FindRect("window frame", &frame) == B_OK && frame.IsValid()
@@ -443,8 +625,11 @@ TowerWindow::_LoadSettings()
 		if (view.zoom > 0)
 			fTower->Jump(view);
 	}
-	if (fName.IsEmpty())
+	if (fName.IsEmpty()) {
 		_Rename(new_tower_name());
+		// How to begin
+		fShows[kInfoPanel] = true;
+	}
 }
 
 
@@ -456,7 +641,7 @@ TowerWindow::_SaveSettings()
 	settings.AddString("tower", fName);
 	settings.AddBool("sound", fSounds.IsEnabled());
 	settings.AddBool("card", fUsesCard);
-	settings.AddBool("panel", fSide->Value() == B_CONTROL_ON);
+	settings.AddBool("map", fShows[kMapPanel]);
 	const View view = fTower->Looks();
 	settings.AddFloat("zoom", view.zoom);
 	settings.AddFloat("left", view.x);
@@ -524,6 +709,7 @@ TowerWindow::_StartNew()
 	_Rename(name);
 	fNews.clear();
 	_Pick(-1, -1, -1);
+	_ShowTowerPage();
 	_PutToolAway();
 	_SetSpeed(1);
 }
@@ -535,100 +721,141 @@ TowerWindow::_StartNew()
 void
 TowerWindow::_Update()
 {
+	if (fClosing)
+		return;
+	BString values[kFigures];
+	BString notes[kFigures];
 	fTower->LockWorld();
 	const World& world = fTower->TheWorld();
-	const auto set = [](BStringView* view, const BString& text) {
-		if (text != view->Text())
-			view->SetText(text);
-	};
-	BString time(time_text(world.Minute()));
-	time << "  \xC2\xB7  " << (world.IsWeekend() ? B_TRANSLATE("Weekend")
-		: B_TRANSLATE("Workday"));
-	set(fValues[kTimeFigure], time);
-	BString day(day_text(world));
-	set(fNotes[kTimeFigure], day);
-	set(fValues[kMoneyFigure], money_text(world.Money()));
-	BString season(B_TRANSLATE("This season %money%"));
-	season.ReplaceFirst("%money%", money_text(world.ThisQuarter().Total()));
-	set(fNotes[kMoneyFigure], season);
-	BString people(B_TRANSLATE("%number% people"));
-	people.ReplaceFirst("%number%", number_text(world.Population()));
-	set(fValues[kPeopleFigure], people);
+	values[kTimeFigure] = time_text(world.Minute());
+	values[kTimeFigure] << " \xC2\xB7 " << (world.IsWeekend()
+		? B_TRANSLATE("Weekend") : B_TRANSLATE("Workday"));
+	notes[kTimeFigure] = day_text(world);
+	values[kMoneyFigure] = money_text(world.Money());
+	notes[kMoneyFigure] = B_TRANSLATE("This season %money%");
+	notes[kMoneyFigure].ReplaceFirst("%money%",
+		money_text(world.ThisQuarter().Total()));
+	values[kPeopleFigure] = B_TRANSLATE("%number% people");
+	values[kPeopleFigure].ReplaceFirst("%number%",
+		number_text(world.Population()));
 	if (world.Stars() < 6) {
-		BString next(B_TRANSLATE("Next star at %number%"));
-		next.ReplaceFirst("%number%",
+		notes[kPeopleFigure] = B_TRANSLATE("Next star at %number%");
+		notes[kPeopleFigure].ReplaceFirst("%number%",
 			number_text(world.PeopleFor(world.Stars() + 1)));
-		set(fNotes[kPeopleFigure], next);
 	} else
-		set(fNotes[kPeopleFigure], B_TRANSLATE("A real Tower"));
-	set(fValues[kStarsFigure], stars_text(std::min(5, world.Stars())));
-	set(fNotes[kStarsFigure], weather_name(world.TheWeather()));
-	fPalette->SetStars(std::min(5, world.Stars()));
-	_UpdateTask(world);
+		notes[kPeopleFigure] = B_TRANSLATE("A real Tower");
+	const int stars = std::min(5, world.Stars());
+	values[kStarsFigure] = stars_text(stars);
+	notes[kStarsFigure] = weather_name(world.TheWeather());
+	const int task = world.IsThreatened() ? kThreatTask
+		: world.FireCount() > 0 ? world.IsFighting() ? kFightTask : kFireTask
+		: kNoTask;
+	const int money = task == kThreatTask ? world.ThreatMoney()
+		: task == kFireTask ? world.BrigadeCost() : 0;
 	fTower->UnlockWorld();
 
-	// What it costs, or the last news
-	BString line(fHover);
-	if (line.IsEmpty() && system_time() < fHoverUntil)
-		line = fLine->Text();
-	else if (line.IsEmpty() && !fNews.empty())
-		line = fNews.front().text;
-	else if (line.IsEmpty())
-		line = B_TRANSLATE("Choose something at the left to build it.");
-	set(fLine, line);
-
-	if (!fHasPictures && fTower->Pictures() != NULL) {
-		fHasPictures = true;
-		float scale = 1;
-		if (r5_window_scale(this, &scale) != B_OK || scale <= 0)
-			scale = 1;
-		fPalette->SetPictures(*fTower->Pictures(), scale);
+	{
+		BAutolock lock(fPanels[kFiguresPanel]);
+		for (int i = 0; i < kFigures; i++) {
+			if (values[i] != fValues[i]->Text())
+				fValues[i]->SetText(values[i]);
+			if (notes[i] != fNotes[i]->Text())
+				fNotes[i]->SetText(notes[i]);
+		}
 	}
-	fInfo->Refresh();
-	if (fTurn++ % 2 == 0)
+	_UpdateTask(task, money);
+
+	// What it costs, or the last news
+	if (!fHover.IsEmpty())
+		_SetLine(fHover);
+	else if (system_time() >= fHoverUntil) {
+		_SetLine(fNews.empty()
+			? BString(B_TRANSLATE("Choose something below to build it."))
+			: fNews.front().text);
+	}
+
+	{
+		BAutolock lock(fPanels[kCardsPanel]);
+		fPalette->SetStars(stars);
+		if (!fHasPictures && fTower->Pictures() != NULL) {
+			fHasPictures = true;
+			float scale = 1;
+			if (r5_window_scale(this, &scale) != B_OK || scale <= 0)
+				scale = 1;
+			fTower->LockWorld();
+			fPalette->SetPictures(*fTower->Pictures(), scale);
+			fTower->UnlockWorld();
+		}
+	}
+	if (fShows[kInfoPanel]) {
+		BAutolock lock(fPanels[kInfoPanel]);
+		fInfo->Refresh();
+	}
+	if (fShows[kMapPanel] && fTurn++ % 2 == 0) {
+		BAutolock lock(fPanels[kMapPanel]);
 		fMap->Refresh();
+	}
+}
+
+
+void
+TowerWindow::_SetLine(const BString& text)
+{
+	{
+		BAutolock lock(fPanels[kNewsPanel]);
+		if (text == fLine->Text())
+			return;
+		fLine->SetText(text);
+	}
+	_PlacePanels();
 }
 
 
 // A fire or a threat asks for a choice.
 void
-TowerWindow::_UpdateTask(const World& world)
+TowerWindow::_UpdateTask(int task, int money)
 {
-	const int task = world.IsThreatened() ? kThreatTask
-		: world.FireCount() > 0 ? world.IsFighting() ? kFightTask : kFireTask
-		: kNoTask;
 	if (task == fTaskKind)
 		return;
-	if (task == kFireTask) {
-		fTaskText->SetText(B_TRANSLATE("There is a fire in the tower!"));
-		BString text(B_TRANSLATE("Call the fire brigade, %money%"));
-		text.ReplaceFirst("%money%", money_text(world.BrigadeCost()));
-		fTaskMain->SetLabel(text);
-	} else if (task == kFightTask) {
-		fTaskText->SetText(B_TRANSLATE("The fire is being put out."));
-	} else if (task == kThreatTask) {
-		fTaskText->SetText(B_TRANSLATE("Someone threatens the tower."));
-		BString text(B_TRANSLATE("Pay %money%"));
-		text.ReplaceFirst("%money%", money_text(world.ThreatMoney()));
-		fTaskOther->SetLabel(text);
-		fTaskMain->SetLabel(B_TRANSLATE("Let security search"));
+	fTaskKind = task;
+	if (task == kNoTask) {
+		_ShowPanel(kTaskPanel, false);
+		return;
 	}
-	const auto show = [](BView* view, bool shows) {
-		if (shows && view->IsHidden(view))
-			view->Show();
-		else if (!shows && !view->IsHidden(view))
-			view->Hide();
-	};
-	show(fTaskMain, task == kFireTask || task == kThreatTask);
-	show(fTaskOther, task == kThreatTask);
-	show(fTask, task != kNoTask);
-	if (task == kFireTask || task == kThreatTask) {
+	{
+		BAutolock lock(fPanels[kTaskPanel]);
+		BString text;
+		if (task == kFireTask) {
+			fTaskText->SetText(B_TRANSLATE("There is a fire in the tower!"));
+			text = B_TRANSLATE("Call the fire brigade, %money%");
+			text.ReplaceFirst("%money%", money_text(money));
+			fTaskMain->SetLabel(text);
+		} else if (task == kFightTask) {
+			fTaskText->SetText(B_TRANSLATE("The fire is being put out."));
+		} else {
+			fTaskText->SetText(B_TRANSLATE("Someone threatens the tower."));
+			text = B_TRANSLATE("Pay %money%");
+			text.ReplaceFirst("%money%", money_text(money));
+			fTaskOther->SetLabel(text);
+			fTaskMain->SetLabel(B_TRANSLATE("Let security search"));
+		}
+		const auto show = [](BView* view, bool shows) {
+			if (shows && view->IsHidden(view))
+				view->Show();
+			else if (!shows && !view->IsHidden(view))
+				view->Hide();
+		};
+		show(fTaskMain, task != kFightTask);
+		show(fTaskOther, task == kThreatTask);
+	}
+	_ShowPanel(kTaskPanel, true);
+	_PlacePanels();
+	if (task != kFightTask) {
 		fSounds.Play(kSoundAlarm);
 		// Time to think
 		if (fTower->Speed() > 1)
 			_SetSpeed(1);
 	}
-	fTaskKind = task;
 }
 
 
@@ -676,6 +903,15 @@ TowerWindow::_TakeNews()
 }
 
 
+// Where a button of a panel is
+BRect
+TowerWindow::_ScreenFrame(int panel, BView* view)
+{
+	BAutolock lock(fPanels[panel]);
+	return view->ConvertToScreen(view->Bounds());
+}
+
+
 void
 TowerWindow::_ShowNews()
 {
@@ -698,7 +934,7 @@ TowerWindow::_ShowNews()
 	}
 	menu->SetTargetForItems(this);
 	menu->SetAsyncAutoDestruct(true);
-	const BRect frame = fNewsButton->ConvertToScreen(fNewsButton->Bounds());
+	const BRect frame = _ScreenFrame(kNewsPanel, fNewsButton);
 	menu->Go(frame.LeftTop() - BPoint(0, 2), true, false, frame, true);
 }
 
@@ -725,6 +961,15 @@ TowerWindow::_ShowMore()
 	menu->AddItem(new BMenuItem(B_TRANSLATE("Show the files"),
 		new BMessage(kMsgFolder)));
 	menu->AddSeparatorItem();
+	menu->AddItem(new BMenuItem(B_TRANSLATE("Closer"),
+		new BMessage(kMsgZoomIn), '+'));
+	menu->AddItem(new BMenuItem(B_TRANSLATE("Farther away"),
+		new BMessage(kMsgZoomOut), '-'));
+	BMenuItem* const map = new BMenuItem(B_TRANSLATE("Map"),
+		new BMessage(kMsgMap), 'M');
+	map->SetMarked(fShows[kMapPanel]);
+	menu->AddItem(map);
+	menu->AddSeparatorItem();
 	BMenuItem* const sound = new BMenuItem(B_TRANSLATE("Sound"),
 		new BMessage(kMsgSound));
 	sound->SetMarked(fSounds.IsEnabled());
@@ -745,7 +990,7 @@ TowerWindow::_ShowMore()
 	menu->SetTargetForItems(this);
 	about->SetTarget(be_app);
 	menu->SetAsyncAutoDestruct(true);
-	const BRect frame = fMore->ConvertToScreen(fMore->Bounds());
+	const BRect frame = _ScreenFrame(kButtonsPanel, fMore);
 	menu->Go(frame.LeftBottom() + BPoint(0, 2), true, false, frame, true);
 }
 
@@ -770,7 +1015,7 @@ TowerWindow::_ShowHelp()
 		{ B_TRANSLATE_MARK("Grow"),
 			B_TRANSLATE_MARK("With enough people the tower gets a star, and "
 				"there is more to build. Each star asks for something else "
-				"too: the panel at the right says what. Above floor 40 the "
+				"too: click the figures at the top to see what. Above floor 40 the "
 				"tower must be narrower, and building costs more.") },
 		{ B_TRANSLATE_MARK("Keep people happy"),
 			B_TRANSLATE_MARK("Nobody likes to wait for a lift. Homes and "
@@ -798,14 +1043,33 @@ void
 TowerWindow::_Pick(int room, int lift, int person)
 {
 	fTower->Pick(room, lift, person);
-	if (room >= 0)
-		fInfo->ShowRoom(room);
-	else if (lift >= 0)
-		fInfo->ShowLift(lift);
-	else if (person >= 0)
-		fInfo->ShowPerson(person);
-	else
+	bool shows = true;
+	{
+		BAutolock lock(fPanels[kInfoPanel]);
+		if (room >= 0)
+			fInfo->ShowRoom(room);
+		else if (lift >= 0)
+			fInfo->ShowLift(lift);
+		else if (person >= 0)
+			fInfo->ShowPerson(person);
+		else {
+			// A click beside everything leaves the page of the tower.
+			shows = fShows[kInfoPanel] && fInfo->ShowsTower();
+		}
+	}
+	_ShowPanel(kInfoPanel, shows);
+}
+
+
+void
+TowerWindow::_ShowTowerPage()
+{
+	fTower->Pick(-1, -1, -1);
+	{
+		BAutolock lock(fPanels[kInfoPanel]);
 		fInfo->ShowTower();
+	}
+	_ShowPanel(kInfoPanel, true);
 }
 
 
@@ -841,6 +1105,7 @@ void
 TowerWindow::_SetSpeed(int speed)
 {
 	fTower->SetSpeed(speed);
+	BAutolock lock(fPanels[kSpeedPanel]);
 	for (int i = 0; i < 4; i++) {
 		if (kSpeedSteps[i] == speed)
 			fSpeeds->SetValue(i);
@@ -852,32 +1117,57 @@ void
 TowerWindow::_PutToolAway()
 {
 	fTower->SetTool(TowerView::kLook);
-	fPalette->ChooseNothing();
-	fRemove->SetValue(B_CONTROL_OFF);
+	_ChooseNothing();
 	fHover = "";
+}
+
+
+void
+TowerWindow::_ChooseNothing()
+{
+	{
+		BAutolock lock(fPanels[kCardsPanel]);
+		fPalette->ChooseNothing();
+	}
+	BAutolock lock(fPanels[kDockPanel]);
+	fRemove->SetValue(B_CONTROL_OFF);
 }
 
 
 void
 TowerWindow::_SetShows(int shows)
 {
-	fMood->SetValue(shows == kShowMood);
-	fRent->SetValue(shows == kShowRent);
+	{
+		BAutolock lock(fPanels[kButtonsPanel]);
+		fMood->SetValue(shows == kShowMood);
+		fRent->SetValue(shows == kShowRent);
+	}
 	fTower->SetShows((Shows)shows);
-	if (shows != kShowAll) {
-		fLine->SetText(shows == kShowMood
-			? B_TRANSLATE("Green: they like it. Red: they do not.")
-			: B_TRANSLATE("Blue: low. Green: usual. Yellow: high. Red: "
-				"top."));
-		fHover = fLine->Text();
-	} else
-		fHover = "";
+	fHover = shows == kShowMood
+		? B_TRANSLATE("Green: they like it. Red: they do not.")
+		: shows == kShowRent
+			? B_TRANSLATE("Blue: low. Green: usual. Yellow: high. Red: top.")
+			: "";
+	_Update();
+}
+
+
+bool
+TowerWindow::_IsOn(int panel, BControl* control)
+{
+	BAutolock lock(fPanels[panel]);
+	return control->Value() == B_CONTROL_ON;
 }
 
 
 void
 TowerWindow::MessageReceived(BMessage* message)
 {
+	if (fPanels[0] == NULL) {
+		// The panels are gone, and this window goes next.
+		BWindow::MessageReceived(message);
+		return;
+	}
 	switch (message->what) {
 		case kMsgState:
 			if (!fClosing)
@@ -891,8 +1181,10 @@ TowerWindow::MessageReceived(BMessage* message)
 		case kMsgPainterStopped:
 			fTower->Join();
 			// The application asks this window again, and may go now.
-			if (fClosing)
+			if (fClosing) {
+				_EndPanels();
 				be_app->PostMessage(B_QUIT_REQUESTED);
+			}
 			break;
 
 		case kMsgPicked:
@@ -913,7 +1205,7 @@ TowerWindow::MessageReceived(BMessage* message)
 		case kMsgHover:
 			fHover = message->GetString("text", "");
 			if (!fHover.IsEmpty())
-				fLine->SetText(fHover);
+				_SetLine(fHover);
 			break;
 
 		case kMsgBuilt:
@@ -922,9 +1214,9 @@ TowerWindow::MessageReceived(BMessage* message)
 			if (result != kBuilt) {
 				fSounds.Play(kSoundNo);
 				fHover = "";
-				fLine->SetText(message->GetBool("removed", false)
-					? B_TRANSLATE("Something else rests on this.")
-					: result_text((BuildResult)result));
+				_SetLine(message->GetBool("removed", false)
+					? BString(B_TRANSLATE("Something else rests on this."))
+					: BString(result_text((BuildResult)result)));
 				fHoverUntil = system_time() + kHoverTime;
 				break;
 			}
@@ -935,32 +1227,77 @@ TowerWindow::MessageReceived(BMessage* message)
 		}
 
 		case kMsgChoose:
+		{
+			BAutolock lock(fPanels[kDockPanel]);
 			fRemove->SetValue(B_CONTROL_OFF);
+			lock.Unlock();
 			fTower->SetTool(message->GetBool("lift", false)
 				? TowerView::kBuildLift : TowerView::kBuildRoom,
 				message->GetInt32("kind", 0));
-			fTower->MakeFocus();
+			break;
+		}
+
+		case kMsgGroup:
+		{
+			const int32 group = message->GetInt32("group", -1);
+			_PutToolAway();
+			_ShowGroup(group == fGroup ? -1 : group);
+			break;
+		}
+
+		case kMsgTowerPage:
+		{
+			BAutolock lock(fPanels[kInfoPanel]);
+			const bool open = fShows[kInfoPanel] && fInfo->ShowsTower();
+			lock.Unlock();
+			if (open)
+				_ShowPanel(kInfoPanel, false);
+			else
+				_ShowTowerPage();
+			break;
+		}
+
+		case kMsgCloseInfo:
+			fTower->Pick(-1, -1, -1);
+			_ShowPanel(kInfoPanel, false);
+			break;
+
+		case kMsgInfoSized:
+			_PlacePanels();
 			break;
 
 		case kMsgToolDone:
-			if (fTower->CurrentTool() == TowerView::kLook)
-				_Pick(-1, -1, -1);
-			_PutToolAway();
+			// Esc: first the tool, then the cards, then the page
+			if (fTower->CurrentTool() != TowerView::kLook)
+				_PutToolAway();
+			else if (fGroup >= 0)
+				_ShowGroup(-1);
+			else {
+				fTower->Pick(-1, -1, -1);
+				_ShowPanel(kInfoPanel, false);
+			}
 			break;
 
 		case kMsgRemoveTool:
-			if (fRemove->Value() == B_CONTROL_ON) {
+			if (_IsOn(kDockPanel, fRemove)) {
+				_ShowGroup(-1);
+				BAutolock lock(fPanels[kCardsPanel]);
 				fPalette->ChooseNothing();
+				lock.Unlock();
 				fTower->SetTool(TowerView::kRemove);
-				fTower->MakeFocus();
 			} else
 				_PutToolAway();
 			break;
 
 		case kMsgSpeed:
-			_SetSpeed(kSpeedSteps[std::max((int32)0, std::min((int32)3,
-				fSpeeds->Value()))]);
+		{
+			BAutolock lock(fPanels[kSpeedPanel]);
+			const int32 step = std::max((int32)0, std::min((int32)3,
+				fSpeeds->Value()));
+			lock.Unlock();
+			fTower->SetSpeed(kSpeedSteps[step]);
 			break;
+		}
 
 		case kMsgPause:
 			if (fTower->Speed() > 0) {
@@ -971,11 +1308,11 @@ TowerWindow::MessageReceived(BMessage* message)
 			break;
 
 		case kMsgMood:
-			_SetShows(fMood->Value() == B_CONTROL_ON ? kShowMood : kShowAll);
+			_SetShows(_IsOn(kButtonsPanel, fMood) ? kShowMood : kShowAll);
 			break;
 
 		case kMsgRentView:
-			_SetShows(fRent->Value() == B_CONTROL_ON ? kShowRent : kShowAll);
+			_SetShows(_IsOn(kButtonsPanel, fRent) ? kShowRent : kShowAll);
 			break;
 
 		case kMsgZoomIn:
@@ -986,11 +1323,9 @@ TowerWindow::MessageReceived(BMessage* message)
 			fTower->ZoomBy(1 / 1.5f);
 			break;
 
-		case kMsgSidePanel:
-			if (fSide->Value() == B_CONTROL_ON)
-				fRight->Show();
-			else
-				fRight->Hide();
+		case kMsgMap:
+			_ShowPanel(kMapPanel, !fShows[kMapPanel]);
+			_PlacePanels();
 			break;
 
 		case kMsgMore:
@@ -1018,17 +1353,16 @@ TowerWindow::MessageReceived(BMessage* message)
 			fTower->UnlockWorld();
 			if (!done) {
 				fSounds.Play(kSoundNo);
-				fLine->SetText(result_text(kNoMoney));
+				_SetLine(result_text(kNoMoney));
 				fHoverUntil = system_time() + kHoverTime;
-			} else if (fTaskKind == kThreatTask)
-				fTask->Hide();
+			}
 			_Update();
 			break;
 		}
 
 		case kMsgSave:
 			if (!fClosing && !_Save()) {
-				fLine->SetText(B_TRANSLATE("The tower could not be saved."));
+				_SetLine(B_TRANSLATE("The tower could not be saved."));
 				fHoverUntil = system_time() + kHoverTime;
 			}
 			break;
@@ -1099,6 +1433,15 @@ TowerWindow::MessageReceived(BMessage* message)
 		case kMsgHelp:
 			_ShowHelp();
 			break;
+
+		case B_COLORS_UPDATED:
+		{
+			BWindow::MessageReceived(message);
+			BAutolock lock(fPanels[kMapPanel]);
+			if (lock.IsLocked())
+				fMap->Invalidate();
+			break;
+		}
 
 		case B_ABOUT_REQUESTED:
 			be_app->PostMessage(B_ABOUT_REQUESTED);

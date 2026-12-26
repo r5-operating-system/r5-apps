@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
 # SPDX-License-Identifier: MIT
-"""Generate the HVIF icons of five games for R5's store.
+"""Generate the HVIF icons of six games for R5's store.
 
 Snake, Rockfall, Nonogram, Flood and Untangle (games): each is a
 board on Haiku's floor axes, as the tiles of Doubles, with a piece of its game
-on it in the game's own colors. Peggy and HexVexed keep their own icons.
+on it in the game's own colors. TowerUp is a
+tower with lit windows on a piece of grass. Peggy and HexVexed keep their own icons.
 R5's own drawing, MIT. Written with r5os:scripts/floor_icon.py;
 R5OS is the path of a checkout of r5os (scripts/r5os.sh).
 
@@ -60,15 +61,15 @@ class Board:
 	"""A board with its shadow. Places on it are x (to the right) and y (away
 	from the viewer), 0 to 1."""
 
-	def __init__(self):
+	def __init__(self, side=SIDE, height=HEIGHT, color=NIGHT):
 		self.floor = floor.Floor(FRONT)
-		fl, s, h = self.floor, SIDE, HEIGHT
+		fl, s, h = self.floor, side, height
 		self.parts = [(fl.cast([(u, v, h) for u in (0, s) for v in (0, s)]), floor.SHADOW),
 			(fl.box_outline(0, s, 0, s, 0, h), floor.BLACK)]
 		left, right, top = fl.box(0, s, 0, s, 0, h)
-		self.parts.append((left, floor.solid(shade(NIGHT, 0.85))))
-		self.parts.append((right, floor.solid(shade(NIGHT, 0.6))))
-		self.parts.append((top, floor.linear(top, lighter(NIGHT, 0.22), NIGHT)))
+		self.parts.append((left, floor.solid(shade(color, 0.85))))
+		self.parts.append((right, floor.solid(shade(color, 0.6))))
+		self.parts.append((top, floor.linear(top, lighter(color, 0.22), color)))
 
 	def at(self, x, y, h=0.0):
 		room = SIDE - 2 * EDGE
@@ -160,12 +161,42 @@ def rockfall(board):
 		floor.solid((0xE0, 0xA0, 0x00))))
 
 
+def towerup(board):
+	fl = board.floor
+	stone, glass, lit = (0xE9, 0xDF, 0xC8), (0x4F, 0x86, 0xC0), (0xFF, 0xD2, 0x5A)
+
+	def block(u0, u1, v0, v1, h0, h1, rows, columns, lights):
+		board.parts.append((fl.box_outline(u0, u1, v0, v1, h0, h1), floor.BLACK))
+		left, right, top = fl.box(u0, u1, v0, v1, h0, h1)
+		board.parts.append((left, floor.solid(stone)))
+		board.parts.append((right, floor.solid(shade(stone, 0.72))))
+		board.parts.append((top, floor.solid(lighter(stone, 0.45))))
+		high = (h1 - h0) / rows
+		for row in range(rows):
+			low, up = h0 + (row + 0.24) * high, h0 + (row + 0.8) * high
+			for face in range(2):
+				a0, a1 = (u0, u1) if face == 0 else (v0, v1)
+				wide = (a1 - a0) / columns
+				for column in range(columns):
+					a = a0 + (column + 0.16) * wide
+					b = a0 + (column + 0.84) * wide
+					at = (lambda q, h: fl.p(q, v0, h)) if face == 0 else \
+						(lambda q, h: fl.p(u0, q, h))
+					on = (face, row, column) in lights
+					color = lit if on else shade(glass, 1 if face == 0 else 0.72)
+					board.parts.append(([at(a, low), at(b, low), at(b, up), at(a, up)],
+						floor.solid(color)))
+
+	block(4, 22, 4, 22, 3, 21, 3, 2, {(0, 0, 1), (0, 2, 0), (1, 1, 1), (1, 0, 0)})
+	block(8, 18, 8, 18, 21, 33, 2, 1, {(0, 1, 0), (1, 0, 0)})
+
+
 ICONS = {"flood/Flood": flood, "nonogram/Nonogram": nonogram, "untangle/Untangle": untangle,
-	"snake/Snake": snake, "rockfall/Rockfall": rockfall}
+	"snake/Snake": snake, "rockfall/Rockfall": rockfall, "towerup/TowerUp": towerup}
 
 
 def parts_of(name):
-	board = Board()
+	board = Board(26, 3, GREEN) if name == "towerup/TowerUp" else Board()
 	ICONS[name](board)
 	return board.parts
 

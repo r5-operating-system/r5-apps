@@ -15,7 +15,6 @@
 #include <MenuItem.h>
 #include <PopUpMenu.h>
 #include <SpaceLayoutItem.h>
-#include <StatusBar.h>
 #include <StringView.h>
 #include <TextView.h>
 #include <Window.h>
@@ -34,6 +33,7 @@
 #include <ChromeView.h>
 
 #include "GlassTiles.h"
+#include "Panel.h"
 #include "People.h"
 #include "PictureBits.h"
 #include "Texts.h"
@@ -123,6 +123,81 @@ quiet_color()
 	return mix_color(ui_color(B_PANEL_BACKGROUND_COLOR),
 		ui_color(B_PANEL_TEXT_COLOR), 160);
 }
+
+
+// The text on lines that fit in the panel
+static BString
+wrapped_text(const char* text)
+{
+	BString result;
+	BString line;
+	BString rest(text);
+	while (!rest.IsEmpty()) {
+		int32 end = rest.FindFirst(' ');
+		if (end < 0)
+			end = rest.Length();
+		BString word(rest, end);
+		rest.Remove(0, end + 1);
+		BString longer(line);
+		if (!line.IsEmpty())
+			longer << " ";
+		longer << word;
+		if (!line.IsEmpty()
+			&& be_plain_font->StringWidth(longer) > panel_width()) {
+			result << line << "\n";
+			line = word;
+		} else
+			line = longer;
+	}
+	return result << line;
+}
+
+
+// #pragma mark - BarView
+
+
+class BarView : public BView {
+public:
+	BarView()
+		:
+		BView("bar", B_WILL_DRAW),
+		fValue(0),
+		fColor(ui_color(B_CONTROL_HIGHLIGHT_COLOR))
+	{
+		SetViewUIColor(B_PANEL_BACKGROUND_COLOR);
+		SetExplicitSize(BSize(panel_width(),
+			roundf(be_plain_font->Size() * 0.6f) - 1));
+	}
+
+	void Set(float value, rgb_color color)
+	{
+		value = std::max(0.0f, std::min(1.0f, value));
+		if (fabsf(value - fValue) < 0.004f && color == fColor)
+			return;
+		fValue = value;
+		fColor = color;
+		Invalidate();
+	}
+
+	virtual void Draw(BRect updateRect)
+	{
+		BRect bounds = Bounds();
+		const float radius = (bounds.Height() + 1) / 2;
+		rgb_color ground = ui_color(B_PANEL_TEXT_COLOR);
+		ground.alpha = 40;
+		SetHighColor(ground);
+		r5_fill_round_rect(this, bounds, radius, radius);
+		bounds.right = roundf(bounds.Width() * fValue);
+		if (bounds.Width() >= 2 * radius) {
+			SetHighColor(fColor);
+			r5_fill_round_rect(this, bounds, radius, radius);
+		}
+	}
+
+private:
+	float		fValue;
+	rgb_color	fColor;
+};
 
 
 // #pragma mark - BitmapView
@@ -399,10 +474,12 @@ private:
 // #pragma mark - InfoPanel
 
 
-InfoPanel::InfoPanel(TowerView* tower)
+InfoPanel::InfoPanel(TowerView* tower, BStringView* title)
 	:
 	BGroupView(B_VERTICAL, 8),
 	fTower(tower),
+	fTitle(title),
+	fNamed(false),
 	fWhat(kNothing),
 	fId(-1),
 	fMark(0),
@@ -448,6 +525,7 @@ InfoPanel::_Begin(What what, int id)
 			delete item;
 	}
 	fLines.clear();
+	fNamed = false;
 	fBar = NULL;
 	fPicture = NULL;
 	fSharp = false;
@@ -466,16 +544,20 @@ InfoPanel::_End()
 {
 	GroupLayout()->AddItem(BSpaceLayoutItem::CreateGlue());
 	BAppearanceKit::set_chrome_glass(this);
+	Window()->PostMessage(kMsgInfoSized);
 }
 
 
 void
 InfoPanel::_AddTitle(const char* title)
 {
-	if (GroupLayout()->CountItems() > 0) {
-		GroupLayout()->AddItem(BSpaceLayoutItem::CreateVerticalStrut(4));
+	if (!fNamed) {
+		fNamed = true;
+		fTitle->SetText(title);
+		return;
 	}
-	BStringView* const view = new BStringView("title", title);
+	GroupLayout()->AddItem(BSpaceLayoutItem::CreateVerticalStrut(4));
+	GlassLabel* const view = new GlassLabel(title);
 	view->SetFont(be_bold_font);
 	view->SetTruncation(B_TRUNCATE_END);
 	view->SetExplicitSize(BSize(panel_width(), B_SIZE_UNSET));
@@ -486,17 +568,7 @@ InfoPanel::_AddTitle(const char* title)
 void
 InfoPanel::_AddNote(const char* text)
 {
-	BTextView* const view = new BTextView("note");
-	view->MakeEditable(false);
-	view->MakeSelectable(false);
-	view->SetInsets(0, 0, 0, 0);
-	view->SetViewUIColor(B_PANEL_BACKGROUND_COLOR);
-	view->SetLowUIColor(B_PANEL_BACKGROUND_COLOR);
-	const rgb_color ink = quiet_color();
-	view->SetFontAndColor(be_plain_font, B_FONT_ALL, &ink);
-	view->SetText(text);
-	view->SetExplicitSize(BSize(panel_width(), B_SIZE_UNSET));
-	GroupLayout()->AddView(view);
+	GroupLayout()->AddView(new GlassLabel(wrapped_text(text), true));
 }
 
 
@@ -504,9 +576,8 @@ void
 InfoPanel::_AddLine(int which, const char* label)
 {
 	BGroupView* const line = new BGroupView(B_HORIZONTAL, 8);
-	BStringView* const name = new BStringView("label", label);
-	name->SetHighColor(quiet_color());
-	BStringView* const value = new BStringView("value", "");
+	GlassLabel* const name = new GlassLabel(label, true);
+	GlassLabel* const value = new GlassLabel("");
 	value->SetAlignment(B_ALIGN_RIGHT);
 	value->SetTruncation(B_TRUNCATE_END);
 	value->SetExplicitMinSize(BSize(20, B_SIZE_UNSET));
@@ -529,29 +600,24 @@ InfoPanel::_SetLine(int which, const char* text)
 }
 
 
-BStatusBar*
+BarView*
 InfoPanel::_AddBar()
 {
-	BStatusBar* const bar = new BStatusBar("bar");
-	bar->SetMaxValue(1);
-	bar->SetBarHeight(roundf(be_plain_font->Size() * 0.6f));
-	bar->SetExplicitSize(BSize(panel_width(), B_SIZE_UNSET));
+	BarView* const bar = new BarView();
 	GroupLayout()->AddView(bar);
 	return bar;
 }
 
 
 void
-InfoPanel::_SetBar(BStatusBar* bar, float value, bool mood)
+InfoPanel::_SetBar(BarView* bar, float value, bool mood)
 {
-	if (bar == NULL || fabsf(bar->CurrentValue() - value) < 0.004f)
-		return;
-	if (mood) {
-		bar->SetBarColor(value < 0.45f ? make_color(210, 60, 44)
+	if (bar != NULL) {
+		bar->Set(value, !mood ? ui_color(B_CONTROL_HIGHLIGHT_COLOR)
+			: value < 0.45f ? make_color(210, 60, 44)
 			: value < 0.65f ? make_color(226, 160, 36)
 			: make_color(70, 166, 92));
 	}
-	bar->SetTo(value);
 }
 
 
@@ -987,8 +1053,8 @@ InfoPanel::_BuildLift(const Lift& lift)
 	_AddTitle(lift_name(lift.kind));
 	_AddPicture();
 	BGroupView* const row = new BGroupView(B_HORIZONTAL, 4);
-	BStringView* const label = new BStringView("label", B_TRANSLATE("Cars"));
-	BStringView* const value = new BStringView("cars", "");
+	GlassLabel* const label = new GlassLabel(B_TRANSLATE("Cars"));
+	GlassLabel* const value = new GlassLabel("");
 	value->SetFont(be_bold_font);
 	value->SetAlignment(B_ALIGN_CENTER);
 	value->SetExplicitSize(BSize(be_plain_font->Size() * 2, B_SIZE_UNSET));
@@ -1165,6 +1231,7 @@ InfoPanel::Refresh()
 	const Person* const person = fWhat == kPerson ? world.FindPerson(fId)
 		: NULL;
 	bool again = false;
+	bool gone = false;
 	bool other = false;
 	if (room != NULL) {
 		// Someone came or left
@@ -1179,11 +1246,14 @@ InfoPanel::Refresh()
 		if (!again)
 			_RefreshTower(world);
 	} else
-		again = true;
-	if (!again && fWhat != kTower)
+		gone = fWhat != kNothing;
+	if (!gone && fWhat != kTower)
 		_ShowPicture();
 	fTower->UnlockWorld();
-	if (again)
+	if (gone) {
+		fWhat = kNothing;
+		Window()->PostMessage(kMsgCloseInfo);
+	} else if (again)
 		ShowTower();
 	else if (other)
 		ShowRoom(fId);

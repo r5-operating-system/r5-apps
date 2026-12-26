@@ -9,19 +9,17 @@
 
 
 #include <GroupView.h>
+#include <String.h>
 
 #include <vector>
 
 #include "World.h"
 
 
-class BCardLayout;
-class BStringView;
 class Shelf;
 
 namespace BAppearanceKit {
 	class BChoiceCard;
-	class BSegmentedControl;
 }
 
 
@@ -35,7 +33,10 @@ public:
 								BuildPalette();
 
 	virtual	void				AttachedToWindow();
-	virtual	void				MessageReceived(BMessage* message);
+
+	static	int					CountGroups();
+	static	const char*			GroupName(int group);
+			void				ShowGroup(int group);
 
 			void				SetPictures(Shelf& shelf, float scale);
 			// What can be had now
@@ -49,9 +50,7 @@ private:
 		BAppearanceKit::BChoiceCard*	card;
 	};
 
-			BAppearanceKit::BSegmentedControl* fGroups;
-			BStringView*		fTitle;
-			BCardLayout*		fPages;
+			std::vector<BView*>	fGroups;
 			std::vector<Entry>	fEntries;
 			int					fStars;
 };
