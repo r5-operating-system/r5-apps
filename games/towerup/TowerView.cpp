@@ -556,10 +556,13 @@ TowerView::_KeepInside(View& view) const
 {
 	const float wide = fWidth / view.zoom;
 	const float high = fHeight / view.zoom / kFloorMeters;
+	// The panels lie over an edge of the view: 280 at the right, 210 below.
 	const float side = 20;
-	view.x = wide > kCells + 2 * side ? (kCells - wide) / 2
-		: std::max(-side, std::min(kCells + side - wide, view.x));
-	const float low = kLowestFloor - 2;
+	const float right = side + 280 * fScale / view.zoom;
+	view.x = wide > kCells + side + right ? (kCells - wide) / 2
+		: std::max(-side, std::min(kCells + right - wide, view.x));
+	const float low = kLowestFloor - 2
+		- 210 * fScale / view.zoom / kFloorMeters;
 	const float top = kHighestFloor + 20;
 	view.floor = high > top - low ? low
 		: std::max(low, std::min(top - high, view.floor));

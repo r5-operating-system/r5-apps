@@ -48,6 +48,8 @@ public:
 			bool				ReadSmall(Canvas& canvas);
 			const std::string&	Missing() const { return fMissing; }
 
+			// Every picture there is, and whether it has an outline cut out
+	static	std::vector<std::pair<std::string, bool>> Names();
 			int					Find(const std::string& name) const;
 			// `finest`: the size that is wanted, 0 for full. A smaller one
 			// comes back until that has been read.

@@ -9,11 +9,7 @@
 #include "BuildPalette.h"
 
 #include <Bitmap.h>
-#include <CardLayout.h>
 #include <Catalog.h>
-#include <GridView.h>
-#include <SpaceLayoutItem.h>
-#include <StringView.h>
 #include <Window.h>
 
 #include <math.h>
@@ -21,8 +17,6 @@
 #include <memory>
 
 #include <ChoiceCard.h>
-#include <R5Icons.h>
-#include <SegmentedControl.h>
 
 #include "PictureBits.h"
 #include "Texts.h"
@@ -33,65 +27,64 @@
 
 
 using BAppearanceKit::BChoiceCard;
-using BAppearanceKit::BSegmentedControl;
 
 
-static const uint32 kMsgGroup = 'grup';
 static const int kLift = 1000;		// before the number of a LiftKind
 static const int kEnd = -1;
-static const float kPictureWidth = 100;
-static const float kPictureHeight = 42;
+static const float kPictureWidth = 94;
+static const float kPictureHeight = 40;
+static const float kCardWidth = 108;
 
 static const struct {
 	const char*	name;
-	int32		glyph;
 	int			kinds[9];
 } kGroups[] = {
-	{ B_TRANSLATE_MARK("Floors and ways"), R5_GLYPH_TRIANGLE,
+	{ B_TRANSLATE_MARK("Ways"),
 		{ kLobby, kFloor, kLift + kNormalLift, kStairs, kEscalator,
 			kLift + kServiceLift, kLift + kExpressLift, kBridge, kEnd } },
-	{ B_TRANSLATE_MARK("Live, work and sleep"), R5_GLYPH_HOME,
+	{ B_TRANSLATE_MARK("Rooms"),
 		{ kOffice, kHomeSmall, kHomeMedium, kHomeLarge, kHotelSingle,
 			kHotelDouble, kHotelSuite, kEnd } },
-	{ B_TRANSLATE_MARK("Eat, drink and go out"), R5_GLYPH_STAR,
+	{ B_TRANSLATE_MARK("Going out"),
 		{ kFastFood, kCoffeeBar, kPub, kRestaurant, kShop, kRoofGarden,
 			kCinema, kPartyHall, kEnd } },
-	{ B_TRANSLATE_MARK("What a tower needs"), R5_GLYPH_FLAG,
+	{ B_TRANSLATE_MARK("Services"),
 		{ kHousekeeping, kSecurity, kMedical, kRecycling, kRamp, kParking,
 			kTramStop, kMetro, kEnd } },
-	{ B_TRANSLATE_MARK("High up"), R5_GLYPH_SUN,
+	{ B_TRANSLATE_MARK("High up"),
 		{ kGallery, kSolar, kCrown, kHelipad, kEnd } }
 };
 static const int kGroupCount = sizeof(kGroups) / sizeof(kGroups[0]);
 
 
+int
+BuildPalette::CountGroups()
+{
+	return kGroupCount;
+}
+
+
+const char*
+BuildPalette::GroupName(int group)
+{
+	return B_TRANSLATE_NOCOLLECT(kGroups[group].name);
+}
+
+
 BuildPalette::BuildPalette()
 	:
-	BGroupView(B_VERTICAL, 10),
+	BGroupView(B_VERTICAL, 0),
 	fStars(0)
 {
-	fGroups = new BSegmentedControl("groups", new BMessage(kMsgGroup));
-	fGroups->SetEqualWidths(true);
-	fGroups->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET));
-	fTitle = new BStringView("title", B_TRANSLATE_NOCOLLECT(kGroups[0].name));
-	fTitle->SetFont(be_bold_font);
-	BView* const pages = new BView("pages", 0);
-	pages->SetViewUIColor(B_PANEL_BACKGROUND_COLOR);
-	fPages = new BCardLayout();
-	pages->SetLayout(fPages);
-	GroupLayout()->AddView(fGroups);
-	GroupLayout()->AddView(fTitle);
-	GroupLayout()->AddView(pages);
-
-	// The cards have their final height from the start.
-	BBitmap blank(BRect(0, 0, kPictureWidth - 1, kPictureHeight - 1), 0,
+	// The cards have their final size from the start.
+	const float unit = be_plain_font->Size() / 12;
+	const int width = (int)roundf(kPictureWidth * unit);
+	BBitmap blank(BRect(0, 0, width - 1, roundf(kPictureHeight * unit) - 1), 0,
 		B_RGB32);
 	memset(blank.Bits(), 0xd8, blank.BitsLength());
 	for (int group = 0; group < kGroupCount; group++) {
-		fGroups->AddSegment(NULL, kGroups[group].glyph);
-		BGridView* const grid = new BGridView(8, 8);
-		int at = 0;
-		for (; kGroups[group].kinds[at] != kEnd; at++) {
+		BGroupView* const row = new BGroupView(B_HORIZONTAL, 8);
+		for (int at = 0; kGroups[group].kinds[at] != kEnd; at++) {
 			Entry entry;
 			entry.lift = kGroups[group].kinds[at] >= kLift;
 			entry.kind = kGroups[group].kinds[at] % kLift;
@@ -105,16 +98,17 @@ BuildPalette::BuildPalette()
 			entry.card->SetToolTip(entry.lift
 				? lift_note((LiftKind)entry.kind)
 				: room_note((RoomKind)entry.kind));
-			grid->GridLayout()->AddView(entry.card, at % 2, at / 2);
+			const float wide = roundf(kCardWidth * unit) - 1;
+			float high = 0;
+			entry.card->GetHeightForWidth(wide, NULL, NULL, &high);
+			entry.card->SetExplicitSize(BSize(wide, high));
+			row->GroupLayout()->AddView(entry.card);
 			fEntries.push_back(entry);
 		}
-		grid->GridLayout()->SetColumnWeight(0, 1);
-		grid->GridLayout()->SetColumnWeight(1, 1);
-		grid->GridLayout()->AddItem(BSpaceLayoutItem::CreateGlue(), 0,
-			(at + 1) / 2, 2);
-		fPages->AddView(grid);
+		GroupLayout()->AddView(row);
+		fGroups.push_back(row);
+		row->Hide();
 	}
-	fPages->SetVisibleItem((int32)0);
 }
 
 
@@ -122,32 +116,31 @@ void
 BuildPalette::AttachedToWindow()
 {
 	BGroupView::AttachedToWindow();
-	fGroups->SetTarget(this);
 	for (const Entry& entry : fEntries)
 		entry.card->SetTarget(Window());
 }
 
 
 void
-BuildPalette::MessageReceived(BMessage* message)
+BuildPalette::ShowGroup(int group)
 {
-	if (message->what != kMsgGroup) {
-		BGroupView::MessageReceived(message);
-		return;
+	for (int i = 0; i < kGroupCount; i++) {
+		if (i == group && fGroups[i]->IsHidden(fGroups[i]))
+			fGroups[i]->Show();
+		else if (i != group && !fGroups[i]->IsHidden(fGroups[i]))
+			fGroups[i]->Hide();
 	}
-	const int32 group = fGroups->Value();
-	fPages->SetVisibleItem(group);
-	fTitle->SetText(B_TRANSLATE_NOCOLLECT(kGroups[group].name));
+	InvalidateLayout();
 }
 
 
 void
 BuildPalette::SetPictures(Shelf& shelf, float scale)
 {
+	scale *= be_plain_font->Size() / 12;
+	const int width = (int)roundf(kPictureWidth * scale);
+	const int height = (int)roundf(kPictureHeight * scale);
 	for (const Entry& entry : fEntries) {
-		const int width = (int)roundf(kPictureWidth * scale);
-		const int height = (int)roundf(kPictureHeight * scale);
-		// Of the interiors, the second one is the most usual.
 		const std::unique_ptr<BBitmap> bitmap(entry.lift
 			? lift_bitmap(shelf, (LiftKind)entry.kind, width, height)
 			: room_bitmap(shelf, (RoomKind)entry.kind, 0, kSummer, width,

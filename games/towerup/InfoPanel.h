@@ -17,9 +17,9 @@
 
 
 class BButton;
-class BStatusBar;
 class BStringView;
 class BTextView;
+class BarView;
 class BitmapView;
 class FloorGrid;
 class PlanView;
@@ -33,13 +33,17 @@ namespace BAppearanceKit {
 
 
 enum {
+	kMsgInfoSized = 'insz',		// its page has another height
+	kMsgCloseInfo = 'clin',
 	kMsgShow = 'show'			// "room", "lift" or "person": go there
 };
 
 
 class InfoPanel : public BGroupView {
 public:
-								InfoPanel(TowerView* tower);
+			// The name of what it shows goes in `title`.
+								InfoPanel(TowerView* tower,
+									BStringView* title);
 
 	virtual	void				AttachedToWindow();
 	virtual	void				MessageReceived(BMessage* message);
@@ -48,9 +52,9 @@ public:
 			void				ShowRoom(int id);
 			void				ShowLift(int id);
 			void				ShowPerson(int id);
-			// The numbers of now; the tower again when it is gone.
-			void				Refresh();
 			bool				ShowsTower() const { return fWhat == kTower; }
+			// The numbers of now; kMsgCloseInfo when it is gone.
+			void				Refresh();
 
 private:
 	enum What {
@@ -71,8 +75,8 @@ private:
 			void				_AddNote(const char* text);
 			void				_AddLine(int which, const char* label);
 			void				_SetLine(int which, const char* text);
-			BStatusBar*			_AddBar();
-			void				_SetBar(BStatusBar* bar, float value,
+			BarView*			_AddBar();
+			void				_SetBar(BarView* bar, float value,
 									bool mood);
 			BButton*			_AddButton(const char* label, uint32 what);
 			void				_AddPicture();
@@ -94,12 +98,14 @@ private:
 			uint32				_Mark(const World& world) const;
 
 			TowerView*			fTower;
+			BStringView*		fTitle;
+			bool				fNamed;		// the title has been set
 			What				fWhat;
 			int					fId;
 			uint32				fMark;		// builds again when it changes
 			int					fCounted;	// people and state of the room
 			std::vector<Line>	fLines;
-			BStatusBar*			fBar;
+			BarView*			fBar;
 			BitmapView*			fPicture;
 			int					fLook;		// that the picture shows
 			bool				fSharp;

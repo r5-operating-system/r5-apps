@@ -36,14 +36,13 @@ is_seasonal(RoomKind kind)
 }
 
 
-Shelf::Shelf(PictureReader* reader)
-	:
-	fReader(reader),
-	fTime(0),
-	fChanges(0),
-	fReading(false),
-	fQuit(false)
+std::vector<std::pair<std::string, bool>>
+Shelf::Names()
 {
+	std::vector<std::pair<std::string, bool>> names;
+	const auto add = [&names](const std::string& name, bool cut) {
+		names.emplace_back(name, cut);
+	};
 	// Those that art/rooms.py makes once, for day and evening
 	static const char* const kOneTime[] = { "housekeeping", "recycling",
 		"parking", "ramp", "metro", "cinema", "stairs" };
@@ -83,9 +82,9 @@ Shelf::Shelf(PictureReader* reader)
 			else
 				states = { "" };
 			for (const std::string& state : states) {
-				_Add(name + state + "-day", cut);
+				add(name + state + "-day", cut);
 				if (evening)
-					_Add(name + state + "-evening", cut);
+					add(name + state + "-evening", cut);
 			}
 		}
 	}
@@ -93,16 +92,30 @@ Shelf::Shelf(PictureReader* reader)
 		for (int look = 0; look < other.looks; look++) {
 			const std::string name = std::string(other.name) + "-"
 				+ std::to_string(look);
-			_Add(name + "-day", other.cut);
+			add(name + "-day", other.cut);
 			if (other.evening)
-				_Add(name + "-evening", other.cut);
+				add(name + "-evening", other.cut);
 		}
 	}
 	for (int look = 0; look < kLooks; look++) {
 		char name[20];
 		snprintf(name, sizeof(name), "person-%02d", look);
-		_Add(name, true);
+		add(name, true);
 	}
+	return names;
+}
+
+
+Shelf::Shelf(PictureReader* reader)
+	:
+	fReader(reader),
+	fTime(0),
+	fChanges(0),
+	fReading(false),
+	fQuit(false)
+{
+	for (const auto& pair : Names())
+		_Add(pair.first, pair.second);
 	fThread = std::thread(&Shelf::_Read, this);
 }
 
