@@ -993,11 +993,10 @@ TowerView::_Try()
 				return;
 			}
 			result = fWorld->StretchLift(lift->id, hand.floor, hand.top,
-				true);
+				true, &cost);
 		} else {
 			result = fWorld->BuildLift(kind, hand.floor, hand.top, hand.x,
-				true);
-			cost = lift_type(kind).cost + lift_type(kind).carCost;
+				true, &cost);
 		}
 	} else if (is_ground((RoomKind)hand.kind)) {
 		const RoomKind kind = (RoomKind)hand.kind;
@@ -1006,8 +1005,7 @@ TowerView::_Try()
 		cost = fWorld->GroundCost(kind, hand.floor, hand.x, hand.cells);
 	} else {
 		const RoomKind kind = (RoomKind)hand.kind;
-		result = fWorld->Build(kind, hand.floor, hand.x, true);
-		cost = World::RoomCost(kind, hand.floor);
+		result = fWorld->Build(kind, hand.floor, hand.x, true, &cost);
 	}
 	hand.allowed = result == kBuilt;
 	if (hand.builds) {

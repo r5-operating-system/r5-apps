@@ -54,7 +54,8 @@ Most kinds have several interiors, up to 14 for a shop. A new room gets one of t
 
 - A lift goes up to 30 floors. An express lift stops at lobbies and below the street. A service lift is for the people who clean and guard.
 - A shaft has up to eight cars. For each shaft you choose the floors where it stops, how many cars work in each part of the day, on workdays and in the weekend, and where a free car waits.
-- Stairs and escalators go one floor up. People take a few of them, and then want a lift.
+- Stairs and escalators go one floor up. People take whatever is quickest: a long queue makes them look for something else.
+- Each end of a stair and each stop of a lift is a place of its own in the search for the way (`World::_MakeWays()`), with the walk between two of them. Without that people went up and down the same escalator for ever. Someone who is still not there after more than 40 parts of a trip gives up.
 
 ## People
 
@@ -64,14 +65,14 @@ Everyone has a name, a home or a job, a day and a mood. You can click someone, g
 
 - A day has a morning, lunch, afternoon, evening and night. Two workdays and a weekend day are a season, and four seasons a year.
 - Rent has four steps for each room. The page of the tower has the balance of this season and the one before.
-- Energy is paid every season. Winter costs more gas, summer more power. Solar panels give most in summer, and what is left is sold.
+- Energy is paid every day. Winter costs more gas, summer more power. Solar panels give most in summer, and what is left is sold.
 - Trees, streets and the weather follow the season.
 
 ## Goals and events
 
-- Stars at 80, 250, 700, 1500 and 2400 people, each with something the tower needs. A judge sleeps in a suite before the fourth star. The last title is a real Tower.
+- Stars at 80, 250, 700, 1500 and 2400 people, each with something the tower needs. A VIP sleeps in a suite before the fourth star, and wants a restaurant, short waits and a good room. The message says what was wrong. The last title is a real Tower.
 - People who live in the tower sometimes have a wish. A wish that comes true brings money.
-- A fire asks for the fire brigade or your patience, a threat for money or security. There can be something old in the ground.
+- A fire asks for the fire brigade, once, or your patience, a threat for money or security. There can be something old in the ground.
 
 ## Drawing
 
@@ -125,10 +126,12 @@ On the start screen up, down and Enter choose a button. To place a room or an el
 
 A tower saves itself, in the settings folder of the person. Several towers can exist beside each other. The file starts with `TowerUp1 `. New versions must keep reading it:
 
-- add a new `RoomKind` only at the end of the list;
+- add a new `RoomKind` only at the end of the list, and raise the number: an older version does not open a kind that it does not know;
 - never give a picture another number;
 - raise the number in the first word when the fields change, and keep the code that reads the older ones.
 
-A file that cannot be read stays as it is.
+A file that cannot be read stays as it is. `Load()` refuses numbers that cannot be: an unknown kind, two rooms in one place, the same id twice, or more or less than the whole file. It mends people who point at something that is gone. A guest or a VIP without a room goes outside; a resident or a worker without one is left out; and everyone is in one room, queue or car at most. Versions 1.0 and 1.0.1 could write such files, when a room was demolished while the game was paused or after its guest had checked out.
+
+`Save()` leaves out who is about to go, and the window reads what it is about to write before it replaces the last file.
 
 A tower has the type `application/x-vnd.r5-towerup-tower`, so Tracker opens it with the game. One from another folder is copied to the folder of the towers first. When saving or renaming fails the game says why, and another tower opens only after the player chose to go on without saving.

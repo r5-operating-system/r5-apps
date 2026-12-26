@@ -82,6 +82,7 @@ enum {
 	kMsgOpen = 'opnt',
 	kMsgRenameTower = 'rnam',
 	kMsgNewName = 'nnam',
+	kMsgNameTyped = 'nmty',
 	kMsgFolder = 'fold',
 	kMsgSound = 'sond',
 	kMsgMusic = 'musi',
@@ -95,6 +96,7 @@ enum {
 enum {
 	kNoTask = 0,
 	kFireTask,
+	kCalledTask,
 	kFightTask,
 	kThreatTask
 };
@@ -138,8 +140,9 @@ public:
 		fField->TextView()->DisallowChar('/');
 		fField->SetExplicitMinSize(BSize(be_plain_font->Size() * 22,
 			B_SIZE_UNSET));
-		BAccentButton* const use = new BAccentButton("use",
-			B_TRANSLATE("OK"), new BMessage(kMsgNewName));
+		fField->SetModificationMessage(new BMessage(kMsgNameTyped));
+		fUse = new BAccentButton("use", B_TRANSLATE("OK"),
+			new BMessage(kMsgNewName));
 		BButton* const cancel = new BButton("cancel", B_TRANSLATE("Cancel"),
 			new BMessage(B_QUIT_REQUESTED));
 		BLayoutBuilder::Group<>(this, B_VERTICAL)
@@ -148,9 +151,9 @@ public:
 			.AddGroup(B_HORIZONTAL)
 				.AddGlue()
 				.Add(cancel)
-				.Add(use)
+				.Add(fUse)
 				.End();
-		SetDefaultButton(use);
+		SetDefaultButton(fUse);
 		CenterIn(game->Frame());
 		fField->MakeFocus();
 		fField->TextView()->SelectAll();
@@ -161,17 +164,22 @@ public:
 		if (message->what == kMsgNewName) {
 			BString name(fField->Text());
 			name.Trim();
+			if (name.IsEmpty())
+				return;
 			BMessage chosen(kMsgNewName);
 			chosen.AddString("name", name);
 			chosen.AddString("before", fBefore);
 			fTarget.SendMessage(&chosen);
 			Quit();
-		} else
+		} else if (message->what == kMsgNameTyped)
+			fUse->SetEnabled(!BString(fField->Text()).Trim().IsEmpty());
+		else
 			BWindow::MessageReceived(message);
 	}
 
 private:
 	BMessenger		fTarget;
+	BButton*		fUse;
 	BString			fBefore;	// the tower that it is about
 	BTextField*		fField;
 };
@@ -901,8 +909,7 @@ TowerWindow::_UpdateStart()
 		std::string data;
 		World world;
 		if (load_tower(fName, data) == B_OK && world.Load(data)) {
-			note = B_TRANSLATE("%number% people");
-			note.ReplaceFirst("%number%", number_text(world.Population()));
+			note = people_text(world.Population());
 			note.Prepend(" \xC2\xB7 ");
 			note.Prepend(stars_text(std::min(5, world.Stars())));
 		}
@@ -1407,7 +1414,11 @@ TowerWindow::_Save()
 	const std::string data = any ? fTower->TheWorld().Save()
 		: std::string();
 	fTower->UnlockWorld();
-	return any ? save_tower(fName, data) : B_OK;
+	if (!any)
+		return B_OK;
+	// Never in the place of a good file what could not be opened again
+	World again;
+	return again.Load(data) ? save_tower(fName, data) : B_BAD_DATA;
 }
 
 
@@ -1604,9 +1615,7 @@ TowerWindow::_Update()
 	notes[kMoneyFigure] = B_TRANSLATE("This season %money%");
 	notes[kMoneyFigure].ReplaceFirst("%money%",
 		money_text(world.ThisQuarter().Total()));
-	values[kPeopleFigure] = B_TRANSLATE("%number% people");
-	values[kPeopleFigure].ReplaceFirst("%number%",
-		number_text(world.Population()));
+	values[kPeopleFigure] = people_text(world.Population());
 	if (world.Stars() < 6) {
 		notes[kPeopleFigure] = B_TRANSLATE("Next star at %number%");
 		notes[kPeopleFigure].ReplaceFirst("%number%",
@@ -1617,7 +1626,8 @@ TowerWindow::_Update()
 	values[kStarsFigure] = stars_text(stars);
 	notes[kStarsFigure] = weather_name(world.TheWeather());
 	const int task = world.IsThreatened() ? kThreatTask
-		: world.FireCount() > 0 ? world.IsFighting() ? kFightTask : kFireTask
+		: world.FireCount() > 0 ? world.IsFighting() ? kFightTask
+			: world.CanCallBrigade() ? kFireTask : kCalledTask
 		: kNoTask;
 	const int money = task == kThreatTask ? world.ThreatMoney()
 		: task == kFireTask ? world.BrigadeCost() : 0;
@@ -1698,6 +1708,8 @@ TowerWindow::_UpdateTask(int task, int money)
 			text = B_TRANSLATE("Call the fire department, %money%");
 			text.ReplaceFirst("%money%", money_text(money));
 			fTaskMain->SetLabel(text);
+		} else if (task == kCalledTask) {
+			fTaskText->SetText(B_TRANSLATE("Help is on the way."));
 		} else if (task == kFightTask) {
 			fTaskText->SetText(B_TRANSLATE("The fire is being put out."));
 		} else {
@@ -1713,12 +1725,12 @@ TowerWindow::_UpdateTask(int task, int money)
 			else if (!shows && !view->IsHidden(view))
 				view->Hide();
 		};
-		show(fTaskMain, task != kFightTask);
+		show(fTaskMain, is_choice(task));
 		show(fTaskOther, task == kThreatTask);
 	}
 	_ShowPanel(kTaskPanel, true);
 	_PlacePanels();
-	if (task != kFightTask) {
+	if (is_choice(task)) {
 		fSounds.Play(kSoundAlarm);
 		// Time to think
 		if (fTower->Speed() > 1)
@@ -2115,8 +2127,8 @@ TowerWindow::MessageReceived(BMessage* message)
 				fSounds.Play(kSoundNo);
 				fHover = "";
 				_SetLine(message->GetBool("removed", false)
-					? BString(B_TRANSLATE("You can't demolish this. Another "
-						"floor depends on it."))
+					? BString(B_TRANSLATE("You can't demolish this. Something "
+						"else depends on it."))
 					: BString(result_text((BuildResult)result)));
 				fHoverUntil = system_time() + kHoverTime;
 				break;

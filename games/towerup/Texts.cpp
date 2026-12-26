@@ -10,6 +10,7 @@
 
 #include <Catalog.h>
 #include <NumberFormat.h>
+#include <StringFormat.h>
 
 #include <math.h>
 #include <stdlib.h>
@@ -63,7 +64,7 @@ static const KindTexts kRooms[kRoomKinds] = {
 	{ B_TRANSLATE_MARK("Movie theater"),
 		B_TRANSLATE_MARK("Needs a new movie now and then") },
 	{ B_TRANSLATE_MARK("Party hall"),
-		B_TRANSLATE_MARK("Two parties a day. Loud for the neighbors") },
+		B_TRANSLATE_MARK("Busiest in the evening. Loud for the neighbors") },
 	{ B_TRANSLATE_MARK("Housekeeping"),
 		B_TRANSLATE_MARK("Cleans the hotel rooms") },
 	{ B_TRANSLATE_MARK("Security"),
@@ -79,7 +80,7 @@ static const KindTexts kRooms[kRoomKinds] = {
 	{ B_TRANSLATE_MARK("Metro station"),
 		B_TRANSLATE_MARK("Deep underground. Brings lots of visitors") },
 	{ B_TRANSLATE_MARK("Roof garden"),
-		B_TRANSLATE_MARK("On a roof. Residents love having one nearby") },
+		B_TRANSLATE_MARK("On a roof. Residents love it") },
 	{ B_TRANSLATE_MARK("Tram stop"),
 		B_TRANSLATE_MARK("On the street next to the tower") },
 	{ B_TRANSLATE_MARK("Crown"),
@@ -138,18 +139,30 @@ floor_text(int floor)
 }
 
 
-// In a sentence
+// In a sentence: where
 static BString
-floor_words(int floor)
+place_words(int floor)
 {
 	if (floor == 0)
-		return B_TRANSLATE_COMMENT("the ground floor", "in a sentence");
+		return B_TRANSLATE_COMMENT("on the ground floor", "in a sentence");
 	BString text(floor > 0
-		? B_TRANSLATE_COMMENT("floor %number%", "in a sentence")
-		: B_TRANSLATE_COMMENT("basement %number%", "in a sentence"));
+		? B_TRANSLATE_COMMENT("on floor %number%", "in a sentence")
+		: B_TRANSLATE_COMMENT("in basement %number%", "in a sentence"));
 	BString number;
 	number << abs(floor);
 	text.ReplaceFirst("%number%", number);
+	return text;
+}
+
+
+BString
+people_text(int people)
+{
+	static BStringFormat format(B_TRANSLATE("{0, plural, one{# person} "
+		"other{# people}}"));
+	BString text;
+	if (format.Format(text, people) != B_OK)
+		text << people;
 	return text;
 }
 
@@ -316,6 +329,13 @@ result_text(BuildResult result)
 			return B_TRANSLATE("Build a parking ramp on this floor first.");
 		case kTooWide:
 			return B_TRANSLATE("The tower has to be narrower at this height.");
+		case kNeedsAbove:
+			return B_TRANSLATE("Build the floor above this first.");
+		case kNeedsTowers:
+			return B_TRANSLATE("A sky bridge needs a tower at both ends.");
+		case kNeedsRampAbove:
+			return B_TRANSLATE("Build a parking ramp on the floor above "
+				"first.");
 		default:
 			return "";
 	}
@@ -348,13 +368,13 @@ person_text(const World& world, const Person& person)
 	switch (person.kind) {
 		case kResident:
 		case kChild:
-			text = B_TRANSLATE("Lives on %floor%");
+			text = B_TRANSLATE("Lives %place%");
 			break;
 		case kWorker:
-			text = B_TRANSLATE("Works on %floor%");
+			text = B_TRANSLATE("Works %place%");
 			break;
 		case kGuest:
-			text = B_TRANSLATE("Hotel guest, %floor%");
+			text = B_TRANSLATE("Hotel guest %place%");
 			break;
 		case kCleaner:
 			return B_TRANSLATE("Housekeeping");
@@ -367,7 +387,7 @@ person_text(const World& world, const Person& person)
 	}
 	if (room == NULL)
 		return B_TRANSLATE("Visitor");
-	text.ReplaceFirst("%floor%", floor_words(room->floor));
+	text.ReplaceFirst("%place%", place_words(room->floor));
 	return text;
 }
 
@@ -423,17 +443,22 @@ news_text(const World& world, const News& news, BString& text)
 				"things.");
 			break;
 		case kNewsMovedIn:
-			text = B_TRANSLATE("%room%, %floor%: new tenants moved in.");
+			text = is_home(news.what)
+				? B_TRANSLATE("%room% \xC2\xB7 %floor%: new residents moved in.")
+				: B_TRANSLATE("%room% \xC2\xB7 %floor%: new tenants moved in.");
 			break;
 		case kNewsMovedOut:
-			text = B_TRANSLATE("%room%, %floor%: the tenants moved out.");
+			text = is_home(news.what)
+				? B_TRANSLATE("%room% \xC2\xB7 %floor%: the residents moved "
+					"out.")
+				: B_TRANSLATE("%room% \xC2\xB7 %floor%: the tenants moved out.");
 			break;
 		case kNewsGrew:
 		{
 			const Person* const person = world.FindPerson(news.person);
 			text = person != NULL && person->kind == kChild
-				? B_TRANSLATE("%person% was born on %floor%.")
-				: B_TRANSLATE("%person% moved in with someone on %floor%.");
+				? B_TRANSLATE("%person% was born %place%.")
+				: B_TRANSLATE("%person% moved in with someone %place%.");
 			break;
 		}
 		case kNewsQuarter:
@@ -442,13 +467,13 @@ news_text(const World& world, const News& news, BString& text)
 				: B_TRANSLATE("Your tower lost %money% this season.");
 			break;
 		case kNewsFire:
-			text = B_TRANSLATE("Fire on %floor%!");
+			text = B_TRANSLATE("Fire %place%!");
 			break;
 		case kNewsFireOut:
 			text = B_TRANSLATE("The fire is out.");
 			break;
 		case kNewsBurned:
-			text = B_TRANSLATE("%room%, %floor%: destroyed by fire.");
+			text = B_TRANSLATE("%room% \xC2\xB7 %floor%: destroyed by fire.");
 			break;
 		case kNewsThreat:
 			text = B_TRANSLATE("Bomb threat! The caller wants %money%.");
@@ -457,14 +482,16 @@ news_text(const World& world, const News& news, BString& text)
 			text = B_TRANSLATE("Security found the bomb in time.");
 			break;
 		case kNewsThreatDone:
-			text = B_TRANSLATE("%room%, %floor%: damaged by the bomb.");
+			text = B_TRANSLATE("%room% \xC2\xB7 %floor%: destroyed by the "
+				"bomb.");
 			break;
 		case kNewsTreasure:
 			text = B_TRANSLATE("Your workers dug up a treasure worth "
 				"%money%!");
 			break;
 		case kNewsVermin:
-			text = B_TRANSLATE("%room%, %floor%: pests! Nobody cleaned here.");
+			text = B_TRANSLATE("%room% \xC2\xB7 %floor%: pests! Nobody "
+				"cleaned here.");
 			break;
 		case kNewsJudgeComes:
 			text = B_TRANSLATE("A VIP is staying in a suite tonight.");
@@ -473,7 +500,15 @@ news_text(const World& world, const News& news, BString& text)
 			text = B_TRANSLATE("The VIP loved your tower.");
 			break;
 		case kNewsJudgeUnhappy:
-			text = B_TRANSLATE("The VIP was not impressed, but will be back.");
+			text = news.value == kJudgeNoRestaurant
+				? B_TRANSLATE("The VIP found no restaurant, but will be back.")
+				: news.value == kJudgeWaited
+				? B_TRANSLATE("The VIP had to wait too long, but will be back.")
+				: news.value == kJudgeNoSuite
+				? B_TRANSLATE("The VIP's suite is gone, but the VIP will be "
+					"back.")
+				: B_TRANSLATE("The VIP did not like the suite, but will be "
+					"back.");
 			break;
 		case kNewsWish:
 			text = B_TRANSLATE("%person% is asking for: %wish%.");
@@ -498,14 +533,10 @@ news_text(const World& world, const News& news, BString& text)
 		default:
 			return false;
 	}
-	const Room* const room = world.FindRoom(news.room);
-	if ((text.FindFirst("%room%") >= 0 || text.FindFirst("%floor%") >= 0)
-		&& room == NULL) {
-		return false;
-	}
-	if (room != NULL) {
-		text.ReplaceFirst("%room%", room_name(room->kind));
-		text.ReplaceFirst("%floor%", floor_words(room->floor));
+	if (news.what != kRoomKinds) {
+		text.ReplaceFirst("%room%", room_name(news.what));
+		text.ReplaceFirst("%floor%", floor_text(news.floor));
+		text.ReplaceFirst("%place%", place_words(news.floor));
 	}
 	if (text.FindFirst("%person%") >= 0) {
 		const Person* const person = world.FindPerson(news.person);
