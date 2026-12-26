@@ -115,7 +115,7 @@ test_places()
 	World& world = *demo;
 	CHECK(world.TopFloor() >= kDemoTop);
 	CHECK(world.Population() > 150);
-	const View lobby = { 90, 70, -0.5f };
+	const View lobby = { 90, 92, -0.5f };
 	const View far = { 8, 10, -2 };
 	const View sky = { 40, 60, 130 };
 	const View under = { 40, 66, -7 };
