@@ -2,13 +2,34 @@
 # SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
 # SPDX-License-Identifier: MIT
 #
-# The rules of the seven games on the build computer, with AddressSanitizer
-# and UBSan. Run in WSL. The last line is "games_test: ok" when all passed.
+# The rules of the games on the build computer, with AddressSanitizer and
+# UBSan. Run in WSL. The last lines are "games_test: ok" and
+# "towerup_test: ok" when all passed, after "towerup_sound_test: ok".
 set -eu
 cd "$(dirname "$0")/.."
-out="$(mktemp)"
-trap 'rm -f "$out"' EXIT
-g++ -std=c++17 -fsanitize=address,undefined -fno-sanitize-recover=all \
-	-fno-omit-frame-pointer -g -O1 -Wall -Wextra -I common \
-	tests/games_test.cpp -o "$out"
-"$out"
+out="$(mktemp -d)"
+trap 'rm -rf "$out"' EXIT
+FLAGS=(-std=c++17 -fsanitize=address,undefined -fno-sanitize-recover=all
+	-fno-omit-frame-pointer -g -O1 -Wall -Wextra)
+g++ "${FLAGS[@]}" -I common tests/games_test.cpp -o "$out/games" &
+games=$!
+g++ "${FLAGS[@]}" tests/towerup_test.cpp towerup/World.cpp towerup/People.cpp \
+	-o "$out/towerup" &
+towerup=$!
+g++ "${FLAGS[@]}" tests/towerup_sound_test.cpp \
+	towerup/{Atmosphere,Canvas,DemoTower,Mixer,People,Scene,Shelf,World}.cpp \
+	-lpthread -o "$out/sound"
+wait "$games"
+wait "$towerup"
+"$out/sound"
+"$out/games"
+# its parts beside each other
+parts=()
+for part in building height life dangers damaged; do
+	"$out/towerup" "$part" > "$out/$part.txt" &
+	parts+=("$!")
+done
+for id in "${parts[@]}"; do
+	wait "$id" || { cat "$out"/*.txt; exit 1; }
+done
+echo "towerup_test: ok"

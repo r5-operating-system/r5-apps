@@ -1,0 +1,121 @@
+/*
+ * SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
+ * SPDX-License-Identifier: MIT
+ *
+ * The column at the right: how the tower does, or what was clicked.
+ */
+#ifndef INFO_PANEL_H
+#define INFO_PANEL_H
+
+
+#include <GroupView.h>
+#include <String.h>
+
+#include <vector>
+
+#include "World.h"
+
+
+class BButton;
+class BStringView;
+class BTextView;
+class BarView;
+class BitmapView;
+class FloorGrid;
+class PlanView;
+class TowerView;
+
+namespace BAppearanceKit {
+	class BSegmentedControl;
+	class BTextField;
+	class BToolButton;
+}
+
+
+enum {
+	kMsgCloseInfo = 'clin',
+	kMsgShow = 'show'			// "room", "lift" or "person": go there
+};
+
+
+class InfoPanel : public BGroupView {
+public:
+			// The name of what it shows goes in `title`.
+								InfoPanel(TowerView* tower,
+									BStringView* title);
+
+	virtual	void				AttachedToWindow();
+	virtual	void				MessageReceived(BMessage* message);
+
+			void				ShowTower();
+			void				ShowRoom(int id);
+			void				ShowLift(int id);
+			void				ShowPerson(int id);
+			bool				ShowsTower() const { return fWhat == kTower; }
+			// The numbers of now; kMsgCloseInfo when it is gone.
+			void				Refresh();
+
+private:
+	enum What {
+		kNothing = 0,
+		kTower,
+		kRoom,
+		kLiftShaft,
+		kPerson
+	};
+	struct Line {
+		BStringView*	value;
+		int				which;
+	};
+
+			void				_Begin(What what, int id);
+			void				_End();
+			void				_AddTitle(const char* title);
+			void				_AddNote(const char* text);
+			void				_AddLine(int which, const char* label);
+			void				_SetLine(int which, const char* text);
+			BarView*			_AddBar();
+			void				_SetBar(BarView* bar, float value,
+									bool mood);
+			BButton*			_AddButton(const char* label, uint32 what);
+			void				_AddPicture();
+			void				_ShowPicture();
+			void				_AddPeople(const std::vector<int>& people);
+
+			void				_BuildTower(const World& world);
+			void				_BuildRoom(const World& world,
+									const Room& room);
+			void				_BuildLift(const Lift& lift);
+			void				_BuildPerson(const World& world,
+									const Person& person);
+			void				_RefreshTower(const World& world);
+			void				_RefreshRoom(const World& world,
+									const Room& room);
+			void				_RefreshLift(const Lift& lift);
+			void				_RefreshPerson(const World& world,
+									const Person& person);
+			uint32				_Mark(const World& world) const;
+
+			TowerView*			fTower;
+			BStringView*		fTitle;
+			bool				fNamed;		// the title has been set
+			What				fWhat;
+			int					fId;
+			uint32				fMark;		// builds again when it changes
+			int					fCounted;	// people and state of the room
+			std::vector<Line>	fLines;
+			BarView*			fBar;
+			BitmapView*			fPicture;
+			int					fLook;		// that the picture shows
+			bool				fSharp;
+			BButton*			fUse;		// this interior
+			BAppearanceKit::BSegmentedControl* fRent;
+			BAppearanceKit::BSegmentedControl* fDays;
+			BAppearanceKit::BToolButton* fFollow;
+			BAppearanceKit::BTextField* fName;
+			PlanView*			fPlan;
+			FloorGrid*			fFloors;
+};
+
+
+#endif	// INFO_PANEL_H

@@ -27,6 +27,7 @@ Apps and games made or enhanced for [R5 Operating System](https://github.com/r5-
 | Rockfall | Break the rocks before they hit your ship | `games/rockfall` | MIT |
 | Snake | Eat the eggs, and do not bite yourself | `games/snake` | MIT |
 | TakeNotes | Sticky notes that save themselves | `takenotes` | GPL-2.0-only |
+| TowerUp | Build a city tower and see how people live in it | `games/towerup` | MIT |
 | Untangle | Move the points until no lines cross | `games/untangle` | MIT |
 
 Most of these apps were first made by other people for BeOS and Haiku. The README in each folder says who made it, what we changed and why.

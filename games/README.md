@@ -1,8 +1,8 @@
 <!-- SPDX-FileCopyrightText: 2026 R5 Operating System Contributors -->
 <!-- SPDX-License-Identifier: MIT -->
-# Seven small games for R5's store
+# Games for R5's store
 
-Each game is a package of its own. The programs are written for R5 (MIT) and share one window.
+Each game is a package of its own. The programs are written for R5 (MIT). The seven small ones share one window; TowerUp is a large game with a window of its own.
 
 | Game | Package | What comes from elsewhere |
 |---|---|---|
@@ -11,6 +11,7 @@ Each game is a package of its own. The programs are written for R5 (MIT) and sha
 | Peggy | `peggy-0.7.5.r5.1-1` | name, signature, rules and icon: [Peggy](https://codeberg.org/andimachovec/Peggy) by Andi Machovec, MIT |
 | HexVexed | `hexvexed-1.8.r5.1-1` | name, signature, rules and icon: [HexVexed](https://github.com/HaikuArchives/HexVexed) by Scott McCreary and others, MIT |
 | Nonogram, Flood, Untangle | `nonogram-1.0-1`, `flood-1.0-1`, `untangle-1.0-1` | the code that makes the puzzles, compiled in unchanged: [Simon Tatham's Portable Puzzle Collection](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/), MIT |
+| TowerUp | `towerup-1.0-1` | the shapes of the people: [MakeHuman](https://github.com/makehumancommunity/makehuman), CC0. Three icons: Haiku, MIT |
 
 `games.ref` has the exact commits.
 
@@ -19,10 +20,11 @@ Each game is a package of its own. The programs are written for R5 (MIT) and sha
 | `common/` | the window, the field, the card at the end, About, Help and drawing. Lights Off uses the card, the numbers at the top and the Help window too |
 | `<game>/` | the rules (`*Game`, `RockWorld`), the field that draws them (`*Field`), the window, the icon and the translations |
 | `<game>/LICENSE` | the licence text of the game it comes from; it goes into the package |
-| `tests/run.sh` | tests the rules of all seven on the build computer |
+| `towerup/` | TowerUp: the rules, the drawing, the window, the pictures and, in `art/`, the scripts that make them. `docs/TOWERUP.md` describes it |
+| `tests/run.sh` | tests the rules of all games on the build computer |
 | `build-game.sh <game>` or `all` | builds the packages, in WSL, after a Haiku build and a Mesa build (for the Vulkan headers) |
 
-The renderer, the clock, the controller, the best results and the settings file are the code that R5's own games share (`r5os:distro/apps/doubles`). `../scripts/make-catalogs.py` puts the translations together. `games/generate-game-icons.py` writes the icons of the five games that had none of their own for Haiku.
+The renderer, the clock, the controller, the best results and the settings file are the code that R5's own games share (`r5os:distro/apps/doubles`). `../scripts/make-catalogs.py` puts the translations together. `games/generate-game-icons.py` writes the icons of the six games that had none of their own for Haiku.
 
 ## A new game
 
@@ -32,4 +34,4 @@ The renderer, the clock, the controller, the best results and the settings file 
 
 ## Licence
 
-R5's own files in this folder are MIT (`../LICENSE`). What comes from the makers in the table above is MIT too. The `LICENSE` in the folder of a game is the text of the game it comes from; the build takes the one of the puzzle collection from its source. The full report is in `docs/LICENSING.md`, "Seven small games".
+R5's own files in this folder are MIT (`../LICENSE`). What comes from the makers in the table above is MIT too. The `LICENSE` in the folder of a game is the text of the game it comes from; the build takes the one of the puzzle collection from its source. The full report is in `docs/LICENSING.md`, "Seven small games" and "TowerUp".

@@ -12,7 +12,7 @@
 #include <String.h>
 
 
-class GameWindow;
+class BWindow;
 
 namespace BAppearanceKit {
 	class BAboutPanel;
@@ -29,7 +29,7 @@ public:
 	virtual	void				AboutRequested();
 
 protected:
-	virtual	GameWindow*			MakeWindow() = 0;
+	virtual	BWindow*			MakeWindow() = 0;
 			// What the game is, and who made what it comes from.
 	virtual	void				FillAbout(
 									BAppearanceKit::BAboutPanel* about) = 0;

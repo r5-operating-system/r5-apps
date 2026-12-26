@@ -1,0 +1,42 @@
+/*
+ * SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
+ * SPDX-License-Identifier: MIT
+ *
+ * The tower in words.
+ */
+#ifndef TEXTS_H
+#define TEXTS_H
+
+
+#include <String.h>
+
+#include "World.h"
+
+
+BString		number_text(int64 number);
+BString		money_text(int64 money);
+BString		floor_text(int floor);
+BString		time_text(int minute);
+BString		day_text(const World& world);
+	// "Tue, spring, year 2"
+const char*	season_name(Season season);
+const char*	weather_name(Weather weather);
+const char*	room_name(RoomKind kind);
+// One line for the tool tip
+const char*	room_note(RoomKind kind);
+const char*	lift_name(LiftKind kind);
+const char*	lift_note(LiftKind kind);
+const char*	household_name(Household household);
+const char*	rent_name(int rent);
+const char*	day_part_name(int part);
+const char*	result_text(BuildResult result);
+BString		stars_text(int stars);
+// Who someone is: "Lives here with a family"
+BString		person_text(const World& world, const Person& person);
+BString		state_text(const World& world, const Person& person);
+BString		full_name(const Person& person);
+// False when there is nothing to tell.
+bool		news_text(const World& world, const News& news, BString& text);
+
+
+#endif	// TEXTS_H

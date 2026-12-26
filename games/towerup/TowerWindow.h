@@ -1,0 +1,191 @@
+/*
+ * SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
+ * SPDX-License-Identifier: MIT
+ *
+ * The window of TowerUp: the tower, with panels of glass that float over it.
+ */
+#ifndef TOWER_WINDOW_H
+#define TOWER_WINDOW_H
+
+
+#include <String.h>
+#include <Window.h>
+
+#include <deque>
+#include <vector>
+
+#include "GameSounds.h"
+#include "Speaker.h"
+#include "World.h"
+
+
+class BButton;
+class BControl;
+class BMenu;
+class BMessageRunner;
+class BStringView;
+class BuildPalette;
+class IconButton;
+class InfoPanel;
+class MapView;
+class Panel;
+class TowerView;
+
+namespace BAppearanceKit {
+	class BAccentButton;
+	class BSegmentedControl;
+	class BToolButton;
+}
+
+
+class TowerWindow : public BWindow {
+public:
+								TowerWindow();
+	virtual						~TowerWindow();
+
+	virtual	void				Show();
+	virtual	bool				QuitRequested();
+	virtual	void				Minimize(bool minimize);
+	virtual	void				FrameMoved(BPoint where);
+	virtual	void				FrameResized(float width, float height);
+	virtual	void				ScreenChanged(BRect frame,
+									color_space space);
+	virtual	void				DispatchMessage(BMessage* message,
+									BHandler* handler);
+	virtual	void				MessageReceived(BMessage* message);
+
+private:
+	enum {
+		kTimeFigure = 0,
+		kMoneyFigure,
+		kPeopleFigure,
+		kStarsFigure,
+		kFigures
+	};
+	enum {
+		kSpeedPanel = 0,
+		kFiguresPanel,
+		kButtonsPanel,
+		kInfoPanel,
+		kCardsPanel,
+		kDockPanel,
+		kNewsPanel,
+		kMapPanel,
+		kTaskPanel,
+		kStartPanel,
+		kPanels
+	};
+	enum Sound {
+		kSoundBuild = 0,
+		kSoundRemove,
+		kSoundNo,
+		kSoundMoney,
+		kSoundStar,
+		kSoundAlarm,
+		kSoundNews,
+		kSoundPick,
+		kSoundCount
+	};
+	struct OldNews {
+		BString		text;
+		int			room;
+		int			person;
+	};
+
+			void				_MakeLayout();
+			BView*				_MakeFigure(int which);
+			void				_MakePanels();
+			BPoint				_CardsPlace(BSize dock, BSize cards,
+									BSize map);
+			void				_PlacePanels();
+			// The start screen has only its own panel.
+			bool				_IsShown(int which) const
+									{ return which == kStartPanel ? fAtStart
+										: fShows[which] && !fAtStart; }
+			void				_UpdatePanels(const bool* before);
+			void				_ShowStart();
+			void				_LeaveStart();
+			void				_UpdateStart();
+			void				_UpdateSound();
+			void				_ShowTowers();
+			BMenu*				_MakeTowersMenu();
+			void				_ShowPanel(int which, bool shows);
+			void				_EndPanels();
+			void				_ShowGroup(int group);
+			void				_ShowTowerPage();
+			void				_ChooseNothing();
+			bool				_IsOn(int panel, BControl* control);
+			BRect				_ScreenFrame(int panel, BView* view);
+			void				_SetLine(const BString& text);
+			void				_LoadSettings();
+			bool				_SaveSettings();
+			View				_FirstView();
+			void				_TakeKeys();
+			bool				_Save();
+			bool				_Open(const BString& name);
+			void				_StartNew();
+			void				_Rename(const BString& name);
+			void				_ShowMore();
+			void				_ShowNews();
+			void				_ShowHelp();
+			void				_TakeNews();
+			void				_Update();
+			void				_UpdateTask(int task, int money);
+			void				_Pick(int room, int lift, int person);
+			void				_SetSpeed(int speed);
+			void				_PutToolAway();
+			void				_SetShows(int shows);
+			void				_GoTo(const BMessage& message);
+
+	static	const char* const	kSounds[];
+
+			TowerView*			fTower;
+			BuildPalette*		fPalette;
+			MapView*			fMap;
+			InfoPanel*			fInfo;
+			// A lock of a panel comes after the window's and before the
+			// tower's; never the other way.
+			Panel*				fPanels[kPanels];
+			bool				fShows[kPanels];
+			BView*				fInfoScroll;
+			BAppearanceKit::BSegmentedControl* fSpeeds;
+			IconButton*			fMood;
+			IconButton*			fRent;
+			BAppearanceKit::BToolButton* fMore;
+			IconButton*			fNewsButton;
+			std::vector<IconButton*> fGroups;
+			IconButton*			fRemove;
+			int					fGroup;		// whose cards show, or -1
+			BStringView*		fValues[kFigures];
+			BStringView*		fNotes[kFigures];
+			BStringView*		fLine;
+			BStringView*		fTaskText;
+			BAppearanceKit::BAccentButton* fTaskMain;
+			BButton*			fTaskOther;
+			int					fTaskKind;
+			BStringView*		fStartNote;
+			BAppearanceKit::BAccentButton* fContinue;
+			BButton*			fNewTower;
+			BButton*			fOpenTower;
+			bool				fAtStart;
+			View				fLastView;	// of the last tower
+
+			GameSounds			fSounds;
+			Speaker				fSpeaker;
+			bool				fMusic;
+			int					fHeardTick;
+			BString				fName;
+			std::deque<OldNews>	fNews;
+			BString				fHover;
+			bigtime_t			fHoverUntil;
+			bool				fUsesCard;
+			bool				fHasPictures;
+			bool				fClosing;
+			bool				fStarted;
+			int					fSpeedBefore;
+			int					fTurn;
+			BMessageRunner*		fSaveRunner;
+};
+
+
+#endif	// TOWER_WINDOW_H

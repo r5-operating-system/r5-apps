@@ -2,11 +2,11 @@
 # SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
 # SPDX-License-Identifier: MIT
 #
-# Build one game of R5's store, or all seven:
+# Build one game of R5's store, or all eight:
 #   build-game.sh flood | hexvexed | nonogram | peggy | rockfall | snake |
-#                 untangle | all
+#                 towerup | untangle | all
 # What each comes from: README.md beside this script. Licences:
-# docs/LICENSING.md, "Seven small games".
+# docs/LICENSING.md, "Seven small games" and "TowerUp".
 #
 # Run in WSL with R5OS set (scripts/r5os.sh), after a Haiku build that has
 # R5's libr5ui (it links the built libraries).
@@ -24,7 +24,7 @@ OUT_DIR=${OUT_DIR:-$R5APPS/packages/x86_64}
 
 GAME=${1:-}
 if [[ "$GAME" == all ]]; then
-	for game in flood hexvexed nonogram peggy rockfall snake untangle; do
+	for game in flood hexvexed nonogram peggy rockfall snake towerup untangle; do
 		HERE="$HERE" bash "$0" "$game"
 	done
 	exit 0
@@ -79,13 +79,19 @@ case "$GAME" in
 		COPYRIGHTS='	"2022 Alexey Kutepov"'
 		URL=$SNAKE_URL
 		;;
+	towerup)
+		NAME=TowerUp VER=1.0 SIGNATURE=x-vnd.r5-TowerUp
+		SUMMARY="Build a city tower and see how people live in it"
+		DESCRIPTION="Build a tower of up to 163 floors with homes, offices, a hotel, shops, restaurants and lifts, and a metro station deep below. Everyone in it has a name and a day of their own. Zoom in to see what they are doing."
+		URL=https://github.com/r5-operating-system/r5-apps
+		;;
 	untangle)
 		NAME=Untangle VER=1.0 SIGNATURE=x-vnd.r5-Untangle PUZZLE=untangle
 		SUMMARY="Move the points until no lines cross"
 		DESCRIPTION="Points are connected by lines, all in a tangle. Drag the points until no line crosses another one. There is always a way."
 		;;
 	*)
-		echo "usage: $0 flood|hexvexed|nonogram|peggy|rockfall|snake|untangle|all" >&2
+		echo "usage: $0 flood|hexvexed|nonogram|peggy|rockfall|snake|towerup|untangle|all" >&2
 		exit 1
 		;;
 esac
@@ -97,6 +103,15 @@ fi
 # Shared by R5's games, compiled in (r5os:distro/apps/patience/Jamfile)
 SHARED="Atlas BestTimesCard ControllerInput GameClock GameSettings
 	GlassBoardView GlassQuad GlassTiles ScoreView VulkanRenderer"
+COMMON="ActionField GameApp GameCard GameDrawing GameField GameWindow HelpWindow
+	PuzzleMaker TopView"
+MORE_LIBS=()
+if [[ "$GAME" == towerup ]]; then
+	# It has a window of its own, and reads pictures.
+	SHARED="Atlas GameSettings GameSounds GlassQuad GlassTiles"
+	COMMON="GameApp HelpWindow"
+	MORE_LIBS=(-ltranslation -lmedia)
+fi
 # What the program of the collection needs beside the puzzle itself; nullfe.c
 # is its own front end that draws nothing
 PUZZLE_CORE="dsf malloc misc nullfe random sort tree234"
@@ -151,10 +166,11 @@ if [[ -n "$PUZZLE" ]]; then
 		| gzip -n > "$ARCHIVE"
 	tar -xzf "$ARCHIVE" -C "$WORK/puzzles" --strip-components=1 --no-same-owner
 fi
-for f in "$HERE/$GAME"/*.{cpp,h,rdef} "$HERE"/common/*.{cpp,h}; do
+[[ -n "$PUZZLE" ]] || COMMON="${COMMON/PuzzleMaker/}"
+for f in "$HERE/$GAME"/*.{cpp,h,rdef} "$HERE"/common/*.h \
+		$(printf "$HERE/common/%s.cpp " $COMMON); do
 	tr -d '\r' < "$f" > "$WORK/src/$(basename "$f")"
 done
-[[ -n "$PUZZLE" ]] || rm "$WORK/src/PuzzleMaker.cpp"
 for name in $SHARED; do
 	for f in "$R5OS/distro/apps/doubles/$name".{cpp,h}; do
 		tr -d '\r' < "$f" > "$WORK/shared/$(basename "$f")"
@@ -187,23 +203,26 @@ fi
 
 LIBDIRS=()
 for dir in preferences/r5ui preferences/r5icons preferences/r5game kits/tracker \
-		kits/interface kits/game kits/locale kits system/libroot; do
+		kits/translation kits/media kits/interface kits/game kits/locale kits system/libroot; do
 	LIBDIRS+=(-L"$REL/$dir" -Wl,-rpath-link,"$REL/$dir")
 done
-mkdir -p "$STAGE/apps" "$STAGE/data/deskbar/menu/Applications" \
+FOLDER=apps
+# what a program reads beside itself comes with it, in a folder of its own
+[[ "$GAME" != towerup ]] || FOLDER="apps/$NAME"
+mkdir -p "$STAGE/$FOLDER" "$STAGE/data/deskbar/menu/Applications" \
 	"$STAGE/data/licenses" "$STAGE/data/locale/catalogs/$SIGNATURE" \
 	"$STAGE/documentation/packages/$GAME"
-APP="$STAGE/apps/$NAME"
+APP="$STAGE/$FOLDER/$NAME"
 "$CXX" --sysroot="$CROSS/sysroot" -Wl,--no-undefined "${LIBDIRS[@]}" \
 	-o "$APP" "$WORK"/obj/*.o \
-	-lr5ui -lr5icons -lr5game -lgame -llocalestub -lbe
+	-lr5ui -lr5icons -lr5game -lgame "${MORE_LIBS[@]}" -llocalestub -lbe
 "$STRIP" "$APP"
 
 # --- the resources ---
 "$RC" -o "$WORK/$NAME.rsrc" "$WORK"/src/*.rdef
 "$XRES" -o "$APP" "$WORK/$NAME.rsrc"
 "$MIMESET" --mimedb "$MIMEDB" -f "$APP"
-ln -s "../../../../apps/$NAME" "$STAGE/data/deskbar/menu/Applications/$NAME"
+ln -s "../../../../$FOLDER/$NAME" "$STAGE/data/deskbar/menu/Applications/$NAME"
 
 # --- the translations ---
 # -P: collectcatkeys does not read past the line marks of a preprocessor
@@ -211,10 +230,12 @@ ln -s "../../../../apps/$NAME" "$STAGE/data/deskbar/menu/Applications/$NAME"
 "$COLLECT" -s "$SIGNATURE" -w -o "$WORK/en.catkeys" "$WORK/texts.pre"
 (( $(wc -l < "$WORK/en.catkeys") > 15 )) || { echo "ERROR: the texts were not found" >&2; exit 1; }
 mkdir "$WORK/none" "$WORK/locales"
-	# none of the seven had translations that fit these texts
+# the makers of the games had no translations that fit these texts
 for language in de fr nl; do
-	cat "$HERE/common/locales/$language.tsv" "$HERE/$GAME/locales/$language.tsv" \
-		> "$WORK/locales/$language.tsv"
+	# TowerUp uses only some of the common texts, and has all of its own
+	texts=("$HERE/common/locales/$language.tsv" "$HERE/$GAME/locales/$language.tsv")
+	[[ "$GAME" != towerup ]] || texts=("${texts[1]}")
+	cat "${texts[@]}" > "$WORK/locales/$language.tsv"
 done
 python3 -I "$R5APPS/scripts/make-catalogs.py" "$WORK/en.catkeys" \
 	"$WORK/none" "$WORK/locales" "$WORK/catkeys"
@@ -223,6 +244,24 @@ for keys in "$WORK"/catkeys/*.catkeys; do
 	"$LINK" "$keys" -l "$language" -s "$SIGNATURE" \
 		-o "$STAGE/data/locale/catalogs/$SIGNATURE/$language.catalog"
 done
+
+# --- pictures and sounds ---
+if [[ "$GAME" == towerup ]]; then
+	cp -r "$HERE/towerup/pictures" "$STAGE/$FOLDER/pictures"
+	mkdir "$STAGE/$FOLDER/sounds"
+	python3 -I "$HERE/towerup/make-sounds.py" "$STAGE/$FOLDER/sounds"
+	# the pictures that the program asks for are there, small and large, and
+	# no others
+	g++ -std=c++17 -O1 -I "$WORK/src" -o "$WORK/names" \
+		-x c++ - "$WORK"/src/Shelf.cpp \
+		"$WORK"/src/{World,People,Canvas}.cpp -lpthread \
+		< <(tr -d "\r" < "$HERE/tests/towerup_names.cpp")
+	for size in small large; do
+		diff <("$WORK/names" | LC_ALL=C sort) \
+			<(cd "$STAGE/$FOLDER/pictures/$size" && ls | LC_ALL=C sort) \
+			|| { echo "ERROR: the pictures in $size are not right" >&2; exit 1; }
+	done
+fi
 
 # --- checks on what was built ---
 if grep -qa "/boot/home" "$APP"; then
@@ -236,7 +275,7 @@ fi
 needed="$("$READELF" -d "$APP" | sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p')"
 for lib in $needed; do
 	case "$lib" in
-		libbe.so|libroot.so|libgame.so|libr5ui.so|libr5icons.so|libr5game.so|libstdc++.so.*|libgcc_s.so.*) ;;
+		libbe.so|libroot.so|libgame.so|libr5ui.so|libr5icons.so|libr5game.so|libtranslation.so|libmedia.so|libstdc++.so.*|libgcc_s.so.*) ;;
 		*) echo "ERROR: unexpected library $lib" >&2; exit 1 ;;
 	esac
 done
@@ -248,6 +287,9 @@ done
 		echo "The puzzles are made by $PUZZLE.c of Simon Tatham's Portable Puzzle"
 		echo "Collection, unchanged: $PUZZLES_URL"
 		echo "  commit $PUZZLES_COMMIT"
+	elif [[ "$GAME" == towerup ]]; then
+		echo "R5's own game. The people are made with MakeHuman's shapes (CC0), and"
+		echo "the pictures with Blender, from the scripts in games/towerup/art."
 	else
 		echo "The game it comes from: $URL"
 	fi
@@ -258,7 +300,7 @@ LICENSES='	"MIT"'
 if [[ -n "$PUZZLE" ]]; then
 	tr -d '\r' < "$WORK/puzzles/LICENCE" > "$STAGE/data/licenses/Simon Tatham's Puzzles"
 	LICENSES+=$'\n''	"Simon Tatham'"'"'s Puzzles"'
-else
+elif [[ "$GAME" != towerup ]]; then
 	# the text of the game it comes from, with its copyright line
 	tr -d '\r' < "$HERE/$GAME/LICENSE" > "$STAGE/data/licenses/$NAME"
 	LICENSES+=$'\n'"	\"$NAME\""
