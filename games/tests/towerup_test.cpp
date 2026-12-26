@@ -130,6 +130,8 @@ test_building()
 	CHECK(world.Build(kRamp, -1, 112) == kBuilt);
 	CHECK(world.Build(kParking, -1, 121) == kBuilt);
 	CHECK(world.Build(kRoofGarden, 6, 90) == kBuilt);
+	// It has steps to the floor below.
+	CHECK(world.CanReach(6, 90) && world.CanReach(5, 90));
 	CHECK(world.BuildGround(kFloor, 7, 90, 4) == kNoSupport);
 	CHECK(world.Build(kTramStop, 0, 132) == kBuilt);
 	CHECK(world.Build(kTramStop, 0, 10) == kOnlyOne);

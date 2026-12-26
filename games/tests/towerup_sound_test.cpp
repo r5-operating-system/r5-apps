@@ -131,12 +131,17 @@ test_places()
 	int mornings = 0;
 	int nights = 0;
 	int rides = 0;
+	int gardens = 0;
 	float train = 0;
 	int last = world.Now();
 	for (int i = 0; i < kDayTicks * 2; i++) {
 		world.Tick();
 		if (i % 3 != 0)
 			continue;
+		for (const auto& pair : world.Rooms()) {
+			if (pair.second.kind == kRoofGarden)
+				gardens += pair.second.inside.size();
+		}
 		what = listen(world, lobby, 1360, 840, false, last);
 		last = world.Now();
 		for (int j = 0; j < kSoundings; j++)
@@ -157,6 +162,7 @@ test_places()
 		train = std::max(train, hear(under).loud[kTrainSound]);
 	}
 	CHECK(crowds > 50 && rides > 20 && mornings > 200 && nights > 100);
+	CHECK(gardens > 100);		// by the steps to the roof
 	CHECK(train == 0);		// it has no metro
 	CHECK(hear(sky).loud[kWindSound] > 0.3f);
 
