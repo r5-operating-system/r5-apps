@@ -1,0 +1,304 @@
+# SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
+# SPDX-License-Identifier: MIT
+%minutes% min	%minutes% min
+%number% people	%number% personnes
+%person% moved in with someone on %floor%.	%person% s'est installé avec quelqu'un, %floor%.
+%person% was born on %floor%.	Naissance de %person%, %floor%.
+%person% would like this in the tower: %wish%.	%person% aimerait ceci dans la tour : %wish%.
+%room%, %floor%: burned down.	%room%, %floor% : détruit par le feu.
+%room%, %floor%: damaged by the threat.	%room%, %floor% : endommagé par la menace.
+%room%, %floor%: someone new moved in.	%room%, %floor% : quelqu'un vient de s'installer.
+%room%, %floor%: they moved out.	%room%, %floor% : ils sont partis.
+%room%, %floor%: vermin. Nobody cleaned it.	%room%, %floor% : vermine. Personne n'a nettoyé.
+%season%, year %year%	%season%, année %year%
+A couple	Un couple
+A family	Une famille
+A family with a grandparent	Une famille avec un grand-parent
+A hotel room, paid for each night	Une chambre d'hôtel, payée à la nuit
+A judge comes to sleep in a suite tonight.	Un juge vient dormir dans une suite cette nuit.
+A parent and children	Un parent et ses enfants
+A real Tower	Une vraie Tour
+A wish came true, and brought %money%.	Un souhait s'est réalisé et a rapporté %money%.
+About TowerUp…	À propos de TowerUp…
+Afternoon	Après-midi
+Also needed: %room%	Il faut aussi : %room%
+Angry	En colère
+Another car costs %money%	Une cabine de plus coûte %money%
+Another name	Un autre nom
+At home	Chez soi
+At work	Au travail
+Autumn	Automne
+Basement %number%	Sous-sol %number%
+Begin	Commencer
+Blue: low. Green: usual. Yellow: high. Red: top.	Bleu : bas. Vert : normal. Jaune : élevé. Rouge : maximum.
+Brings visitors from the city	Amène des visiteurs de la ville
+Build a city tower, and see how people live in it.	Construisez une tour et voyez comment on y vit.
+Build an office or a home on the floor above the lobby.	Construisez un bureau ou un logement à l'étage au-dessus du hall.
+Build stairs or a lift, so that people can get there. For a lift, drag up from the lobby.	Construisez un escalier ou un ascenseur pour qu'on puisse y monter. Pour un ascenseur, glissez vers le haut depuis le hall.
+Building	Construction
+Busiest at lunch	Surtout à midi
+Busiest in the evening	Surtout le soir
+Busiest in the morning	Surtout le matin
+Call the fire brigade, %money%	Appeler les pompiers, %money%
+Calm	Calme
+Cancel	Annuler
+Cars	Cabines
+Cars at work	Cabines en service
+Cars need a ramp on this floor first.	Les voitures ont d'abord besoin d'une rampe ici.
+Choose Ways and then Lobby, and drag along the ground to build one.	Choisissez Accès puis Hall, et glissez le long du sol pour en construire un.
+Choose something below to build it.	Choisissez quelque chose en bas pour le construire.
+Cinema	Cinéma
+Cleans the hotel rooms	Nettoie les chambres d'hôtel
+Clear	Dégagé
+Click to go there	Cliquez pour y aller
+Click to remove this	Cliquez pour enlever ceci
+Close	Fermer
+Closed	Fermé
+Closer	Plus près
+Cloudy	Nuageux
+Coffee bar	Café
+Could be better	Pourrait être mieux
+Crown	Couronne
+Deep below. Brings many visitors	Tout en bas. Amène beaucoup de visiteurs
+Did you see that, above the roof?	Vous avez vu ça, au-dessus du toit ?
+Double room	Double
+Drag a lobby along the ground. Put offices and homes above it, and connect them with stairs and lifts. A lift is as high as you drag it. Drag it again to make it longer.	Glissez un hall le long du sol. Placez des bureaux et des logements au-dessus, et reliez-les par des escaliers et des ascenseurs. Un ascenseur va aussi haut que vous glissez. Glissez encore pour l'allonger.
+Drag along a floor to make it longer	Glissez le long d'un étage pour l'allonger
+Drag from one tower to the other	Glissez d'une tour à l'autre
+Drag to make this lift longer	Glissez pour allonger cet ascenseur
+Drag to move, and turn the wheel to go closer or farther away. The arrow keys and the small map work too. Click a room, a lift or a person to see more, and follow someone through the day.	Glissez pour vous déplacer, et tournez la molette pour vous approcher ou vous éloigner. Les flèches et la petite carte marchent aussi. Cliquez sur une pièce, un ascenseur ou une personne pour en voir plus, et suivez quelqu'un pendant sa journée.
+Draw with the graphics card	Dessiner avec la carte graphique
+Early	Tôt
+Earned this season	Gagné cette saison
+Eating and drinking	Manger et boire
+Energy	Énergie
+Enhanced for R5 Operating System	Adapté à R5 Operating System
+Escalator	Escalator
+Evening	Soir
+Express lift	Ascenseur express
+Farther away	Plus loin
+Fast food	Fast-food
+Fast, and stops at lobbies and below	Rapide, s'arrête aux halls et en bas
+Fewer people	Moins de monde
+Fights fires and finds threats	Éteint les feux et trouve les menaces
+Floor	Plancher
+Floor %number%	Étage %number%
+Follow	Suivre
+For a couple, a family or friends. Sold once	Pour un couple, une famille ou des amis. Vendu une fois
+For a large family. Sold once	Pour une grande famille. Vendu une fois
+For housekeeping and security	Pour le ménage et la sécurité
+For one or two people. Sold once	Pour une ou deux personnes. Vendu une fois
+For sale	À vendre
+For the waste of a large tower	Pour les déchets d'une grande tour
+Free	Libre
+Friends who share	Des colocataires
+From the sun	Du soleil
+Gas	Gaz
+Goes home	Rentre chez soi
+Goes outside	Sort
+Going out	Sorties
+Good	Bien
+Grand film, %money%	Grand film, %money%
+Green: they like it. Red: they do not.	Vert : ça leur plaît. Rouge : non.
+Ground floor	Rez-de-chaussée
+Grow	Grandir
+Guests	Clients
+Happy	Content
+Hardly anyone	Presque personne
+Helipad	Héliport
+Help	Aide
+High	Élevé
+High ceiling	Haut plafond
+High up	En haut
+Home	Logement
+Homes	Logements
+Hotel	Hôtel
+Housekeeping	Ménage
+How fast the time goes by	La vitesse du temps
+How many cars work in each part of the day	Combien de cabines roulent à chaque moment du jour
+How they like it	Leur avis
+How to begin	Pour commencer
+Impatient	Impatient
+In a lift	Dans un ascenseur
+In the city	En ville
+In use	En service
+In: %room%	Dans : %room%
+Interior %number%	Intérieur %number%
+It cannot be on this floor.	C'est impossible à cet étage.
+It does not reach that far.	Cela ne va pas aussi loin.
+It needs a floor to stand on.	Il faut un plancher en dessous.
+Judges the tower	Juge la tour
+Keep people happy	Rendre les gens heureux
+Large home	Grand logement
+Let security search	Faire chercher la sécurité
+License	Licence
+Lift	Ascenseur
+Lives alone	Vit seul
+Lives on %floor%	Habite : %floor%
+Lobby	Hall
+Look around	Regarder
+Low	Bas
+Lunch	Midi
+Many people	Beaucoup de monde
+Map	Carte
+Medical center	Centre médical
+Metro station	Station de métro
+Mood	Humeur
+More	Plus
+Morning	Matin
+Must be cleaned	À nettoyer
+My tower	Ma tour
+Name of the tower	Nom de la tour
+Needs a new film now and then	A besoin d'un nouveau film de temps en temps
+New film, %money%	Nouveau film, %money%
+New tower	Nouvelle tour
+Next star at %number%	Prochaine étoile à %number%
+Night	Nuit
+No news yet	Pas encore de nouvelles
+Nobody likes to wait for a lift. Homes and hotel rooms do not want noise beside them. Hotel rooms must be cleaned, with a service lift to get there.	Personne n'aime attendre un ascenseur. Les logements et les chambres ne veulent pas de bruit à côté. Il faut nettoyer les chambres, avec un ascenseur de service pour y aller.
+Not good	Pas bien
+Now	En ce moment
+Now people can come. Let the time go by, and build more.	Les gens peuvent venir. Laissez passer le temps, et construisez encore.
+OK	OK
+Office	Bureau
+Offices	Bureaux
+Offices ask for it in a large tower	Les bureaux en demandent un dans une grande tour
+On a floor with a ramp	À un étage avec une rampe
+On a roof from floor 100, for rich visitors	Sur un toit dès l'étage 100, pour de riches visiteurs
+On a roof. Much power in summer	Sur un toit. Beaucoup d'électricité en été
+On a roof. People like to live near it	Sur un toit. On aime habiter à côté
+On fire!	En feu !
+On the ground, and on every 15th floor	Au sol, et tous les 15 étages
+On the stairs	Dans l'escalier
+On the street beside the tower	Dans la rue, à côté de la tour
+On the way to: %room%	En route vers : %room%
+One floor up	Un étage plus haut
+One floor up, for many people	Un étage plus haut, pour beaucoup de monde
+Open	Ouvert
+Open tower	Ouvrir une tour
+Open until midnight. Neighbors hear it	Ouvert jusqu'à minuit. Les voisins l'entendent
+Other	Divers
+Our own, made in Blender	Les nôtres, faites avec Blender
+Over a lobby: up to three floors high	Au-dessus d'un hall : jusqu'à trois étages
+Parking space	Parking
+Party hall	Salle des fêtes
+Pause	Pause
+Pay %money%	Payer %money%
+Pays rent every season	Paie un loyer chaque saison
+People	Habitants
+People for the next star	Pour la prochaine étoile
+People today	Personnes aujourd'hui
+Pictures	Images
+Power	Électricité
+Price	Prix
+Pub	Pub
+Quit	Quitter
+Rain	Pluie
+Ramp	Rampe
+Recycling	Recyclage
+Remove	Enlever
+Rename…	Renommer…
+Renew it, %money%	Rénover, %money%
+Rent	Loyer
+Rented	Loué
+Restaurant	Restaurant
+Roof garden	Jardin
+Rooms	Pièces
+Security	Sécurité
+Security found it in time.	La sécurité l'a trouvé à temps.
+Seniors	Seniors
+Service lift	Monte-charge
+Services	Services
+Shapes of the people	Formes des personnages
+Shop	Magasin
+Shops	Magasins
+Show how people like it	Montrer si les gens sont contents
+Show the files	Montrer les fichiers
+Show the home	Montrer le logement
+Show the office	Montrer le bureau
+Show the rents	Montrer les loyers
+Show the room	Montrer la pièce
+Single room	Simple
+Sky bridge	Passerelle
+Sleeps in the hotel, %floor%	Dort à l'hôtel, %floor%
+Small home	Studio
+Snow	Neige
+Solar panels	Solaire
+Someone threatens the tower and asks for %money%.	Quelqu'un menace la tour et demande %money%.
+Someone threatens the tower.	Quelqu'un menace la tour.
+Something else rests on this.	Quelque chose repose dessus.
+Sound	Son
+Spring	Printemps
+Stairs	Escalier
+Stay here	Rester ici
+Stops	Arrêts
+Suite	Suite
+Summer	Été
+Take this, %money%	Choisir, %money%
+The best hotel room. The judge sleeps in one	La meilleure chambre. Le juge y dort
+The film draws	Le film attire
+The fire is being put out.	On éteint le feu.
+The fire is out.	Le feu est éteint.
+The interior before this	L'intérieur précédent
+The judge did not like it, and will come again.	Le juge n'a pas aimé, et reviendra.
+The judge liked the tower.	Le juge a aimé la tour.
+The money is gone. Nothing can be built until there is some again.	Il n'y a plus d'argent. Rien ne peut être construit avant d'en avoir.
+The next interior	L'intérieur suivant
+The season before	La saison d'avant
+The top of the tower, from floor 60	Le sommet de la tour, dès l'étage 60
+The tower %name% cannot be read. Nothing was changed in its file.	La tour %name% ne peut pas être lue. Son fichier n'a pas été modifié.
+The tower could not be saved.	La tour n'a pas pu être enregistrée.
+The tower could not be saved. What you built since the last time will be gone.	La tour n'a pas pu être enregistrée. Ce que vous avez construit depuis la dernière fois sera perdu.
+The tower has a new star. There is more to build now.	La tour a une nouvelle étoile. Il y a plus à construire.
+The tower must be narrower this high.	À cette hauteur, la tour doit être plus étroite.
+The tower needs more stars for this.	Il faut plus d'étoiles pour cela.
+The version for R5	La version pour R5
+The way in for cars. Start on basement 1	L'entrée des voitures. Commencez au sous-sol 1
+There can be only one.	Il ne peut y en avoir qu'un.
+There is a fire in the tower!	Il y a le feu dans la tour !
+There is a fire on %floor%!	Il y a le feu : %floor% !
+There is a tower with this name already.	Une tour porte déjà ce nom.
+There is not enough money.	Il n'y a pas assez d'argent.
+There is something here already.	Il y a déjà quelque chose ici.
+They waited	Ils ont attendu
+This is the best that a building can be: a real Tower.	Un bâtiment ne peut être mieux : une vraie Tour.
+This season	Cette saison
+This season %money%	Saison %money%
+This season the tower earned %money%.	Cette saison, la tour a gagné %money%.
+This season the tower lost %money%.	Cette saison, la tour a perdu %money%.
+Today	Aujourd'hui
+Together	Total
+Too expensive	Trop cher
+Too much waiting	Trop d'attente
+Too noisy	Trop bruyant
+Top	Max.
+Tram stop	Tramway
+Two parties a day. Neighbors hear them	Deux fêtes par jour. Les voisins les entendent
+Up to 30 floors. Drag up from the lobby	Jusqu'à 30 étages. Glissez vers le haut depuis le hall
+Upkeep	Entretien
+Usual	Normal
+Vermin	Vermine
+Visitors today	Visiteurs du jour
+Visits the tower	Visite la tour
+Waiting for a lift	Attente d'un ascenseur
+Waiting now	Attendent
+Waits for a lift	Attend un ascenseur
+Ways	Accès
+Weekend	Week-end
+What happened	Ce qui s'est passé
+Where a free car waits	Où attend une cabine libre
+Who	Qui
+Winter	Hiver
+Winter costs more gas, and summer more power. Solar panels on a roof help most in summer, and what is left is sold.	L'hiver coûte plus de gaz, et l'été plus d'électricité. Les panneaux solaires sur un toit aident surtout en été, et le surplus est vendu.
+Wishes	Souhaits
+With enough people the tower gets a star, and there is more to build. Each star asks for something else too: click the figures at the top to see what. Above floor 40 the tower must be narrower, and building costs more.	Avec assez de monde, la tour reçoit une étoile, et il y a plus à construire. Chaque étoile demande aussi autre chose : cliquez sur les chiffres en haut pour voir quoi. Au-dessus de l'étage 40, la tour doit être plus étroite, et construire coûte plus cher.
+Workday	Semaine
+Workdays	Semaine
+Works on %floor%	Travaille : %floor%
+Yesterday	Hier
+You found something old in the ground, worth %money%.	Vous avez trouvé quelque chose d'ancien dans le sol, d'une valeur de %money%.
+a happy judge	un juge content
+basement %number%	sous-sol %number%
+floor %number%	étage %number%
+the ground floor	rez-de-chaussée
+€ %amount%	%amount% €
