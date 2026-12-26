@@ -254,7 +254,7 @@ if [[ "$GAME" == towerup ]]; then
 	# no others
 	g++ -std=c++17 -O1 -I "$WORK/src" -o "$WORK/names" \
 		-x c++ - "$WORK"/src/Shelf.cpp \
-		"$WORK"/src/{World,People}.cpp -lpthread \
+		"$WORK"/src/{World,People,Canvas}.cpp -lpthread \
 		< <(tr -d "\r" < "$HERE/tests/towerup_names.cpp")
 	for size in small large; do
 		diff <("$WORK/names" | LC_ALL=C sort) \

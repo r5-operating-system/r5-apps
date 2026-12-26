@@ -58,6 +58,13 @@ Location: built by `games/build-game.sh` from R5's programs beside it. Seven pac
 
 Each package has the licence text in `data/licenses`.
 
+### TowerUp
+
+Location: built by `games/build-game.sh` from `games/towerup`. A package that a person installs, `towerup-1.0-1`, and not part of the image. The program, the pictures and the sounds are R5's own: MIT, copyright 2026 R5 Operating System Contributors.
+
+- The people in the pictures are made from the base mesh, the skeleton and some body shapes of MakeHuman, https://github.com/makehumancommunity/makehuman, commit `a8bc2d54ff0ac92e78ff71431b1023eda42bf482`. License: CC0-1.0, by its `LICENSE.ASSETS.md`. Those files are not in this repository and not in the package; only pictures made with them are.
+- The icons "People", "Calculator" and "Letter" in `games/towerup/Icons.rdef` are Haiku's, unchanged. License: MIT. Copyright 2001-2026 Haiku, Inc.
+
 ### Lights Off
 
 Location: built by `lightsoff/build-lightsoff.sh` from R5's program beside it and the Lights Off 1.1 archive. It is a package that a person installs, `lightsoff-1.1.r5.1-1`, and not part of the image.
