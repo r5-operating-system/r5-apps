@@ -22,6 +22,7 @@ DEEP = 4.2
 CITY = 'ffcf90'
 
 scene = bpy.context.scene
+SEASON = 1
 EVENING = False	# set by the program
 
 

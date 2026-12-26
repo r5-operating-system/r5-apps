@@ -17,6 +17,7 @@
 #include <vector>
 
 #include "Canvas.h"
+#include "World.h"
 
 
 class PictureReader {
@@ -28,6 +29,10 @@ public:
 	virtual	PictureRef			Read(const std::string& path, bool cut,
 									int scale, int finest) = 0;
 };
+
+
+// Has a picture for each season
+bool	is_seasonal(RoomKind kind);
 
 
 class Shelf {

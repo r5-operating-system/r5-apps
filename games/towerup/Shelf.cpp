@@ -29,6 +29,13 @@ PictureReader::~PictureReader()
 }
 
 
+bool
+is_seasonal(RoomKind kind)
+{
+	return kind == kRoofGarden || kind == kTramStop;
+}
+
+
 Shelf::Shelf(PictureReader* reader)
 	:
 	fReader(reader),
@@ -51,8 +58,9 @@ Shelf::Shelf(PictureReader* reader)
 		{ "cabin", 3, true, false },
 		{ "car", 4, true, false },
 		{ "train", 1, true, false },
+		{ "helicopter", 3, true, false },
 		{ "tram", 1, true, false },
-		{ "street", 1, true, true },
+		{ "street", 4, true, true },
 		{ "soil", 1, false, false },
 		{ "skyline", 2, true, true },
 		{ "sleigh", 1, true, false }
@@ -62,14 +70,19 @@ Shelf::Shelf(PictureReader* reader)
 		bool evening = true;
 		for (const char* const name : kOneTime)
 			evening = evening && strcmp(name, type.picture) != 0;
-		const bool cut = kind == kRoofGarden || kind == kCrown
+		const bool cut = is_roof((RoomKind)kind)
 			|| kind == kBridge || kind == kTramStop;
 		for (int look = 0; look < type.looks; look++) {
 			const std::string name = std::string(type.picture) + "-"
 				+ std::to_string(look);
-			for (const char* const state : { "", "-messy" }) {
-				if (*state != '\0' && !is_hotel((RoomKind)kind))
-					continue;
+			std::vector<std::string> states;
+			if (is_seasonal((RoomKind)kind))
+				states = { "-0", "-1", "-2", "-3" };
+			else if (is_hotel((RoomKind)kind))
+				states = { "", "-messy" };
+			else
+				states = { "" };
+			for (const std::string& state : states) {
 				_Add(name + state + "-day", cut);
 				if (evening)
 					_Add(name + state + "-evening", cut);
