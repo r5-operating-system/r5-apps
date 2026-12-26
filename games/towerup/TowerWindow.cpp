@@ -107,6 +107,9 @@ static const bigtime_t kHoverTime = 4 * 1000000LL;
 static const int kSpeedSteps[] = { 0, 1, 3, 10 };
 static const size_t kMostNews = 20;
 static const float kFirstZoom = 22;
+// Round the panels, and between them, with a font of 12
+static const float kEdge = 16;
+static const float kNear = 10;
 
 const char* const TowerWindow::kSounds[] = { "build.wav", "remove.wav",
 	"no.wav", "money.wav", "star.wav", "alarm.wav", "news.wav", "pick.wav" };
@@ -441,14 +444,37 @@ TowerWindow::_MakePanels()
 // #pragma mark - the panels
 
 
+// Where the cards are on the screen: above the bar, and beside the map, or
+// above it when the window is narrow.
+BPoint
+TowerWindow::_CardsPlace(BSize dock, BSize cards, BSize map)
+{
+	const float unit = be_plain_font->Size() / 12;
+	const float gap = roundf(kEdge * unit);
+	const float near = roundf(kNear * unit);
+	const BRect area = ConvertToScreen(Bounds()).InsetByCopy(gap, gap);
+	const float middle = roundf((area.left + area.right - cards.width) / 2);
+	float bottom = area.bottom - dock.height - near;
+	float left = middle;
+	if (fShows[kMapPanel]) {
+		left = std::min(left, area.right - map.width - near - cards.width);
+		if (left < area.left) {
+			left = middle;
+			bottom = area.bottom - map.height - near;
+		}
+	}
+	return BPoint(std::max(area.left, left), bottom - cards.height);
+}
+
+
 void
 TowerWindow::_PlacePanels()
 {
 	if (!fStarted || fClosing)
 		return;
 	const float unit = be_plain_font->Size() / 12;
-	const float gap = roundf(16 * unit);
-	const float near = roundf(10 * unit);
+	const float gap = roundf(kEdge * unit);
+	const float near = roundf(kNear * unit);
 	const BRect area = ConvertToScreen(Bounds()).InsetByCopy(gap, gap);
 	BSize sizes[kPanels];
 	bool newsAbove = false;
@@ -497,19 +523,8 @@ TowerWindow::_PlacePanels()
 	places[kMapPanel] = area.RightBottom() - BPoint(sizes[kMapPanel].width,
 		sizes[kMapPanel].height);
 
-	// The cards lie beside the map, or above it when the window is narrow.
-	const BSize cards = sizes[kCardsPanel];
-	float bottom = area.bottom - sizes[kDockPanel].height - near;
-	float left = middle(cards);
-	if (fShows[kMapPanel]) {
-		left = std::min(left, places[kMapPanel].x - near - cards.width);
-		if (left < area.left) {
-			left = middle(cards);
-			bottom = places[kMapPanel].y - near;
-		}
-	}
-	places[kCardsPanel] = BPoint(std::max(area.left, left),
-		bottom - cards.height);
+	places[kCardsPanel] = _CardsPlace(sizes[kDockPanel], sizes[kCardsPanel],
+		sizes[kMapPanel]);
 
 	if (newsAbove) {
 		// Above everything that is at the lower edge
@@ -998,21 +1013,27 @@ TowerWindow::_Open(const BString& name)
 }
 
 
-// The street, with room below it for the bar and the cards
+// The street, with room below it for all that is at the lower edge
 View
 TowerWindow::_FirstView()
 {
 	const float unit = be_plain_font->Size() / 12;
-	// The edge, the gap between them and some ground
-	float below = (16 + 10 + 24) * unit;
-	for (const int which : { kDockPanel, kCardsPanel }) {
+	const float gap = roundf(kEdge * unit);
+	const BSize most = Bounds().InsetByCopy(gap, gap).Size();
+	BSize sizes[kPanels];
+	for (const int which : { kDockPanel, kCardsPanel, kMapPanel }) {
 		BAutolock lock(fPanels[which]);
 		if (which == kCardsPanel)
 			fPalette->ShowGroup(0);
-		below += fPanels[which]->WantedSize(Bounds().Size()).height;
+		sizes[which] = fPanels[which]->WantedSize(most);
 		if (which == kCardsPanel && fGroup > 0)
 			fPalette->ShowGroup(fGroup);
 	}
+	const BPoint cards = _CardsPlace(sizes[kDockPanel], sizes[kCardsPanel],
+		sizes[kMapPanel]);
+	// With some ground above the cards, and in a low window some sky
+	const float below = std::min(Bounds().Height() * 0.75f,
+		ConvertToScreen(Bounds()).bottom - cards.y + 24 * unit);
 	const float scale = fTower->PixelSize().height
 		/ (fTower->Bounds().Height() + 1);
 	const float deep = below * scale / kFirstZoom / kFloorMeters;
