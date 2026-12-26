@@ -105,6 +105,8 @@ private:
 			void				_PlaceLower(const BSize* sizes,
 									BPoint* places);
 			void				_PlacePanels();
+			void				_SetFigures(int fit);
+			void				_FitFigures(float room);
 			void				_SetSizes();
 			bool				_SetLeastSize();
 				// true when the window had to grow
@@ -182,7 +184,8 @@ private:
 			IconButton*			fNewsButton;
 			std::vector<IconButton*> fGroups;
 			IconButton*			fRemove;
-			IconView*			fWeatherIcon;
+			IconView*			fFigureIcons[kFigures];
+			float				fFigureRoom; // that they were fitted in, or -1
 			IconView*			fTaskIcon;
 			int					fGroup;		// whose cards show, or -1
 			BStringView*		fValues[kFigures];

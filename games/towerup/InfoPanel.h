@@ -58,6 +58,8 @@ public:
 			bool				ShowsTower() const { return fWhat == kTower; }
 			// The numbers of now; kMsgCloseInfo when it is gone.
 			void				Refresh();
+			// Writes which pages are wider than the panel
+			void				CheckPages();
 
 private:
 	enum What {
@@ -73,6 +75,7 @@ private:
 	};
 
 			void				_SetSizes();
+			float				_CheckWidth(const char* page);
 			void				_Begin(What what, int id);
 			void				_End();
 			void				_AddTitle(const char* title);
@@ -122,7 +125,7 @@ private:
 			bool				fSharp;		// the large one is there
 			int					fPictureMark; // of the shelf, or -1
 			BButton*			fUse;		// this interior
-			BAppearanceKit::BSegmentedControl* fRent;
+			BButton*			fRent;
 			BAppearanceKit::BSegmentedControl* fDays;
 			BAppearanceKit::BToolButton* fFollow;
 			BAppearanceKit::BTextField* fName;

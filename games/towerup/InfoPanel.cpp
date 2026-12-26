@@ -24,6 +24,7 @@
 #include <math.h>
 #include <memory>
 #include <set>
+#include <stdio.h>
 
 #include <R5Icons.h>
 #include <R5UI.h>
@@ -54,6 +55,7 @@ using BAppearanceKit::BToolButton;
 enum {
 	kMsgAgain = 'agan',
 	kMsgRent = 'rent',
+	kMsgSetRent = 'srnt',
 	kMsgLookBack = 'lkbk',
 	kMsgLookOn = 'lkon',
 	kMsgUseLook = 'uslk',
@@ -190,6 +192,56 @@ public:
 				BAppearanceKit::B_THEME_CORNER_CONTROL));
 		}
 	}
+};
+
+
+// A name that leads to another page: at the left, and cut off when it is
+// longer than there is room for.
+static PageButton*
+make_link(const char* name, const char* label, BMessage* message, float width)
+{
+	// BToolButton has 6 at both sides of its label.
+	const float edges = ceilf(be_plain_font->Size()) + 2;
+	BString text(label);
+	be_plain_font->TruncateString(&text, B_TRUNCATE_END, width - edges);
+	PageButton* const button = new PageButton(name, text, message);
+	if (text != label)
+		button->SetToolTip(label);
+	button->SetExplicitAlignment(BAlignment(B_ALIGN_LEFT,
+		B_ALIGN_VERTICAL_UNSET));
+	return button;
+}
+
+
+// Two columns that fill the page
+class LinkGrid : public BGridView {
+public:
+	LinkGrid()
+		:
+		BGridView(4, 2),
+		fCount(0)
+	{
+		for (int i = 0; i < 2; i++) {
+			GridLayout()->SetMinColumnWidth(i, Width());
+			GridLayout()->SetMaxColumnWidth(i, Width());
+		}
+	}
+
+	static float Width()
+	{
+		return floorf((panel_width() - 3) / 2) - 1;
+	}
+
+	void Add(PageButton* button)
+	{
+		GridLayout()->AddView(button, fCount % 2, fCount / 2);
+		fCount++;
+	}
+
+	int Count() const { return fCount; }
+
+private:
+	int			fCount;
 };
 
 
@@ -885,22 +937,19 @@ void
 InfoPanel::_AddPeople(const std::vector<int>& people)
 {
 	const World& world = fTower->TheWorld();
-	BGridView* const grid = new BGridView(4, 2);
-	int count = 0;
+	LinkGrid* const grid = new LinkGrid();
 	for (const int id : people) {
 		const Person* const person = world.FindPerson(id);
-		if (person == NULL || count == kMostPeople)
+		if (person == NULL || grid->Count() == kMostPeople)
 			continue;
 		BMessage* const message = new BMessage(kMsgShow);
 		message->AddInt32("person", id);
-		BToolButton* const button = new PageButton("person",
-			full_name(*person), message);
+		PageButton* const button = make_link("person", full_name(*person),
+			message, grid->Width());
 		button->SetTarget(Window());
-		button->SetExplicitMinSize(BSize(20, B_SIZE_UNSET));
-		grid->GridLayout()->AddView(button, count % 2, count / 2);
-		count++;
+		grid->Add(button);
 	}
-	if (count == 0) {
+	if (grid->Count() == 0) {
 		delete grid;
 		return;
 	}
@@ -1006,11 +1055,9 @@ InfoPanel::_BuildTower(const World& world)
 			text.ReplaceFirst("%room%", room_name(wish.kind));
 			BMessage* const message = new BMessage(kMsgShow);
 			message->AddInt32("person", wish.person);
-			BToolButton* const button = new PageButton("wish", text,
-				message);
+			PageButton* const button = make_link("wish", text, message,
+				panel_width());
 			button->SetTarget(Window());
-			button->SetExplicitMinSize(BSize(20, B_SIZE_UNSET));
-			button->SetExplicitMaxSize(BSize(panel_width(), B_SIZE_UNSET));
 			GroupLayout()->AddView(button);
 		}
 	}
@@ -1148,12 +1195,14 @@ InfoPanel::_BuildRoom(const World& world, const Room& room)
 		fBar = _AddBar();
 		_AddTitle(is_home(room.kind) ? B_TRANSLATE("Price")
 			: B_TRANSLATE("Rent"));
-		fRent = new BSegmentedControl("rent", new BMessage(kMsgRent));
-		for (int i = 0; i < 4; i++)
-			fRent->AddSegment(rent_name(i));
-		fRent->SetEqualWidths(true);
+		// Not a BMenuField: its destructor waits for the open menu, which
+		// waits for this window, and this page is made again when someone
+		// moves in.
+		fRent = new BButton("rent", rent_name(room.rent),
+			new BMessage(kMsgRent));
+		fRent->SetBehavior(BButton::B_POP_UP_BEHAVIOR);
+		fRent->SetPopUpMessage(new BMessage(kMsgRent));
 		fRent->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET));
-		fRent->SetValue(room.rent);
 		// Its price was paid.
 		fRent->SetEnabled(!is_home(room.kind) || room.state != kUsed);
 		fRent->SetTarget(this);
@@ -1245,8 +1294,8 @@ InfoPanel::_RefreshRoom(const World& world, const Room& room)
 			: B_TRANSLATE("Almost empty"));
 	}
 	if (fRent != NULL) {
-		if (fRent->Value() != room.rent)
-			fRent->SetValue(room.rent);
+		if (strcmp(fRent->Label(), rent_name(room.rent)) != 0)
+			fRent->SetLabel(rent_name(room.rent));
 		const bool open = !is_home(room.kind) || room.state != kUsed;
 		if (fRent->IsEnabled() != open)
 			fRent->SetEnabled(open);
@@ -1329,16 +1378,15 @@ InfoPanel::_BuildLift(const Lift& lift)
 	_AddLine(kLineWaiting, B_TRANSLATE("Waiting now"));
 
 	_AddTitle(B_TRANSLATE("In the cars"));
-	BGridView* const cars = new BGridView(4, 2);
+	LinkGrid* const cars = new LinkGrid();
 	for (size_t i = 0; i < lift.cars.size(); i++) {
 		BMessage* const message = new BMessage(kMsgRiders);
 		message->AddInt32("car", i);
-		BToolButton* const button = new PageButton("riders", "", message);
+		PageButton* const button = make_link("riders", "", message,
+			cars->Width());
 		button->SetTarget(this);
-		button->SetExplicitMinSize(BSize(panel_width() / 2 - 2,
-			B_SIZE_UNSET));
 		button->SetToolTip(B_TRANSLATE("Who is in this car"));
-		cars->GridLayout()->AddView(button, i % 2, i / 2);
+		cars->Add(button);
 		fRiders.push_back(button);
 	}
 	GroupLayout()->AddView(cars);
@@ -1356,14 +1404,15 @@ InfoPanel::_BuildLift(const Lift& lift)
 	GroupLayout()->AddView(fPlan);
 
 	_AddTitle(B_TRANSLATE("Idle cars wait on"));
-	BGridView* const grid = new BGridView(4, 2);
+	LinkGrid* const grid = new LinkGrid();
 	for (size_t i = 0; i < lift.cars.size(); i++) {
 		BMessage* const message = new BMessage(kMsgCarHome);
 		message->AddInt32("car", i);
 		BString text(floor_text(lift.cars[i].home));
-		BToolButton* const button = new PageButton("home", text, message);
+		PageButton* const button = make_link("home", text, message,
+			grid->Width());
 		button->SetTarget(this);
-		grid->GridLayout()->AddView(button, i % 2, i / 2);
+		grid->Add(button);
 	}
 	GroupLayout()->AddView(grid);
 
@@ -1495,6 +1544,150 @@ InfoPanel::_RefreshPerson(const World& world, const Person& person)
 // #pragma mark - what is done with it
 
 
+// The least width of a view with all that is in it. A view with an explicit
+// size does not say that something in it needs more.
+static float
+least_width(BView* view)
+{
+	BGroupLayout* const group = dynamic_cast<BGroupLayout*>(
+		view->GetLayout());
+	float least = view->MinSize().width;
+	if (group == NULL)
+		return least;
+	const bool across = group->Orientation() == B_HORIZONTAL;
+	float all = 0;
+	int count = 0;
+	for (int32 i = 0; i < group->CountItems(); i++) {
+		BLayoutItem* const item = group->ItemAt(i);
+		if (!item->IsVisible())
+			continue;
+		const float width = item->View() != NULL ? least_width(item->View())
+			: item->MinSize().width;
+		all = across ? all + width + 1 : std::max(all, width);
+		count++;
+	}
+	if (across)
+		all += std::max(0, count - 1) * floorf(group->Spacing()) - 1;
+	return std::max(least, all);
+}
+
+
+// Writes what does not fit on the page that was just made, and tells how wide
+// it is.
+float
+InfoPanel::_CheckWidth(const char* page)
+{
+	const float room = panel_width();
+	float widest = 0;
+	for (int32 i = 0; i < GroupLayout()->CountItems(); i++) {
+		BView* const view = GroupLayout()->ItemAt(i)->View();
+		if (view == NULL)
+			continue;
+		const float width = least_width(view);
+		if (width > room) {
+			printf("page %s at %g points: %s needs %g of %g, TOO WIDE\n",
+				page, be_plain_font->Size(), view->Name(), width, room);
+		}
+		widest = std::max(widest, width);
+	}
+	for (const Line& line : fLines) {
+		const float width = least_width(line.value->Parent())
+			- line.value->MinSize().width
+			+ ceilf(line.value->StringWidth(line.value->Text()));
+		if (width > room) {
+			printf("page %s at %g points: \"%s\" needs %g of %g, CUT\n",
+				page, be_plain_font->Size(), line.value->Text(), width,
+				room);
+		}
+	}
+	return widest;
+}
+
+
+// For TOWERUP_PANELS: every kind of page, also of what is not in the tower,
+// with a font of 12 to 21 points
+void
+InfoPanel::CheckPages()
+{
+	BFont* const fonts[] = { const_cast<BFont*>(be_plain_font),
+		const_cast<BFont*>(be_bold_font) };
+	const float sizes[] = { fonts[0]->Size(), fonts[1]->Size() };
+	fTower->LockWorld();
+	const World& world = fTower->TheWorld();
+	for (int points = 12; points <= 21; points++) {
+		for (BFont* const font : fonts)
+			font->SetSize(points);
+		_SetSizes();
+		float widest = 0;
+		int count = 0;
+		const auto check = [&](const char* page) {
+			widest = std::max(widest, _CheckWidth(page));
+			count++;
+		};
+		_Begin(kTower, -1);
+		_BuildTower(world);
+		_RefreshTower(world);
+		check("tower");
+
+		Room room = {};
+		room.id = -1;
+		room.floor = 105;
+		room.x = 100;
+		room.rent = 3;
+		room.earned = -8888888;
+		for (const auto& pair : world.People()) {
+			if (room.people.size() < kMostPeople)
+				room.people.push_back(pair.first);
+		}
+		for (int kind = 0; kind < kRoomKinds; kind++) {
+			room.kind = (RoomKind)kind;
+			for (const RoomState state : { kEmpty, kUsed, kDirty, kVermin }) {
+				if (state >= kDirty && !is_hotel(room.kind))
+					continue;
+				room.state = state;
+				room.household = (Household)((kind * 2 + state)
+					% kHouseholds);
+				// The usual interior, and one that can be chosen
+				for (const int look : { 0, 1 }) {
+					_Begin(kRoom, -1);
+					_BuildRoom(world, room);
+					fLook = look;
+					_RefreshRoom(world, room);
+					check(room_name(room.kind));
+				}
+			}
+		}
+		for (const auto& pair : world.Lifts()) {
+			Lift lift = pair.second;
+			while (lift.cars.size() < 8)
+				lift.cars.push_back(lift.cars[0]);
+			_Begin(kLiftShaft, -1);
+			_BuildLift(lift);
+			_RefreshLift(lift);
+			check(lift_name(lift.kind));
+		}
+		// Everyone does something else.
+		int people = 0;
+		for (const auto& pair : world.People()) {
+			if (people++ == 60)
+				break;
+			_Begin(kPerson, -1);
+			_BuildPerson(world, pair.second);
+			_RefreshPerson(world, pair.second);
+			check("person");
+		}
+		printf("pages at %d points: %d checked, the widest is %g of %g\n",
+			points, count, widest, panel_width());
+	}
+	fTower->UnlockWorld();
+	fflush(stdout);
+	for (int i = 0; i < 2; i++)
+		fonts[i]->SetSize(sizes[i]);
+	_SetSizes();
+	ShowTower();
+}
+
+
 void
 InfoPanel::Refresh()
 {
@@ -1604,6 +1797,24 @@ InfoPanel::MessageReceived(BMessage* message)
 		_ShowRiders(message->GetInt32("car", -1));
 		return;
 	}
+	if (message->what == kMsgRent) {
+		if (fRent == NULL)
+			return;
+		BPopUpMenu* const menu = new BPopUpMenu("rents");
+		for (int i = 0; i < 4; i++) {
+			BMessage* const set = new BMessage(kMsgSetRent);
+			set->AddInt32("room", fId);
+			set->AddInt32("rent", i);
+			BMenuItem* const item = new BMenuItem(rent_name(i), set);
+			item->SetMarked(strcmp(item->Label(), fRent->Label()) == 0);
+			menu->AddItem(item);
+		}
+		menu->SetTargetForItems(this);
+		menu->SetAsyncAutoDestruct(true);
+		const BRect frame = fRent->ConvertToScreen(fRent->Bounds());
+		menu->Go(frame.LeftBottom() + BPoint(0, 2), true, false, frame, true);
+		return;
+	}
 	if (message->what == kMsgCarHome) {
 		// The floors where this shaft stops
 		BPopUpMenu* const menu = new BPopUpMenu("floors", false, false);
@@ -1642,9 +1853,10 @@ InfoPanel::MessageReceived(BMessage* message)
 	bool again = false;
 	const int64_t before = world.Money();
 	switch (message->what) {
-		case kMsgRent:
-			if (room != NULL)
-				world.SetRent(fId, fRent->Value());
+		case kMsgSetRent:
+			// The page may show something else by now.
+			world.SetRent(message->GetInt32("room", -1),
+				message->GetInt32("rent", 1));
 			break;
 
 		case kMsgLookBack:
