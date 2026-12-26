@@ -20,7 +20,6 @@
 #include <MessageRunner.h>
 #include <Path.h>
 #include <PopUpMenu.h>
-#include <Slider.h>
 #include <SoundPlayer.h>
 #include <StringView.h>
 
@@ -31,6 +30,7 @@
 #include <ToolButton.h>
 #include <WindowEffects.h>
 
+#include <math.h>
 #include <stdlib.h>
 
 #include <algorithm>
@@ -76,24 +76,6 @@ enum {
 								// or "remove"
 	kMsgChangePattern = 'wptn',	// "pattern", and "bars", "copy" or "clear"
 	kMsgChangeStep = 'wstp'		// "step", and "pattern", "insert" or "remove"
-};
-
-
-// BSlider::Draw() fills what is around its bar, which would be a box on the
-// glass.
-class GlassSlider : public BSlider {
-public:
-	GlassSlider()
-		:
-		BSlider("speed", NULL, NULL, kSlowest, kFastest, B_HORIZONTAL,
-			B_BLOCK_THUMB)
-	{
-	}
-
-	virtual void Draw(BRect updateRect)
-	{
-		DrawSlider();
-	}
 };
 
 
@@ -180,7 +162,7 @@ BeatWindow::_MakeToolbar()
 	fSpeedText->SetFont(&large);
 	fSpeedText->SetExplicitSize(BSize(large.StringWidth("000") + px(4),
 		B_SIZE_UNSET));
-	fSpeed = new GlassSlider;
+	fSpeed = new GlassSlider("speed", NULL, kSlowest, kFastest);
 	fSpeed->SetModificationMessage(new BMessage(kMsgSpeed));
 	fSpeed->SetBarThickness(px(5));
 	fSpeed->SetExplicitSize(BSize(px(130), B_SIZE_UNSET));
@@ -233,18 +215,75 @@ BeatWindow::_MakeBottom()
 }
 
 
+// The part of a picture that something is drawn in.
+static BRect
+drawn_part(const BBitmap* picture)
+{
+	BRect part;
+	const int32 side = picture->Bounds().IntegerWidth() + 1;
+	const uint8* const bits = static_cast<const uint8*>(picture->Bits());
+	for (int32 y = 0; y < side; y++) {
+		for (int32 x = 0; x < side; x++) {
+			if (bits[y * picture->BytesPerRow() + x * 4 + 3] != 0) {
+				const BRect pixel(x, y, x, y);
+				part = part.IsValid() ? part | pixel : pixel;
+			}
+		}
+	}
+	return part;
+}
+
+
+// The icons of Haiku have room around them. Beside the symbols, which fill
+// their square, they have to be drawn larger, without that room.
+static BBitmap*
+filled_icon(const uint8* data, size_t size, float side)
+{
+	BBitmap* icon = r5_vector_icon_bitmap(data, size, side);
+	if (icon == NULL)
+		return NULL;
+	BRect part = drawn_part(icon);
+	const float extent = std::max(part.Width(), part.Height()) + 1;
+	if (!part.IsValid() || extent >= side)
+		return icon;
+	BBitmap* const large = r5_vector_icon_bitmap(data, size,
+		floorf(side * side / extent));
+	if (large == NULL)
+		return icon;
+	delete icon;
+	part = drawn_part(large);
+	icon = draw_bitmap(side, [large, part, side](BView* view) {
+		view->DrawBitmap(large, BPoint(
+			floorf((side - part.Width() - 1) / 2) - part.left,
+			floorf((side - part.Height() - 1) / 2) - part.top));
+	});
+	delete large;
+	return icon;
+}
+
+
 void
 BeatWindow::_UpdateIcons()
 {
 	const float side = px(16);
 	const auto set = [side](BToolButton* button, const uint8* data,
 			size_t size) {
-		BBitmap* const icon = r5_vector_icon_bitmap(data, size, side);
+		BBitmap* const icon = filled_icon(data, size, side);
 		button->SetIcon(icon, B_CREATE_DISABLED_ICON_BITMAPS);
 		delete icon;
 	};
 	set(fOpen, kDocumentOpen, sizeof(kDocumentOpen));
 	set(fSave, kDocumentSave, sizeof(kDocumentSave));
+	// As wide as the widest of its two texts, so that nothing moves.
+	_UpdatePlay();
+	fPlay->SetExplicitSize(BSize(B_SIZE_UNSET, B_SIZE_UNSET));
+	float width = 0;
+	for (const char* const label : { B_TRANSLATE("Play"),
+			B_TRANSLATE("Stop") }) {
+		fPlay->SetLabel(label);
+		width = std::max(width, fPlay->PreferredSize().width);
+	}
+	fPlay->SetExplicitSize(BSize(width, B_SIZE_UNSET));
 	_UpdatePlay();
 }
 
@@ -540,10 +579,17 @@ BeatWindow::_StartSound()
 		// It stops itself when nothing sounds any more (_Clock()).
 		fSound->Start();
 		fSound->SetHasData(true);
-		const BMessage clock(kMsgClock);
-		fRunner = new BMessageRunner(BMessenger(this), &clock, kClockTime);
+		_StartClock();
 	}
 	return true;
+}
+
+
+void
+BeatWindow::_StartClock()
+{
+	const BMessage clock(kMsgClock);
+	fRunner = new BMessageRunner(BMessenger(this), &clock, kClockTime);
 }
 
 
@@ -580,9 +626,18 @@ BeatWindow::_UpdatePlay()
 {
 	const bool plays = fPlayer.IsPlaying();
 	fPlay->SetLabel(plays ? B_TRANSLATE("Stop") : B_TRANSLATE("Play"));
-	BBitmap* const icon = r5_glyph_bitmap(plays
-		? R5_GLYPH_SQUARE : R5_GLYPH_TRIANGLE, px(16),
-		r5_label_color_on(ui_color(B_CONTROL_HIGHLIGHT_COLOR)));
+	const rgb_color color
+		= r5_label_color_on(ui_color(B_CONTROL_HIGHLIGHT_COLOR));
+	const float side = px(16);
+	BBitmap* const icon = plays
+		? r5_glyph_bitmap(R5_GLYPH_SQUARE, side, color)
+		: draw_bitmap(side, [side, color](BView* view) {
+			// R5_GLYPH_TRIANGLE points up.
+			view->SetHighColor(color);
+			view->FillTriangle(BPoint(side * 0.22f, side * 0.12f),
+				BPoint(side * 0.22f, side * 0.84f),
+				BPoint(side * 0.86f, side * 0.48f));
+		});
 	fPlay->SetIcon(icon);
 	delete icon;
 }
@@ -635,7 +690,16 @@ BeatWindow::_MayLeaveSong(const BMessage& next)
 		B_TRANSLATE("Save"), B_WIDTH_AS_USUAL, B_OFFSET_SPACING,
 		B_WARNING_ALERT);
 	alert->SetShortcut(1, B_ESCAPE);
-	switch (alert->Go()) {
+	// With Command+Q the application asks this and keeps the window locked. The
+	// messages of the clock would then fill the port of the window, and clicks
+	// would get lost.
+	const bool clock = fRunner != NULL;
+	delete fRunner;
+	fRunner = NULL;
+	const int32 answer = alert->Go();
+	if (clock)
+		_StartClock();
+	switch (answer) {
 		case 0:
 			fModified = false;
 			return true;

@@ -57,6 +57,7 @@ private:
 
 			// Playing
 			bool				_StartSound();
+			void				_StartClock();
 			void				_PlayOrStop();
 			void				_PlayFrom(int step, int pattern);
 			void				_UpdatePlay();

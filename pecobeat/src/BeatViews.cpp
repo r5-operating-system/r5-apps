@@ -43,6 +43,7 @@ static const float kSquareWidth = 44;
 static const float kSquareHeight = 34;
 static const float kSquareGap = 7;
 static const float kSmallSquare = 24;
+static const float kArrowWidth = 20;
 static const int kPadsPerBeat = 4;
 
 static const rgb_color kNowColor = { 0xff, 0xcb, 0x00, 255 };
@@ -455,7 +456,7 @@ StripView::StripView(const char* name, uint32 choose, uint32 menu, bool plus)
 	fChoose(choose),
 	fMenu(menu),
 	fPlus(plus),
-	fOffset(0)
+	fFirst(0)
 {
 	SetExplicitMinSize(BSize(strip_width(4), px(kSquareHeight) - 1));
 	SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, px(kSquareHeight) - 1));
@@ -470,29 +471,56 @@ StripView::AttachedToWindow()
 }
 
 
+// How many squares there is room for, beside "+" and, when that is not enough
+// for all, the arrows.
 int
-StripView::_Count() const
+StripView::_Shown() const
 {
-	return fPatterns.size() + (fPlus ? 1 : 0);
+	const float square = px(kSquareWidth + kSquareGap);
+	const float room = Bounds().Width() + 1 + px(kSquareGap)
+		- (fPlus ? square : 0);
+	if (_Count() * square <= room)
+		return _Count();
+	return std::max(1, (int)((room - 2 * px(kArrowWidth)) / square));
 }
 
 
 BRect
 StripView::_Frame(int index) const
 {
-	const float left = index * px(kSquareWidth + kSquareGap) - fOffset;
+	const float left = (index - fFirst) * px(kSquareWidth + kSquareGap)
+		+ (_Scrolls() ? px(kArrowWidth) : 0);
 	return BRect(left, 0, left + px(kSquareWidth) - 1,
 		px(kSquareHeight) - 1);
 }
 
 
-void
-StripView::_ScrollTo(float offset)
+BRect
+StripView::_PlusFrame() const
 {
-	const float most = strip_width(_Count()) - Bounds().Width();
-	offset = roundf(std::max(0.0f, std::min(offset, most)));
-	if (offset != fOffset) {
-		fOffset = offset;
+	if (!_Scrolls())
+		return _Frame(_Count());
+	const float right = Bounds().right;
+	return BRect(right - px(kSquareWidth) + 1, 0, right,
+		px(kSquareHeight) - 1);
+}
+
+
+BRect
+StripView::_ArrowFrame(bool forward) const
+{
+	const float left = forward
+		? _Frame(fFirst + _Shown() - 1).right + 1 : 0;
+	return BRect(left, 0, left + px(kArrowWidth) - 1, px(kSquareHeight) - 1);
+}
+
+
+void
+StripView::_ScrollTo(int first)
+{
+	first = std::max(0, std::min(first, _Count() - _Shown()));
+	if (first != fFirst) {
+		fFirst = first;
 		Invalidate();
 	}
 }
@@ -506,15 +534,14 @@ StripView::SetPatterns(const std::vector<int>& patterns, int chosen)
 	const bool longer = patterns.size() > fPatterns.size();
 	fPatterns = patterns;
 	fChosen = chosen;
-	const int shown = chosen >= 0 ? chosen : longer ? _Count() - 1 : -1;
-	if (shown >= 0) {
-		const float left = _Frame(std::max(0, shown - 1)).left + fOffset;
-		const float right = _Frame(std::min(_Count() - 1, shown + 1)).right
-			+ fOffset;
-		_ScrollTo(std::min(left, std::max(fOffset,
-			right - Bounds().Width())));
-	} else
-		_ScrollTo(fOffset);
+	const int seen = longer && fPlus ? _Count() - 1 : chosen;
+	int first = fFirst;
+	if (seen >= 0) {
+		first = std::max(first, std::min(_Count() - 1, seen + 1)
+			- _Shown() + 1);
+		first = std::min(first, _Shown() > 2 ? seen - 1 : seen);
+	}
+	_ScrollTo(first);
 	Invalidate();
 }
 
@@ -522,7 +549,24 @@ StripView::SetPatterns(const std::vector<int>& patterns, int chosen)
 void
 StripView::FrameResized(float width, float height)
 {
-	_ScrollTo(fOffset);
+	_ScrollTo(fFirst);
+}
+
+
+void
+StripView::_DrawArrow(bool forward)
+{
+	const bool more = forward ? fFirst + _Shown() < _Count() : fFirst > 0;
+	rgb_color color = ui_color(B_PANEL_TEXT_COLOR);
+	if (!more)
+		color.alpha = 70;
+	const BRect frame = _ArrowFrame(forward);
+	const float side = px(16);
+	const BPoint place(
+		roundf(frame.left + (frame.Width() + 1 - side) / 2),
+		roundf(frame.top + (frame.Height() + 1 - side) / 2));
+	r5_glyph_draw(this, forward ? R5_GLYPH_FORWARD : R5_GLYPH_BACK,
+		BRect(place, place + BPoint(side - 1, side - 1)), color);
 }
 
 
@@ -531,12 +575,16 @@ StripView::Draw(BRect updateRect)
 {
 	SetDrawingMode(B_OP_ALPHA);
 	SetBlendingMode(B_PIXEL_ALPHA, B_ALPHA_COMPOSITE);
-	for (int i = 0; i < _Count(); i++) {
-		const bool plus = i == (int)fPatterns.size();
-		const char letter[2]
-			= { plus ? '+' : pattern_letter(fPatterns[i]), '\0' };
-		if (_Frame(i).Intersects(updateRect))
-			draw_square(this, _Frame(i), letter, i == fChosen);
+	const int end = std::min(_Count(), fFirst + _Shown());
+	for (int i = fFirst; i < end; i++) {
+		const char letter[2] = { pattern_letter(fPatterns[i]), '\0' };
+		draw_square(this, _Frame(i), letter, i == fChosen);
+	}
+	if (fPlus)
+		draw_square(this, _PlusFrame(), "+", false);
+	if (_Scrolls()) {
+		_DrawArrow(false);
+		_DrawArrow(true);
 	}
 }
 
@@ -544,16 +592,29 @@ StripView::Draw(BRect updateRect)
 void
 StripView::MouseDown(BPoint where)
 {
-	for (int i = 0; i < _Count(); i++) {
-		if (!_Frame(i).Contains(where))
-			continue;
-		const bool plus = i == (int)fPatterns.size();
-		BMessage message(is_second_button(this) && !plus ? fMenu : fChoose);
-		message.AddInt32("index", i);
-		message.AddPoint("where", ConvertToScreen(where));
-		Window()->PostMessage(&message);
-		return;
+	if (_Scrolls()) {
+		for (const bool forward : { false, true }) {
+			if (_ArrowFrame(forward).Contains(where)) {
+				_ScrollTo(fFirst + (forward ? 1 : -1));
+				return;
+			}
+		}
 	}
+	int index = -1;
+	const int end = std::min(_Count(), fFirst + _Shown());
+	for (int i = fFirst; i < end; i++) {
+		if (_Frame(i).Contains(where))
+			index = i;
+	}
+	const bool plus = fPlus && _PlusFrame().Contains(where);
+	if (plus)
+		index = _Count();
+	if (index < 0)
+		return;
+	BMessage message(is_second_button(this) && !plus ? fMenu : fChoose);
+	message.AddInt32("index", index);
+	message.AddPoint("where", ConvertToScreen(where));
+	Window()->PostMessage(&message);
 }
 
 
@@ -566,5 +627,5 @@ StripView::MessageReceived(BMessage* message)
 	}
 	const float turned = message->GetFloat("be:wheel_delta_y", 0)
 		+ message->GetFloat("be:wheel_delta_x", 0);
-	_ScrollTo(fOffset + turned * px(kSquareWidth + kSquareGap));
+	_ScrollTo(fFirst + (turned > 0 ? 1 : turned < 0 ? -1 : 0));
 }
