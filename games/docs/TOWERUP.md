@@ -16,9 +16,12 @@ TowerUp is a game about a city tower and the people in it, seen from the side. Y
 | `VulkanPainter` | draws the same list with Vulkan |
 | `TowerView` | the view in the window; its own thread runs the time and draws |
 | `TowerWindow`, `Panel` | the window and the glass panels over it |
+| `DemoTower` | builds the tower behind the start screen |
+| `Atmosphere` | decides what there is to hear at a place |
+| `Mixer`, `Speaker` | mix the music and the sounds, and give them to the Media Kit |
 | `BuildPalette`, `InfoPanel`, `MapView` | what is in the panels |
 
-`World`, `Shelf`, `Scene`, `Canvas` and `VulkanPainter` are plain C++17, so `tests/` runs them on the build computer.
+`World`, `Shelf`, `Scene`, `Canvas`, `VulkanPainter`, `DemoTower`, `Atmosphere` and `Mixer` are plain C++17, so `tests/` runs them on the build computer.
 
 `TowerView` holds one lock while the time runs and the list is made, and draws without it. Whoever locks more than one thing does it in this order: the game's window, a panel, the world.
 
@@ -79,6 +82,26 @@ With Vulkan and a real graphics card the card draws. Without one the processor d
 ## The window
 
 The tower fills the window. Each panel is a window of its own without a border, so the compositor blurs the tower behind it. Without a compositor it is a plain panel. The bar at the bottom has the groups of things to build, in words; a group shows its cards. The icons in the panels are Haiku's (`Icons.rdef`).
+
+The panels follow the theme: their corners are those of the theme (`theme_corner_radius()`), so square under R5 and round under R5 Modern, and their colors are light or dark with it.
+
+The signs in the tower are the icons of the system: `dialog-idea` for a wish, `dialog-warning` for a room that nobody can reach, `dialog-error` for angry people, a fire or a threat. People who stand close together share one sign.
+
+## The start screen
+
+The game opens with a tower of its own in the evening. People live in it, and the view goes slowly up and down along it. The letters of the name are buildings with lit windows (`title` in `art/rooms.py`). The panel below them continues with the last tower, starts a new one or opens another. "Start screen" in the menu More comes back to it, after saving the tower.
+
+`make_demo_tower()` builds that tower by the usual rules and lets a few days pass. It takes about a second, on the thread that reads the pictures.
+
+## Music and sound
+
+Nothing is recorded: `make-sounds.py` calculates every sound while the package is built.
+
+- Two pieces of music: a slow one for the start screen and the evening, a faster one for the day.
+- The city by day, crickets on warm nights, rain, wind high up, people talking, the metro and the helicopter. They go round, and `listen()` decides four times a second how loud each is: from far away you hear the city, from near the people.
+- A lift that opens its doors in view gives a soft bell. Building, removing, money, news, a star and an alarm have a short sound (`GameSounds`, shared with R5's other games).
+
+Music and Sound are two items in the menu More. A window that is minimized is silent, and a tower that is paused only has music. `Mixer` exists because `BFileGameSound` ignores the volume of a sound with one channel.
 
 Keys: arrows move, + and - zoom, space pauses, Esc puts away the tool, then the cards, then the page.
 
