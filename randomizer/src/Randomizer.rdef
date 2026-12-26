@@ -1,0 +1,24 @@
+/*
+ * SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
+ * SPDX-License-Identifier: MIT
+ *
+ * Randomizer. build-randomizer.sh adds the icon.
+ */
+
+resource app_signature "application/x-vnd.kazenyuk-randomizer";
+
+resource app_version
+{
+	major  = 1,
+	middle = 2,
+	minor  = 2,
+
+	variety = B_APPV_FINAL,
+
+	internal = 0,
+
+	short_info = "Randomizer",
+	long_info  = "Randomizer, enhanced for R5 Operating System. MIT License."
+};
+
+resource app_flags B_SINGLE_LAUNCH;
