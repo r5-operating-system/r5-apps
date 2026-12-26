@@ -11,11 +11,14 @@
 #include <Application.h>
 #include <Control.h>
 #include <GroupLayout.h>
+#include <LayoutUtils.h>
 #include <ScrollBar.h>
 #include <TextView.h>
 
 #include <algorithm>
 #include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
 
 #include <ChromeView.h>
 #include <Themes.h>
@@ -292,11 +295,75 @@ Panel::Show()
 
 
 BSize
+wanted_size(BView* view)
+{
+	BSize wanted = view->PreferredSize();
+	BGroupLayout* const group = dynamic_cast<BGroupLayout*>(
+		view->GetLayout());
+	if (group != NULL) {
+		// Counted as BGroupLayout does, in whole pixels
+		const bool across = group->Orientation() == B_HORIZONTAL;
+		float along = 0;
+		float beside = 0;
+		int count = 0;
+		for (int32 i = 0; i < group->CountItems(); i++) {
+			BLayoutItem* const item = group->ItemAt(i);
+			if (!item->IsVisible())
+				continue;
+			const BSize size = item->View() != NULL
+				? wanted_size(item->View()) : item->PreferredSize();
+			along += floorf(across ? size.width : size.height) + 1;
+			beside = std::max(beside, across ? size.height : size.width);
+			count++;
+		}
+		along += std::max(0, count - 1) * floorf(group->Spacing()) - 1;
+		float left;
+		float top;
+		float right;
+		float bottom;
+		group->GetInsets(&left, &top, &right, &bottom);
+		wanted.width = std::max(wanted.width,
+			(across ? along : beside) + left + right);
+		wanted.height = std::max(wanted.height,
+			(across ? beside : along) + top + bottom);
+		wanted = BLayoutUtils::ComposeSize(view->ExplicitPreferredSize(),
+			wanted);
+	}
+	const BSize least = view->MinSize();
+	const BSize most = view->MaxSize();
+	return BSize(std::max(least.width, std::min(wanted.width, most.width)),
+		std::max(least.height, std::min(wanted.height, most.height)));
+}
+
+
+BSize
 Panel::WantedSize(BSize most)
 {
-	const BSize wanted = GetLayout()->PreferredSize();
+	const BSize wanted = wanted_size(fView);
 	return BSize(ceilf(std::min(wanted.width, most.width)),
 		ceilf(std::min(wanted.height, most.height)));
+}
+
+
+void
+Panel::Report(BSize most, const char* more)
+{
+	static const bool wanted = getenv("TOWERUP_PANELS") != NULL;
+	if (!wanted)
+		return;
+	const BSize size = wanted_size(fView);
+	const BRect frame = Frame();
+	BString text;
+	text.SetToFormat("panel %s: wanted %g x %g, given %g x %g%s%s", Title(),
+		ceilf(size.width), ceilf(size.height), frame.Width(), frame.Height(),
+		frame.Width() < std::min(ceilf(size.width), most.width)
+			|| frame.Height() < std::min(ceilf(size.height), most.height)
+			? ", CUT" : "", more);
+	if (text == fReported)
+		return;
+	fReported = text;
+	printf("%s\n", text.String());
+	fflush(stdout);
 }
 
 

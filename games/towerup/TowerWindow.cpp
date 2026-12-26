@@ -422,16 +422,23 @@ TowerWindow::_SetSizes()
 
 
 // As small as the panels allow, and never more than there is room for
-void
+bool
 TowerWindow::_SetLeastSize()
 {
 	const float unit = be_plain_font->Size() / 12;
 	BSize room;
 	game_window_room(this, room);
-	fTower->SetExplicitMinSize(BSize(
-		std::min(floorf(980 * unit), floorf(room.width)),
-		std::min(floorf(600 * unit), floorf(room.height))));
+	const BSize least(std::min(floorf(980 * unit), floorf(room.width)),
+		std::min(floorf(600 * unit), floorf(room.height)));
+	fTower->SetExplicitMinSize(least);
 	UpdateSizeLimits();
+	// It may still have the size from a smaller screen.
+	const BRect frame = Frame();
+	if (frame.Width() >= least.width && frame.Height() >= least.height)
+		return false;
+	ResizeTo(std::max(frame.Width(), least.width),
+		std::max(frame.Height(), least.height));
+	return true;
 }
 
 
@@ -481,6 +488,8 @@ TowerWindow::_MakePanels()
 	title->SetFont(be_bold_font);
 	title->SetTruncation(B_TRUNCATE_END);
 	title->SetExplicitMinSize(BSize(20, B_SIZE_UNSET));
+	// As wide as the page, and no wider for a long name
+	title->SetExplicitPreferredSize(BSize(20, B_SIZE_UNSET));
 	title->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET));
 	BToolButton* const close = new BToolButton("close", R5_GLYPH_CROSS,
 		new BMessage(kMsgCloseInfo));
@@ -496,12 +505,25 @@ TowerWindow::_MakePanels()
 	panel->Content()->AddView(fInfoScroll, 1);
 
 	// What can be built
-	panel = fPanels[kCardsPanel] = new Panel(this, "cards", B_VERTICAL, 0,
+	panel = fPanels[kCardsPanel] = new Panel(this, "cards", B_HORIZONTAL, 0,
 		false);
 	fPalette = new BuildPalette();
 	fCardsScroll = new BOverlayScrollView("cards", fPalette, 0, true, false,
 		B_NO_BORDER);
+	// At the ends when there are more than fit, as BCardStrip has
+	fCardsBack = new BToolButton("back", R5_GLYPH_BACK,
+		new BMessage(kMsgCardsBack));
+	fCardsForward = new BToolButton("forward", R5_GLYPH_FORWARD,
+		new BMessage(kMsgCardsForward));
+	fPalette->SetArrows(fCardsBack, fCardsForward);
+	panel->Content()->AddView(fCardsBack);
 	panel->Content()->AddView(fCardsScroll);
+	panel->Content()->AddView(fCardsForward);
+	for (BToolButton* const button : { fCardsBack, fCardsForward }) {
+		button->SetToolTip(B_TRANSLATE("More"));
+		button->SetTarget(fPalette);
+		button->Hide();
+	}
 
 	panel = fPanels[kDockPanel] = new Panel(this, "dock", B_HORIZONTAL,
 		0, true);
@@ -639,11 +661,19 @@ TowerWindow::_FitCards(BSize most)
 {
 	const float unit = be_plain_font->Size() / 12;
 	const float wide = most.width - 2 * roundf(kCardsEdge * unit);
-	// The scroll bar lies over what scrolls: below the cards.
-	fPalette->GroupLayout()->SetInsets(0, 0, 0,
-		fPalette->PreferredSize().width > wide ? roundf(12 * unit) : 0);
 	const BSize cards = fPalette->PreferredSize();
-	const BSize size(std::min(cards.width, wide), cards.height);
+	const bool more = cards.width > wide;
+	float arrows = 0;
+	for (BView* const button : { (BView*)fCardsBack, (BView*)fCardsForward }) {
+		if (more != !button->IsHidden(button)) {
+			if (more)
+				button->Show();
+			else
+				button->Hide();
+		}
+		arrows += button->PreferredSize().width + 1;
+	}
+	const BSize size(more ? wide - arrows : cards.width, cards.height);
 	if (fCardsScroll->ExplicitMinSize() != size)
 		fCardsScroll->SetExplicitSize(size);
 }
@@ -664,7 +694,7 @@ TowerWindow::_FitDock(BSize most)
 		full += button->FullWidth();
 		labels += button->LabelWidth();
 	}
-	const float wanted = fPanels[kDockPanel]->GetLayout()->PreferredSize().width
+	const float wanted = fPanels[kDockPanel]->WantedSize(BSize(1e6f, 1e6f)).width
 		- buttons + full;
 	const float beside = 16 * be_plain_font->Size() / 12 * all.size();
 	const float over = wanted - most.width;
@@ -692,8 +722,7 @@ TowerWindow::_PlacePanels()
 		BSize most = area.Size();
 		if (i == kInfoPanel) {
 			fInfoScroll->SetExplicitMinSize(BSize(B_SIZE_UNSET, 60));
-			fInfoScroll->SetExplicitPreferredSize(BSize(
-				fInfo->PreferredSize().width, fInfo->PreferredSize().height));
+			fInfoScroll->SetExplicitPreferredSize(wanted_size(fInfo));
 		} else if (i == kCardsPanel)
 			_FitCards(most);
 		else if (i == kDockPanel)
@@ -774,6 +803,19 @@ TowerWindow::_PlacePanels()
 	for (int i = 0; i < kPanels; i++) {
 		BAutolock lock(fPanels[i]);
 		fPanels[i]->Place(places[i], sizes[i]);
+		BString more;
+		if (i == kInfoPanel) {
+			// The page may be another one in a panel of the same size.
+			fPanels[i]->Layout(true);
+			float first = 0;
+			float last = 0;
+			BScrollBar* const bar = fInfo->ScrollBar(B_VERTICAL);
+			if (bar != NULL)
+				bar->GetRange(&first, &last);
+			more.SetToFormat(", page %g, scrolls to %g",
+				wanted_size(fInfo).height, last);
+		}
+		fPanels[i]->Report(area.Size(), more);
 	}
 }
 
@@ -1053,10 +1095,10 @@ TowerWindow::ScreenChanged(BRect frame, color_space space)
 			return;
 		fPalette->ForgetPictures();
 	}
-	_SetLeastSize();
+	const bool grew = _SetLeastSize();
 	BSize room;
 	game_window_room(this, room);
-	if (Bounds().Width() > room.width || Bounds().Height() > room.height)
+	if (grew || Bounds().Width() > room.width || Bounds().Height() > room.height)
 		keep_game_window_on_screen(this);
 	_PlacePanels();
 }
@@ -1153,8 +1195,9 @@ TowerWindow::_TakeKey(const BMessage& message)
 		case B_ENTER:
 			if (marks) {
 				BAutolock lock(fPanels[kCardsPanel]);
-				if (!again)
-					fPalette->ChooseMarked();
+				// One that needs more stars stays marked.
+				if (!again && !fPalette->ChooseMarked())
+					fSounds.Play(kSoundNo);
 				return true;
 			}
 			if (is_choice(fTaskKind)) {
@@ -1342,6 +1385,7 @@ TowerWindow::_LoadSettings()
 		&& frame.Width() >= 200) {
 		MoveTo(frame.LeftTop());
 		ResizeTo(frame.Width(), frame.Height());
+		_SetLeastSize();
 		keep_game_window_on_screen(this);
 	} else {
 		BSize largest;

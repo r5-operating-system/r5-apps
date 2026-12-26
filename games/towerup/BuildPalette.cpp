@@ -78,7 +78,9 @@ BuildPalette::BuildPalette()
 	BGroupView(B_VERTICAL, 0),
 	fRow(NULL),
 	fStars(0),
-	fHasPictures(false)
+	fHasPictures(false),
+	fBack(NULL),
+	fForward(NULL)
 {
 	for (int group = 0; group < kGroupCount; group++) {
 		MarkGroup* const row = new MarkGroup(B_HORIZONTAL, 8);
@@ -137,6 +139,17 @@ BuildPalette::MessageReceived(BMessage* message)
 			* be_plain_font->Size() / 12);
 		return;
 	}
+	if ((message->what == kMsgCardsBack || message->what == kMsgCardsForward)
+		&& bar != NULL) {
+		// Whole cards, and one that was there stays
+		const float step = roundf(kCardWidth * be_plain_font->Size() / 12)
+			+ (fRow != NULL ? fRow->GroupLayout()->Spacing() : 0);
+		const float far = std::max(1.0f,
+			floorf(Bounds().Width() / step) - 1) * step;
+		bar->SetValue(bar->Value() + (message->what == kMsgCardsBack ? -far
+			: far));
+		return;
+	}
 	if (message->what == B_FONTS_UPDATED)
 		_SetSizes();
 	BGroupView::MessageReceived(message);
@@ -144,21 +157,70 @@ BuildPalette::MessageReceived(BMessage* message)
 
 
 void
+BuildPalette::ScrollTo(BPoint where)
+{
+	BGroupView::ScrollTo(where);
+	// The tip is of a card that is somewhere else now.
+	fEntries.front().card->HideToolTip();
+	_SetArrows();
+}
+
+
+void
+BuildPalette::DoLayout()
+{
+	BGroupView::DoLayout();
+	_SetArrows();
+}
+
+
+void
+BuildPalette::SetArrows(BControl* back, BControl* forward)
+{
+	fBack = back;
+	fForward = forward;
+}
+
+
+void
+BuildPalette::_SetArrows()
+{
+	const BScrollBar* const bar = ScrollBar(B_HORIZONTAL);
+	if (fBack == NULL || bar == NULL)
+		return;
+	float first;
+	float last;
+	bar->GetRange(&first, &last);
+	const bool back = bar->Value() > first;
+	const bool forward = bar->Value() < last;
+	if (fBack->IsEnabled() != back)
+		fBack->SetEnabled(back);
+	if (fForward->IsEnabled() != forward)
+		fForward->SetEnabled(forward);
+}
+
+
+void
 BuildPalette::MoveMark(int step)
 {
+	// Also the ones that need more stars: how many is on the card.
 	std::vector<BView*> cards;
 	int at = -1;
+	int first = -1;
 	for (int32 i = 0; fRow != NULL && i < fRow->CountChildren(); i++) {
 		BControl* const card = dynamic_cast<BControl*>(fRow->ChildAt(i));
 		if (card == fRow->Marked())
 			at = cards.size();
-		if (card != NULL && card->IsEnabled())
-			cards.push_back(card);
+		if (card == NULL)
+			continue;
+		if (first < 0 && card->IsEnabled())
+			first = cards.size();
+		cards.push_back(card);
 	}
 	if (cards.empty())
 		return;
-	at = step == 0 ? 0 : std::max(0, std::min((int)cards.size() - 1,
-		at + step));
+	at = step == 0 ? std::max(0, first)
+		: std::max(0, std::min((int)cards.size() - 1, at + step));
 	fRow->SetMarked(cards[at]);
 	BScrollBar* const bar = ScrollBar(B_HORIZONTAL);
 	if (bar == NULL)
@@ -180,15 +242,18 @@ BuildPalette::ClearMark()
 }
 
 
-void
+bool
 BuildPalette::ChooseMarked()
 {
-	if (!HasMark())
-		return;
+	const BControl* const card = HasMark()
+		? dynamic_cast<BControl*>(fRow->Marked()) : NULL;
+	if (card == NULL || !card->IsEnabled())
+		return false;
 	// As when the card itself had the keyboard
 	const char key = B_ENTER;
 	fRow->Marked()->KeyDown(&key, 1);
 	ClearMark();
+	return true;
 }
 
 

@@ -73,6 +73,12 @@ enum {
 };
 
 
+// The size that a view would like to have. BLayout::PreferredSize() does not
+// tell: with more than one view in a group it is the sum of their smallest
+// sizes (SimpleLayouter::AddConstraints()).
+BSize							wanted_size(BView* view);
+
+
 class Panel : public BWindow {
 public:
 			// Round ends in every theme, or the corners of a card. Only one
@@ -91,6 +97,9 @@ public:
 			void				SetPressMessage(uint32 what);
 			// The size it wants, at most this; the panel is locked.
 			BSize				WantedSize(BSize most);
+			// For a check in the system itself: writes the sizes of each
+			// panel when TOWERUP_PANELS is in the environment.
+			void				Report(BSize most, const char* more = "");
 			// The corners belong to the theme and the size.
 			void				Place(BPoint where, BSize size);
 			// The game's window ends it.
@@ -115,6 +124,7 @@ private:
 			uint32				fPress;
 			bool				fMayEnd;
 			float				fRadius;
+			BString				fReported;
 };
 
 
