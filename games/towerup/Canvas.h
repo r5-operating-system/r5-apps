@@ -88,7 +88,9 @@ struct Item {
 
 class Canvas {
 public:
-								Canvas();
+								// `threads` beside the caller; -1: one for each
+								// processor
+								Canvas(int threads = -1);
 								~Canvas();
 
 			// The pixels are the caller's.

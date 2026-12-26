@@ -1,0 +1,48 @@
+/*
+ * SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
+ * SPDX-License-Identifier: MIT
+ *
+ * All of the tower, small, and what the window shows of it.
+ */
+#ifndef MAP_VIEW_H
+#define MAP_VIEW_H
+
+
+#include <View.h>
+
+#include "Scene.h"
+
+
+class BBitmap;
+class TowerView;
+
+
+class MapView : public BView {
+public:
+								MapView(TowerView* tower);
+	virtual						~MapView();
+
+	virtual	void				Draw(BRect updateRect);
+	virtual	void				MouseDown(BPoint where);
+	virtual	void				MouseMoved(BPoint where, uint32 transit,
+									const BMessage* dragMessage);
+	virtual	void				MouseUp(BPoint where);
+	virtual	BSize				MinSize();
+	virtual	BSize				MaxSize();
+	virtual	BSize				PreferredSize();
+
+			void				Refresh();
+
+private:
+			void				_Go(BPoint where);
+
+			TowerView*			fTower;
+			BBitmap*			fBitmap;
+			View				fSeen;
+			BSize				fPixels;
+			int					fTop;		// the highest floor on the map
+			bool				fPressed;
+};
+
+
+#endif	// MAP_VIEW_H

@@ -145,7 +145,7 @@ Item::operator==(const Item& other) const
 // #pragma mark -
 
 
-Canvas::Canvas()
+Canvas::Canvas(int threads)
 	:
 	fPixels(NULL),
 	fWidth(0),
@@ -157,8 +157,10 @@ Canvas::Canvas()
 	fBusy(0),
 	fQuit(false)
 {
-	const int threads = std::min(15,
-		(int)std::thread::hardware_concurrency() - 1);
+	if (threads < 0) {
+		threads = std::min(15,
+			(int)std::thread::hardware_concurrency() - 1);
+	}
 	for (int i = 0; i < threads; i++)
 		fThreads.push_back(std::thread(&Canvas::_Work, this));
 }

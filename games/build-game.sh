@@ -2,11 +2,11 @@
 # SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
 # SPDX-License-Identifier: MIT
 #
-# Build one game of R5's store, or all seven:
+# Build one game of R5's store, or all eight:
 #   build-game.sh flood | hexvexed | nonogram | peggy | rockfall | snake |
-#                 untangle | all
+#                 towerup | untangle | all
 # What each comes from: README.md beside this script. Licences:
-# docs/LICENSING.md, "Seven small games".
+# docs/LICENSING.md, "Seven small games" and "TowerUp".
 #
 # Run in WSL with R5OS set (scripts/r5os.sh), after a Haiku build that has
 # R5's libr5ui (it links the built libraries).
@@ -24,7 +24,7 @@ OUT_DIR=${OUT_DIR:-$R5APPS/packages/x86_64}
 
 GAME=${1:-}
 if [[ "$GAME" == all ]]; then
-	for game in flood hexvexed nonogram peggy rockfall snake untangle; do
+	for game in flood hexvexed nonogram peggy rockfall snake towerup untangle; do
 		HERE="$HERE" bash "$0" "$game"
 	done
 	exit 0
@@ -79,13 +79,19 @@ case "$GAME" in
 		COPYRIGHTS='	"2022 Alexey Kutepov"'
 		URL=$SNAKE_URL
 		;;
+	towerup)
+		NAME=TowerUp VER=1.0 SIGNATURE=x-vnd.r5-TowerUp
+		SUMMARY="Build a city tower and see how people live in it"
+		DESCRIPTION="Build a tower of up to 163 floors with homes, offices, a hotel, shops, restaurants and lifts, and a metro station deep below. Everyone in it has a name and a day of their own. Zoom in to see what they are doing."
+		URL=https://github.com/r5-operating-system/r5-apps
+		;;
 	untangle)
 		NAME=Untangle VER=1.0 SIGNATURE=x-vnd.r5-Untangle PUZZLE=untangle
 		SUMMARY="Move the points until no lines cross"
 		DESCRIPTION="Points are connected by lines, all in a tangle. Drag the points until no line crosses another one. There is always a way."
 		;;
 	*)
-		echo "usage: $0 flood|hexvexed|nonogram|peggy|rockfall|snake|untangle|all" >&2
+		echo "usage: $0 flood|hexvexed|nonogram|peggy|rockfall|snake|towerup|untangle|all" >&2
 		exit 1
 		;;
 esac
@@ -97,6 +103,15 @@ fi
 # Shared by R5's games, compiled in (r5os:distro/apps/patience/Jamfile)
 SHARED="Atlas BestTimesCard ControllerInput GameClock GameSettings
 	GlassBoardView GlassQuad GlassTiles ScoreView VulkanRenderer"
+COMMON="ActionField GameApp GameCard GameDrawing GameField GameWindow HelpWindow
+	PuzzleMaker TopView"
+MORE_LIBS=()
+if [[ "$GAME" == towerup ]]; then
+	# It has a window of its own, and reads pictures.
+	SHARED="Atlas GameSettings GameSounds GlassQuad GlassTiles"
+	COMMON="GameApp HelpWindow"
+	MORE_LIBS=(-ltranslation)
+fi
 # What the program of the collection needs beside the puzzle itself; nullfe.c
 # is its own front end that draws nothing
 PUZZLE_CORE="dsf malloc misc nullfe random sort tree234"
@@ -151,10 +166,11 @@ if [[ -n "$PUZZLE" ]]; then
 		| gzip -n > "$ARCHIVE"
 	tar -xzf "$ARCHIVE" -C "$WORK/puzzles" --strip-components=1 --no-same-owner
 fi
-for f in "$HERE/$GAME"/*.{cpp,h,rdef} "$HERE"/common/*.{cpp,h}; do
+[[ -n "$PUZZLE" ]] || COMMON="${COMMON/PuzzleMaker/}"
+for f in "$HERE/$GAME"/*.{cpp,h,rdef} "$HERE"/common/*.h \
+		$(printf "$HERE/common/%s.cpp " $COMMON); do
 	tr -d '\r' < "$f" > "$WORK/src/$(basename "$f")"
 done
-[[ -n "$PUZZLE" ]] || rm "$WORK/src/PuzzleMaker.cpp"
 for name in $SHARED; do
 	for f in "$R5OS/distro/apps/doubles/$name".{cpp,h}; do
 		tr -d '\r' < "$f" > "$WORK/shared/$(basename "$f")"
@@ -187,7 +203,7 @@ fi
 
 LIBDIRS=()
 for dir in preferences/r5ui preferences/r5icons preferences/r5game kits/tracker \
-		kits/interface kits/game kits/locale kits system/libroot; do
+		kits/translation kits/interface kits/game kits/locale kits system/libroot; do
 	LIBDIRS+=(-L"$REL/$dir" -Wl,-rpath-link,"$REL/$dir")
 done
 mkdir -p "$STAGE/apps" "$STAGE/data/deskbar/menu/Applications" \
@@ -196,7 +212,7 @@ mkdir -p "$STAGE/apps" "$STAGE/data/deskbar/menu/Applications" \
 APP="$STAGE/apps/$NAME"
 "$CXX" --sysroot="$CROSS/sysroot" -Wl,--no-undefined "${LIBDIRS[@]}" \
 	-o "$APP" "$WORK"/obj/*.o \
-	-lr5ui -lr5icons -lr5game -lgame -llocalestub -lbe
+	-lr5ui -lr5icons -lr5game -lgame "${MORE_LIBS[@]}" -llocalestub -lbe
 "$STRIP" "$APP"
 
 # --- the resources ---
@@ -236,7 +252,7 @@ fi
 needed="$("$READELF" -d "$APP" | sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p')"
 for lib in $needed; do
 	case "$lib" in
-		libbe.so|libroot.so|libgame.so|libr5ui.so|libr5icons.so|libr5game.so|libstdc++.so.*|libgcc_s.so.*) ;;
+		libbe.so|libroot.so|libgame.so|libr5ui.so|libr5icons.so|libr5game.so|libtranslation.so|libstdc++.so.*|libgcc_s.so.*) ;;
 		*) echo "ERROR: unexpected library $lib" >&2; exit 1 ;;
 	esac
 done

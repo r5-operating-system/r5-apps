@@ -81,6 +81,13 @@ public:
 			const std::vector<Item>& Still() const { return fStill; }
 			const std::vector<Item>& Moving() const { return fMoving; }
 
+			// The size of the last Build()
+			bool				HasSize(int width, int height) const
+									{ return fWidth == width
+										&& fHeight == height; }
+			// Another tower comes.
+			void				Forget();
+
 			// Who is at this place on the screen, or -1
 			int					PersonAt(float left, float top) const;
 			bool				PlaceOf(int person, float& x,

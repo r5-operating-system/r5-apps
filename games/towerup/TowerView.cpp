@@ -1,0 +1,1042 @@
+/*
+ * SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
+ * SPDX-License-Identifier: MIT
+ *
+ * The tower on the screen: a thread lets the time go by and draws, with
+ * Vulkan when there is a graphics card and with Canvas when there is not.
+ */
+
+
+#include "TowerView.h"
+
+#include <Bitmap.h>
+#include <Catalog.h>
+#include <Cursor.h>
+#include <Window.h>
+
+#include <algorithm>
+#include <math.h>
+#include <new>
+
+#include <R5UI.h>
+
+#include "GlassTiles.h"
+#include "PictureLoader.h"
+#include "Texts.h"
+#include "VulkanPainter.h"
+
+
+#undef B_TRANSLATION_CONTEXT
+#define B_TRANSLATION_CONTEXT "TowerView"
+
+
+static const float kTicksPerSecond = 10;		// at speed 1
+static const float kMostZoom = 256;				// pixels for a meter
+static const bigtime_t kCardImage = 16000;
+static const bigtime_t kStillImage = 33000;
+static const bigtime_t kStateTime = 250000;
+static const float kDragStart = 4;
+static const float kWheelZoom = 1.18f;
+static const uint32 kMsgImage = 'imag';			// from the thread
+static const int kMostTicks = 40;				// for one image
+
+
+TowerView::TowerView()
+	:
+	BView("tower", B_WILL_DRAW | B_FRAME_EVENTS | B_NAVIGABLE),
+	fWorld(new World((uint32_t)system_time())),
+	fLock("tower"),
+	fShelf(NULL),
+	fScene(NULL),
+	fThread(-1),
+	fStop(false),
+	fMinimized(false),
+	fUseCard(true),
+	fCardDraws(false),
+	fWidth(0),
+	fHeight(0),
+	fSpeed(1),
+	fScale(1),
+	fFrontLock("tower image"),
+	fFront(NULL),
+	fBack(NULL),
+	fShown(true),
+	fView(),
+	fGoal(),
+	fGoes(false),
+	fZooms(false),
+	fDriftX(0),
+	fDriftY(0),
+	fTool(kLook),
+	fToolKind(0),
+	fFollowed(-1),
+	fPressed(false),
+	fPans(false),
+	fMoved(false),
+	fLastMove(0),
+	fPressFloor(0),
+	fPressCell(0),
+	fStretches(-1)
+{
+	fView.zoom = 22;
+	fView.x = 88;
+	fView.floor = -2.2f;
+	fGoal = fView;
+}
+
+
+TowerView::~TowerView()
+{
+	Stop();
+	Join();
+	delete fScene;
+	delete fShelf;
+	delete fWorld;
+	delete fFront;
+	delete fBack;
+}
+
+
+void
+TowerView::AttachedToWindow()
+{
+	BView::AttachedToWindow();
+	// The images cover all of it.
+	SetViewColor(B_TRANSPARENT_COLOR);
+	FrameResized(Bounds().Width(), Bounds().Height());
+}
+
+
+void
+TowerView::FrameResized(float width, float height)
+{
+	if (r5_window_scale(Window(), &fScale) != B_OK || fScale <= 0)
+		fScale = 1;
+	fWidth = std::max(16, (int)floorf((width + 1) * fScale));
+	fHeight = std::max(16, (int)floorf((height + 1) * fScale));
+}
+
+
+BSize
+TowerView::MinSize()
+{
+	return BSize(320, 240);
+}
+
+
+BSize
+TowerView::PreferredSize()
+{
+	return BSize(900, 600);
+}
+
+
+void
+TowerView::Draw(BRect updateRect)
+{
+	if (fCardDraws)
+		return;
+	fFrontLock.Lock();
+	if (fFront != NULL)
+		GlassTiles::draw_frame(this, fFront, fScale);
+	else {
+		// Until the pictures are read
+		SetHighColor(188, 214, 236);
+		FillRect(updateRect);
+	}
+	fFrontLock.Unlock();
+}
+
+
+void
+TowerView::MessageReceived(BMessage* message)
+{
+	switch (message->what) {
+		case kMsgImage:
+			Draw(Bounds());
+			Sync();
+			fShown = true;
+			break;
+
+		case B_MOUSE_WHEEL_CHANGED:
+		{
+			const float x = message->GetFloat("be:wheel_delta_x", 0);
+			const float y = message->GetFloat("be:wheel_delta_y", 0);
+			BPoint where;
+			uint32 buttons;
+			GetMouse(&where, &buttons, false);
+			if ((modifiers() & (B_SHIFT_KEY | B_COMMAND_KEY
+					| B_CONTROL_KEY)) == 0) {
+				if (y != 0)
+					_ZoomAt(powf(kWheelZoom, -y), _Pixels(where));
+				if (x == 0)
+					break;
+			}
+			fLock.Lock();
+			const float step = 60 * fScale / fView.zoom;
+			fView.x += (x + ((modifiers() & B_SHIFT_KEY) != 0 ? y : 0))
+				* step;
+			if ((modifiers() & (B_COMMAND_KEY | B_CONTROL_KEY)) != 0)
+				fView.floor -= y * step / kFloorMeters;
+			fGoes = false;
+			fFollowed = -1;
+			_KeepInside(fView);
+			fLock.Unlock();
+			break;
+		}
+
+		default:
+			BView::MessageReceived(message);
+			break;
+	}
+}
+
+
+// #pragma mark - the thread
+
+
+void
+TowerView::Start()
+{
+	if (fThread >= 0)
+		return;
+	fStop = false;
+	fThread = spawn_thread(_Run, "tower", B_DISPLAY_PRIORITY, this);
+	if (fThread >= 0)
+		resume_thread(fThread);
+}
+
+
+void
+TowerView::Stop()
+{
+	fStop = true;
+}
+
+
+void
+TowerView::Join()
+{
+	if (fThread < 0)
+		return;
+	status_t status;
+	wait_for_thread(fThread, &status);
+	fThread = -1;
+}
+
+
+void
+TowerView::SetMinimized(bool minimized)
+{
+	fMinimized = minimized;
+}
+
+
+void
+TowerView::SetUseCard(bool use)
+{
+	fUseCard = use;
+}
+
+
+BString
+TowerView::CardName()
+{
+	fLock.Lock();
+	const BString name(fCard.c_str());
+	fLock.Unlock();
+	return name;
+}
+
+
+int32
+TowerView::_Run(void* data)
+{
+	TowerView* const view = static_cast<TowerView*>(data);
+	view->_Loop();
+	BMessage stopped(kMsgPainterStopped);
+	view->_Tell(stopped);
+	return 0;
+}
+
+
+void
+TowerView::_Tell(BMessage& message)
+{
+	// Never waits for a window that is waiting for this: another state or
+	// price comes soon.
+	BMessenger(NULL, Window()).SendMessage(&message, (BHandler*)NULL,
+		message.what == kMsgPainterStopped ? B_INFINITE_TIMEOUT : 0);
+}
+
+
+void
+TowerView::_Loop()
+{
+	if (fShelf == NULL) {
+		Shelf* const shelf = new Shelf(new PictureLoader());
+		shelf->ReadSmall(fCanvas);
+		Scene* const scene = new Scene(*shelf);
+		fLock.Lock();
+		fShelf = shelf;
+		fScene = scene;
+		fLock.Unlock();
+	}
+
+	VulkanPainter* painter = NULL;
+	bool triedCard = false;
+	bigtime_t last = system_time();
+	bigtime_t lastState = 0;
+	float part = 0;
+	while (!fStop) {
+		const bigtime_t start = system_time();
+		const float seconds = std::min(0.1f, (start - last) / 1000000.0f);
+		last = start;
+		if (fMinimized) {
+			// The time goes on, slowly enough to use nearly nothing.
+			snooze(100000);
+		}
+
+		// A card, when the window can show what it draws
+		if (fUseCard && !triedCard && painter == NULL) {
+			triedCard = true;
+			painter = new VulkanPainter();
+			if (!painter->Init(this, 0, 0)) {
+				delete painter;
+				painter = NULL;
+			}
+			fLock.Lock();
+			fCard = painter != NULL ? painter->DeviceName() : "";
+			fLock.Unlock();
+		} else if (!fUseCard) {
+			delete painter;
+			painter = NULL;
+			triedCard = false;
+			fLock.Lock();
+			fCard = "";
+			fLock.Unlock();
+		}
+		if (painter != NULL && (painter->Width() != fWidth
+				|| painter->Height() != fHeight) && !painter->Resize()) {
+			delete painter;
+			painter = NULL;
+		}
+
+		fLock.Lock();
+		const float passed = seconds * kTicksPerSecond * fSpeed;
+		part += passed;
+		int ticks = std::min(kMostTicks, (int)part);
+		part -= (int)part;
+		while (ticks-- > 0) {
+			fScene->Remember(*fWorld);
+			fWorld->Tick();
+		}
+		const std::vector<News> news = fWorld->TakeNews();
+		fNews.insert(fNews.end(), news.begin(), news.end());
+		_MoveView(seconds);
+		int width = fWidth;
+		int height = fHeight;
+		if (painter != NULL && painter->Width() > 0) {
+			width = painter->Width();
+			height = painter->Height();
+		}
+		const bool draws = !fMinimized && (painter != NULL || fShown);
+		if (draws) {
+			fScene->Build(*fWorld, fView, width, height, part, passed,
+				fHand);
+		}
+		const bool moves = fGoes || fPans || fFollowed >= 0
+			|| fabsf(fDriftX) + fabsf(fDriftY) > 1;
+		fLock.Unlock();
+
+		if (!news.empty()) {
+			BMessage message(kMsgNews);
+			_Tell(message);
+		}
+		if (start - lastState >= kStateTime) {
+			lastState = start;
+			BMessage message(kMsgState);
+			_Tell(message);
+		}
+		fCardDraws = painter != NULL;
+		if (draws) {
+			if (painter != NULL) {
+				if (!_PaintCard(painter)) {
+					fLock.Lock();
+					fCard = "";
+					fLock.Unlock();
+				}
+			} else
+				_PaintBitmap();
+		}
+		const bigtime_t wanted = painter != NULL || moves ? kCardImage
+			: kStillImage;
+		const bigtime_t used = system_time() - start;
+		snooze(std::max((bigtime_t)1000, wanted - used));
+	}
+	delete painter;
+}
+
+
+// Deletes the painter when it cannot go on.
+bool
+TowerView::_PaintCard(VulkanPainter*& painter)
+{
+	if (painter->Draw(fScene->Still(), fScene->Moving())
+			!= VulkanPainter::kFailed) {
+		return true;
+	}
+	delete painter;
+	painter = NULL;
+	return false;
+}
+
+
+bool
+TowerView::_PaintBitmap()
+{
+	const BRect bounds(0, 0, fWidth - 1, fHeight - 1);
+	if (fBack == NULL || fBack->Bounds() != bounds) {
+		delete fBack;
+		fBack = new(std::nothrow) BBitmap(bounds, 0, B_RGB32);
+		if (fBack == NULL || fBack->InitCheck() != B_OK) {
+			delete fBack;
+			fBack = NULL;
+			return false;
+		}
+	}
+	// The scene was built for the size of a moment ago.
+	if (!fScene->HasSize(fWidth, fHeight))
+		return false;
+	fScene->Draw(fCanvas, (uint32_t*)fBack->Bits(),
+		fBack->BytesPerRow() / 4);
+	fFrontLock.Lock();
+	std::swap(fFront, fBack);
+	fFrontLock.Unlock();
+	fShown = false;
+	if (BMessenger(this).SendMessage(kMsgImage) != B_OK)
+		fShown = true;
+	return true;
+}
+
+
+// #pragma mark - what there is to see
+
+
+void
+TowerView::SetWorld(World* world)
+{
+	fLock.Lock();
+	delete fWorld;
+	fWorld = world;
+	fNews.clear();
+	fHand = Hand();
+	fFollowed = -1;
+	if (fScene != NULL)
+		fScene->Forget();
+	fLock.Unlock();
+}
+
+
+std::vector<News>
+TowerView::TakeNews()
+{
+	std::vector<News> news;
+	fLock.Lock();
+	std::swap(news, fNews);
+	fLock.Unlock();
+	return news;
+}
+
+
+void
+TowerView::SetSpeed(int speed)
+{
+	fSpeed = speed;
+}
+
+
+void
+TowerView::SetShows(Shows shows)
+{
+	fLock.Lock();
+	fHand.shows = shows;
+	fLock.Unlock();
+}
+
+
+void
+TowerView::Pick(int room, int lift, int person)
+{
+	fLock.Lock();
+	fHand.room = room;
+	fHand.lift = lift;
+	fHand.person = person;
+	if (fFollowed != person)
+		fFollowed = -1;
+	fLock.Unlock();
+}
+
+
+void
+TowerView::Follow(int person)
+{
+	fLock.Lock();
+	fFollowed = person;
+	if (person >= 0 && fView.zoom < 40) {
+		fGoal = fView;
+		fGoal.zoom = 60;
+	}
+	fLock.Unlock();
+}
+
+
+View
+TowerView::Looks()
+{
+	fLock.Lock();
+	const View view = fView;
+	fLock.Unlock();
+	return view;
+}
+
+
+void
+TowerView::LookAt(float cell, float floor)
+{
+	fLock.Lock();
+	fGoal = fView;
+	fGoal.x = cell - fWidth / 2 / fView.zoom;
+	fGoal.floor = floor - fHeight / 2 / fView.zoom / kFloorMeters;
+	_KeepInside(fGoal);
+	fGoes = true;
+	fZooms = false;
+	fFollowed = -1;
+	fLock.Unlock();
+}
+
+
+void
+TowerView::Jump(const View& view)
+{
+	fLock.Lock();
+	fView = view;
+	fView.zoom = std::max(_LeastZoom(), std::min(kMostZoom, view.zoom));
+	_KeepInside(fView);
+	fGoes = false;
+	fLock.Unlock();
+}
+
+
+void
+TowerView::ZoomBy(float factor)
+{
+	_ZoomAt(factor, BPoint(fWidth / 2, fHeight / 2));
+}
+
+
+BSize
+TowerView::PixelSize() const
+{
+	return BSize(fWidth, fHeight);
+}
+
+
+float
+TowerView::_LeastZoom() const
+{
+	// So that the whole ground, or the whole height, just fits
+	return std::max(fWidth / (float)kCells * 0.8f, 3.0f) < 5
+		? 3 : fWidth / (float)kCells * 0.8f;
+}
+
+
+void
+TowerView::_KeepInside(View& view) const
+{
+	const float wide = fWidth / view.zoom;
+	const float high = fHeight / view.zoom / kFloorMeters;
+	const float side = 20;
+	view.x = wide > kCells + 2 * side ? (kCells - wide) / 2
+		: std::max(-side, std::min(kCells + side - wide, view.x));
+	const float low = kLowestFloor - 2;
+	const float top = kHighestFloor + 20;
+	view.floor = high > top - low ? low
+		: std::max(low, std::min(top - high, view.floor));
+}
+
+
+void
+TowerView::_ZoomAt(float factor, BPoint where)
+{
+	fLock.Lock();
+	const float before = fZooms ? fGoal.zoom : fView.zoom;
+	fGoal = fView;
+	fGoal.zoom = std::max(_LeastZoom(), std::min(kMostZoom,
+		before * factor));
+	fZoomPoint = where;
+	fZooms = true;
+	fGoes = true;
+	fDriftX = fDriftY = 0;
+	fLock.Unlock();
+}
+
+
+// One step of the view towards where it goes; under the lock.
+void
+TowerView::_MoveView(float seconds)
+{
+	const float near = 1 - expf(-seconds * 12);
+	float x;
+	float floor;
+	if (fFollowed >= 0 && !fPans
+		&& fScene->PlaceOf(fFollowed, x, floor)) {
+		if (fGoal.zoom != fView.zoom && fGoal.zoom >= 40 && !fZooms)
+			fView.zoom += (fGoal.zoom - fView.zoom) * near;
+		const float goalX = x - fWidth / 2 / fView.zoom;
+		const float goalFloor = floor + 0.4f
+			- fHeight / 2 / fView.zoom / kFloorMeters;
+		fView.x += (goalX - fView.x) * near;
+		fView.floor += (goalFloor - fView.floor) * near;
+	}
+	if (fGoes && fZooms) {
+		const float cellAt = fView.MetersAt(fZoomPoint.x);
+		const float floorAt = fView.FloorAt(fZoomPoint.y, fHeight);
+		fView.zoom *= powf(fGoal.zoom / fView.zoom, near);
+		if (fabsf(fGoal.zoom / fView.zoom - 1) < 0.002f) {
+			fView.zoom = fGoal.zoom;
+			fGoes = fZooms = false;
+		}
+		if (fFollowed < 0) {
+			fView.x = cellAt - fZoomPoint.x / fView.zoom;
+			fView.floor = floorAt - (fHeight - fZoomPoint.y) / kFloorMeters
+				/ fView.zoom;
+		}
+	} else if (fGoes) {
+		fView.x += (fGoal.x - fView.x) * near;
+		fView.floor += (fGoal.floor - fView.floor) * near;
+		if (fabsf(fGoal.x - fView.x) * fView.zoom < 0.5f
+			&& fabsf(fGoal.floor - fView.floor) * fView.zoom < 0.2f) {
+			fGoes = false;
+		}
+	}
+	if (!fPans && (fDriftX != 0 || fDriftY != 0)) {
+		fView.x -= fDriftX * seconds / fView.zoom;
+		fView.floor += fDriftY * seconds / fView.zoom / kFloorMeters;
+		const float slower = expf(-seconds * 5);
+		fDriftX *= slower;
+		fDriftY *= slower;
+		if (fabsf(fDriftX) + fabsf(fDriftY) < 2)
+			fDriftX = fDriftY = 0;
+	}
+	_KeepInside(fView);
+}
+
+
+// #pragma mark - the hand
+
+
+BPoint
+TowerView::_Pixels(BPoint where) const
+{
+	return BPoint(where.x * fScale, where.y * fScale);
+}
+
+
+void
+TowerView::SetTool(Tool tool, int kind)
+{
+	fLock.Lock();
+	fTool = tool;
+	fToolKind = kind;
+	fHand.builds = false;
+	fHand.removes = false;
+	fPressed = false;
+	fStretches = -1;
+	fLock.Unlock();
+	BMessage none(kMsgHover);
+	none.AddString("text", "");
+	_Tell(none);
+	const BCursor cursor(tool == kLook ? B_CURSOR_ID_GRAB
+		: B_CURSOR_ID_CROSS_HAIR);
+	SetViewCursor(&cursor);
+}
+
+
+// Where the hand is; `where` in pixels.
+void
+TowerView::_Place(BPoint where)
+{
+	const float cell = fView.MetersAt(where.x);
+	const int floor = (int)floorf(fView.FloorAt(where.y, fHeight));
+	Hand& hand = fHand;
+	if (fTool == kRemove) {
+		const int at = (int)floorf(cell);
+		hand.builds = false;
+		hand.removes = false;
+		hand.kind = 0;
+		const Room* const room = fWorld->RoomAt(floor, at);
+		const Lift* const lift = fWorld->LiftAt(floor, at);
+		if (room != NULL) {
+			hand.removes = true;
+			hand.x = room->x;
+			hand.floor = room->floor;
+			hand.top = room->floor + room->Floors() - 1;
+			hand.cells = room->Cells();
+		} else if (lift != NULL) {
+			hand.removes = true;
+			hand.x = lift->x;
+			hand.floor = lift->bottom;
+			hand.top = lift->top;
+			hand.cells = lift_type(lift->kind).cells;
+		} else if (fWorld->HasGround(floor, at)) {
+			hand.removes = true;
+			hand.x = at;
+			hand.floor = hand.top = floor;
+			hand.cells = 1;
+		}
+		return;
+	}
+	hand.removes = false;
+	hand.builds = true;
+	hand.kind = fToolKind;
+	hand.buildsLift = fTool == kBuildLift;
+	if (fTool == kBuildLift) {
+		hand.cells = lift_type((LiftKind)fToolKind).cells;
+		if (fPressed) {
+			hand.floor = std::min(fPressFloor, floor);
+			hand.top = std::max(fPressFloor, floor);
+			hand.x = fPressCell;
+			const Lift* const lift = fWorld->FindLift(fStretches);
+			if (lift != NULL) {
+				hand.x = lift->x;
+				hand.floor = std::min(lift->bottom, floor);
+				hand.top = std::max(lift->top, floor);
+			}
+			return;
+		}
+		hand.x = (int)floorf(cell - hand.cells / 2.0f + 0.5f);
+		hand.floor = hand.top = floor;
+		const Lift* const lift = fWorld->LiftAt(floor, (int)floorf(cell));
+		if (lift != NULL && lift->kind == fToolKind) {
+			hand.x = lift->x;
+			hand.floor = lift->bottom;
+			hand.top = lift->top;
+		}
+		return;
+	}
+	const RoomType& type = room_type((RoomKind)fToolKind);
+	if (is_ground((RoomKind)fToolKind)) {
+		const int at = (int)floorf(cell);
+		hand.floor = hand.top = fPressed ? fPressFloor : floor;
+		if (fPressed) {
+			hand.x = std::min(fPressCell, at);
+			hand.cells = std::max(fPressCell, at) - hand.x + 1;
+		} else {
+			hand.x = at;
+			hand.cells = 1;
+		}
+		return;
+	}
+	hand.cells = type.cells;
+	hand.floor = floor;
+	hand.top = floor + type.floors - 1;
+	hand.x = (int)floorf(cell - type.cells / 2.0f + 0.5f);
+	if (fPressed) {
+		// A row of the same, against each other
+		hand.floor = fPressFloor;
+		hand.top = fPressFloor + type.floors - 1;
+		hand.x = fPressCell + (int)floorf((cell - fPressCell)
+			/ type.cells) * type.cells;
+	}
+}
+
+
+// Can it be there, and what does it cost?
+void
+TowerView::_Try()
+{
+	Hand& hand = fHand;
+	BMessage message(kMsgHover);
+	BuildResult result = kBuilt;
+	int64_t cost = 0;
+	if (hand.removes) {
+		message.AddString("text", B_TRANSLATE("Click to remove this"));
+	} else if (!hand.builds) {
+		message.AddString("text", "");
+	} else if (hand.buildsLift) {
+		const LiftKind kind = (LiftKind)hand.kind;
+		const Lift* const lift = fPressed ? fWorld->FindLift(fStretches)
+			: fWorld->LiftAt(hand.floor, hand.x);
+		if (lift != NULL && lift->kind == kind) {
+			if (!fPressed) {
+				message.AddString("text",
+					B_TRANSLATE("Drag to make this lift longer"));
+				hand.allowed = true;
+				_Tell(message);
+				return;
+			}
+			result = fWorld->StretchLift(lift->id, hand.floor, hand.top,
+				true);
+		} else {
+			result = fWorld->BuildLift(kind, hand.floor, hand.top, hand.x,
+				true);
+			cost = lift_type(kind).cost + lift_type(kind).carCost;
+		}
+	} else if (is_ground((RoomKind)hand.kind)) {
+		const RoomKind kind = (RoomKind)hand.kind;
+		result = fWorld->BuildGround(kind, hand.floor, hand.x, hand.cells,
+			true);
+		cost = fWorld->GroundCost(kind, hand.floor, hand.x, hand.cells);
+	} else {
+		const RoomKind kind = (RoomKind)hand.kind;
+		result = fWorld->Build(kind, hand.floor, hand.x, true);
+		cost = World::RoomCost(kind, hand.floor);
+	}
+	hand.allowed = result == kBuilt;
+	if (hand.builds) {
+		BString text(floor_text(hand.floor));
+		if (hand.top != hand.floor && hand.buildsLift)
+			text << " \xE2\x80\x93 " << floor_text(hand.top);
+		text << "  \xC2\xB7  ";
+		if (result == kBuilt)
+			text << money_text(cost);
+		else
+			text << result_text(result);
+		message.AddString("text", text);
+		message.AddBool("allowed", hand.allowed);
+	}
+	_Tell(message);
+}
+
+
+void
+TowerView::_Do()
+{
+	Hand& hand = fHand;
+	BMessage message(kMsgBuilt);
+	const int64_t before = fWorld->Money();
+	if (fTool == kRemove) {
+		if (!hand.removes)
+			return;
+		// The part of the shaft or the room under the pointer will do.
+		const bool gone = fWorld->Remove(hand.floor, hand.x);
+		message.AddInt32("result", gone ? kBuilt : kInTheWay);
+		message.AddBool("removed", true);
+		hand.removes = false;
+	} else if (hand.builds) {
+		BuildResult result;
+		if (hand.buildsLift) {
+			result = fStretches >= 0
+				? fWorld->StretchLift(fStretches, hand.floor, hand.top)
+				: fWorld->BuildLift((LiftKind)hand.kind, hand.floor,
+					hand.top, hand.x);
+		} else if (is_ground((RoomKind)hand.kind)) {
+			result = fWorld->BuildGround((RoomKind)hand.kind, hand.floor,
+				hand.x, hand.cells);
+		} else {
+			result = fWorld->Build((RoomKind)hand.kind, hand.floor, hand.x);
+		}
+		message.AddInt32("result", result);
+	} else
+		return;
+	message.AddInt64("money", fWorld->Money() - before);
+	_Tell(message);
+}
+
+
+void
+TowerView::MouseDown(BPoint where)
+{
+	MakeFocus(true);
+	const int32 buttons = Window()->CurrentMessage()->GetInt32("buttons",
+		B_PRIMARY_MOUSE_BUTTON);
+	const BPoint at = _Pixels(where);
+	SetMouseEventMask(B_POINTER_EVENTS, B_LOCK_WINDOW_FOCUS);
+	fLock.Lock();
+	fDriftX = fDriftY = 0;
+	fPressPoint = fLastPoint = at;
+	fLastMove = system_time();
+	fMoved = false;
+	if (fTool == kLook || (buttons & (B_SECONDARY_MOUSE_BUTTON
+			| B_TERTIARY_MOUSE_BUTTON)) != 0) {
+		fPans = true;
+		fGoes = fZooms = false;
+	} else {
+		_Place(at);
+		fStretches = -1;
+		if (fTool == kBuildLift) {
+			const Lift* const lift = fWorld->LiftAt(
+				(int)floorf(fView.FloorAt(at.y, fHeight)),
+				(int)floorf(fView.MetersAt(at.x)));
+			if (lift != NULL && lift->kind == fToolKind)
+				fStretches = lift->id;
+		}
+		fPressFloor = (int)floorf(fView.FloorAt(at.y, fHeight));
+		fPressCell = fHand.x;
+		fPressed = true;
+		_Place(at);
+		_Try();
+		// A room is there at once, and more of them while dragging.
+		if (fTool == kRemove || (fTool == kBuildRoom
+				&& !is_ground((RoomKind)fToolKind))) {
+			_Do();
+		}
+	}
+	fLock.Unlock();
+}
+
+
+void
+TowerView::MouseMoved(BPoint where, uint32 transit, const BMessage* drag)
+{
+	const BPoint at = _Pixels(where);
+	fLock.Lock();
+	if (fPans) {
+		const bigtime_t now = system_time();
+		if (fabsf(at.x - fPressPoint.x) + fabsf(at.y - fPressPoint.y)
+				>= kDragStart * fScale) {
+			fMoved = true;
+		}
+		if (fMoved) {
+			fFollowed = -1;
+			const float dx = at.x - fLastPoint.x;
+			const float dy = at.y - fLastPoint.y;
+			fView.x -= dx / fView.zoom;
+			fView.floor += dy / fView.zoom / kFloorMeters;
+			_KeepInside(fView);
+			const float seconds = std::max(0.001f,
+				(now - fLastMove) / 1000000.0f);
+			fDriftX = fDriftX * 0.6f + dx / seconds * 0.4f;
+			fDriftY = fDriftY * 0.6f + dy / seconds * 0.4f;
+		}
+		fLastPoint = at;
+		fLastMove = now;
+	} else if (fTool != kLook) {
+		if (transit == B_EXITED_VIEW && !fPressed) {
+			fHand.builds = fHand.removes = false;
+		} else {
+			const Hand before = fHand;
+			_Place(at);
+			_Try();
+			const bool other = before.x != fHand.x
+				|| before.floor != fHand.floor;
+			if (fPressed && other && ((fTool == kBuildRoom && fHand.allowed
+						&& !is_ground((RoomKind)fToolKind))
+					|| (fTool == kRemove && fHand.cells == 1))) {
+				_Do();
+			}
+		}
+	}
+	fLock.Unlock();
+}
+
+
+void
+TowerView::MouseUp(BPoint where)
+{
+	const BPoint at = _Pixels(where);
+	fLock.Lock();
+	if (fPans) {
+		fPans = false;
+		if (system_time() - fLastMove > 60000)
+			fDriftX = fDriftY = 0;
+		if (!fMoved) {
+			fDriftX = fDriftY = 0;
+			if (fTool == kLook)
+				_ReleaseMouse(at);
+			else {
+				// The other button: put the tool away.
+				BMessage done(kMsgToolDone);
+				_Tell(done);
+			}
+		}
+	} else if (fPressed) {
+		_Place(at);
+		if (fTool == kBuildLift || (fTool == kBuildRoom
+				&& is_ground((RoomKind)fToolKind))) {
+			_Do();
+		}
+		fPressed = false;
+		fStretches = -1;
+		_Place(at);
+		_Try();
+	}
+	fLock.Unlock();
+}
+
+
+// A click without a tool: who or what is there?
+void
+TowerView::_ReleaseMouse(BPoint where)
+{
+	BMessage picked(kMsgPicked);
+	const int person = fScene != NULL ? fScene->PersonAt(where.x, where.y)
+		: -1;
+	const int floor = (int)floorf(fView.FloorAt(where.y, fHeight));
+	const int cell = (int)floorf(fView.MetersAt(where.x));
+	const Lift* const lift = fWorld->LiftAt(floor, cell);
+	const Room* const room = fWorld->RoomAt(floor, cell);
+	if (person >= 0 && fView.zoom >= 14)
+		picked.AddInt32("person", person);
+	else if (lift != NULL)
+		picked.AddInt32("lift", lift->id);
+	else if (room != NULL)
+		picked.AddInt32("room", room->id);
+	_Tell(picked);
+}
+
+
+void
+TowerView::KeyDown(const char* bytes, int32 numBytes)
+{
+	const float step = 90 * fScale;
+	float x = 0;
+	float y = 0;
+	switch (bytes[0]) {
+		case B_LEFT_ARROW:
+			x = -step;
+			break;
+		case B_RIGHT_ARROW:
+			x = step;
+			break;
+		case B_UP_ARROW:
+			y = step;
+			break;
+		case B_DOWN_ARROW:
+			y = -step;
+			break;
+		case B_PAGE_UP:
+			y = fHeight * 0.8f;
+			break;
+		case B_PAGE_DOWN:
+			y = -fHeight * 0.8f;
+			break;
+		case '+':
+		case '=':
+			ZoomBy(1.4f);
+			return;
+		case '-':
+			ZoomBy(1 / 1.4f);
+			return;
+		case B_ESCAPE:
+		{
+			BMessage done(kMsgToolDone);
+			_Tell(done);
+			return;
+		}
+		default:
+			BView::KeyDown(bytes, numBytes);
+			return;
+	}
+	fLock.Lock();
+	if (!fGoes || fZooms)
+		fGoal = fView;
+	fGoal.x += x / fView.zoom;
+	fGoal.floor += y / fView.zoom / kFloorMeters;
+	_KeepInside(fGoal);
+	fGoes = true;
+	fZooms = false;
+	fFollowed = -1;
+	fLock.Unlock();
+}
