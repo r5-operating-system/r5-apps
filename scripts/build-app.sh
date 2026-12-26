@@ -72,7 +72,7 @@ app_start() {
 	# Copies of the public headers, so that no path of this computer is in the
 	# program.
 	app_copy "$WORK/r5" "$R5OS"/distro/ui/*.h "$R5OS"/distro/icons/*.h \
-		"$R5OS"/distro/security/*.h
+		"$R5OS"/distro/security/*.h "$R5OS"/distro/storage/*.h
 }
 
 # app_compile <shared sources>: every source; those that more than one program
@@ -93,7 +93,7 @@ app_compile() {
 	"$AR" rcs "$WORK/obj/libparts.a" "${objects[@]/%/.o}"
 	LIBDIRS=()
 	local dir
-	for dir in preferences/r5ui preferences/r5icons preferences/r5security \
+	for dir in preferences/r5ui preferences/r5icons preferences/r5security libs/r5storage \
 			kits/media kits/tracker kits/interface kits/locale kits/shared kits \
 			system/libroot; do
 		LIBDIRS+=(-L"$REL/$dir" -Wl,-rpath-link,"$REL/$dir")

@@ -68,6 +68,7 @@ private:
 			void				_Open(const BMessage* refs);
 			bool				_Save();
 			void				_SaveAs();
+			void				_StartInMusic(BFilePanel* panel);
 			void				_SaveRequested(const BMessage* message);
 			void				_LoadSettings();
 			void				_SaveSettings();

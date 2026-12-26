@@ -26,6 +26,7 @@
 #include <ChromeView.h>
 #include <OverlayScrollView.h>
 #include <R5Icons.h>
+#include <R5Storage.h>
 #include <R5UI.h>
 #include <ToolButton.h>
 #include <WindowEffects.h>
@@ -360,6 +361,7 @@ BeatWindow::MessageReceived(BMessage* message)
 				BMessenger target(this);
 				fOpenPanel = new BFilePanel(B_OPEN_PANEL, &target, NULL,
 					B_FILE_NODE, false);
+				_StartInMusic(fOpenPanel);
 			}
 			fOpenPanel->Show();
 			break;
@@ -754,12 +756,29 @@ BeatWindow::_Save()
 }
 
 
+// A new panel begins beside the song, or in the person's Music folder. After
+// that it stays where the person went.
+void
+BeatWindow::_StartInMusic(BFilePanel* panel)
+{
+	BPath folder(fPath);
+	if (fPath.IsEmpty() || folder.GetParent(&folder) != B_OK) {
+		if (r5_find_user_folder(R5_USER_MUSIC_FOLDER, &folder) != B_OK)
+			return;
+	}
+	BEntry entry(folder.Path());
+	if (entry.IsDirectory())
+		panel->SetPanelDirectory(&entry);
+}
+
+
 void
 BeatWindow::_SaveAs()
 {
 	if (fSavePanel == NULL) {
 		BMessenger target(this);
 		fSavePanel = new BFilePanel(B_SAVE_PANEL, &target, NULL, 0, false);
+		_StartInMusic(fSavePanel);
 	}
 	fSavePanel->SetSaveText(fName->Text());
 	fSavePanel->Show();

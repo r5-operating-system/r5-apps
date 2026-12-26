@@ -35,11 +35,11 @@ ICONS="$HAIKU/src/apps/showimage/ToolBarIcons.cpp"
 [[ "$(grep -c '^};' "$WORK/src/HaikuIcons.h")" == 2 ]] \
 	|| { echo "ERROR: Haiku's icons for Open and Save are not in $ICONS" >&2; exit 1; }
 app_compile
-app_program PecoBeat PecoBeat x-vnd.pecora-pecobeat . "-lmedia -ltracker" \
+app_program PecoBeat PecoBeat x-vnd.pecora-pecobeat . "-lmedia -ltracker -lr5storage" \
 	PecoBeatApp BeatWindow BeatViews Beat DrumSynth Drums SongFile
 ln -s ../../../../apps/PecoBeat/PecoBeat \
 	"$STAGE/data/deskbar/menu/Applications/PecoBeat"
-app_check libmedia.so libtracker.so
+app_check libmedia.so libtracker.so libr5storage.so
 
 app_package "PecoBeat by Werner Freytag, enhanced for R5 Operating System. The program, the
 drums and the icon are made again for R5 (MIT). The name, the idea and the
