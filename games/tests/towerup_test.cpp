@@ -200,6 +200,63 @@ build_tower(World& world, int floors)
 }
 
 
+// As high as it goes, with a helipad and solar panels on top
+static void
+test_height()
+{
+	World world(5);
+	world.SetMoney(2000000000);
+	world.SetStars(5);
+	CHECK(World::MostCells(40) == kCells && World::MostCells(163) == 28);
+	CHECK(World::RoomCost(kOffice, 163) > 5 * World::RoomCost(kOffice, 40));
+	for (int floor = 0; floor <= kHighestFloor; floor++) {
+		const int wide = std::min(110, World::MostCells(floor));
+		CHECK(world.BuildGround(kFloor, floor, 100 - wide / 2, wide)
+			== kBuilt);
+	}
+	CHECK(world.BuildGround(kFloor, 163, 114, 1) == kTooWide);
+	CHECK(world.BuildGround(kFloor, 100, 62, 1) == kTooWide);
+	for (int floor = 15; floor <= 150; floor += 15)
+		CHECK(world.BuildGround(kLobby, floor, 90, 20) == kBuilt);
+	CHECK(world.BuildLift(kExpressLift, 0, 163, 100) == kBuilt);
+	for (int i = 0; i < 4; i++)
+		CHECK(world.AddCar(world.LiftAt(0, 100)->id) == kBuilt);
+	CHECK(world.BuildLift(kNormalLift, 150, 163, 103) == kBuilt);
+	CHECK(world.Build(kHelipad, 80, 88) == kWrongFloor);
+	CHECK(world.Build(kHelipad, 163, 88) == kBuilt);
+	CHECK(world.Build(kHelipad, 163, 88) == kOnlyOne);
+	CHECK(world.CanReach(163, 90));
+	CHECK(world.Build(kPub, 151, 86) == kBuilt);
+	CHECK(world.Build(kRestaurant, 152, 85) == kBuilt);
+	CHECK(world.Build(kShop, 153, 86) == kBuilt);
+	int rich = 0;
+	int comes = 0;
+	const int64_t shops = world.ThisQuarter().shops;
+	for (int i = 0; i < 2 * kDayTicks; i++) {
+		world.Tick();
+		comes += world.HelicopterAt(world.Now()) == 0.5f;
+		for (const auto& pair : world.People())
+			rich += (pair.second.errand & 8) != 0;
+		if (i % 100 == 0)
+			check_world(world);
+	}
+	CHECK(comes > 0 && rich > 0);
+	CHECK(world.ThisQuarter().shops > shops);
+
+	// The sun pays most in summer, the gas costs most in winter.
+	const World::Energy summer = world.EnergyOf(kSummer, kClear);
+	const World::Energy winter = world.EnergyOf(kWinter, kSnow);
+	CHECK(winter.gas > 10 * summer.gas && summer.gas > 0);
+	CHECK(summer.sun == 0);
+	CHECK(world.Build(kSolar, 40, 45) == kInTheWay);
+	CHECK(world.BuildGround(kLobby, 0, 180, 20) == kBuilt);
+	CHECK(world.Build(kSolar, 1, 180) == kBuilt);
+	CHECK(world.Build(kOffice, 2, 180) == kNoSupport);
+	CHECK(world.EnergyOf(kSummer, kClear).sun
+		> 10 * world.EnergyOf(kWinter, kSnow).sun);
+}
+
+
 static void
 test_life()
 {
@@ -371,6 +428,8 @@ main(int argc, char** argv)
 	const std::string only(argc > 1 ? argv[1] : "");
 	if (only.empty() || only == "building")
 		test_building();
+	if (only.empty() || only == "height")
+		test_height();
 	if (only.empty() || only == "life")
 		test_life();
 	if (only.empty() || only == "dangers")

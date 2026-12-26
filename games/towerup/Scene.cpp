@@ -166,6 +166,10 @@ Scene::Scene(Shelf& shelf)
 			find(name, pictures.usual);
 			find(name + (is_hotel((RoomKind)kind) ? "-messy" : ""),
 				pictures.messy);
+			for (int i = 0; i < 4; i++) {
+				find(name + (is_seasonal((RoomKind)kind)
+					? "-" + std::to_string(i) : ""), pictures.seasons[i]);
+			}
 			fRooms[kind].push_back(pictures);
 		}
 	}
@@ -177,9 +181,14 @@ Scene::Scene(Shelf& shelf)
 	for (int i = 0; i < 4; i++)
 		fCars[i] = shelf.Find("car-" + std::to_string(i) + "-day");
 	fTrain = shelf.Find("train-0-day");
+	for (int i = 0; i < 3; i++) {
+		fHelicopters[i] = shelf.Find("helicopter-" + std::to_string(i)
+			+ "-day");
+	}
 	fTram = shelf.Find("tram-0-day");
 	fSleigh = shelf.Find("sleigh-0-day");
-	find("street-0", fStreet);
+	for (int i = 0; i < 4; i++)
+		find("street-" + std::to_string(i), fStreet[i]);
 	fSoil = shelf.Find("soil-0-day");
 	find("skyline-0", fSkyline[0]);
 	find("skyline-1", fSkyline[1]);
@@ -194,13 +203,13 @@ Scene::Scene(Shelf& shelf)
 
 
 float
-Scene::Daylight(int minute)
+Scene::Daylight(int minute, Season season)
 {
-	float light = 0;
-	if (minute > 380 && minute < 1230) {
-		light = minute < 480 ? (minute - 380) / 100.0f
-			: minute > 1080 ? (1230 - minute) / 150.0f : 1;
-	}
+	// When the sun begins to come up and when it is gone
+	static const int kFrom[] = { 380, 320, 410, 460 };
+	static const int kTo[] = { 1230, 1340, 1150, 1060 };
+	const float light = std::max(0.0f, std::min(1.0f, std::min(
+		(minute - kFrom[season]) / 100.0f, (kTo[season] - minute) / 140.0f)));
 	// In steps, so that the rooms are not drawn anew for every minute
 	return roundf(light * 48) / 48;
 }
@@ -309,6 +318,9 @@ Scene::_AddSky(const World& world)
 		low = color_between(low, color_of(240, 166, 112), dusk * 0.75f);
 		high = color_between(high, color_of(96, 104, 156), dusk * 0.4f);
 	}
+	// High up the sky is darker.
+	const float above = within((fView.floor - 40) / 140, 0, 1);
+	high = color_between(high, color_of(22, 44, 104), above * 0.6f * fDay);
 	Item sky;
 	sky.kind = kDrawFill;
 	sky.color = high;
@@ -341,8 +353,12 @@ Scene::_AddSky(const World& world)
 		const float speed = 0.04f + 0.05f * chance_of(i, 6);
 		const float x = roundf(fmodf(chance_of(i, 7) * all + fTime * speed
 			- fView.x * fView.zoom * 0.08f + all * 64, all) - size);
-		const float y = roundf(street - 200 - chance_of(i, 8)
-			* std::max(300.0f, fHeight * 0.9f));
+		// Near the street above it, and higher up anywhere in the picture
+		const float band = std::max(300.0f, fHeight * 0.9f);
+		const float y = street < fHeight * 1.5f
+			? roundf(street - 200 - chance_of(i, 8) * band)
+			: roundf(fmodf(chance_of(i, 8) * band + street * 0.25f,
+				fHeight + 200.0f) - 200);
 		Item cloud;
 		cloud.picture = fClouds[i % 3];
 		cloud.from = { 0, 0, 256, 80 };
@@ -402,12 +418,11 @@ Scene::_AddGround(const World& world)
 	const int last = (int)floorf(fView.MetersAt(fWidth) / kStreetCells);
 	for (int i = first; i <= last; i++) {
 		if (_Sees(i * kStreetCells, 0, kStreetCells, 2)) {
-			fStill.push_back(_Tile(fStreet[0], fStreet[1], i * kStreetCells,
+			const int* const street = fStreet[world.TheSeason()];
+			fStill.push_back(_Tile(street[0], street[1], i * kStreetCells,
 				0, kStreetCells, 2, 1));
 		}
 	}
-	// A dark line where the ground begins
-	(void)world;
 }
 
 
@@ -427,6 +442,8 @@ Scene::_IsLit(const World& world, const Room& room) const
 		case kTramStop:
 		case kRoofGarden:
 		case kCrown:
+		case kSolar:
+		case kHelipad:
 			return true;
 		default:
 			break;
@@ -515,6 +532,10 @@ Scene::_AddRooms(World& world)
 			continue;
 		const float light = _RoomLight(world, room);
 		const int* pictures = fRooms[room.kind][room.look].usual;
+		if (is_seasonal(room.kind)) {
+			pictures = fRooms[room.kind][room.look]
+				.seasons[world.TheSeason()];
+		}
 		if (is_hotel(room.kind) && room.state >= kDirty)
 			pictures = fRooms[room.kind][room.look].messy;
 		if (room.state == kEmpty && !is_hotel(room.kind))
@@ -560,8 +581,7 @@ Scene::_AddRooms(World& world)
 			if (ends) {
 				const Room* const room = world.RoomAt(floor,
 					here == kRoomKinds ? x - 1 : x);
-				if (room != NULL && (room->kind == kRoofGarden
-						|| room->kind == kCrown)) {
+				if (room != NULL && is_roof(room->kind)) {
 					continue;
 				}
 				const float at = fView.Left(x);
@@ -586,8 +606,7 @@ Scene::_AddRooms(World& world)
 				&& world.GroundAt(floor - 1, x) != kBridge) {
 				x++;
 			}
-			if (room != NULL && (room->kind == kRoofGarden
-					|| room->kind == kCrown)) {
+			if (room != NULL && is_roof(room->kind)) {
 				continue;
 			}
 			const float bottom = fView.Bottom(floor, fHeight);
@@ -596,6 +615,15 @@ Scene::_AddRooms(World& world)
 			wall.color2 = color_between(gray, color_of(20, 24, 36), 0.25f);
 			fStill.push_back(wall);
 			wall.color2 = gray;
+			if (world.TheSeason() == kWinter) {
+				// Snow lies on it.
+				Item snow = wall;
+				snow.to.top = wall.to.top - 0.12f * fView.zoom;
+				snow.to.bottom = wall.to.top + 0.04f * fView.zoom;
+				snow.color = snow.color2 = color_between(
+					color_of(70, 78, 104), color_of(238, 242, 248), fDay);
+				fStill.push_back(snow);
+			}
 		}
 	}
 }
@@ -649,8 +677,41 @@ Scene::_AddLifts(World& world, float part)
 
 
 void
+Scene::_AddHelicopter(const World& world, float part)
+{
+	const Room* pad = NULL;
+	for (const auto& pair : world.Rooms()) {
+		if (pair.second.kind == kHelipad)
+			pad = &pair.second;
+	}
+	const float before = world.HelicopterAt(world.Now() - 1);
+	const float now = world.HelicopterAt(world.Now());
+	if (pad == NULL || now < 0 || before < 0)
+		return;
+	const float at = before + (now - before) * part;
+	// It comes from the right and goes to the left, in a bow.
+	const float far = at < 0.3f ? 1 - at / 0.3f
+		: at > 0.7f ? (at - 0.7f) / 0.3f : 0;
+	const float side = far * far * (3 - 2 * far) * (at < 0.5f ? 160 : -160);
+	const float up = 12 * std::min(1.0f, far * 3) + 14 * far;
+	const bool turns = at < 0.34f || at > 0.62f;
+	const int picture = fHelicopters[turns ? (int)(fTime * 3) & 1 : 2];
+	Item item = _Tile(picture, picture, pad->x + side, pad->floor, 12, 1,
+		0.45f + 0.55f * fDay);
+	const float lift = up * fView.zoom;
+	item.to.top -= lift;
+	item.to.bottom -= lift;
+	const Frame all = { 0, 0, (float)fWidth, (float)fHeight };
+	if (_Clip(item, all))
+		fMoving.push_back(item);
+}
+
+
+void
 Scene::_AddTrains(const World& world, float part)
 {
+	if (world.Count(kHelipad) > 0)
+		_AddHelicopter(world, part);
 	for (const auto& pair : world.Rooms()) {
 		const Room& room = pair.second;
 		if (room.kind != kMetro && room.kind != kTramStop)
@@ -1349,7 +1410,9 @@ Scene::_AddHand(const World& world, const Hand& hand)
 				}
 			}
 		} else {
-			const int* const pictures = fRooms[hand.kind][0].usual;
+			const int* const pictures = is_seasonal((RoomKind)hand.kind)
+				? fRooms[hand.kind][0].seasons[world.TheSeason()]
+				: fRooms[hand.kind][0].usual;
 			const int wide = is_ground((RoomKind)hand.kind) ? 8 : hand.cells;
 			for (int at = 0; at < hand.cells; at += wide) {
 				ghost.push_back(_Tile(pictures[0], pictures[1], hand.x + at,
@@ -1388,7 +1451,7 @@ Scene::Build(World& world, const View& view, int width, int height,
 	fHeight = height;
 	fFinest = std::max(0, (int)floorf(log2f(kTilePixels / view.zoom)
 		+ 0.35f));
-	fDay = Daylight(world.Minute());
+	fDay = Daylight(world.Minute(), world.TheSeason());
 	fTime = world.Now() + part;
 	fImage++;
 	fShelf.Tidy();

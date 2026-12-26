@@ -1697,8 +1697,21 @@ def bridge(w, k):
         lamp(i * 2 + 1, 2, HIGH - 0.4, 14, wide=1)
 
 
-def bush(x, y, z, r):
-    b = ball(x, y, z + r * 0.6, r, LEAF, random.uniform(0.7, 1.3))
+SNOW = textured('snow', 'e0e6f0', 'f4f6fa', 0.8, 6, bump=0.3)
+
+
+def bush(x, y, z, r, tall=False):
+    leaf = LEAF
+    if parts.SEASON == 0 and tall:
+        leaf = random.choice([LEAF, textured('blossom', 'e8a8b8', 'f8d8e0',
+                                             0.6, 20)])
+    elif parts.SEASON == 2:
+        leaf = textured(*random.choice([
+            ('autumn a', 'a84c14', 'd88428'), ('autumn b', '8c2c14', 'c04c20'),
+            ('autumn c', 'b88418', 'e0b040')]), 0.6, 20)
+    b = ball(x, y, z + r * 0.6, r, leaf, random.uniform(0.7, 1.3))
+    if parts.SEASON == 3:
+        ball(x, y, z + r * 1.05, r * 0.86, SNOW, 0.62)
     b.data = b.data.copy()
     m = b.modifiers.new('leaves', 'DISPLACE')
     t = bpy.data.textures.get('leaves') or bpy.data.textures.new(
@@ -1710,10 +1723,28 @@ def bush(x, y, z, r):
 
 def tree(x, y, high=2.6):
     bar((x, y, 0), (x, y, high * 0.55), 0.06, WALNUT)
+    if parts.SEASON == 3:
+        # Bare, with snow on it
+        for _ in range(46):
+            a = random.uniform(0, 6.28)
+            t = random.uniform(0.35, 0.6) * high
+            r = random.uniform(0.12, 0.26) * high
+            m = (x + math.cos(a) * r * 0.6, y + math.sin(a) * r * 0.4,
+                 t + r * 0.9)
+            bar((x, y, t), m, 0.022, WALNUT)
+            for _ in range(3):
+                e = (m[0] + random.uniform(-.2, .2) * high * 0.6,
+                     m[1] + random.uniform(-.1, .1), m[2] + random.uniform(
+                         0.05, 0.17) * high)
+                bar(m, e, 0.009, WALNUT)
+            bar((m[0], m[1], m[2] + 0.012), ((x + m[0]) / 2, (y + m[1]) / 2,
+                (t + m[2]) / 2 + 0.024), 0.014, SNOW)
+        return
     for _ in range(16):
         a, r = random.uniform(0, 6.28), random.uniform(0, high * 0.2)
         bush(x + math.cos(a) * r, y + math.sin(a) * r * 0.6,
-             high * random.uniform(0.5, 0.85), random.uniform(0.25, 0.42))
+             high * random.uniform(0.5, 0.85), random.uniform(0.25, 0.42),
+             True)
 
 
 def roof_garden(w, k):
@@ -1771,6 +1802,95 @@ def roof_garden(w, k):
     place(2.6, 1.6, 'talk', 1)
     place(3.6, 1.6, 'talk', -1)
     place(w - 2.4, 1.4, 'hold', -1)
+
+
+def solar(w, k):
+    box(0, 0, -SLAB, w, DEEP, SLAB, CONCRETE)
+    box(0, 0.02, 0, w, 0.1, 0.18, CONCRETE, 0.01)
+    cell = tiles('solar cells', '16284c', '7c94b4', 0.12, 0.17, 0.17, 0.012,
+                 two='1c3260')
+    for i in range(3):
+        x = 0.35 + i * 2.5
+        parts_ = [box(0, 0, 0, 2.3, 1.75, 0.05, STEEL, 0.01),
+                  box(0.05, 0.05, 0.05, 2.2, 1.65, 0.012, cell)]
+        o = bpy.data.objects.new('panel', None)
+        bpy.context.scene.collection.objects.link(o)
+        for p in parts_:
+            p.parent = o
+        o.location = (x, 1.0, 0.35)
+        o.rotation_euler = (math.radians(40), 0, 0)
+        for a in (0.2, 2.1):
+            bar((x + a, 1.1, 0), (x + a, 1.1, 0.42), 0.025, STEEL)
+            bar((x + a, 2.25, 0), (x + a, 2.25, 1.4), 0.025, STEEL)
+    box(w - 0.42, 1.2, 0, 0.34, 0.3, 0.7, WHITE, 0.02)
+    box(w - 0.36, 1.19, 0.45, 0.22, 0.02, 0.12, light('meter', '80ff90', 2))
+
+
+def helipad(w, k):
+    box(0, 0, -SLAB, w, DEEP, SLAB, CONCRETE)
+    deck = textured('deck', '3c4650', '46525c', 0.8, 5)
+    box(0.1, 0.1, 0, w - 0.2, DEEP - 0.2, 0.12, deck, 0.02)
+    # The letter and the ring lie flat: a little is all that is seen of it.
+    for i in range(48):
+        a = i * math.pi / 24
+        o = box(-0.14, -0.05, 0, 0.28, 0.1, 0.012, YELLOW)
+        o.location = (w / 2 + 3.6 * math.cos(a), 2.1 + 1.75 * math.sin(a),
+                      0.121)
+        o.rotation_euler = (0, 0, math.atan2(1.75 * math.cos(a),
+                                             -3.6 * math.sin(a)))
+    for x in (-0.95, 0.65):
+        box(w / 2 + x, 1.1, 0.122, 0.3, 2.0, 0.012, WHITE)
+    box(w / 2 - 0.7, 1.95, 0.122, 1.4, 0.3, 0.012, WHITE)
+    for i in range(int(w) + 1):
+        for y in (0.12, DEEP - 0.14):
+            ball(min(w - 0.15, max(0.15, i)), y, 0.16, 0.05, light(
+                'edge', '60ff90', 7))
+    bar((w - 0.5, 3.9, 0), (w - 0.5, 3.9, 2.3), 0.025, STEEL)
+    round_(w - 1.0, 3.9, 1.68, 0.17, 0.95, paint('sock', 'f07028'), 0.09,
+           turn=(0, math.radians(-84), 0))
+    if parts.EVENING:
+        for x in (2, w - 2):
+            lamp(x, 2, 2.9, 60, 'e8f0ff', 1)
+
+
+def helicopter(w, k):
+    white = paint('heli', 'e8ecf0')
+    blue = paint('heli blue', '24507c')
+    y = 2.1
+    body = ball(4.6, y, 1.42, 1, white)
+    body.scale = (1.75, 0.78, 0.8)
+    band = ball(4.62, y, 1.3, 1, blue)
+    band.scale = (1.765, 0.79, 0.5)
+    front = ball(3.75, y - 0.03, 1.6, 1, material('heli glass', rgb(
+        '18242e'), 0.05))
+    front.scale = (0.98, 0.8, 0.56)
+    for x in (4.75, 5.4):
+        box(x, y - 0.8, 1.42, 0.5, 0.1, 0.42, material(
+            'heli glass', rgb('18242e'), 0.05), 0.06)
+    round_(7.9, y, -0.34, 0.36, 4.0, white, 0.12,
+           turn=(0, math.radians(90), 0))
+    box(9.6, y - 0.04, 1.5, 0.55, 0.08, 1.15, blue, 0.03)
+    round_(4.9, y, 2.1, 0.3, 0.28, white, 0.16)
+    round_(4.9, y, 2.36, 0.05, 0.3, STEEL)
+    for a in (-0.62, 0.62):
+        bar((3.2, y + a, 0.16), (6.3, y + a, 0.16), 0.045, BLACK)
+        for x in (3.9, 5.6):
+            bar((x, y + a, 0.16), (x, y + a * 0.5, 0.85), 0.035, BLACK)
+    if k == 2:
+        box(0.9, y - 0.09, 2.64, 8.0, 0.18, 0.03, BLACK)
+        ring(9.9, y - 0.1, 2.0, 0.42, BLACK, 0.02)
+    else:
+        blur = parts.glass('blur', (0.75, 0.78, 0.8), 0.72)
+        disc = round_(4.9, y, 2.64, 4.0, 0.015, blur, sides=48)
+        # Less deep than it is, or it does not fit in the picture
+        disc.scale = (1, 0.4, 1)
+        for i in range(2):
+            a = 0.35 + k * 0.8 + i * math.pi
+            bar((4.9, y, 2.66), (4.9 + 4 * math.cos(a), y + 1.5 * math.sin(a),
+                                 2.66), 0.05, BLACK)
+        round_(9.9, y - 0.1, 2.0, 0.44, 0.02, blur,
+               turn=(math.radians(90), 0, 0))
+    ball(4.6, y, 0.62, 0.06, light('beacon', 'ff4030', 12))
 
 
 # A glass room on the highest floor.
@@ -1858,6 +1978,22 @@ def street(w, k, stop=False):
         'pavement', 'b0aca4', '8c8880', 0.8, 0.6, 0.6))
     for y in (0.55, 1.65):
         box(-1, y, 0, w + 2, 0.07, 0.012, STEEL)
+    if parts.SEASON == 3:
+        # Snow, but not where people walk and the tram goes
+        box(-1, 3.0, 0.1, w + 2, 5, 0.05, SNOW)
+        for i in range(int(w * 1.5)):
+            ball(i / 1.5 + random.uniform(-.2, .2), 2.38, 0.02,
+                 random.uniform(0.16, 0.3), SNOW, 0.4)
+    elif parts.SEASON == 2:
+        for i in range(int(w * 9)):
+            ball(random.uniform(0, w), random.uniform(2.5, 4.5), 0.11, 0.05,
+                 paint('fallen', random.choice(['c06020', 'd89830',
+                                                '9c3818'])), 0.2)
+    elif parts.SEASON == 0:
+        for i in range(int(w * 3)):
+            a = random.uniform(-0.6, 0.6) + (3 if i % 2 else w - 5)
+            ball(a, 4.0 + random.uniform(-.2, .3), 0.18, 0.05, paint(
+                'tulip', random.choice(['d84858', 'f0c040', 'e888b0'])))
     for x in ((1.6, w - 1.6) if stop else (3, w - 5)):
         tree(x, 4.4, 4.2)
         round_(x, 4.4, 0.1, 0.5, 0.05, SOIL)
@@ -1955,6 +2091,9 @@ ROOMS = [
     ('escalator', escalator, 7, 1, 1),
     ('shaft', shaft, 2, 1, 3),
     ('roof-garden', roof_garden, 10, 1, 3),
+    ('solar', solar, 8, 1, 1),
+    ('helipad', helipad, 12, 1, 1),
+    ('helicopter', helicopter, 12, 1, 3),
     ('crown', crown, 14, 2, 1),
     ('bridge', bridge, 8, 1, 1),
     ('gallery', gallery, 8, 1, 1),
@@ -1963,16 +2102,18 @@ ROOMS = [
     ('car', car_part, 3, 1, 4),
     ('train', train, 12, 1, 1),
     ('tram', tram, 12, 1, 1),
-    ('street', street, 24, 2, 1),
+    ('street', street, 24, 2, 4),
     ('tram-stop', tram_stop, 14, 2, 1),
     ('soil', soil, 12, 2, 1),
     ('skyline', skyline, 96, 1, 2),
 ]
 MESSY = ('hotel-single', 'hotel-double', 'hotel-suite')
-CUT = ('roof-garden', 'crown', 'bridge', 'cabin', 'car', 'train', 'tram',
+# Outside: a picture for each season, spring first
+SEASONAL = ('roof-garden', 'tram-stop')
+CUT = ('roof-garden', 'solar', 'helipad', 'helicopter', 'crown', 'bridge', 'cabin', 'car', 'train', 'tram',
        'street', 'tram-stop', 'skyline', 'sleigh')
 # These look the same by day and in the evening.
-ONE_TIME = ('housekeeping', 'recycling', 'parking', 'ramp', 'metro', 'cinema',
+ONE_TIME = ('helicopter', 'housekeeping', 'recycling', 'parking', 'ramp', 'metro', 'cinema',
             'cabin', 'car', 'sleigh', 'soil', 'train', 'stairs', 'shaft')
 WIDE_SHAFT = 3	# the express lift
 
@@ -1989,10 +2130,16 @@ def jobs():
     for name, make, w, floors, looks in ROOMS:
         for k in range(looks):
             wide = WIDE_SHAFT if name in ('shaft', 'cabin') and k == 1 else w
-            out.append(('%s-%d' % (name, k), name, make, wide, floors, (k,)))
+            if name in SEASONAL:
+                for season in range(4):
+                    out.append(('%s-%d-%d' % (name, k, season), name, make,
+                                wide, floors, (k,), season))
+                continue
+            out.append(('%s-%d' % (name, k), name, make, wide, floors, (k,),
+                        k if name == 'street' else 1))
             if name in MESSY:
                 out.append(('%s-%d-messy' % (name, k), name, make, w, floors,
-                            (k, True)))
+                            (k, True), 1))
     return out
 
 
@@ -2036,7 +2183,7 @@ def render(folder, samples, part, names):
     camera.type = 'ORTHO'
     camera.clip_end = 200
     which, of = part
-    for i, (file, name, make, w, floors, args) in enumerate(jobs()):
+    for i, (file, name, make, w, floors, args, season) in enumerate(jobs()):
         path = os.path.join(folder, '%s-%s.png' % (
             file, 'evening' if parts.EVENING else 'day'))
         if names and name not in names or i % of != which \
@@ -2045,6 +2192,7 @@ def render(folder, samples, part, names):
         start = time.time()
         clear()
         random.seed(file)
+        parts.SEASON = season
         make(w, *args)
         if not parts.EVENING:
             add_sun()

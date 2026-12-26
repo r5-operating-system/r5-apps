@@ -82,7 +82,7 @@ public:
 			int					PersonAt(float left, float top) const;
 			bool				PlaceOf(int person, float& x,
 									float& floor) const;
-	static	float				Daylight(int minute);
+	static	float				Daylight(int minute, Season season);
 
 private:
 	struct Shown {
@@ -127,6 +127,7 @@ private:
 			void				_AddGround(const World& world);
 			void				_AddRooms(World& world);
 			void				_AddLifts(World& world, float part);
+			void				_AddHelicopter(const World& world, float part);
 			void				_AddTrains(const World& world, float part);
 			void				_AddPeople(World& world, float part,
 									float ticks);
@@ -147,6 +148,7 @@ private:
 			struct Pictures {
 				int	usual[2];
 				int	messy[2];
+				int	seasons[4][2];	// of what is outside
 			};
 			std::vector<Pictures>	fRooms[kRoomKinds];
 			int					fEmpty[2];
@@ -154,9 +156,11 @@ private:
 			int					fCabins[kLiftKinds];
 			int					fCars[4];
 			int					fTrain;
+			int					fHelicopters[3];
+				// two of it flying, and one that stands
 			int					fTram;
 			int					fSleigh;
-			int					fStreet[2];
+			int					fStreet[4][2];	// by season
 			int					fSoil;
 			int					fSkyline[2][2];
 			int					fLooks[kLooks];

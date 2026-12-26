@@ -36,41 +36,43 @@ static const float kTooBad = 0.32f;
 static const RoomType kRoomTypes[kRoomKinds] = {
 	// picture, cells, floors, stars, cost, looks, people, income, visitors,
 	// upkeep, lowest, highest, noise
-	{ "floor", 1, 1, 1, 400, 1, 0, 0, 0, 0, kLowestFloor, 99, 0 },
-	{ "lobby", 1, 1, 1, 1000, 4, 0, 0, 0, 0, 0, 90, 0 },
-	{ "bridge", 1, 1, 3, 3000, 1, 0, 0, 0, 0, 1, 99, 0 },
-	{ "stairs", 4, 1, 1, 5000, 1, 0, 0, 0, 0, kLowestFloor, 98, 0 },
-	{ "escalator", 7, 1, 2, 20000, 1, 0, 0, 0, 1500, kLowestFloor, 98, 0 },
-	{ "home-small", 7, 1, 1, 60000, 6, 1, 95000, 0, 0, 1, 99, 0 },
-	{ "home-medium", 9, 1, 1, 90000, 6, 3, 145000, 0, 0, 1, 99, 0 },
-	{ "home-large", 13, 1, 2, 140000, 6, 4, 235000, 0, 0, 1, 99, 0 },
-	{ "office", 8, 1, 1, 40000, 8, 4, 10000, 0, 0, 1, 99, 0 },
-	{ "hotel-single", 4, 1, 2, 20000, 6, 1, 2000, 0, 0, 1, 99, 0 },
-	{ "hotel-double", 6, 1, 2, 45000, 6, 2, 3500, 0, 0, 1, 99, 0 },
-	{ "hotel-suite", 10, 1, 3, 100000, 4, 2, 8000, 0, 0, 1, 99, 0 },
-	{ "fast-food", 14, 1, 1, 90000, 8, 0, 65, 60, 0, kLowestFloor, 99, 7 },
-	{ "coffee-bar", 9, 1, 1, 50000, 6, 0, 55, 40, 0, kLowestFloor, 99, 4 },
-	{ "restaurant", 15, 1, 2, 150000, 8, 0, 140, 50, 0, kLowestFloor, 99, 6 },
-	{ "shop", 8, 1, 2, 70000, 14, 0, 110, 30, 0, kLowestFloor, 99, 3 },
-	{ "cinema", 18, 2, 3, 400000, 3, 0, 130, 120, 0, kLowestFloor, 98, 10 },
-	{ "party-hall", 18, 2, 3, 300000, 3, 0, 160, 80, 0, kLowestFloor, 98, 14 },
-	{ "housekeeping", 8, 1, 2, 50000, 1, 3, 0, 0, 5000, kLowestFloor, 99, 0 },
-	{ "security", 8, 1, 2, 100000, 1, 3, 0, 0, 8000, kLowestFloor, 99, 0 },
-	{ "medical", 12, 1, 3, 200000, 1, 0, 0, 0, 10000, kLowestFloor, 99, 0 },
+	{ "floor", 1, 1, 1, 400, 1, 0, 0, 0, 0, kLowestFloor, 163, 0 },
+	{ "lobby", 1, 1, 1, 1000, 4, 0, 0, 0, 0, 0, 150, 0 },
+	{ "bridge", 1, 1, 3, 3000, 1, 0, 0, 0, 0, 1, 163, 0 },
+	{ "stairs", 4, 1, 1, 5000, 1, 0, 0, 0, 0, kLowestFloor, 162, 0 },
+	{ "escalator", 7, 1, 2, 20000, 1, 0, 0, 0, 1500, kLowestFloor, 162, 0 },
+	{ "home-small", 7, 1, 1, 60000, 6, 1, 95000, 0, 0, 1, 163, 0 },
+	{ "home-medium", 9, 1, 1, 90000, 6, 3, 145000, 0, 0, 1, 163, 0 },
+	{ "home-large", 13, 1, 2, 140000, 6, 4, 235000, 0, 0, 1, 163, 0 },
+	{ "office", 8, 1, 1, 40000, 8, 4, 10000, 0, 0, 1, 163, 0 },
+	{ "hotel-single", 4, 1, 2, 20000, 6, 1, 2000, 0, 0, 1, 163, 0 },
+	{ "hotel-double", 6, 1, 2, 45000, 6, 2, 3500, 0, 0, 1, 163, 0 },
+	{ "hotel-suite", 10, 1, 3, 100000, 4, 2, 8000, 0, 0, 1, 163, 0 },
+	{ "fast-food", 14, 1, 1, 90000, 8, 0, 65, 60, 0, kLowestFloor, 163, 7 },
+	{ "coffee-bar", 9, 1, 1, 50000, 6, 0, 55, 40, 0, kLowestFloor, 163, 4 },
+	{ "restaurant", 15, 1, 2, 150000, 8, 0, 140, 50, 0, kLowestFloor, 163, 6 },
+	{ "shop", 8, 1, 2, 70000, 14, 0, 110, 30, 0, kLowestFloor, 163, 3 },
+	{ "cinema", 18, 2, 3, 400000, 3, 0, 130, 120, 0, kLowestFloor, 162, 10 },
+	{ "party-hall", 18, 2, 3, 300000, 3, 0, 160, 80, 0, kLowestFloor, 162, 14 },
+	{ "housekeeping", 8, 1, 2, 50000, 1, 3, 0, 0, 5000, kLowestFloor, 163, 0 },
+	{ "security", 8, 1, 2, 100000, 1, 3, 0, 0, 8000, kLowestFloor, 163, 0 },
+	{ "medical", 12, 1, 3, 200000, 1, 0, 0, 0, 10000, kLowestFloor, 163, 0 },
 	{ "recycling", 12, 2, 3, 250000, 1, 0, 0, 0, 8000, kLowestFloor, -2, 8 },
 	{ "parking", 3, 1, 3, 4000, 1, 0, 0, 0, 100, kLowestFloor, -1, 0 },
 	{ "ramp", 9, 1, 3, 40000, 1, 0, 0, 0, 0, kLowestFloor, -1, 0 },
 	{ "metro", 30, 2, 4, 900000, 1, 0, 0, 0, 30000, kLowestFloor, -4, 0 },
-	{ "roof-garden", 10, 1, 2, 60000, 3, 0, 0, 25, 1500, 1, 99, 0 },
+	{ "roof-garden", 10, 1, 2, 60000, 3, 0, 0, 25, 1500, 1, 163, 0 },
 	{ "tram-stop", 14, 1, 3, 250000, 1, 0, 0, 0, 6000, 0, 0, 0 },
-	{ "crown", 14, 2, 5, 3000000, 1, 0, 200, 80, 0, 40, 99, 0 },
-	{ "gallery", 8, 1, 1, 15000, 1, 0, 0, 0, 0, 1, 77, 0 },
-	{ "pub", 12, 1, 1, 80000, 6, 0, 90, 60, 0, kLowestFloor, 99, 9 }
+	{ "crown", 14, 2, 5, 3000000, 1, 0, 200, 80, 0, 60, 162, 0 },
+	{ "gallery", 8, 1, 1, 15000, 1, 0, 0, 0, 0, 1, 152, 0 },
+	{ "pub", 12, 1, 1, 80000, 6, 0, 90, 60, 0, kLowestFloor, 163, 9 },
+	{ "solar", 8, 1, 2, 40000, 1, 0, 0, 0, 300, 1, 163, 0 },
+	{ "helipad", 12, 1, 5, 5000000, 1, 0, 0, 0, 20000, 100, 163, 0 }
 };
 
 static const LiftType kLiftTypes[kLiftKinds] = {
 	{ 2, 1, 80000, 30000, 1000, 30, 12, 0.25f },
-	{ 3, 3, 200000, 60000, 2000, 110, 24, 0.7f },
+	{ 3, 3, 200000, 60000, 2000, 174, 24, 0.95f },
 	{ 2, 2, 60000, 25000, 1000, 40, 12, 0.22f }
 };
 
@@ -113,6 +115,14 @@ is_food(RoomKind kind)
 
 
 bool
+is_roof(RoomKind kind)
+{
+	return kind == kRoofGarden || kind == kCrown || kind == kSolar
+		|| kind == kHelipad;
+}
+
+
+bool
 is_ground(RoomKind kind)
 {
 	return kind <= kBridge;
@@ -139,6 +149,10 @@ is_fun(RoomKind kind)
 	return kind == kCinema || kind == kRoofGarden || kind == kPartyHall
 		|| kind == kCrown || kind == kPub;
 }
+
+
+// In Person::errand: came with the helicopter and pays much more
+static const int kRich = 8;
 
 
 // Of the looks of art/figures.py
@@ -389,10 +403,9 @@ World::_Holds(int floor, int x) const
 	const RoomKind below = GroundAt(floor > 0 ? floor - 1 : floor + 1, x);
 	if (below == kRoomKinds || below == kBridge)
 		return false;
-	// Nothing goes on top of a garden or the crown.
+	// Nothing goes on top of a garden, solar panels or the crown.
 	const Room* const room = floor > 0 ? RoomAt(floor - 1, x) : NULL;
-	return room == NULL
-		|| (room->kind != kRoofGarden && room->kind != kCrown);
+	return room == NULL || !is_roof(room->kind);
 }
 
 
@@ -415,6 +428,56 @@ World::_Changed()
 }
 
 
+// Up to floor 40 as wide as there is room for, and then less and less
+int
+World::MostCells(int floor)
+{
+	return floor <= 40 ? kCells : 120 - (floor - 40) * 3 / 4;
+}
+
+
+static float
+height_factor(int floor)
+{
+	return floor <= 40 ? 1 : 1 + 5 * powf((floor - 40) / 123.0f, 1.5f);
+}
+
+
+int64_t
+World::RoomCost(RoomKind kind, int floor)
+{
+	return kind == kHelipad ? room_type(kind).cost
+		: (int64_t)(room_type(kind).cost * height_factor(floor));
+}
+
+
+float
+World::ViewOf(int floor)
+{
+	return 1 + std::max(0, floor) * 0.008f;
+}
+
+
+// A bridge does not make a tower wider.
+bool
+World::_TooWide(int floor, int x, int cells) const
+{
+	const int most = MostCells(floor);
+	if (most >= kCells)
+		return false;
+	const auto is_tower = [this, floor](int at) {
+		return HasGround(floor, at) && GroundAt(floor, at) != kBridge;
+	};
+	int left = x;
+	while (is_tower(left - 1))
+		left--;
+	int right = x + cells;
+	while (is_tower(right))
+		right++;
+	return right - left > most;
+}
+
+
 int64_t
 World::GroundCost(RoomKind kind, int floor, int x, int cells) const
 {
@@ -426,7 +489,8 @@ World::GroundCost(RoomKind kind, int floor, int x, int cells) const
 			cost += room_type(kLobby).cost - room_type(kFloor).cost;
 	}
 	// Digging costs more the deeper it is.
-	return floor < 0 ? cost * (4 - floor) / 2 : cost;
+	return floor < 0 ? cost * (4 - floor) / 2
+		: (int64_t)(cost * height_factor(floor));
 }
 
 
@@ -468,6 +532,8 @@ World::BuildGround(RoomKind kind, int floor, int x, int cells, bool tryOnly)
 	}
 	if (!any)
 		return kInTheWay;
+	if (kind != kBridge && _TooWide(floor, x, cells))
+		return kTooWide;
 	const int64_t cost = GroundCost(kind, floor, x, cells);
 	if (cost > fMoney)
 		return kNoMoney;
@@ -515,7 +581,8 @@ World::Build(RoomKind kind, int floor, int x, bool tryOnly)
 		|| floor > type.highest || (floor < 0 && floor + type.floors > 0)) {
 		return kWrongFloor;
 	}
-	if (kind == kMetro || kind == kTramStop || kind == kCrown) {
+	if (kind == kMetro || kind == kTramStop || kind == kCrown
+		|| kind == kHelipad) {
 		if (Count(kind) > 0)
 			return kOnlyOne;
 	}
@@ -557,7 +624,7 @@ World::Build(RoomKind kind, int floor, int x, bool tryOnly)
 	const int highest = floor + type.floors - 1 + (climbs ? 1 : 0);
 	if (highest > kHighestFloor)
 		return kWrongFloor;
-	int64_t cost = type.cost;
+	int64_t cost = RoomCost(kind, floor);
 	if (kind != kTramStop) {
 		for (int f = floor; f <= highest; f++) {
 			for (int i = x; i < x + type.cells; i++) {
@@ -574,9 +641,11 @@ World::Build(RoomKind kind, int floor, int x, bool tryOnly)
 				if (!held)
 					return kNoSupport;
 			}
+			if (_TooWide(f, x, type.cells))
+				return kTooWide;
 			cost += GroundCost(kFloor, f, x, type.cells);
 		}
-		if (kind == kRoofGarden || kind == kCrown) {
+		if (is_roof(kind)) {
 			for (int i = x; i < x + type.cells; i++) {
 				if (HasGround(highest + 1, i))
 					return kInTheWay;
@@ -594,7 +663,7 @@ World::Build(RoomKind kind, int floor, int x, bool tryOnly)
 			BuildGround(f == 0 ? kLobby : kFloor, f, x, type.cells);
 		}
 	}
-	_Pay(-type.cost, &Balance::building);
+	_Pay(-RoomCost(kind, floor), &Balance::building);
 	Room room = Room();
 	room.id = fNextId++;
 	room.kind = kind;
@@ -653,6 +722,8 @@ World::BuildLift(LiftKind kind, int bottom, int top, int x, bool tryOnly)
 				return kNoSupport;
 			}
 		}
+		if (_TooWide(f, x, type.cells))
+			return kTooWide;
 		cost += GroundCost(kFloor, f, x, type.cells);
 	}
 	if (cost > fMoney)
@@ -711,6 +782,8 @@ World::StretchLift(int id, int bottom, int top, bool tryOnly)
 			continue;
 		if (!_IsFree(f, lift->x, type.cells))
 			return kInTheWay;
+		if (_TooWide(f, lift->x, type.cells))
+			return kTooWide;
 		cost += GroundCost(kFloor, f, lift->x, type.cells);
 		for (int i = 0; i < type.cells; i++) {
 			if (GroundAt(f, lift->x + i) == kBridge)
@@ -1299,7 +1372,17 @@ World::_Go(Person& person, int id)
 	int gateFloor = 0;
 	if (wasOutside || room == NULL) {
 		gate = _ExitX();
-		if (Count(kMetro) > 0 && _Random() < 0.45f) {
+		const Room* pad = NULL;
+		if ((person.errand & kRich) != 0) {
+			for (const auto& pair : fRooms) {
+				if (pair.second.kind == kHelipad)
+					pad = &pair.second;
+			}
+		}
+		if (pad != NULL && CanReach(pad->floor, pad->x)) {
+			gate = pad->x + 5;
+			gateFloor = pad->floor;
+		} else if (Count(kMetro) > 0 && _Random() < 0.45f) {
 			for (const auto& pair : fRooms) {
 				if (pair.second.kind == kMetro
 					&& CanReach(pair.second.floor, pair.second.x)) {
@@ -1391,7 +1474,9 @@ World::_Arrive(Person& person)
 			return;
 		}
 		room->today++;
-		const int64_t paid = room_type(room->kind).income;
+		int64_t paid = room_type(room->kind).income;
+		if ((person.errand & kRich) != 0)
+			paid *= 25;
 		room->earned += paid;
 		_Pay(paid, is_food(room->kind) ? &Balance::food
 			: room->kind == kShop ? &Balance::shops : &Balance::fun);
@@ -1642,8 +1727,8 @@ World::_Decide(Person& person)
 			room->people.erase(std::remove(room->people.begin(),
 				room->people.end(), person.id), room->people.end());
 			if (room->people.empty()) {
-				const int64_t paid = (int64_t)room_type(room->kind).income
-					* (room->rent + 1) / 2;
+				const int64_t paid = (int64_t)(room_type(room->kind).income
+					* ViewOf(room->floor)) * (room->rent + 1) / 2;
 				room->earned += paid;
 				room->state = kDirty;
 				room->since = Day();
@@ -2213,7 +2298,8 @@ World::_MoveIn(Room& room)
 			person.until = fTick + 20 * i;
 	}
 	if (is_home(room.kind)) {
-		room.paid = (int64_t)type.income * (room.rent + 3) / 4;
+		room.paid = (int64_t)(type.income * ViewOf(room.floor))
+			* (room.rent + 3) / 4;
 		room.earned += room.paid;
 		_Pay(room.paid, &Balance::homes);
 	}
@@ -2282,6 +2368,59 @@ World::_LetRooms()
 }
 
 
+// Ice cream and gardens are for summer, warm rooms for winter.
+static float
+season_pull(const Room& room, Season season)
+{
+	static const float kOutside[] = { 1.1f, 1.4f, 0.8f, 0.3f };
+	static const float kWarm[] = { 1, 0.9f, 1.1f, 1.25f };
+	static const int kIceCream = 4;
+	if (room.kind == kRoofGarden
+		|| (room.kind == kFastFood && room.look == kIceCream)) {
+		return kOutside[season];
+	}
+	return room.kind == kCoffeeBar || room.kind == kPub
+		|| room.kind == kCinema ? kWarm[season] : 1;
+}
+
+
+World::Energy
+World::EnergyOf(Season season, Weather weather) const
+{
+	// For each cell of a room, for a car of a lift, and for solar panels
+	static const float kHeat[] = { 2, 0.3f, 2.5f, 6 };
+	static const float kPower[] = { 2, 2.6f, 2.1f, 2.4f };
+	static const float kSun[] = { 1000, 1700, 700, 300 };
+	static const float kLight[] = { 1, 0.55f, 0.3f, 0.1f };
+	static const int kCarPower = 60;
+	float heated = 0;
+	float used = 0;
+	for (const auto& pair : fRooms) {
+		const Room& room = pair.second;
+		if (is_roof(room.kind) || room.kind == kGallery
+			|| room.kind == kTramStop) {
+			continue;
+		}
+		const float cells = room.Cells() * room.Floors();
+		const bool out = room.state == kEmpty && !is_hotel(room.kind);
+		used += cells * (out ? 0.2f : 1);
+		if (room.kind != kParking && room.kind != kRamp)
+			heated += cells * (out ? 0.4f : 1);
+	}
+	int cars = 0;
+	for (const auto& pair : fLifts)
+		cars += pair.second.cars.size();
+	Energy energy;
+	energy.gas = heated * kHeat[season];
+	energy.power = used * kPower[season] + cars * kCarPower;
+	const float made = Count(kSolar) * kSun[season] * kLight[weather];
+	// What is left over brings half of what power costs.
+	energy.sun = std::min(made, (float)energy.power)
+		+ std::max(0.0f, made - energy.power) / 2;
+	return energy;
+}
+
+
 void
 World::_SendVisitors()
 {
@@ -2308,12 +2447,55 @@ World::_SendVisitors()
 		const float far = is_fun(room.kind) ? 1
 			: 1 / (1 + abs(room.floor) * 0.03f);
 		const float chance = room_type(room.kind).visitors * gates * far
-			* FilmPull(room)
+			* FilmPull(room) * season_pull(room, TheSeason())
 			* 0.8f / ((to - from) * kDayTicks / 1440 / 10.0f);
 		if (_Random() < chance) {
 			Person& person = _Add(kVisitor, -1);
 			_Go(person, id);
 		}
+	}
+}
+
+
+float
+World::HelicopterAt(int tick) const
+{
+	const int kEvery = 900;
+	const int kStays = 300;
+	const int start = tick - tick % kEvery;
+	const int minute = (int64_t)(start % kDayTicks) * 1440 / kDayTicks;
+	if (tick - start >= kStays || minute < 480 || minute > 1260
+		|| fWeather >= kRain) {
+		return -1;
+	}
+	return (tick - start) / (float)kStays;
+}
+
+
+void
+World::_Helicopter()
+{
+	// When it has landed
+	if (HelicopterAt(fTick) != 0.4f)
+		return;
+	_Pay(6000, &Balance::other);
+	int id = -1;
+	for (const auto& pair : fRooms) {
+		if (pair.second.kind == kHelipad)
+			id = pair.first;
+	}
+	const Room& pad = fRooms[id];
+	if (!CanReach(pad.floor, pad.x))
+		return;
+	for (int i = 0; i < 3; i++) {
+		Person& person = _Add(kVisitor, -1);
+		person.errand = kRich;
+		const int room = _Find(i == 0 ? is_shop : i == 1 ? is_fun : is_food,
+			person);
+		if (room >= 0)
+			_Go(person, room);
+		else
+			_Forget(person.id);
 	}
 }
 
@@ -2367,7 +2549,8 @@ World::_NewQuarter()
 		Room& room = pair.second;
 		const RoomType& type = room_type(room.kind);
 		if (room.kind == kOffice && room.state == kUsed) {
-			const int64_t rent = (int64_t)type.income * (room.rent + 1) / 2;
+			const int64_t rent = (int64_t)(type.income * ViewOf(room.floor))
+				* (room.rent + 1) / 2;
 			room.earned = rent;
 			_Pay(rent, &Balance::offices);
 		} else
@@ -2390,6 +2573,10 @@ World::_NewQuarter()
 void
 World::_NewDay()
 {
+	// Of the day that ends
+	const Energy energy = EnergyOf((Season)((Day() - 1) / kQuarterDays % 4),
+		fWeather);
+	_Pay(energy.sun - energy.gas - energy.power, &Balance::energy);
 	int visitors = 0;
 	int beds = 0;
 	for (auto& pair : fPeople) {
@@ -2445,11 +2632,13 @@ World::_NewDay()
 	}
 
 	const float rain = _Random();
-	const bool winter = Quarter() == 3;
-	fWeather = rain < 0.5f ? kClear : rain < 0.75f ? kCloudy
-		: winter ? kSnow : kRain;
+	static const float kDry[] = { 0.75f, 0.88f, 0.65f, 0.7f };
+	const float dry = kDry[TheSeason()];
+	fWeather = rain < dry * 0.66f ? kClear : rain < dry ? kCloudy
+		: TheSeason() == kWinter ? kSnow : kRain;
 	if (Day() % kQuarterDays == 0) {
 		_NewQuarter();
+		_Tell(kNewsSeason, -1, -1, TheSeason());
 		if (Quarter() == 0 && fStars >= 2)
 			_Tell(kNewsSanta);
 	}
@@ -2645,6 +2834,8 @@ World::Tick()
 		_SendVisitors();
 	if (fTick % 40 == 0)
 		_LetRooms();
+	if (Count(kHelipad) > 0)
+		_Helicopter();
 	if (fTick % 300 == 0)
 		_CheckStars();
 	if (fFires > 0)
@@ -2876,7 +3067,8 @@ stream_balance(Stream& s, World::Balance& balance)
 {
 	for (int64_t* const value : { &balance.homes, &balance.offices,
 			&balance.hotels, &balance.food, &balance.shops, &balance.fun,
-			&balance.building, &balance.upkeep, &balance.other }) {
+			&balance.building, &balance.upkeep, &balance.energy,
+			&balance.other }) {
 		s.Number(*value);
 	}
 }

@@ -130,7 +130,12 @@ build(World& world)
 		NEED(world.Build(kParking, -1, x) == kBuilt);
 	NEED(world.Build(kRecycling, -3, 106) == kBuilt);
 	NEED(world.Build(kPartyHall, -3, 74) == kBuilt);
+	world.BuildGround(kFloor, -3, 60, 74);
 	NEED(world.Build(kMetro, -5, 66) == kBuilt);
+	for (int floor = -4; floor >= -5; floor--)
+		NEED(world.BuildGround(kFloor, floor, 96, 2) == kBuilt);
+	NEED(world.Build(kPub, 2, 134 - 12) == kInTheWay);
+	NEED(world.Build(kSolar, 10, 150) == kBuilt);
 	NEED(world.Build(kTramStop, 0, 30) == kBuilt);
 }
 

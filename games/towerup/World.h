@@ -22,7 +22,7 @@
 
 static const int kCells = 220;
 static const int kLowestFloor = -10;
-static const int kHighestFloor = 99;
+static const int kHighestFloor = 163;
 static const int kFloors = kHighestFloor - kLowestFloor + 1;
 static const int kDayTicks = 3600;
 static const int kQuarterDays = 3;
@@ -60,6 +60,8 @@ enum RoomKind {
 	kCrown,
 	kGallery,		// makes the lobby two or three floors high
 	kPub,
+	kSolar,			// on a roof
+	kHelipad,
 		// New kinds go here, at the end: saved towers hold these numbers.
 	kRoomKinds
 };
@@ -104,6 +106,8 @@ const LiftType&	lift_type(LiftKind kind);
 bool			is_home(RoomKind kind);
 bool			is_hotel(RoomKind kind);
 bool			is_food(RoomKind kind);
+// Has nothing on top
+bool			is_roof(RoomKind kind);
 // Not a room, but what rooms stand on.
 bool			is_ground(RoomKind kind);
 // Changes with the hour whether anyone is there.
@@ -237,6 +241,14 @@ struct Lift {
 };
 
 
+enum Season {
+	kSpring = 0,
+	kSummer,
+	kAutumn,
+	kWinter
+};
+
+
 enum NewsKind {
 	kNewsStar = 0,		// value: how many
 	kNewsMovedIn,		// room
@@ -258,7 +270,8 @@ enum NewsKind {
 	kNewsWishDone,		// person, money
 	kNewsNoMoney,
 	kNewsTower,
-	kNewsSanta
+	kNewsSanta,
+	kNewsSeason			// value: which
 };
 
 struct News {
@@ -293,7 +306,8 @@ enum BuildResult {
 	kWrongFloor,
 	kTooFar,		// out of the ground, or a shaft that is too long
 	kOnlyOne,
-	kNeedsRamp
+	kNeedsRamp,
+	kTooWide		// above floor 40 a tower gets narrower
 };
 
 
@@ -376,6 +390,25 @@ public:
 									{ return Day() % kQuarterDays == 2; }
 			int					Quarter() const
 									{ return Day() / kQuarterDays % 4; }
+			// The year begins in spring.
+			Season				TheSeason() const
+									{ return (Season)Quarter(); }
+			// What a day costs, and what the sun saves or brings
+			struct Energy {
+				int64_t			gas;
+				int64_t			power;
+				int64_t			sun;
+			};
+			// How wide a tower can be at a floor, what a room costs there,
+			// and how much more is paid for the view
+	static	int					MostCells(int floor);
+	static	int64_t				RoomCost(RoomKind kind, int floor);
+	static	float				ViewOf(int floor);
+			// From 0 to 1 while a helicopter is here: it comes, stands on the
+			// helipad from 0.3 to 0.7 and goes. -1: there is none.
+			float				HelicopterAt(int tick) const;
+			Energy				EnergyOf(Season season, Weather weather)
+									const;
 			int					Year() const
 									{ return Day() / kQuarterDays / 4 + 1; }
 			int					DayPart() const;
@@ -397,12 +430,13 @@ public:
 				int64_t			fun;
 				int64_t			building;
 				int64_t			upkeep;
+				int64_t			energy;
 				int64_t			other;
 
 				int64_t			Total() const
 									{ return homes + offices + hotels + food
 										+ shops + fun + building + upkeep
-										+ other; }
+										+ energy + other; }
 			};
 			const Balance&		ThisQuarter() const { return fBalance; }
 			const Balance&		LastQuarter() const { return fLast; }
@@ -464,6 +498,8 @@ private:
 									bool old = false);
 			void				_ChooseHousehold(Room& room);
 			void				_GrowHouseholds();
+			bool				_TooWide(int floor, int x, int cells) const;
+			void				_Helicopter();
 			int					_FreshLook(RoomKind kind);
 			void				_Pay(int64_t money, int64_t Balance::*where);
 			bool				_Holds(int floor, int x) const;
