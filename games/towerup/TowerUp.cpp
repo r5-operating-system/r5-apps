@@ -47,11 +47,11 @@ protected:
 
 	virtual void FillAbout(BAppearanceKit::BAboutPanel* about)
 	{
-		about->SetDescription(B_TRANSLATE("Build a city tower, and see how "
-			"people live in it."));
+		about->SetDescription(B_TRANSLATE("Build a tower in the city and "
+			"watch it come to life."));
 		about->AddInfo(B_TRANSLATE("Pictures"),
-			B_TRANSLATE("Our own, made in Blender"));
-		about->AddInfo(B_TRANSLATE("Shapes of the people"),
+			B_TRANSLATE("Made for TowerUp in Blender"));
+		about->AddInfo(B_TRANSLATE("People models"),
 			"MakeHuman (CC0)");
 	}
 };

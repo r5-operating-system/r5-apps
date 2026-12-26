@@ -21,6 +21,11 @@ class PanelView;
 
 
 // Text on glass, over the blur
+// For text that says less than the rest. The glass gets darker when there is
+// something dark behind it, so in a light theme this may not be too light.
+rgb_color				quiet_text_color();
+
+
 class GlassLabel : public BStringView {
 public:
 								GlassLabel(const char* text,

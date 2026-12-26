@@ -291,7 +291,7 @@ TowerWindow::_MakePanels()
 	fSpeeds->AddSegment("10\xC3\x97");
 	fSpeeds->SetAccentChosen(true);
 	fSpeeds->SetValue(1);
-	fSpeeds->SetToolTip(B_TRANSLATE("How fast the time goes by"));
+	fSpeeds->SetToolTip(B_TRANSLATE("Game speed"));
 	fSpeeds->SetTarget(this);
 	panel->Content()->AddView(fSpeeds);
 	inset(panel, 9, 8);
@@ -307,11 +307,11 @@ TowerWindow::_MakePanels()
 		B_HORIZONTAL, roundf(4 * unit), true);
 	fMood = new IconButton(kIconPeople, 24, "", new BMessage(kMsgMood));
 	fMood->SetToggle(true);
-	fMood->SetToolTip(B_TRANSLATE("Show how people like it"));
+	fMood->SetToolTip(B_TRANSLATE("Show satisfaction"));
 	fRent = new IconButton(kIconCalculator, 24, "",
 		new BMessage(kMsgRentView));
 	fRent->SetToggle(true);
-	fRent->SetToolTip(B_TRANSLATE("Show the rents"));
+	fRent->SetToolTip(B_TRANSLATE("Show rents"));
 	fMore = new BToolButton("more", R5_GLYPH_MORE, new BMessage(kMsgMore));
 	fMore->SetToolTip(B_TRANSLATE("More"));
 	for (BControl* const button : { (BControl*)fMood, (BControl*)fRent,
@@ -361,7 +361,7 @@ TowerWindow::_MakePanels()
 		panel->Content()->AddView(button);
 		fGroups.push_back(button);
 	}
-	fRemove = new IconButton(kNoIcon, 0, B_TRANSLATE("Remove"),
+	fRemove = new IconButton(kNoIcon, 0, B_TRANSLATE("Demolish"),
 		new BMessage(kMsgRemoveTool));
 	fRemove->SetToggle(true);
 	fRemove->SetTarget(this);
@@ -374,7 +374,7 @@ TowerWindow::_MakePanels()
 		roundf(6 * unit), true);
 	fNewsButton = new IconButton(kIconLetter, 22, "",
 		new BMessage(kMsgNewsList));
-	fNewsButton->SetToolTip(B_TRANSLATE("What happened"));
+	fNewsButton->SetToolTip(B_TRANSLATE("News"));
 	fNewsButton->SetTarget(this);
 	fLine = new GlassLabel("");
 	fLine->SetTruncation(B_TRUNCATE_END);
@@ -444,26 +444,42 @@ TowerWindow::_MakePanels()
 // #pragma mark - the panels
 
 
-// Where the cards are on the screen: above the bar, and beside the map, or
-// above it when the window is narrow.
-BPoint
-TowerWindow::_CardsPlace(BSize dock, BSize cards, BSize map)
+// Where the bar, the map and the cards are on the screen, from their sizes.
+// Each goes beside the map, or lies above the other when the window is narrow.
+void
+TowerWindow::_PlaceLower(const BSize* sizes, BPoint* places)
 {
 	const float unit = be_plain_font->Size() / 12;
 	const float gap = roundf(kEdge * unit);
 	const float near = roundf(kNear * unit);
 	const BRect area = ConvertToScreen(Bounds()).InsetByCopy(gap, gap);
-	const float middle = roundf((area.left + area.right - cards.width) / 2);
-	float bottom = area.bottom - dock.height - near;
-	float left = middle;
-	if (fShows[kMapPanel]) {
-		left = std::min(left, area.right - map.width - near - cards.width);
-		if (left < area.left) {
-			left = middle;
-			bottom = area.bottom - map.height - near;
+	const auto middle = [&area](const BSize& size) {
+		return roundf((area.left + area.right - size.width) / 2);
+	};
+
+	const BSize& map = sizes[kMapPanel];
+	const BSize& dock = sizes[kDockPanel];
+	const BSize& cards = sizes[kCardsPanel];
+	const float dockTop = area.bottom - dock.height;
+	const float beside = fShows[kMapPanel]
+		? area.right - map.width - near : area.right;
+	places[kMapPanel] = area.RightBottom() - BPoint(map.width, map.height);
+	places[kDockPanel] = BPoint(std::min(middle(dock), beside - dock.width),
+		dockTop);
+	if (places[kDockPanel].x < area.left) {
+		places[kDockPanel].x = std::max(area.left, middle(dock));
+		if (fShows[kMapPanel])
+			places[kMapPanel].y = dockTop - near - map.height;
+	}
+	places[kCardsPanel] = BPoint(std::min(middle(cards),
+		beside - cards.width), dockTop - near - cards.height);
+	if (places[kCardsPanel].x < area.left) {
+		places[kCardsPanel].x = std::max(area.left, middle(cards));
+		if (fShows[kMapPanel]) {
+			places[kCardsPanel].y = places[kMapPanel].y - near
+				- cards.height;
 		}
 	}
-	return BPoint(std::max(area.left, left), bottom - cards.height);
 }
 
 
@@ -477,6 +493,7 @@ TowerWindow::_PlacePanels()
 	const float near = roundf(kNear * unit);
 	const BRect area = ConvertToScreen(Bounds()).InsetByCopy(gap, gap);
 	BSize sizes[kPanels];
+	BPoint places[kPanels];
 	bool newsAbove = false;
 	for (int i = 0; i < kPanels; i++) {
 		BAutolock lock(fPanels[i]);
@@ -486,29 +503,28 @@ TowerWindow::_PlacePanels()
 			fInfoScroll->SetExplicitPreferredSize(BSize(
 				fInfo->PreferredSize().width, fInfo->PreferredSize().height));
 		}
-		if (i == kNewsPanel) {
-			// Beside the bar in the middle, which has its size by now, or
-			// above it when the text is longer.
-			const float around = 60 * unit;
-			const float beside = (area.Width() - sizes[kDockPanel].width) / 2
-				- gap - around;
-			const float wanted = ceilf(fLine->StringWidth(fLine->Text())) + 4;
-			newsAbove = fShows[kCardsPanel] || wanted > beside;
-			const float right = fShows[kInfoPanel]
-				? sizes[kInfoPanel].width + near
-				: 0;
-			const float room = newsAbove ? area.Width() - around - right
-				: beside;
-			fLine->SetExplicitSize(BSize(std::max(40 * unit,
-				std::min(room, wanted)), B_SIZE_UNSET));
-		}
 		sizes[i] = fPanels[i]->WantedSize(most);
+	}
+	_PlaceLower(sizes, places);
+	{
+		// The last message goes to the left of the bar, or above it when the
+		// text is longer.
+		BAutolock lock(fPanels[kNewsPanel]);
+		const float around = 60 * unit;
+		const float beside = places[kDockPanel].x - near - area.left - around;
+		const float wanted = ceilf(fLine->StringWidth(fLine->Text())) + 4;
+		newsAbove = fShows[kCardsPanel] || wanted > beside;
+		const float right = fShows[kInfoPanel]
+			? sizes[kInfoPanel].width + near : 0;
+		const float room = newsAbove ? area.Width() - around - right : beside;
+		fLine->SetExplicitSize(BSize(std::max(40 * unit,
+			std::min(room, wanted)), B_SIZE_UNSET));
+		sizes[kNewsPanel] = fPanels[kNewsPanel]->WantedSize(area.Size());
 	}
 	const auto middle = [&area](const BSize& size) {
 		return roundf((area.left + area.right - size.width) / 2);
 	};
 
-	BPoint places[kPanels];
 	places[kSpeedPanel] = area.LeftTop();
 	places[kButtonsPanel] = BPoint(area.right - sizes[kButtonsPanel].width,
 		area.top);
@@ -516,15 +532,8 @@ TowerWindow::_PlacePanels()
 		area.left + sizes[kSpeedPanel].width + near), area.top);
 	const float under = area.top + sizes[kFiguresPanel].height + near;
 	places[kTaskPanel] = BPoint(middle(sizes[kTaskPanel]), under);
-	places[kDockPanel] = BPoint(middle(sizes[kDockPanel]),
-		area.bottom - sizes[kDockPanel].height);
 	places[kNewsPanel] = BPoint(area.left,
 		area.bottom - sizes[kNewsPanel].height);
-	places[kMapPanel] = area.RightBottom() - BPoint(sizes[kMapPanel].width,
-		sizes[kMapPanel].height);
-
-	places[kCardsPanel] = _CardsPlace(sizes[kDockPanel], sizes[kCardsPanel],
-		sizes[kMapPanel]);
 
 	if (newsAbove) {
 		// Above everything that is at the lower edge
@@ -865,9 +874,9 @@ TowerWindow::QuitRequested()
 	if (!fClosing) {
 		if (!_Save()) {
 			BAlert* const alert = new BAlert("save",
-				B_TRANSLATE("The tower could not be saved. What you built "
-					"since the last time will be gone."),
-				B_TRANSLATE("Stay here"), B_TRANSLATE("Quit"), NULL,
+				B_TRANSLATE("The tower could not be saved. If you quit now, "
+					"you lose everything since the last save."),
+				B_TRANSLATE("Keep playing"), B_TRANSLATE("Quit"), NULL,
 				B_WIDTH_AS_USUAL, B_WARNING_ALERT);
 			alert->SetShortcut(0, B_ESCAPE);
 			if (alert->Go() == 0)
@@ -990,8 +999,8 @@ TowerWindow::_Open(const BString& name)
 	World* const world = new World();
 	if (load_tower(name, data) != B_OK || !world->Load(data)) {
 		delete world;
-		BString text(B_TRANSLATE("The tower %name% cannot be read. "
-			"Nothing was changed in its file."));
+		BString text(B_TRANSLATE("The tower %name% can't be opened. Its file "
+			"was not changed."));
 		text.ReplaceFirst("%name%", name);
 		BAlert* const alert = new BAlert("open", text, B_TRANSLATE("OK"),
 			NULL, NULL, B_WIDTH_AS_USUAL, B_WARNING_ALERT);
@@ -1029,11 +1038,11 @@ TowerWindow::_FirstView()
 		if (which == kCardsPanel && fGroup > 0)
 			fPalette->ShowGroup(fGroup);
 	}
-	const BPoint cards = _CardsPlace(sizes[kDockPanel], sizes[kCardsPanel],
-		sizes[kMapPanel]);
+	BPoint places[kPanels];
+	_PlaceLower(sizes, places);
 	// With some ground above the cards, and in a low window some sky
 	const float below = std::min(Bounds().Height() * 0.75f,
-		ConvertToScreen(Bounds()).bottom - cards.y + 24 * unit);
+		ConvertToScreen(Bounds()).bottom - places[kCardsPanel].y + 24 * unit);
 	const float scale = fTower->PixelSize().height
 		/ (fTower->Bounds().Height() + 1);
 	const float deep = below * scale / kFirstZoom / kFloorMeters;
@@ -1086,7 +1095,7 @@ TowerWindow::_Update()
 		notes[kPeopleFigure].ReplaceFirst("%number%",
 			number_text(world.PeopleFor(world.Stars() + 1)));
 	} else
-		notes[kPeopleFigure] = B_TRANSLATE("A real Tower");
+		notes[kPeopleFigure] = B_TRANSLATE("A true Tower");
 	const int stars = std::min(5, world.Stars());
 	values[kStarsFigure] = stars_text(stars);
 	notes[kStarsFigure] = weather_name(world.TheWeather());
@@ -1113,7 +1122,7 @@ TowerWindow::_Update()
 		_SetLine(fHover);
 	else if (system_time() >= fHoverUntil) {
 		_SetLine(fNews.empty()
-			? BString(B_TRANSLATE("Choose something below to build it."))
+			? BString(B_TRANSLATE("Pick something to build."))
 			: fNews.front().text);
 	}
 
@@ -1169,18 +1178,18 @@ TowerWindow::_UpdateTask(int task, int money)
 		BAutolock lock(fPanels[kTaskPanel]);
 		BString text;
 		if (task == kFireTask) {
-			fTaskText->SetText(B_TRANSLATE("There is a fire in the tower!"));
-			text = B_TRANSLATE("Call the fire brigade, %money%");
+			fTaskText->SetText(B_TRANSLATE("Fire in the tower!"));
+			text = B_TRANSLATE("Call the fire department, %money%");
 			text.ReplaceFirst("%money%", money_text(money));
 			fTaskMain->SetLabel(text);
 		} else if (task == kFightTask) {
 			fTaskText->SetText(B_TRANSLATE("The fire is being put out."));
 		} else {
-			fTaskText->SetText(B_TRANSLATE("Someone threatens the tower."));
+			fTaskText->SetText(B_TRANSLATE("Bomb threat!"));
 			text = B_TRANSLATE("Pay %money%");
 			text.ReplaceFirst("%money%", money_text(money));
 			fTaskOther->SetLabel(text);
-			fTaskMain->SetLabel(B_TRANSLATE("Let security search"));
+			fTaskMain->SetLabel(B_TRANSLATE("Search for the bomb"));
 		}
 		const auto show = [](BView* view, bool shows) {
 			if (shows && view->IsHidden(view))
@@ -1293,14 +1302,14 @@ TowerWindow::_ShowMore()
 	menu->AddItem(_MakeTowersMenu());
 	menu->AddItem(new BMenuItem(B_TRANSLATE("Rename" B_UTF8_ELLIPSIS),
 		new BMessage(kMsgRenameTower)));
-	menu->AddItem(new BMenuItem(B_TRANSLATE("Show the files"),
+	menu->AddItem(new BMenuItem(B_TRANSLATE("Show files"),
 		new BMessage(kMsgFolder)));
 	menu->AddItem(new BMenuItem(B_TRANSLATE("Start screen"),
 		new BMessage(kMsgStart)));
 	menu->AddSeparatorItem();
-	menu->AddItem(new BMenuItem(B_TRANSLATE("Closer"),
+	menu->AddItem(new BMenuItem(B_TRANSLATE("Zoom in"),
 		new BMessage(kMsgZoomIn), '+'));
-	menu->AddItem(new BMenuItem(B_TRANSLATE("Farther away"),
+	menu->AddItem(new BMenuItem(B_TRANSLATE("Zoom out"),
 		new BMessage(kMsgZoomOut), '-'));
 	BMenuItem* const map = new BMenuItem(B_TRANSLATE("Map"),
 		new BMessage(kMsgMap), 'M');
@@ -1316,7 +1325,7 @@ TowerWindow::_ShowMore()
 	sound->SetMarked(fSounds.IsEnabled());
 	menu->AddItem(sound);
 	BMenuItem* const card = new BMenuItem(
-		B_TRANSLATE("Draw with the graphics card"), new BMessage(kMsgCard));
+		B_TRANSLATE("Use graphics card"), new BMessage(kMsgCard));
 	card->SetMarked(fUsesCard && !fTower->CardName().IsEmpty());
 	// Without a card there is nothing to choose.
 	card->SetEnabled(!fUsesCard || !fTower->CardName().IsEmpty());
@@ -1343,29 +1352,30 @@ TowerWindow::_ShowHelp()
 		const char*	title;
 		const char*	text;
 	} kTexts[] = {
-		{ B_TRANSLATE_MARK("Begin"),
-			B_TRANSLATE_MARK("Drag a lobby along the ground. Put offices "
-				"and homes above it, and connect them with stairs and "
-				"lifts. A lift is as high as you drag it. Drag it again to "
-				"make it longer.") },
+		{ B_TRANSLATE_MARK("Start building"),
+			B_TRANSLATE_MARK("Start with a lobby on the street. Build offices "
+				"and condos above it, and connect the floors with stairs and "
+				"elevators. Drag an elevator up as far as you want it to go. "
+				"You can always extend it later.") },
 		{ B_TRANSLATE_MARK("Look around"),
-			B_TRANSLATE_MARK("Drag to move, and turn the wheel to go closer "
-				"or farther away. The arrow keys and the small map work "
-				"too. Click a room, a lift or a person to see more, and "
-				"follow someone through the day.") },
-		{ B_TRANSLATE_MARK("Grow"),
-			B_TRANSLATE_MARK("With enough people the tower gets a star, and "
-				"there is more to build. Each star asks for something else "
-				"too: click the figures at the top to see what. Above floor 40 the "
-				"tower must be narrower, and building costs more.") },
-		{ B_TRANSLATE_MARK("Keep people happy"),
-			B_TRANSLATE_MARK("Nobody likes to wait for a lift. Homes and "
-				"hotel rooms do not want noise beside them. Hotel rooms "
-				"must be cleaned, with a service lift to get there.") },
+			B_TRANSLATE_MARK("Drag to move around and use the wheel to zoom. "
+				"The arrow keys and the map work too. Click a room, an "
+				"elevator or a person to find out more. You can even follow "
+				"someone through the day.") },
+		{ B_TRANSLATE_MARK("Earn stars"),
+			B_TRANSLATE_MARK("More people means more stars, and every star "
+				"unlocks new things to build. Most stars also need something "
+				"special: click the figures at the top to see what. Above "
+				"floor 40 the tower gets narrower and building costs more.") },
+		{ B_TRANSLATE_MARK("Keep everyone happy"),
+			B_TRANSLATE_MARK("Nobody likes waiting for an elevator. Keep "
+				"noisy places away from condos and hotel rooms. Housekeeping "
+				"cleans the hotel rooms, and needs a service elevator to "
+				"reach them.") },
 		{ B_TRANSLATE_MARK("Energy"),
-			B_TRANSLATE_MARK("Winter costs more gas, and summer more power. "
-				"Solar panels on a roof help most in summer, and what is "
-				"left is sold.") }
+			B_TRANSLATE_MARK("You pay more for gas in winter and more for "
+				"power in summer. Solar panels make the most power in summer, "
+				"and you sell what you don't use.") }
 	};
 	const size_t count = sizeof(kTexts) / sizeof(kTexts[0]);
 	HelpText texts[count];
@@ -1485,9 +1495,10 @@ TowerWindow::_SetShows(int shows)
 	}
 	fTower->SetShows((Shows)shows);
 	fHover = shows == kShowMood
-		? B_TRANSLATE("Green: they like it. Red: they do not.")
+		? B_TRANSLATE("Green: happy. Red: unhappy.")
 		: shows == kShowRent
-			? B_TRANSLATE("Blue: low. Green: usual. Yellow: high. Red: top.")
+			? B_TRANSLATE("Blue: low. Green: normal. Yellow: high. Red: very "
+				"high.")
 			: "";
 	_Update();
 }
@@ -1569,7 +1580,8 @@ TowerWindow::MessageReceived(BMessage* message)
 				fSounds.Play(kSoundNo);
 				fHover = "";
 				_SetLine(message->GetBool("removed", false)
-					? BString(B_TRANSLATE("Something else rests on this."))
+					? BString(B_TRANSLATE("You can't demolish this. Another "
+						"floor depends on it."))
 					: BString(result_text((BuildResult)result)));
 				fHoverUntil = system_time() + kHoverTime;
 				break;
@@ -1771,8 +1783,8 @@ TowerWindow::MessageReceived(BMessage* message)
 				break;
 			const std::vector<BString> names = tower_names();
 			if (std::find(names.begin(), names.end(), name) != names.end()) {
-				(new BAlert("name", B_TRANSLATE("There is a tower with this "
-					"name already."), B_TRANSLATE("OK")))->Go(NULL);
+				(new BAlert("name", B_TRANSLATE("You already have a tower "
+					"with this name."), B_TRANSLATE("OK")))->Go(NULL);
 				break;
 			}
 			BPath folder;

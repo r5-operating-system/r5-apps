@@ -118,14 +118,6 @@ panel_width()
 }
 
 
-static rgb_color
-quiet_color()
-{
-	return mix_color(ui_color(B_PANEL_BACKGROUND_COLOR),
-		ui_color(B_PANEL_TEXT_COLOR), 160);
-}
-
-
 // The text on lines that fit in the panel
 static BString
 wrapped_text(const char* text)
@@ -296,7 +288,7 @@ public:
 					BAppearanceKit::B_THEME_CORNER_CONTROL) > 0
 				? frame.Height() / 2 : 0;
 			r5_fill_round_rect(this, frame, corner, corner);
-			SetHighColor(on ? r5_label_color_on(accent) : quiet_color());
+			SetHighColor(on ? r5_label_color_on(accent) : quiet_text_color());
 			BString number;
 			number << fFloors[i];
 			DrawString(number, BPoint(roundf((frame.left + frame.right
@@ -388,8 +380,7 @@ public:
 		fRow = roundf(be_plain_font->Size() * 0.75f);
 		SetExplicitSize(BSize(panel_width(), kMostCars * fRow
 			+ roundf(be_plain_font->Size() * 1.5f)));
-		SetToolTip(B_TRANSLATE("How many cars work in each part of the "
-			"day"));
+		SetToolTip(B_TRANSLATE("Cars in service at each time of day"));
 	}
 
 	void Set(const uint8_t plan[kDayParts], int cars, int now)
@@ -426,7 +417,7 @@ public:
 			}
 			SetDrawingMode(B_OP_OVER);
 			SetHighColor(part == fNow ? ui_color(B_PANEL_TEXT_COLOR)
-				: quiet_color());
+				: quiet_text_color());
 			// The start of the part
 			static const char* const kStarts[] = { "0", "6:30", "9:30",
 				"11:40", "14", "16:40" };
@@ -751,21 +742,21 @@ InfoPanel::_BuildTower(const World& world)
 {
 	const int stars = world.Stars();
 	if (world.TopFloor() < 0 || world.Population() == 0) {
-		_AddTitle(B_TRANSLATE("How to begin"));
+		_AddTitle(B_TRANSLATE("Getting started"));
 		_AddNote(world.TopFloor() < 0
-			? B_TRANSLATE("Choose Ways and then Lobby, and drag along the "
-				"ground to build one.")
+			? B_TRANSLATE("Open Lobby & elevators and pick Lobby. Drag along "
+				"the street to build it.")
 			: world.Count(kOffice) + world.Count(kHomeSmall)
 					+ world.Count(kHomeMedium) == 0
-				? B_TRANSLATE("Build an office or a home on the floor above "
-					"the lobby.")
+				? B_TRANSLATE("Now build an office or a condo right above the "
+					"lobby.")
 				: world.Lifts().empty() && world.Count(kStairs) == 0
-					? B_TRANSLATE("Build stairs or a lift, so that people "
-						"can get there. For a lift, drag up from the lobby.")
-					: B_TRANSLATE("Now people can come. Let the time go by, "
-						"and build more."));
+					? B_TRANSLATE("People need a way up. Build stairs, or "
+						"drag an elevator up from the lobby.")
+					: B_TRANSLATE("You're open! Let the clock run and keep "
+						"building."));
 	}
-	_AddTitle(stars >= 6 ? B_TRANSLATE("A real Tower")
+	_AddTitle(stars >= 6 ? B_TRANSLATE("A true Tower")
 		: stars_text(stars).String());
 	if (stars < 6) {
 		_AddLine(kLineNext, B_TRANSLATE("People for the next star"));
@@ -773,7 +764,7 @@ InfoPanel::_BuildTower(const World& world)
 		for (const int kind : world.Missing()) {
 			BString text(B_TRANSLATE("Also needed: %room%"));
 			text.ReplaceFirst("%room%", kind == kRoomKinds
-				? B_TRANSLATE("a happy judge") : room_name((RoomKind)kind));
+				? B_TRANSLATE("an impressed VIP") : room_name((RoomKind)kind));
 			_AddNote(text);
 		}
 	} else
@@ -800,24 +791,24 @@ InfoPanel::_BuildTower(const World& world)
 	}
 
 	_AddTitle(B_TRANSLATE("This season"));
-	_AddLine(kLineHomes, B_TRANSLATE("Homes"));
+	_AddLine(kLineHomes, B_TRANSLATE("Condos"));
 	_AddLine(kLineOffices, B_TRANSLATE("Offices"));
 	_AddLine(kLineHotels, B_TRANSLATE("Hotel"));
-	_AddLine(kLineFood, B_TRANSLATE("Eating and drinking"));
+	_AddLine(kLineFood, B_TRANSLATE("Food & drinks"));
 	_AddLine(kLineShops, B_TRANSLATE("Shops"));
-	_AddLine(kLineFun, B_TRANSLATE("Going out"));
-	_AddLine(kLineBuilding, B_TRANSLATE("Building"));
-	_AddLine(kLineUpkeep, B_TRANSLATE("Upkeep"));
+	_AddLine(kLineFun, B_TRANSLATE("Entertainment"));
+	_AddLine(kLineBuilding, B_TRANSLATE("Construction"));
+	_AddLine(kLineUpkeep, B_TRANSLATE("Maintenance"));
 	_AddLine(kLineEnergy, B_TRANSLATE("Energy"));
 	_AddLine(kLineOther, B_TRANSLATE("Other"));
-	_AddLine(kLineIncome, B_TRANSLATE("Together"));
-	_AddLine(kLineIncomeLast, B_TRANSLATE("The season before"));
+	_AddLine(kLineIncome, B_TRANSLATE("Total"));
+	_AddLine(kLineIncomeLast, B_TRANSLATE("Last season"));
 
 	_AddTitle(B_TRANSLATE("Today"));
 	_AddLine(kLineGas, B_TRANSLATE("Gas"));
 	_AddLine(kLinePower, B_TRANSLATE("Power"));
-	_AddLine(kLineSun, B_TRANSLATE("From the sun"));
-	_AddLine(kLineWait, B_TRANSLATE("Waiting for a lift"));
+	_AddLine(kLineSun, B_TRANSLATE("Solar power"));
+	_AddLine(kLineWait, B_TRANSLATE("Elevator wait"));
 }
 
 
@@ -905,8 +896,8 @@ InfoPanel::_BuildRoom(const World& world, const Room& room)
 			new BMessage(kMsgLookBack));
 		BToolButton* const on = new BToolButton("on", R5_GLYPH_FORWARD,
 			new BMessage(kMsgLookOn));
-		back->SetToolTip(B_TRANSLATE("The interior before this"));
-		on->SetToolTip(B_TRANSLATE("The next interior"));
+		back->SetToolTip(B_TRANSLATE("Previous style"));
+		on->SetToolTip(B_TRANSLATE("Next style"));
 		back->SetTarget(this);
 		on->SetTarget(this);
 		fUse = new BButton("use", "", new BMessage(kMsgUseLook));
@@ -917,9 +908,9 @@ InfoPanel::_BuildRoom(const World& world, const Room& room)
 		row->GroupLayout()->AddView(on, 0);
 		GroupLayout()->AddView(row);
 	}
-	_AddLine(kLineState, pays ? B_TRANSLATE("Who") : B_TRANSLATE("Now"));
+	_AddLine(kLineState, pays ? B_TRANSLATE("Status") : B_TRANSLATE("Now"));
 	if (pays) {
-		_AddLine(kLineMood, B_TRANSLATE("How they like it"));
+		_AddLine(kLineMood, B_TRANSLATE("Satisfaction"));
 		fBar = _AddBar();
 		_AddTitle(is_home(room.kind) ? B_TRANSLATE("Price")
 			: B_TRANSLATE("Rent"));
@@ -939,16 +930,16 @@ InfoPanel::_BuildRoom(const World& world, const Room& room)
 	if (type.income > 0)
 		_AddLine(kLineEarned, B_TRANSLATE("Earned this season"));
 	if (room.kind == kCinema) {
-		_AddLine(kLineFilm, B_TRANSLATE("The film draws"));
-		BString text(B_TRANSLATE("New film, %money%"));
+		_AddLine(kLineFilm, B_TRANSLATE("Audience"));
+		BString text(B_TRANSLATE("New movie, %money%"));
 		text.ReplaceFirst("%money%", money_text(World::FilmCost(false)));
 		_AddButton(text, kMsgFilm);
-		text = B_TRANSLATE("Grand film, %money%");
+		text = B_TRANSLATE("Blockbuster, %money%");
 		text.ReplaceFirst("%money%", money_text(World::FilmCost(true)));
 		_AddButton(text, kMsgGrandFilm);
 	}
 	if (room.state == kVermin) {
-		BString text(B_TRANSLATE("Renew it, %money%"));
+		BString text(B_TRANSLATE("Renovate, %money%"));
 		text.ReplaceFirst("%money%", money_text(5000));
 		_AddButton(text, kMsgRenew);
 	}
@@ -968,14 +959,14 @@ InfoPanel::_RefreshRoom(const World& world, const Room& room)
 	if (room.fire > 0)
 		state = B_TRANSLATE("On fire!");
 	else if (room.state == kVermin)
-		state = B_TRANSLATE("Vermin");
+		state = B_TRANSLATE("Pests");
 	else if (room.state == kDirty)
-		state = B_TRANSLATE("Must be cleaned");
+		state = B_TRANSLATE("Needs cleaning");
 	else if (is_home(room.kind) || room.kind == kOffice
 		|| is_hotel(room.kind)) {
 		state = room.state == kEmpty
 			? is_home(room.kind) ? B_TRANSLATE("For sale")
-				: B_TRANSLATE("Free")
+				: B_TRANSLATE("Vacant")
 			: is_home(room.kind) ? household_name(room.household)
 				: is_hotel(room.kind) ? B_TRANSLATE("Guests")
 				: B_TRANSLATE("Rented");
@@ -996,20 +987,20 @@ InfoPanel::_RefreshRoom(const World& world, const Room& room)
 		float access = 0;
 		world.Quality(room, &noise, &access);
 		_SetLine(kLineMood, mood >= 0.65f ? B_TRANSLATE("Good")
-			: access > noise && access > 0.1f ? B_TRANSLATE("Too much waiting")
+			: access > noise && access > 0.1f ? B_TRANSLATE("Long waits")
 			: noise > 0.1f ? B_TRANSLATE("Too noisy")
-			: mood >= 0.45f ? B_TRANSLATE("Could be better")
+			: mood >= 0.45f ? B_TRANSLATE("Fair")
 			: room.rent > 1 ? B_TRANSLATE("Too expensive")
-			: B_TRANSLATE("Not good"));
+			: B_TRANSLATE("Poor"));
 	}
 	_SetLine(kLineToday, number_text(room.today));
 	_SetLine(kLineYesterday, number_text(room.yesterday));
 	_SetLine(kLineEarned, money_text(room.earned));
 	if (room.kind == kCinema) {
 		const float pull = world.FilmPull(room);
-		_SetLine(kLineFilm, pull >= 0.9f ? B_TRANSLATE("Many people")
-			: pull >= 0.5f ? B_TRANSLATE("Fewer people")
-			: B_TRANSLATE("Hardly anyone"));
+		_SetLine(kLineFilm, pull >= 0.9f ? B_TRANSLATE("Full house")
+			: pull >= 0.5f ? B_TRANSLATE("Getting smaller")
+			: B_TRANSLATE("Almost empty"));
 	}
 	if (fRent != NULL && fRent->Value() != room.rent)
 		fRent->SetValue(room.rent);
@@ -1020,10 +1011,10 @@ InfoPanel::_RefreshRoom(const World& world, const Room& room)
 		if (fLook == room.look) {
 			BString number;
 			number << fLook + 1 << " / " << room_type(room.kind).looks;
-			text = B_TRANSLATE("Interior %number%");
+			text = B_TRANSLATE("Style %number%");
 			text.ReplaceFirst("%number%", number);
 		} else {
-			text = B_TRANSLATE("Take this, %money%");
+			text = B_TRANSLATE("Use this style, %money%");
 			text.ReplaceFirst("%money%",
 				money_text(World::LookCost(room.kind)));
 		}
@@ -1072,7 +1063,7 @@ InfoPanel::_BuildLift(const Lift& lift)
 	const float side = roundf(be_plain_font->Size() * 3);
 	fewer->SetExplicitSize(BSize(side, B_SIZE_UNSET));
 	more->SetExplicitSize(BSize(side, B_SIZE_UNSET));
-	BString text(B_TRANSLATE("Another car costs %money%"));
+	BString text(B_TRANSLATE("Add a car, %money%"));
 	text.ReplaceFirst("%money%", money_text(lift_type(lift.kind).carCost));
 	more->SetToolTip(text);
 	fewer->SetEnabled(lift.cars.size() > 1);
@@ -1087,10 +1078,10 @@ InfoPanel::_BuildLift(const Lift& lift)
 	GroupLayout()->AddView(row);
 	fLines.push_back({ value, kLineCars });
 	_AddLine(kLineCarried, B_TRANSLATE("People today"));
-	_AddLine(kLineWaited, B_TRANSLATE("They waited"));
+	_AddLine(kLineWaited, B_TRANSLATE("Average wait"));
 	_AddLine(kLineWaiting, B_TRANSLATE("Waiting now"));
 
-	_AddTitle(B_TRANSLATE("Cars at work"));
+	_AddTitle(B_TRANSLATE("Cars in service"));
 	fDays = new BSegmentedControl("days", new BMessage(kMsgDays));
 	fDays->AddSegment(B_TRANSLATE("Workdays"));
 	fDays->AddSegment(B_TRANSLATE("Weekend"));
@@ -1102,7 +1093,7 @@ InfoPanel::_BuildLift(const Lift& lift)
 	fPlan = new PlanView();
 	GroupLayout()->AddView(fPlan);
 
-	_AddTitle(B_TRANSLATE("Where a free car waits"));
+	_AddTitle(B_TRANSLATE("Idle cars wait on"));
 	BGridView* const grid = new BGridView(4, 2);
 	for (size_t i = 0; i < lift.cars.size(); i++) {
 		BMessage* const message = new BMessage(kMsgCarHome);
@@ -1173,7 +1164,7 @@ InfoPanel::_BuildPerson(const World& world, const Person& person)
 	_AddPicture();
 	_AddNote(person_text(world, person));
 	_AddLine(kLineDoing, B_TRANSLATE("Now"));
-	_AddLine(kLineMood, B_TRANSLATE("Mood"));
+	_AddLine(kLineMood, B_TRANSLATE("Satisfaction"));
 	fBar = _AddBar();
 
 	fFollow = new BToolButton("follow", B_TRANSLATE("Follow"),
@@ -1189,15 +1180,15 @@ InfoPanel::_BuildPerson(const World& world, const Person& person)
 		BMessage* const message = new BMessage(kMsgShow);
 		message->AddInt32("room", room->id);
 		BButton* const button = new BButton("room", is_home(room->kind)
-			? B_TRANSLATE("Show the home") : room->kind == kOffice
-				? B_TRANSLATE("Show the office")
-				: B_TRANSLATE("Show the room"), message);
+			? B_TRANSLATE("Show condo") : room->kind == kOffice
+				? B_TRANSLATE("Show office")
+				: B_TRANSLATE("Show room"), message);
 		button->SetTarget(Window());
 		button->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET));
 		GroupLayout()->AddView(button);
 	}
 	if (person.kind != kVisitor && person.kind != kGuest) {
-		_AddTitle(B_TRANSLATE("Another name"));
+		_AddTitle(B_TRANSLATE("Name"));
 		fName = new BTextField("name");
 		fName->SetText(full_name(person));
 		fName->SetMessage(new BMessage(kMsgName));
@@ -1215,9 +1206,9 @@ InfoPanel::_RefreshPerson(const World& world, const Person& person)
 	const float calm = std::max(0.0f, std::min(1.0f, person.mood
 		* (1 - 0.5f * person.stress)));
 	_SetBar(fBar, calm, true);
-	_SetLine(kLineMood, person.stress > 0.7f ? B_TRANSLATE("Angry")
-		: person.stress > 0.35f ? B_TRANSLATE("Impatient")
-		: calm > 0.6f ? B_TRANSLATE("Happy") : B_TRANSLATE("Calm"));
+	_SetLine(kLineMood, person.stress > 0.7f ? B_TRANSLATE("Furious")
+		: person.stress > 0.35f ? B_TRANSLATE("Stressed")
+		: calm > 0.6f ? B_TRANSLATE("Happy") : B_TRANSLATE("Relaxed"));
 	if (fFollow != NULL && (fTower->Followed() == person.id)
 			!= (fFollow->Value() == B_CONTROL_ON)) {
 		fFollow->SetValue(fTower->Followed() == person.id);
