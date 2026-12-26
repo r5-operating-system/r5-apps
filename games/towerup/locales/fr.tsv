@@ -1,20 +1,22 @@
 # SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
 # SPDX-License-Identifier: MIT
 %minutes% min	%minutes% min
-%number% people	%number% personnes
 %person% is asking for: %wish%.	%person% demande : %wish%.
-%person% moved in with someone on %floor%.	%person% s'est installé avec quelqu'un, %floor%.
-%person% was born on %floor%.	Naissance de %person%, %floor%.
-%room%, %floor%: damaged by the bomb.	%room%, %floor% : endommagé par la bombe.
-%room%, %floor%: destroyed by fire.	%room%, %floor% : détruit par le feu.
-%room%, %floor%: new tenants moved in.	%room%, %floor% : nouveaux locataires.
-%room%, %floor%: pests! Nobody cleaned here.	%room%, %floor% : vermine ! Personne n'a nettoyé.
-%room%, %floor%: the tenants moved out.	%room%, %floor% : les locataires sont partis.
+%person% moved in with someone %place%.	%person% s'est installé avec quelqu'un %place%.
+%person% was born %place%.	%person% est né %place%.
+%room% · %floor%: destroyed by fire.	%room% · %floor% : détruit par le feu.
+%room% · %floor%: destroyed by the bomb.	%room% · %floor% : détruit par la bombe.
+%room% · %floor%: new residents moved in.	%room% · %floor% : nouveaux habitants.
+%room% · %floor%: new tenants moved in.	%room% · %floor% : nouveaux locataires.
+%room% · %floor%: pests! Nobody cleaned here.	%room% · %floor% : vermine ! Personne n'a nettoyé.
+%room% · %floor%: the residents moved out.	%room% · %floor% : les habitants sont partis.
+%room% · %floor%: the tenants moved out.	%room% · %floor% : les locataires sont partis.
 %season%, year %year%	%season%, année %year%
 1 to 6 open a group. The arrow keys pick a card and Enter takes it; then click where you want it. Delete demolishes and Esc puts the tool away. Space is pause, comma slower and period faster. N shows the news, S satisfaction, R rents and F10 the menu. Tab goes to the panel on the right.	Les touches 1 à 6 ouvrent un groupe. Les flèches choisissent une carte et Entrée la prend ; cliquez ensuite à l'endroit voulu. Suppr démolit et Échap range l'outil. Espace met en pause, la virgule ralentit et le point accélère. N affiche les nouvelles, S la satisfaction, R les loyers et F10 le menu. Tab va au panneau de droite.
 A VIP is staying in a suite tonight.	Un VIP dort dans une suite cette nuit.
 A couple	Un couple
 A family	Une famille
+A sky bridge needs a tower at both ends.	Une passerelle doit relier deux tours.
 A true Tower	Une vraie Tour
 A wish came true! You earned %money%.	Un souhait exaucé ! Vous gagnez %money%.
 About TowerUp…	À propos de TowerUp…
@@ -35,10 +37,13 @@ Blue: low. Green: normal. Yellow: high. Red: very high.	Bleu : bas. Vert : norma
 Bomb threat!	Alerte à la bombe !
 Bomb threat! The caller wants %money%.	Alerte à la bombe ! On vous réclame %money%.
 Build a floor here first.	Construisez d'abord un plancher ici.
+Build a parking ramp on the floor above first.	Construisez d'abord une rampe de parking à l'étage au-dessus.
 Build a parking ramp on this floor first.	Construisez d'abord une rampe de parking ici.
 Build a tower in the city and watch it come to life.	Construisez une tour en ville et regardez-la prendre vie.
+Build the floor above this first.	Construisez d'abord l'étage au-dessus.
 Busiest at lunch	Surtout à midi
 Busiest in the evening	Surtout le soir
+Busiest in the evening. Loud for the neighbors	Surtout le soir. Bruyant pour les voisins
 Busiest in the morning	Surtout le matin
 Call the fire department, %money%	Appeler les pompiers, %money%
 Cancel	Annuler
@@ -85,8 +90,8 @@ Family condo	Appart. familial
 Fast food	Fast-food
 Fast. Stops only at lobbies and basements	Rapide. S'arrête seulement aux halls et aux sous-sols
 Finishes the top of the tower, from floor 60	Couronne le sommet de la tour, dès l'étage 60
-Fire in the tower!	Au feu dans la tour !
-Fire on %floor%!	Au feu : %floor% !
+Fire %place%!	Incendie %place% !
+Fire in the tower!	Incendie dans la tour !
 Floor	Plancher
 Floor %number%	Étage %number%
 Follow	Suivre
@@ -116,9 +121,10 @@ Handles the trash of a large tower	Traite les déchets d'une grande tour
 Happy	Content
 Helipad	Héliport
 Help	Aide
+Help is on the way.	Les secours arrivent.
 High	Élevé
 Hotel	Hôtel
-Hotel guest, %floor%	Client de l'hôtel, %floor%
+Hotel guest %place%	Client de l'hôtel %place%
 Hotel suite	Suite
 Housekeeping	Ménage
 Idle cars wait on	Attente des cabines libres
@@ -132,8 +138,8 @@ Last season	Saison précédente
 Leaving the tower	Quitte la tour
 Lets cars in. Start in basement 1	Fait entrer les voitures. Commencez au sous-sol 1
 License	Licence
+Lives %place%	Habite %place%
 Lives alone	Vit seul
-Lives on %floor%	Habite : %floor%
 Lobby	Hall
 Lobby & elevators	Hall et ascenseurs
 Long waits	Trop d'attente
@@ -173,7 +179,7 @@ Office workers in a large tower want one	Les employés d'une grande tour en veul
 Offices	Bureaux
 Offices & condos	Bureaux et logements
 On a roof. Makes the most power in summer	Sur un toit. Produit surtout en été
-On a roof. Residents love having one nearby	Sur un toit. Les habitants aiment en avoir un tout près
+On a roof. Residents love it	Sur un toit. Les habitants l'adorent
 On fire!	En feu !
 On the ground floor and every 15th floor	Au rez-de-chaussée et tous les 15 étages
 On the stairs	Dans l'escalier
@@ -235,7 +241,7 @@ Show rents	Montrer les loyers
 Show room	Montrer la chambre
 Show satisfaction	Montrer la satisfaction
 Single parent	Parent seul
-Single room	Simple
+Single room	Chambre simple
 Sky bridge	Passerelle
 Snow	Neige
 Solar panels	Panneaux solaires
@@ -244,7 +250,7 @@ Sound	Son
 Spring	Printemps
 Stairs	Escalier
 Start building	Commencer à construire
-Start screen	Écran d’accueil
+Start screen	Écran d'accueil
 Start with a lobby on the street. Build offices and condos above it, and connect the floors with stairs and elevators. Drag an elevator up as far as you want it to go. You can always extend it later.	Commencez par un hall sur la rue. Construisez au-dessus des bureaux et des logements, et reliez les étages par des escaliers et des ascenseurs. Tirez un ascenseur aussi haut que vous voulez. Vous pourrez toujours le prolonger.
 Status	État
 Stops	Arrêts
@@ -252,16 +258,20 @@ Stressed	Stressé
 Studio	Studio
 Style %number%	Style %number%
 Summer	Été
+The VIP did not like the suite, but will be back.	Le VIP n'a pas aimé la suite, mais reviendra.
+The VIP found no restaurant, but will be back.	Le VIP n'a pas trouvé de restaurant, mais reviendra.
+The VIP had to wait too long, but will be back.	Le VIP a trop attendu, mais reviendra.
 The VIP loved your tower.	Le VIP a adoré votre tour.
-The VIP was not impressed, but will be back.	Le VIP n'a pas été convaincu, mais reviendra.
+The VIP's suite is gone, but the VIP will be back.	La suite du VIP n'existe plus, mais il reviendra.
 The best room in the hotel. VIPs stay here	La plus belle chambre. Les VIP y dorment
 The disk is full.	Le disque est plein.
 The disk is read-only.	Le disque est en lecture seule.
 The fire is being put out.	On éteint le feu.
 The fire is out.	Le feu est éteint.
 The folder could not be opened.	Le dossier n'a pas pu être ouvert.
+The last good file was kept.	Le dernier bon fichier a été gardé.
 The name is too long.	Le nom est trop long.
-The settings of TowerUp could not be saved.	Les réglages de TowerUp n’ont pas pu être enregistrés.
+The settings of TowerUp could not be saved.	Les réglages de TowerUp n'ont pas pu être enregistrés.
 The tower %name% can't be opened. Its file was not changed.	La tour %name% ne peut pas être ouverte. Son fichier n'a pas été modifié.
 The tower could not be renamed.	La tour n'a pas pu être renommée.
 The tower could not be saved.	La tour n'a pas pu être enregistrée.
@@ -280,8 +290,7 @@ Too noisy	Trop bruyant
 Total	Total
 TowerUp tower	Tour TowerUp
 Tram stop	Tramway
-Twin room	Double
-Two parties a day. Loud for the neighbors	Deux fêtes par jour. Bruyant pour les voisins
+Twin room	Chambre double
 Up to 30 floors. Drag up from the lobby	Jusqu'à 30 étages. Glissez vers le haut depuis le hall
 Use graphics card	Utiliser la carte graphique
 Use this style, %money%	Choisir, %money%
@@ -297,13 +306,13 @@ Winter	Hiver
 Wishes	Souhaits
 Workday	Semaine
 Workdays	Semaine
-Works on %floor%	Travaille : %floor%
+Works %place%	Travaille %place%
 Yesterday	Hier
 You already have a tower with this name.	Vous avez déjà une tour de ce nom.
 You can only have one.	Vous ne pouvez en avoir qu'un.
 You can't afford this.	Vous n'avez pas assez d'argent.
 You can't build this on this floor.	Impossible à cet étage.
-You can't demolish this. Another floor depends on it.	Impossible à démolir. Un autre étage en dépend.
+You can't demolish this. Something else depends on it.	Impossible à démolir. Autre chose en dépend.
 You did it! Your building is now a true Tower.	Bravo ! Votre immeuble est maintenant une vraie Tour.
 You don't have permission to change files there.	Vous n'avez pas le droit de modifier des fichiers à cet endroit.
 You need more stars to build this.	Il vous faut plus d'étoiles.
@@ -317,7 +326,8 @@ Your workers dug up a treasure worth %money%!	Vos ouvriers ont trouvé un tréso
 Zoom in	Zoom avant
 Zoom out	Zoom arrière
 an impressed VIP	un VIP satisfait
-basement %number%	sous-sol %number%
-floor %number%	étage %number%
-the ground floor	rez-de-chaussée
+in basement %number%	au sous-sol %number%
+on floor %number%	à l'étage %number%
+on the ground floor	au rez-de-chaussée
+{0, plural, one{# person} other{# people}}	{0, plural, one{# personne} other{# personnes}}
 € %amount%	%amount% €

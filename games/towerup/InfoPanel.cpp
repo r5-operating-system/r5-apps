@@ -1087,6 +1087,8 @@ InfoPanel::_BuildRoom(const World& world, const Room& room)
 		fRent->SetEqualWidths(true);
 		fRent->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET));
 		fRent->SetValue(room.rent);
+		// Its price was paid.
+		fRent->SetEnabled(!is_home(room.kind) || room.state != kUsed);
 		fRent->SetTarget(this);
 		GroupLayout()->AddView(fRent);
 	}
@@ -1169,8 +1171,13 @@ InfoPanel::_RefreshRoom(const World& world, const Room& room)
 			: pull >= 0.5f ? B_TRANSLATE("Getting smaller")
 			: B_TRANSLATE("Almost empty"));
 	}
-	if (fRent != NULL && fRent->Value() != room.rent)
-		fRent->SetValue(room.rent);
+	if (fRent != NULL) {
+		if (fRent->Value() != room.rent)
+			fRent->SetValue(room.rent);
+		const bool open = !is_home(room.kind) || room.state != kUsed;
+		if (fRent->IsEnabled() != open)
+			fRent->SetEnabled(open);
+	}
 	if (fUse != NULL) {
 		if (fLook < 0)
 			fLook = room.look;

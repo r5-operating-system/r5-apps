@@ -58,7 +58,7 @@ tower_names()
 		if (!entry.IsFile() || entry.GetName(leaf) != B_OK)
 			continue;
 		BString name(leaf);
-		if (name.EndsWith(kEnding)) {
+		if (name.EndsWith(kEnding) && name != kEnding) {
 			name.Truncate(name.Length() - strlen(kEnding));
 			names.push_back(name);
 		}
@@ -242,6 +242,8 @@ failure_text(status_t status)
 			return B_TRANSLATE("There is not enough memory.");
 		case B_NAME_TOO_LONG:
 			return B_TRANSLATE("The name is too long.");
+		case B_BAD_DATA:
+			return B_TRANSLATE("The last good file was kept.");
 		case B_FILE_EXISTS:
 			return B_TRANSLATE("You already have a tower with this name.");
 		default:
