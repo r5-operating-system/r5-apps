@@ -8,6 +8,7 @@
 #define TOWER_WINDOW_H
 
 
+#include <Messenger.h>
 #include <String.h>
 #include <Window.h>
 
@@ -28,6 +29,7 @@ class BuildPalette;
 class IconButton;
 class InfoPanel;
 class MapView;
+class MarkGroup;
 class Panel;
 class TowerView;
 
@@ -50,6 +52,10 @@ public:
 	virtual	void				FrameResized(float width, float height);
 	virtual	void				ScreenChanged(BRect frame,
 									color_space space);
+	virtual	void				WorkspaceActivated(int32 workspace,
+									bool active);
+	virtual	void				WorkspacesChanged(uint32 before, uint32 now);
+	virtual	void				WindowActivated(bool active);
 	virtual	void				DispatchMessage(BMessage* message,
 									BHandler* handler);
 	virtual	void				MessageReceived(BMessage* message);
@@ -98,6 +104,15 @@ private:
 			void				_PlaceLower(const BSize* sizes,
 									BPoint* places);
 			void				_PlacePanels();
+			void				_SetSizes();
+			void				_SetLeastSize();
+			// Their panel is locked.
+			void				_FitCards(BSize most);
+			void				_FitDock(BSize most);
+			bool				_IsHere() const;
+			bool				_IsActive() const;
+			bool				_TakeKey(const BMessage& message);
+			bool				_TakeStartKey(int8 byte);
 			// The start screen has only its own panel.
 			bool				_IsShown(int which) const
 									{ return which == kStartPanel ? fAtStart
@@ -118,10 +133,16 @@ private:
 			BRect				_ScreenFrame(int panel, BView* view);
 			void				_SetLine(const BString& text);
 			void				_LoadSettings();
-			bool				_SaveSettings();
+			status_t			_SaveSettings();
+			View				_Looks();
+			void				_JumpTo(View view);
 			View				_FirstView();
 			void				_TakeKeys();
-			bool				_Save();
+			status_t			_Save();
+			bool				_SaveOrAsk();
+			void				_Warn(const BString& text);
+			void				_CloseName();
+			void				_OpenFile(const entry_ref& ref);
 			bool				_Open(const BString& name);
 			void				_StartNew();
 			void				_Rename(const BString& name);
@@ -148,6 +169,7 @@ private:
 			Panel*				fPanels[kPanels];
 			bool				fShows[kPanels];
 			BView*				fInfoScroll;
+			BView*				fCardsScroll;
 			BAppearanceKit::BSegmentedControl* fSpeeds;
 			IconButton*			fMood;
 			IconButton*			fRent;
@@ -167,6 +189,8 @@ private:
 			BAppearanceKit::BAccentButton* fContinue;
 			BButton*			fNewTower;
 			BButton*			fOpenTower;
+			BButton*			fQuitButton;
+			MarkGroup*			fStartGroup;
 			bool				fAtStart;
 			View				fLastView;	// of the last tower
 
@@ -179,12 +203,13 @@ private:
 			BString				fHover;
 			bigtime_t			fHoverUntil;
 			bool				fUsesCard;
-			bool				fHasPictures;
 			bool				fClosing;
 			bool				fStarted;
 			int					fSpeedBefore;
 			int					fTurn;
 			BMessageRunner*		fSaveRunner;
+			BMessenger			fHelp;
+			BMessenger			fNameWindow;
 };
 
 

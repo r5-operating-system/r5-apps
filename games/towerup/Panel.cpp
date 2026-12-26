@@ -9,7 +9,9 @@
 #include "Panel.h"
 
 #include <Application.h>
+#include <Control.h>
 #include <GroupLayout.h>
+#include <ScrollBar.h>
 #include <TextView.h>
 
 #include <algorithm>
@@ -74,6 +76,75 @@ GlassLabel::_SetColor()
 	if (fQuiet) {
 		SetHighColor(quiet_text_color());
 		Invalidate();
+	}
+}
+
+
+void
+draw_ring(BView* view, BRect frame, float radius)
+{
+	view->PushState();
+	view->SetDrawingMode(B_OP_ALPHA);
+	view->SetBlendingMode(B_PIXEL_ALPHA, B_ALPHA_COMPOSITE);
+	view->SetHighColor(ui_color(B_KEYBOARD_NAVIGATION_COLOR));
+	view->SetPenSize(2);
+	frame.InsetBy(1, 1);
+	if (radius > 0)
+		view->StrokeRoundRect(frame, radius, radius);
+	else
+		view->StrokeRect(frame);
+	view->PopState();
+}
+
+
+void
+find_navigable(BView* view, std::vector<BView*>& found)
+{
+	if (view->IsHidden(view))
+		return;
+	const BControl* const control = dynamic_cast<BControl*>(view);
+	if ((view->Flags() & B_NAVIGABLE) != 0
+		&& (control == NULL || control->IsEnabled())) {
+		found.push_back(view);
+	}
+	for (BView* child = view->ChildAt(0); child != NULL;
+			child = child->NextSibling()) {
+		find_navigable(child, found);
+	}
+}
+
+
+// #pragma mark - MarkGroup
+
+
+MarkGroup::MarkGroup(orientation direction, float spacing)
+	:
+	BGroupView(direction, spacing),
+	fMarked(NULL)
+{
+	SetFlags(Flags() | B_WILL_DRAW | B_DRAW_ON_CHILDREN);
+}
+
+
+void
+MarkGroup::SetMarked(BView* child)
+{
+	if (child == fMarked)
+		return;
+	for (BView* const view : { fMarked, child }) {
+		if (view != NULL)
+			Invalidate(view->Frame());
+	}
+	fMarked = child;
+}
+
+
+void
+MarkGroup::DrawAfterChildren(BRect updateRect)
+{
+	if (fMarked != NULL) {
+		draw_ring(this, fMarked->Frame(),
+			theme_corner_radius(B_THEME_CORNER_CONTROL));
 	}
 }
 
@@ -148,6 +219,60 @@ Panel::Content()
 
 
 void
+Panel::SetSizes(float spacing, float x, float y)
+{
+	const float unit = be_plain_font->Size() / 12;
+	Content()->SetSpacing(roundf(spacing * unit));
+	Content()->SetInsets(roundf(x * unit), roundf(y * unit),
+		roundf(x * unit), roundf(y * unit));
+}
+
+
+void
+Panel::TakeKeyboard()
+{
+	std::vector<BView*> found;
+	find_navigable(fView, found);
+	if (found.empty())
+		return;
+	Activate();
+	found.front()->MakeFocus();
+	_ShowFocus();
+}
+
+
+// Scrolls until all of it can be seen.
+void
+Panel::_ShowFocus()
+{
+	BView* const focus = CurrentFocus();
+	BView* target = focus;
+	while (target != NULL && target->ScrollBar(B_VERTICAL) == NULL)
+		target = target->Parent();
+	if (target == NULL || target == focus)
+		return;
+	const BRect frame = target->ConvertFromScreen(
+		focus->ConvertToScreen(focus->Bounds()));
+	const BRect seen = target->Bounds();
+	BScrollBar* const bar = target->ScrollBar(B_VERTICAL);
+	if (frame.top < seen.top)
+		bar->SetValue(frame.top);
+	else if (frame.bottom > seen.bottom)
+		bar->SetValue(std::min(frame.top, bar->Value() + frame.bottom
+			- seen.bottom));
+}
+
+
+void
+Panel::WindowActivated(bool active)
+{
+	BWindow::WindowActivated(active);
+	if (fKeys && !active && CurrentFocus() != NULL && !_Writes())
+		CurrentFocus()->MakeFocus(false);
+}
+
+
+void
 Panel::SetPressMessage(uint32 what)
 {
 	fPress = what;
@@ -216,11 +341,12 @@ Panel::QuitRequested()
 void
 Panel::DispatchMessage(BMessage* message, BHandler* handler)
 {
-	// Keys that nobody writes with here are for the tower. Not those with
-	// Command: a window takes a shortcut only from a key of its own.
+	// Keys are for the tower, unless Tab or a click gave them to something
+	// here. Not those with Command: a window takes a shortcut only from a key
+	// of its own.
 	const bool command = (message->GetInt32("modifiers", 0) & B_COMMAND_KEY)
 		!= 0;
-	if (fKeys && !command && !_Writes()
+	if (fKeys && !command && CurrentFocus() == NULL
 		&& (message->what == B_KEY_DOWN || message->what == B_KEY_UP)) {
 		fOver.SendMessage(message);
 		return;
@@ -228,14 +354,16 @@ Panel::DispatchMessage(BMessage* message, BHandler* handler)
 	if (fPress != 0 && message->what == B_MOUSE_DOWN)
 		fOver.SendMessage(fPress);
 	const int8 byte = message->GetInt8("byte", 0);
-	const bool ends = message->what == B_KEY_DOWN && !command && _Writes()
-		&& (byte == B_ENTER || byte == B_ESCAPE);
+	const bool ends = message->what == B_KEY_DOWN && !command
+		&& (byte == B_ESCAPE || (byte == B_ENTER && _Writes()));
 	const bool click = message->what == B_MOUSE_UP;
 	BWindow::DispatchMessage(message, handler);
 	if (!fKeys)
 		return;
-	if (ends && _Writes())
+	if (CurrentFocus() != NULL && (ends || (click && !_Writes())))
 		CurrentFocus()->MakeFocus(false);
+	if (message->what == B_KEY_DOWN && byte == B_TAB)
+		_ShowFocus();
 	if ((ends || click) && !_Writes())
 		fOver.SendMessage(kMsgPanelDone);
 }

@@ -11,7 +11,7 @@ resource app_version
 {
 	major  = 1,
 	middle = 0,
-	minor  = 1,
+	minor  = 2,
 
 	variety = B_APPV_FINAL,
 
@@ -22,6 +22,10 @@ resource app_version
 };
 
 resource app_flags B_SINGLE_LAUNCH;
+
+resource file_types message {
+	"types" = "application/x-vnd.r5-towerup-tower"
+};
 
 // Written by games/generate-game-icons.py; do not edit the
 // bytes by hand.

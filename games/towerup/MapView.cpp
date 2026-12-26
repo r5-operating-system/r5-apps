@@ -142,6 +142,13 @@ MapView::Refresh()
 		}
 	}
 	fTower->UnlockWorld();
+	ShowLooks();
+}
+
+
+void
+MapView::ShowLooks()
+{
 	fSeen = fTower->Looks();
 	fPixels = fTower->PixelSize();
 	Invalidate();

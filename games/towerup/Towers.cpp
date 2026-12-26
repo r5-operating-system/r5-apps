@@ -8,11 +8,15 @@
 
 #include "Towers.h"
 
+#include <Application.h>
 #include <Catalog.h>
 #include <Directory.h>
 #include <Entry.h>
 #include <File.h>
 #include <FindDirectory.h>
+#include <Mime.h>
+#include <NodeInfo.h>
+#include <Resources.h>
 
 #include <algorithm>
 
@@ -24,6 +28,7 @@
 
 
 static const char* const kEnding = ".tower";
+static const char* const kTowerType = "application/x-vnd.r5-towerup-tower";
 static const off_t kMostBytes = 64 * 1024 * 1024;
 
 
@@ -98,10 +103,9 @@ last_tower_name()
 
 
 BString
-new_tower_name()
+free_tower_name(const BString& first)
 {
 	const std::vector<BString> names = tower_names();
-	const BString first(B_TRANSLATE("My tower"));
 	BString name(first);
 	for (int i = 2; std::find(names.begin(), names.end(), name)
 			!= names.end(); i++) {
@@ -112,13 +116,21 @@ new_tower_name()
 }
 
 
+BString
+new_tower_name()
+{
+	return free_tower_name(B_TRANSLATE("My tower"));
+}
+
+
 status_t
 save_tower(const BString& name, const std::string& data)
 {
 	BPath path;
 	const status_t status = tower_path(name, path);
 	return status != B_OK ? status
-		: r5_replace_file(path.Path(), data.data(), data.size());
+		: r5_replace_file_typed(path.Path(), data.data(), data.size(),
+			kTowerType);
 }
 
 
@@ -126,12 +138,17 @@ status_t
 load_tower(const BString& name, std::string& data)
 {
 	BPath path;
-	status_t status = tower_path(name, path);
-	if (status != B_OK)
-		return status;
-	BFile file(path.Path(), B_READ_ONLY);
+	const status_t status = tower_path(name, path);
+	return status != B_OK ? status : load_tower_file(path.Path(), data);
+}
+
+
+status_t
+load_tower_file(const char* path, std::string& data)
+{
+	BFile file(path, B_READ_ONLY);
 	off_t size;
-	status = file.InitCheck();
+	status_t status = file.InitCheck();
 	if (status == B_OK)
 		status = file.GetSize(&size);
 	if (status != B_OK)
@@ -140,4 +157,99 @@ load_tower(const BString& name, std::string& data)
 		return B_BAD_DATA;
 	data.resize(size);
 	return file.ReadExactly(&data[0], size);
+}
+
+
+status_t
+rename_tower(const BString& from, const BString& to)
+{
+	BPath before;
+	BPath after;
+	status_t status = tower_path(from, before);
+	if (status == B_OK)
+		status = tower_path(to, after);
+	if (status != B_OK)
+		return status;
+	if (BEntry(after.Path()).Exists())
+		return B_FILE_EXISTS;
+	BEntry entry(before.Path());
+	// A tower that was never saved has no file yet.
+	return entry.Exists() ? entry.Rename(after.Leaf()) : B_OK;
+}
+
+
+BString
+tower_name_of(const entry_ref& ref)
+{
+	BPath folder;
+	BEntry parent;
+	BString name(ref.name);
+	if (towers_folder(folder) != B_OK || !name.EndsWith(kEnding)
+		|| BEntry(&ref, true).GetParent(&parent) != B_OK
+		|| parent != BEntry(folder.Path(), true)) {
+		return BString();
+	}
+	return name.Truncate(name.Length() - strlen(kEnding));
+}
+
+
+void
+install_tower_type()
+{
+	BMimeType type(kTowerType);
+	if (!type.IsInstalled())
+		type.Install();
+	type.SetShortDescription(B_TRANSLATE("TowerUp tower"));
+	type.SetPreferredApp("application/x-vnd.r5-TowerUp");
+	BMessage endings;
+	endings.AddString("extensions", kEnding + 1);
+	type.SetFileExtensions(&endings);
+	size_t size;
+	const void* const icon = BApplication::AppResources()->LoadResource(
+		B_VECTOR_ICON_TYPE, "BEOS:ICON", &size);
+	if (icon != NULL)
+		type.SetIcon((const uint8*)icon, size);
+
+	// Those of the first version have none.
+	for (const BString& name : tower_names()) {
+		BPath path;
+		if (tower_path(name, path) != B_OK)
+			continue;
+		BNode node(path.Path());
+		BNodeInfo info(&node);
+		char before[B_MIME_TYPE_LENGTH];
+		if (info.InitCheck() == B_OK && (info.GetType(before) != B_OK
+				|| strcmp(before, kTowerType) != 0)) {
+			info.SetType(kTowerType);
+		}
+	}
+}
+
+
+BString
+failure_text(status_t status)
+{
+	switch (status) {
+		case B_DEVICE_FULL:
+			return B_TRANSLATE("The disk is full.");
+		case B_READ_ONLY_DEVICE:
+			return B_TRANSLATE("The disk is read-only.");
+		case B_PERMISSION_DENIED:
+		case B_NOT_ALLOWED:
+			return B_TRANSLATE("You don't have permission to change files "
+				"there.");
+		case B_NO_MEMORY:
+			return B_TRANSLATE("There is not enough memory.");
+		case B_NAME_TOO_LONG:
+			return B_TRANSLATE("The name is too long.");
+		case B_FILE_EXISTS:
+			return B_TRANSLATE("You already have a tower with this name.");
+		default:
+		{
+			BString text(B_TRANSLATE("There is a problem with the disk "
+				"(%error%)."));
+			text.ReplaceFirst("%error%", strerror(status));
+			return text;
+		}
+	}
 }

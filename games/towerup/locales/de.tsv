@@ -11,6 +11,7 @@
 %room%, %floor%: pests! Nobody cleaned here.	%room%, %floor%: Ungeziefer! Hier wurde nicht geputzt.
 %room%, %floor%: the tenants moved out.	%room%, %floor%: die Mieter sind ausgezogen.
 %season%, year %year%	%season%, Jahr %year%
+1 to 6 open a group. The arrow keys pick a card and Enter takes it; then click where you want it. Delete demolishes and Esc puts the tool away. Space is pause, comma slower and period faster. N shows the news, S satisfaction, R rents and F10 the menu. Tab goes to the panel on the right.	1 bis 6 öffnen eine Gruppe. Mit den Pfeiltasten wählst du eine Karte und Enter nimmt sie; klick dann, wo du sie haben willst. Entf reißt ab und Esc legt das Werkzeug weg. Leertaste ist Pause, Komma langsamer und Punkt schneller. N zeigt die Nachrichten, S die Zufriedenheit, R die Mieten und F10 das Menü. Tab geht zum Feld rechts.
 A VIP is staying in a suite tonight.	Heute Nacht wohnt ein VIP in einer Suite.
 A couple	Ein Paar
 A family	Eine Familie
@@ -61,6 +62,7 @@ Construction	Bauen
 Continue with %name%	Weiter mit %name%
 Crown	Krone
 Deep underground. Brings lots of visitors	Tief unter der Erde. Bringt viele Besucher
+Delete	Entf
 Demolish	Abreißen
 Did something just fly over the roof?	Ist da gerade etwas über das Dach geflogen?
 Drag to extend this elevator	Ziehen, um diesen Aufzug zu verlängern
@@ -101,6 +103,7 @@ Game speed	Geschwindigkeit
 Gas	Gas
 Getting smaller	Wird weniger
 Getting started	Erste Schritte
+Go on without saving	Ohne Speichern weiter
 Going home	Geht nach Hause
 Going to: %room%	Unterwegs zu: %room%
 Good	Gut
@@ -124,6 +127,7 @@ In use	In Benutzung
 It can't reach that far.	So weit reicht es nicht.
 Keep everyone happy	Alle zufrieden halten
 Keep playing	Weiterspielen
+Keyboard	Tastatur
 Last season	Letzte Saison
 Leaving the tower	Verlässt den Turm
 Lets cars in. Start in basement 1	Lässt Autos hinein. Beginne im Untergeschoss 1
@@ -220,6 +224,7 @@ Security found the bomb in time.	Die Sicherheit hat die Bombe rechtzeitig gefund
 Seniors	Senioren
 Service elevator	Personalaufzug
 Services	Service
+Shift Enter	Umschalt Enter
 Shop	Laden
 Shops	Läden
 Shops & food	Läden & Essen
@@ -250,14 +255,21 @@ Summer	Sommer
 The VIP loved your tower.	Der VIP war von deinem Turm begeistert.
 The VIP was not impressed, but will be back.	Der VIP war nicht beeindruckt, kommt aber wieder.
 The best room in the hotel. VIPs stay here	Das beste Zimmer im Hotel. Hier wohnen VIPs
+The disk is full.	Die Festplatte ist voll.
+The disk is read-only.	Auf diese Festplatte kann nicht geschrieben werden.
 The fire is being put out.	Der Brand wird gelöscht.
 The fire is out.	Das Feuer ist aus.
+The folder could not be opened.	Der Ordner konnte nicht geöffnet werden.
+The name is too long.	Der Name ist zu lang.
 The settings of TowerUp could not be saved.	Die Einstellungen von TowerUp konnten nicht gespeichert werden.
 The tower %name% can't be opened. Its file was not changed.	Der Turm %name% kann nicht geöffnet werden. Die Datei wurde nicht geändert.
+The tower could not be renamed.	Der Turm konnte nicht umbenannt werden.
 The tower could not be saved.	Der Turm konnte nicht gesichert werden.
 The tower could not be saved. If you quit now, you lose everything since the last save.	Der Turm konnte nicht gesichert werden. Wenn du jetzt beendest, geht alles seit dem letzten Mal verloren.
 The tower has to be narrower at this height.	In dieser Höhe muss der Turm schmaler sein.
 The version for R5	Die Version für R5
+There is a problem with the disk (%error%).	Es gibt ein Problem mit der Festplatte (%error%).
+There is not enough memory.	Es ist zu wenig Speicher frei.
 This season	Diese Saison
 This season %money%	Saison %money%
 This space is taken.	Dieser Platz ist belegt.
@@ -266,6 +278,7 @@ Today	Heute
 Too expensive	Zu teuer
 Too noisy	Zu laut
 Total	Gesamt
+TowerUp tower	TowerUp-Turm
 Tram stop	Haltestelle
 Twin room	Doppelzimmer
 Two parties a day. Loud for the neighbors	Zwei Feste am Tag. Laut für die Nachbarn
@@ -292,6 +305,7 @@ You can't afford this.	Dafür reicht dein Geld nicht.
 You can't build this on this floor.	Das geht in diesem Stockwerk nicht.
 You can't demolish this. Another floor depends on it.	Das geht nicht. Ein anderes Stockwerk braucht es.
 You did it! Your building is now a true Tower.	Geschafft! Dein Gebäude ist jetzt ein echter Turm.
+You don't have permission to change files there.	Du darfst dort keine Dateien ändern.
 You need more stars to build this.	Dafür brauchst du mehr Sterne.
 You pay more for gas in winter and more for power in summer. Solar panels make the most power in summer, and you sell what you don't use.	Im Winter zahlst du mehr für Gas und im Sommer mehr für Strom. Eine Solaranlage liefert im Sommer am meisten, und was du nicht brauchst, verkaufst du.
 You're open! Let the clock run and keep building.	Dein Turm ist offen! Lass die Zeit laufen und bau weiter.
