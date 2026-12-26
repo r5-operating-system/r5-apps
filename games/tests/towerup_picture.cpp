@@ -1,0 +1,224 @@
+/*
+ * SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
+ * SPDX-License-Identifier: MIT
+ *
+ * Makes pictures of TowerUp without R5, and says how long that takes:
+ *   towerup_picture <folder with .raw pictures> <out.ppm> <minute> <zoom>
+ *       <x> <floor> [width height [what]]
+ */
+
+
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include <chrono>
+
+#include "../towerup/Scene.h"
+
+
+// width, height, then the pixels, all in 32 bits; see tests/run.sh
+class RawReader : public PictureReader {
+public:
+	RawReader(const std::string& folder) : fFolder(folder) {}
+
+	virtual PictureRef Read(const std::string& path, bool cut, int scale,
+		int finest)
+	{
+		FILE* const file = fopen((fFolder + "/" + path + ".raw").c_str(),
+			"rb");
+		if (file == NULL)
+			return PictureRef();
+		uint32_t size[2] = { 0, 0 };
+		std::vector<uint32_t> pixels;
+		bool good = fread(size, 4, 2, file) == 2 && size[0] < 10000
+			&& size[1] < 10000;
+		if (good) {
+			pixels.resize(size[0] * size[1]);
+			good = fread(&pixels[0], 4, pixels.size(), file)
+				== pixels.size();
+		}
+		fclose(file);
+		return good ? make_picture(&pixels[0], size[0], size[1], size[0] * 4,
+			cut, scale, finest) : PictureRef();
+	}
+
+private:
+	std::string		fFolder;
+};
+
+
+static void
+need(bool good, int line)
+{
+	if (!good) {
+		printf("towerup_picture: line %d\n", line);
+		exit(1);
+	}
+}
+#define NEED(what) need(what, __LINE__)
+
+
+// Two towers with a bit of everything
+static void
+build(World& world)
+{
+	world.SetMoney(90000000);
+	world.SetStars(5);
+	NEED(world.BuildGround(kLobby, 0, 60, 74) == kBuilt);
+	NEED(world.BuildGround(kLobby, 0, 150, 30) == kBuilt);
+	NEED(world.BuildLift(kNormalLift, 0, 17, 92) == kBuilt);
+	NEED(world.BuildLift(kNormalLift, 0, 17, 95) == kBuilt);
+	NEED(world.BuildLift(kExpressLift, -5, 15, 98) == kBuilt);
+	NEED(world.BuildLift(kServiceLift, -2, 17, 102) == kBuilt);
+	NEED(world.BuildLift(kNormalLift, 0, 9, 163) == kBuilt);
+	for (const int x : { 92, 95, 98, 163 }) {
+		for (int i = 0; i < 3; i++)
+			NEED(world.AddCar(world.LiftAt(0, x)->id) == kBuilt);
+	}
+	for (int floor = 1; floor <= 15; floor++)
+		NEED(world.BuildGround(kFloor, floor, 62, 72) == kBuilt);
+	for (int floor = 16; floor <= 17; floor++)
+		NEED(world.BuildGround(kFloor, floor, 70, 56) == kBuilt);
+	NEED(world.BuildGround(kLobby, 15, 62, 72) == kBuilt);
+	for (int floor = 1; floor <= 9; floor++)
+		NEED(world.BuildGround(kFloor, floor, 150, 30) == kBuilt);
+	NEED(world.Build(kEscalator, 0, 72) == kBuilt);
+	NEED(world.Build(kStairs, 0, 110) == kBuilt);
+	NEED(world.Build(kStairs, 1, 64) == kBuilt);
+	NEED(world.Build(kCoffeeBar, 1, 82) == kBuilt);
+	NEED(world.Build(kRestaurant, 1, 115) == kBuilt);
+	NEED(world.Build(kShop, 2, 72) == kBuilt);
+	NEED(world.Build(kShop, 2, 80) == kBuilt);
+	NEED(world.Build(kFastFood, 2, 105) == kBuilt);
+	NEED(world.Build(kShop, 2, 120) == kBuilt);
+	NEED(world.Build(kCinema, 3, 106) == kBuilt);
+	const RoomKind kinds[] = { kOffice, kHomeSmall, kHomeMedium,
+		kHotelDouble, kHotelSingle, kHomeLarge, kHotelSuite, kOffice };
+	for (int floor = 3; floor <= 17; floor++) {
+		if (floor == 15)
+			continue;
+		const RoomKind kind = kinds[floor % 8];
+		const int cells = room_type(kind).cells;
+		const int from = floor > 15 ? 70 : 62;
+		for (int x = from; x + cells <= 92; x += cells)
+			NEED(world.Build(kind, floor, x) == kBuilt);
+		const int to = floor > 15 ? 126 : 134;
+		for (int x = floor < 5 ? 124 : 105; x + cells <= to; x += cells)
+			NEED(world.Build(kind, floor, x) == kBuilt);
+	}
+	NEED(world.Build(kRoofGarden, 18, 72) == kBuilt);
+	NEED(world.Build(kRoofGarden, 18, 114) == kBuilt);
+	for (int floor = 1; floor <= 9; floor++) {
+		const RoomKind kind = floor % 2 ? kOffice : kHomeSmall;
+		const int cells = room_type(kind).cells;
+		for (int x = 150; x + cells <= 163; x += cells)
+			NEED(world.Build(kind, floor, x) == kBuilt);
+		for (int x = 166; x + cells <= 180; x += cells)
+			NEED(world.Build(kind, floor, x) == kBuilt);
+	}
+	NEED(world.BuildGround(kBridge, 8, 134, 16) == kBuilt);
+	NEED(world.BuildGround(kFloor, -1, 60, 74) == kBuilt);
+	NEED(world.BuildGround(kFloor, -2, 60, 74) == kBuilt);
+	NEED(world.Build(kHousekeeping, -1, 105) == kBuilt);
+	NEED(world.Build(kHousekeeping, -1, 113) == kBuilt);
+	NEED(world.Build(kSecurity, -1, 121) == kBuilt);
+	NEED(world.Build(kMedical, -1, 80) == kBuilt);
+	NEED(world.Build(kRamp, -1, 60) == kBuilt);
+	for (int x = 69; x < 78; x += 3)
+		NEED(world.Build(kParking, -1, x) == kBuilt);
+	NEED(world.Build(kRecycling, -3, 106) == kBuilt);
+	NEED(world.Build(kPartyHall, -3, 74) == kBuilt);
+	NEED(world.Build(kMetro, -5, 66) == kBuilt);
+	NEED(world.Build(kTramStop, 0, 30) == kBuilt);
+}
+
+
+int
+main(int argc, char** argv)
+{
+	if (argc < 7) {
+		printf("usage: %s folder out.ppm minute zoom x floor"
+			" [width height [fire|mood|build]]\n", argv[0]);
+		return 1;
+	}
+	Canvas canvas;
+	Shelf shelf(new RawReader(argv[1]));
+	typedef std::chrono::steady_clock Clock;
+	Clock::time_point start = Clock::now();
+	const auto passed = [&start]() {
+		const float time = std::chrono::duration<float, std::milli>(
+			Clock::now() - start).count();
+		start = Clock::now();
+		return time;
+	};
+	if (!shelf.ReadSmall(canvas))
+		printf("missing: %s\n", shelf.Missing().c_str());
+	printf("small pictures: %.0f ms\n", passed());
+
+	World world(21);
+	build(world);
+	const int minute = atoi(argv[3]);
+	const View view = { (float)atof(argv[4]), (float)atof(argv[5]),
+		(float)atof(argv[6]) };
+	const int width = argc > 8 ? atoi(argv[7]) : 1280;
+	const int height = argc > 8 ? atoi(argv[8]) : 800;
+	const std::string what(argc > 9 ? argv[9] : "");
+	Scene scene(shelf);
+	while (world.Day() < 4 || world.Minute() < minute)
+		world.Tick();
+	printf("%d people, playing: %.0f ms\n", world.Population(), passed());
+	Hand hand;
+	if (what == "fire") {
+		world.StartFire(world.RoomAt(8, 62)->id);
+	} else if (what == "mood")
+		hand.shows = kShowMood;
+	else if (what == "build") {
+		hand.builds = true;
+		hand.kind = kHomeLarge;
+		hand.floor = hand.top = 16;
+		hand.x = 134;
+		hand.cells = 13;
+	}
+	std::vector<uint32_t> pixels(width * height);
+	const int kImages = 60;
+	float building = 0;
+	float drawing = 0;
+	for (int i = 0; i < kImages; i++) {
+		if (i % 2 == 0) {
+			scene.Remember(world);
+			world.Tick();
+		}
+		passed();
+		scene.Build(world, view, width, height, i % 2 * 0.5f, 0.5f, hand);
+		building += passed();
+		scene.Draw(canvas, &pixels[0], width);
+		drawing += passed();
+		if (i == kImages - 2)
+			shelf.WaitForAll();
+	}
+	printf("an image: %.1f ms for the list, %.1f ms for drawing\n",
+		building / kImages, drawing / kImages);
+	drawing = 0;
+	for (int i = 0; i < 20; i++) {
+		View other(view);
+		other.x += 0.01f * i;
+		scene.Build(world, other, width, height, 0, 0, hand);
+		passed();
+		scene.Draw(canvas, &pixels[0], width);
+		drawing += passed();
+	}
+	printf("while moving the view: %.1f ms\n", drawing / 20);
+
+	FILE* const file = fopen(argv[2], "wb");
+	NEED(file != NULL);
+	fprintf(file, "P6 %d %d 255\n", width, height);
+	for (const uint32_t color : pixels) {
+		const uint8_t bytes[] = { (uint8_t)(color >> 16),
+			(uint8_t)(color >> 8), (uint8_t)color };
+		fwrite(bytes, 1, 3, file);
+	}
+	fclose(file);
+	return 0;
+}

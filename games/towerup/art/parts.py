@@ -127,6 +127,8 @@ METRO_TILE = tiles('metro tile', 'e6e6e0', '9a9a94', 0.16, 0.3, 0.15, 0.01,
                    True, 'dadad4')
 GREEN_TILE = tiles('green tile', '1f6a5c', '143c36', 0.14, 0.3, 0.15, 0.01,
                    True, '257866')
+BRICK = tiles('brick', '9a5a44', 'b8a898', 0.85, 0.26, 0.09, 0.014, True,
+              '8a4c38')
 CARPET = textured('carpet', '4a5868', '586878', 0.98, 90, bump=0.6)
 STEEL = material('steel', rgb('b4b8bc'), 0.28, Metallic=1.0)
 BLACK = material('black', rgb('1c1d20'), 0.4)
@@ -142,6 +144,43 @@ LINEN = textured('linen', 'dcd8cc', 'eae6dc', 0.95, 30, bump=0.4)
 GLASS = glass()
 WARM = light_material('warm', 'ffd8a0', 9)
 COOL = light_material('cool', 'f0f4ff', 6)
+
+
+# Squares of two colors, seen from above
+def checked(name, one, two, size):
+    m = material(name, rgb(one), 0.5)
+    t = m.node_tree
+    at = t.nodes.new('ShaderNodeNewGeometry')
+    move = t.nodes.new('ShaderNodeVectorMath')
+    move.inputs[1].default_value = (0.0011, 0.0013, 0.0017)
+    check = t.nodes.new('ShaderNodeTexChecker')
+    check.inputs['Color1'].default_value = (*rgb(one), 1)
+    check.inputs['Color2'].default_value = (*rgb(two), 1)
+    check.inputs['Scale'].default_value = 1 / size
+    t.links.new(at.outputs['Position'], move.inputs[0])
+    t.links.new(move.outputs[0], check.inputs['Vector'])
+    t.links.new(check.outputs['Color'],
+                t.nodes['Principled BSDF'].inputs['Base Color'])
+    return m
+
+
+# Upright stripes on a wall
+def wallpaper(name, one, two, wide):
+    m = material(name, rgb(one), 0.9)
+    t = m.node_tree
+    at = t.nodes.new('ShaderNodeNewGeometry')
+    wave = t.nodes.new('ShaderNodeTexWave')
+    wave.inputs['Scale'].default_value = 0.314 / wide
+    mix = t.nodes.new('ShaderNodeValToRGB')
+    mix.color_ramp.elements[0].position = 0.45
+    mix.color_ramp.elements[0].color = (*rgb(one), 1)
+    mix.color_ramp.elements[1].position = 0.55
+    mix.color_ramp.elements[1].color = (*rgb(two), 1)
+    t.links.new(at.outputs['Position'], wave.inputs['Vector'])
+    t.links.new(wave.outputs['Color'], mix.inputs['Fac'])
+    t.links.new(mix.outputs['Color'],
+                t.nodes['Principled BSDF'].inputs['Base Color'])
+    return m
 
 
 # #pragma mark - parts
@@ -223,6 +262,16 @@ def bar(a, b, radius, mat):
     o.location = [(p + q) / 2 for p, q in zip(a, b)]
     o.rotation_euler = (0, math.acos(d[2] / length), math.atan2(d[1], d[0]))
     return o
+
+
+# Upright, as a wheel
+def ring(x, y, z, radius, mat, thick=0.022):
+    n = 20
+    for i in range(n):
+        a, b = i * 2 * math.pi / n, (i + 1) * 2 * math.pi / n
+        bar((x + radius * math.cos(a), y, z + radius * math.sin(a)),
+            (x + radius * math.cos(b), y, z + radius * math.sin(b)), thick,
+            mat)
 
 
 def lamp(x, y, z, power, color='ffd2a0', wide=0.5, deep=None, down=True):

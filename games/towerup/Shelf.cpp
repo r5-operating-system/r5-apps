@@ -1,0 +1,245 @@
+/*
+ * SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
+ * SPDX-License-Identifier: MIT
+ *
+ * The pictures, small and large.
+ */
+
+
+#include "Shelf.h"
+
+#include <stdio.h>
+#include <string.h>
+
+#include <algorithm>
+#include <atomic>
+
+#include "People.h"
+#include "World.h"
+
+
+static const size_t kMostBytes = 160 << 20;
+	// of the large pictures
+static const int kLongAgo = 90;
+	// images
+
+
+PictureReader::~PictureReader()
+{
+}
+
+
+Shelf::Shelf(PictureReader* reader)
+	:
+	fReader(reader),
+	fTime(0),
+	fChanges(0),
+	fReading(false),
+	fQuit(false)
+{
+	// Those that art/rooms.py makes once, for day and evening
+	static const char* const kOneTime[] = { "housekeeping", "recycling",
+		"parking", "ramp", "metro", "cinema", "stairs" };
+	static const struct {
+		const char*	name;
+		int			looks;
+		bool		cut;
+		bool		evening;
+	} kOthers[] = {
+		{ "empty", 1, false, true },
+		{ "shaft", 3, false, false },
+		{ "cabin", 3, true, false },
+		{ "car", 4, true, false },
+		{ "train", 1, true, false },
+		{ "tram", 1, true, false },
+		{ "street", 1, true, true },
+		{ "soil", 1, false, false },
+		{ "skyline", 2, true, true },
+		{ "sleigh", 1, true, false }
+	};
+	for (int kind = 0; kind < kRoomKinds; kind++) {
+		const RoomType& type = room_type((RoomKind)kind);
+		bool evening = true;
+		for (const char* const name : kOneTime)
+			evening = evening && strcmp(name, type.picture) != 0;
+		const bool cut = kind == kRoofGarden || kind == kCrown
+			|| kind == kBridge || kind == kTramStop;
+		for (int look = 0; look < type.looks; look++) {
+			const std::string name = std::string(type.picture) + "-"
+				+ std::to_string(look);
+			for (const char* const state : { "", "-messy" }) {
+				if (*state != '\0' && !is_hotel((RoomKind)kind))
+					continue;
+				_Add(name + state + "-day", cut);
+				if (evening)
+					_Add(name + state + "-evening", cut);
+			}
+		}
+	}
+	for (const auto& other : kOthers) {
+		for (int look = 0; look < other.looks; look++) {
+			const std::string name = std::string(other.name) + "-"
+				+ std::to_string(look);
+			_Add(name + "-day", other.cut);
+			if (other.evening)
+				_Add(name + "-evening", other.cut);
+		}
+	}
+	for (int look = 0; look < kLooks; look++) {
+		char name[20];
+		snprintf(name, sizeof(name), "person-%02d", look);
+		_Add(name, true);
+	}
+	fThread = std::thread(&Shelf::_Read, this);
+}
+
+
+Shelf::~Shelf()
+{
+	{
+		std::unique_lock<std::mutex> locker(fLock);
+		fQuit = true;
+	}
+	fWork.notify_all();
+	fThread.join();
+	delete fReader;
+}
+
+
+void
+Shelf::_Add(const std::string& name, bool cut)
+{
+	Entry entry;
+	entry.name = name;
+	entry.cut = cut;
+	entry.wanted = -1;
+	entry.used = 0;
+	fNames[name] = fEntries.size();
+	fEntries.push_back(entry);
+}
+
+
+int
+Shelf::Find(const std::string& name) const
+{
+	const auto found = fNames.find(name);
+	return found == fNames.end() ? -1 : found->second;
+}
+
+
+bool
+Shelf::ReadSmall(Canvas& canvas)
+{
+	std::atomic<int> missing(-1);
+	canvas.Run(fEntries.size(), [this, &missing](int i) {
+		Entry& entry = fEntries[i];
+		entry.small = fReader->Read("small/" + entry.name, entry.cut,
+			kSmallScale, 0);
+		if (entry.small == NULL)
+			missing = i;
+	});
+	if (missing >= 0)
+		fMissing = fEntries[missing].name;
+	return missing < 0;
+}
+
+
+PictureRef
+Shelf::Get(int index, int finest)
+{
+	if (index < 0)
+		return PictureRef();
+	std::unique_lock<std::mutex> locker(fLock);
+	Entry& entry = fEntries[index];
+	entry.used = fTime;
+	if (finest >= kSmallScale)
+		return entry.small;
+	if ((entry.large == NULL || entry.large->finest > finest)
+		&& (entry.wanted < 0 || entry.wanted > finest)) {
+		if (entry.wanted < 0)
+			fQueue.push_back(index);
+		entry.wanted = finest;
+		fWork.notify_one();
+	}
+	return entry.large != NULL ? entry.large : entry.small;
+}
+
+
+void
+Shelf::_Read()
+{
+	std::unique_lock<std::mutex> locker(fLock);
+	while (true) {
+		while (!fQuit && fQueue.empty()) {
+			fReading = false;
+			fIdle.notify_all();
+			fWork.wait(locker);
+		}
+		if (fQuit)
+			return;
+		fReading = true;
+		const int index = fQueue.front();
+		fQueue.erase(fQueue.begin());
+		Entry& entry = fEntries[index];
+		const int finest = entry.wanted;
+		// It went out of view before its turn came.
+		if (entry.used + kLongAgo < fTime) {
+			entry.wanted = -1;
+			continue;
+		}
+		locker.unlock();
+		const PictureRef large = fReader->Read("large/" + entry.name,
+			entry.cut, 0, finest);
+		locker.lock();
+		if (entry.wanted < finest)
+			fQueue.push_back(index);
+		else if (large != NULL)
+			entry.wanted = -1;
+			// else: not again
+		if (large != NULL) {
+			entry.large = large;
+			fChanges++;
+		}
+	}
+}
+
+
+void
+Shelf::Tidy()
+{
+	std::unique_lock<std::mutex> locker(fLock);
+	fTime++;
+	if (fTime % 30 != 0)
+		return;
+	size_t bytes = 0;
+	std::vector<std::pair<int, Entry*>> old;
+	for (Entry& entry : fEntries) {
+		if (entry.large == NULL)
+			continue;
+		bytes += entry.large->Bytes();
+		if (entry.used + kLongAgo < fTime)
+			old.push_back(std::make_pair(entry.used, &entry));
+	}
+	std::sort(old.begin(), old.end());
+	for (size_t i = 0; i < old.size() && bytes > kMostBytes; i++) {
+		bytes -= old[i].second->large->Bytes();
+		old[i].second->large.reset();
+	}
+}
+
+
+int
+Shelf::Changes()
+{
+	std::unique_lock<std::mutex> locker(fLock);
+	return fChanges;
+}
+
+
+void
+Shelf::WaitForAll()
+{
+	std::unique_lock<std::mutex> locker(fLock);
+	while (fReading || !fQueue.empty())
+		fIdle.wait(locker);
+}

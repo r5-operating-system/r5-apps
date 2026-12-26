@@ -37,23 +37,23 @@ static const RoomType kRoomTypes[kRoomKinds] = {
 	// picture, cells, floors, stars, cost, looks, people, income, visitors,
 	// upkeep, lowest, highest, noise
 	{ "floor", 1, 1, 1, 400, 1, 0, 0, 0, 0, kLowestFloor, 99, 0 },
-	{ "lobby", 1, 1, 1, 1000, 2, 0, 0, 0, 0, 0, 90, 0 },
+	{ "lobby", 1, 1, 1, 1000, 4, 0, 0, 0, 0, 0, 90, 0 },
 	{ "bridge", 1, 1, 3, 3000, 1, 0, 0, 0, 0, 1, 99, 0 },
 	{ "stairs", 4, 1, 1, 5000, 1, 0, 0, 0, 0, kLowestFloor, 98, 0 },
 	{ "escalator", 7, 1, 2, 20000, 1, 0, 0, 0, 1500, kLowestFloor, 98, 0 },
-	{ "home-small", 7, 1, 1, 60000, 3, 1, 95000, 0, 0, 1, 99, 0 },
-	{ "home-medium", 9, 1, 1, 90000, 3, 3, 145000, 0, 0, 1, 99, 0 },
-	{ "home-large", 13, 1, 2, 140000, 3, 4, 235000, 0, 0, 1, 99, 0 },
-	{ "office", 8, 1, 1, 40000, 3, 4, 10000, 0, 0, 1, 99, 0 },
-	{ "hotel-single", 4, 1, 2, 20000, 2, 1, 2000, 0, 0, 1, 99, 0 },
-	{ "hotel-double", 6, 1, 2, 45000, 2, 2, 3500, 0, 0, 1, 99, 0 },
-	{ "hotel-suite", 10, 1, 3, 100000, 1, 2, 8000, 0, 0, 1, 99, 0 },
-	{ "fast-food", 14, 1, 1, 90000, 2, 0, 65, 60, 0, kLowestFloor, 99, 7 },
-	{ "coffee-bar", 9, 1, 1, 50000, 2, 0, 55, 40, 0, kLowestFloor, 99, 4 },
-	{ "restaurant", 15, 1, 2, 150000, 2, 0, 140, 50, 0, kLowestFloor, 99, 6 },
-	{ "shop", 8, 1, 2, 70000, 3, 0, 110, 30, 0, kLowestFloor, 99, 3 },
-	{ "cinema", 18, 2, 3, 400000, 1, 0, 130, 120, 0, kLowestFloor, 98, 10 },
-	{ "party-hall", 18, 2, 3, 300000, 1, 0, 160, 80, 0, kLowestFloor, 98, 14 },
+	{ "home-small", 7, 1, 1, 60000, 6, 1, 95000, 0, 0, 1, 99, 0 },
+	{ "home-medium", 9, 1, 1, 90000, 6, 3, 145000, 0, 0, 1, 99, 0 },
+	{ "home-large", 13, 1, 2, 140000, 6, 4, 235000, 0, 0, 1, 99, 0 },
+	{ "office", 8, 1, 1, 40000, 8, 4, 10000, 0, 0, 1, 99, 0 },
+	{ "hotel-single", 4, 1, 2, 20000, 6, 1, 2000, 0, 0, 1, 99, 0 },
+	{ "hotel-double", 6, 1, 2, 45000, 6, 2, 3500, 0, 0, 1, 99, 0 },
+	{ "hotel-suite", 10, 1, 3, 100000, 4, 2, 8000, 0, 0, 1, 99, 0 },
+	{ "fast-food", 14, 1, 1, 90000, 8, 0, 65, 60, 0, kLowestFloor, 99, 7 },
+	{ "coffee-bar", 9, 1, 1, 50000, 6, 0, 55, 40, 0, kLowestFloor, 99, 4 },
+	{ "restaurant", 15, 1, 2, 150000, 8, 0, 140, 50, 0, kLowestFloor, 99, 6 },
+	{ "shop", 8, 1, 2, 70000, 14, 0, 110, 30, 0, kLowestFloor, 99, 3 },
+	{ "cinema", 18, 2, 3, 400000, 3, 0, 130, 120, 0, kLowestFloor, 98, 10 },
+	{ "party-hall", 18, 2, 3, 300000, 3, 0, 160, 80, 0, kLowestFloor, 98, 14 },
 	{ "housekeeping", 8, 1, 2, 50000, 1, 3, 0, 0, 5000, kLowestFloor, 99, 0 },
 	{ "security", 8, 1, 2, 100000, 1, 3, 0, 0, 8000, kLowestFloor, 99, 0 },
 	{ "medical", 12, 1, 3, 200000, 1, 0, 0, 0, 10000, kLowestFloor, 99, 0 },
@@ -61,9 +61,11 @@ static const RoomType kRoomTypes[kRoomKinds] = {
 	{ "parking", 3, 1, 3, 4000, 1, 0, 0, 0, 100, kLowestFloor, -1, 0 },
 	{ "ramp", 9, 1, 3, 40000, 1, 0, 0, 0, 0, kLowestFloor, -1, 0 },
 	{ "metro", 30, 2, 4, 900000, 1, 0, 0, 0, 30000, kLowestFloor, -4, 0 },
-	{ "roof-garden", 10, 1, 2, 60000, 1, 0, 0, 25, 1500, 1, 99, 0 },
+	{ "roof-garden", 10, 1, 2, 60000, 3, 0, 0, 25, 1500, 1, 99, 0 },
 	{ "tram-stop", 14, 1, 3, 250000, 1, 0, 0, 0, 6000, 0, 0, 0 },
-	{ "crown", 14, 2, 5, 3000000, 1, 0, 200, 80, 0, 40, 99, 0 }
+	{ "crown", 14, 2, 5, 3000000, 1, 0, 200, 80, 0, 40, 99, 0 },
+	{ "gallery", 8, 1, 1, 15000, 1, 0, 0, 0, 0, 1, 77, 0 },
+	{ "pub", 12, 1, 1, 80000, 6, 0, 90, 60, 0, kLowestFloor, 99, 9 }
 };
 
 static const LiftType kLiftTypes[kLiftKinds] = {
@@ -106,7 +108,7 @@ is_hotel(RoomKind kind)
 bool
 is_food(RoomKind kind)
 {
-	return kind >= kFastFood && kind <= kRestaurant;
+	return (kind >= kFastFood && kind <= kRestaurant) || kind == kPub;
 }
 
 
@@ -135,7 +137,15 @@ static bool
 is_fun(RoomKind kind)
 {
 	return kind == kCinema || kind == kRoofGarden || kind == kPartyHall
-		|| kind == kCrown;
+		|| kind == kCrown || kind == kPub;
+}
+
+
+// Of the looks of art/figures.py
+static bool
+is_old(int look)
+{
+	return look == 6 || look == 7 || look == 13 || look == 14;
 }
 
 
@@ -149,6 +159,10 @@ opening_hours(RoomKind kind, bool weekend, int& from, int& to)
 		case kCoffeeBar:
 			from = 420;
 			to = 1140;
+			break;
+		case kPub:
+			from = weekend ? 840 : 960;
+			to = 1435;
 			break;
 		case kRestaurant:
 			from = 1020;
@@ -524,6 +538,21 @@ World::Build(RoomKind kind, int floor, int x, bool tryOnly)
 		if (!ramp)
 			return kNeedsRamp;
 	}
+	if (kind == kGallery) {
+		// Over a lobby, or over a gallery that is over one
+		const int lobby = floor - floor % 15;
+		if (floor - lobby < 1 || floor - lobby > 2)
+			return kWrongFloor;
+		for (int i = x; i < x + type.cells; i++) {
+			if (GroundAt(lobby, i) != kLobby)
+				return kWrongFloor;
+			const Room* const below = RoomAt(floor - 1, i);
+			if (floor - lobby == 2
+				&& (below == NULL || below->kind != kGallery)) {
+				return kWrongFloor;
+			}
+		}
+	}
 	const bool climbs = kind == kStairs || kind == kEscalator;
 	const int highest = floor + type.floors - 1 + (climbs ? 1 : 0);
 	if (highest > kHighestFloor)
@@ -571,7 +600,7 @@ World::Build(RoomKind kind, int floor, int x, bool tryOnly)
 	room.kind = kind;
 	room.floor = floor;
 	room.x = x;
-	room.look = _Random(type.looks);
+	room.look = _FreshLook(kind);
 	room.state = is_home(kind) || kind == kOffice || is_hotel(kind)
 		? kEmpty : kUsed;
 	room.since = Day();
@@ -914,6 +943,70 @@ World::SetRent(int id, int rent)
 }
 
 
+bool
+World::ShowFilm(int id, bool grand)
+{
+	Room* const room = FindRoom(id);
+	if (room == NULL || room->kind != kCinema || fMoney < FilmCost(grand))
+		return false;
+	_Pay(-FilmCost(grand), &Balance::upkeep);
+	room->grandFilm = grand;
+	room->since = Day();
+	return true;
+}
+
+
+float
+World::FilmPull(const Room& room) const
+{
+	if (room.kind != kCinema)
+		return 1;
+	// After a while everyone has seen it.
+	return (room.grandFilm ? 1.6f : 1)
+		* std::max(0.25f, 1 - 0.08f * (Day() - room.since));
+}
+
+
+// The look that the tower has the least of
+int
+World::_FreshLook(RoomKind kind)
+{
+	const int looks = room_type(kind).looks;
+	std::vector<int> have(looks, 0);
+	for (const auto& pair : fRooms) {
+		if (pair.second.kind == kind)
+			have[pair.second.look]++;
+	}
+	const int least = *std::min_element(have.begin(), have.end());
+	int look = _Random(looks);
+	while (have[look] != least)
+		look = (look + 1) % looks;
+	return look;
+}
+
+
+bool
+World::SetLook(int id, int look)
+{
+	Room* const room = FindRoom(id);
+	if (room == NULL || look < 0 || look >= room_type(room->kind).looks
+		|| look == room->look || fMoney < LookCost(room->kind)) {
+		return false;
+	}
+	_Pay(-LookCost(room->kind), &Balance::building);
+	room->look = look;
+	// Each look has its own places.
+	const size_t places = places_of(room->kind, look).size();
+	for (const int inside : room->inside) {
+		Person* const person = FindPerson(inside);
+		if (person != NULL && person->place >= (int)places)
+			person->place = -1;
+	}
+	_Changed();
+	return true;
+}
+
+
 void
 World::Renew(int id)
 {
@@ -1246,7 +1339,7 @@ World::_Room(const Room& room) const
 int
 World::_FreePlace(const Room& room, bool staff) const
 {
-	const std::vector<Place>& places = places_of(room.kind);
+	const std::vector<Place>& places = places_of(room.kind, room.look);
 	std::vector<bool> taken(places.size(), false);
 	for (const int id : room.inside) {
 		const Person* const person = FindPerson(id);
@@ -1315,6 +1408,9 @@ World::_Arrive(Person& person)
 			break;
 		case kRestaurant:
 			minutes = 80 + _Random(50);
+			break;
+		case kPub:
+			minutes = 60 + _Random(80);
 			break;
 		case kShop:
 			minutes = 20 + _Random(35);
@@ -1430,7 +1526,8 @@ World::_DecideResident(Person& person)
 		person.until = _At(400 + _Random(60));
 		return;
 	}
-	const bool works = person.kind == kChild || person.id % 5 < 3;
+	const bool works = person.kind == kChild
+		|| (person.id % 5 < 3 && !is_old(person.look));
 	if (works && !IsWeekend() && (person.errand & 1) == 0 && minute < 570) {
 		person.errand |= 1;
 		person.until = _At(person.kind == kChild ? 900 + _Random(60)
@@ -2008,18 +2105,106 @@ World::_CheckStars()
 // #pragma mark - days
 
 
+Person&
+World::_AddToHome(Room& room, PersonKind kind, bool old)
+{
+	Person& person = _Add(kind, room.id);
+	while (kind == kResident && is_old(person.look) != old)
+		person.look = _Random(kAdultLooks);
+	person.until = fTick + 20 * room.people.size();
+	room.people.push_back(person.id);
+	return person;
+}
+
+
+void
+World::_ChooseHousehold(Room& room)
+{
+	// Of a hundred, for each size of home
+	static const int kChances[3][kHouseholds] = {
+		{ 55, 32, 0, 0, 0, 13, 0 },
+		{ 5, 22, 18, 30, 10, 15, 0 },
+		{ 0, 3, 14, 53, 15, 0, 15 }
+	};
+	const int size = room.kind - kHomeSmall;
+	int chance = _Random(100);
+	int which = 0;
+	while (which < kHouseholds - 1 && chance >= kChances[size][which])
+		chance -= kChances[size][which++];
+	room.household = (Household)which;
+	int adults = 2;
+	int old = 0;
+	int children = 0;
+	switch (room.household) {
+		case kSingle:
+			adults = 1;
+			break;
+		case kOneParent:
+			adults = 1;
+			children = 1 + _Random(size + 1);
+			break;
+		case kFamily:
+			children = 1 + _Random(size + 1);
+			break;
+		case kFriends:
+			adults = size + 1 + _Random(2);
+			break;
+		case kSeniors:
+			adults = 0;
+			old = 1 + _Random(2);
+			break;
+		case kThreeAges:
+			old = 1;
+			children = 1 + _Random(2);
+			break;
+		default:
+			break;
+	}
+	for (int i = 0; i < adults; i++)
+		_AddToHome(room, kResident);
+	for (int i = 0; i < old; i++)
+		_AddToHome(room, kResident, true);
+	for (int i = 0; i < children; i++)
+		_AddToHome(room, kChild);
+}
+
+
+// Now and then someone finds a partner, or a child is born.
+void
+World::_GrowHouseholds()
+{
+	for (auto& pair : fRooms) {
+		Room& room = pair.second;
+		if (!is_home(room.kind) || room.state != kUsed || room.mood < 0.5f
+			|| _Random() > 0.12f) {
+			continue;
+		}
+		// As many as there are places at the table and on the sofa
+		const size_t most = 2 + 2 * (room.kind - kHomeSmall);
+		if (room.people.size() >= most)
+			continue;
+		if (room.household == kSingle) {
+			room.household = kPair;
+			_Tell(kNewsGrew, room.id, _AddToHome(room, kResident).id);
+		} else if ((room.household == kPair && room.kind != kHomeSmall)
+			|| room.household == kFamily) {
+			room.household = kFamily;
+			_Tell(kNewsGrew, room.id, _AddToHome(room, kChild).id);
+		}
+	}
+}
+
+
 void
 World::_MoveIn(Room& room)
 {
 	room.state = kUsed;
 	room.since = Day();
 	const RoomType& type = room_type(room.kind);
-	const int children = room.kind == kHomeMedium ? 1
-		: room.kind == kHomeLarge ? 2 : 0;
-	for (int i = 0; i < type.people; i++) {
-		const PersonKind kind = is_hotel(room.kind) ? kGuest
-			: room.kind == kOffice ? kWorker
-			: i >= type.people - children ? kChild : kResident;
+	if (is_home(room.kind))
+		_ChooseHousehold(room);
+	for (int i = 0; i < type.people && !is_home(room.kind); i++) {
+		const PersonKind kind = is_hotel(room.kind) ? kGuest : kWorker;
 		Person& person = _Add(kind, room.id);
 		room.people.push_back(person.id);
 		if (kind == kWorker)
@@ -2123,6 +2308,7 @@ World::_SendVisitors()
 		const float far = is_fun(room.kind) ? 1
 			: 1 / (1 + abs(room.floor) * 0.03f);
 		const float chance = room_type(room.kind).visitors * gates * far
+			* FilmPull(room)
 			* 0.8f / ((to - from) * kDayTicks / 1440 / 10.0f);
 		if (_Random() < chance) {
 			Person& person = _Add(kVisitor, -1);
@@ -2136,7 +2322,8 @@ void
 World::_CheckWishes()
 {
 	static const RoomKind kWishes[] = { kCoffeeBar, kFastFood, kRestaurant,
-		kShop, kRoofGarden, kCinema, kEscalator, kStairs };
+		kShop, kRoofGarden, kCinema, kEscalator, kStairs,
+		kPub };
 	for (size_t i = 0; i < fWishes.size();) {
 		const Wish wish = fWishes[i];
 		if (Count(wish.kind) > wish.count) {
@@ -2159,7 +2346,7 @@ World::_CheckWishes()
 		if (pair.second.kind == kResident)
 			residents.push_back(pair.first);
 	}
-	const RoomKind kind = kWishes[_Random(8)];
+	const RoomKind kind = kWishes[_Random(sizeof(kWishes) / sizeof(kWishes[0]))];
 	if (residents.empty() || room_type(kind).stars > fStars)
 		return;
 	for (const Wish& wish : fWishes) {
@@ -2192,6 +2379,7 @@ World::_NewQuarter()
 			* (int64_t)pair.second.cars.size(), &Balance::upkeep);
 	}
 	_Tell(kNewsQuarter, -1, -1, 0, fBalance.Total());
+	_GrowHouseholds();
 	fLast = fBalance;
 	fBalance = Balance();
 	if (fMoney < 0)
@@ -2585,6 +2773,8 @@ stream_room(Stream& s, Room& room)
 	s.Number(room.yesterday);
 	s.Number(room.earned);
 	s.Number(room.fire);
+	enumeration(s, room.household, kHouseholds);
+	flag(s, room.grandFilm);
 	numbers(s, room.people, 100);
 	numbers(s, room.inside, 1000);
 }
