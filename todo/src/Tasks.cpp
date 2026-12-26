@@ -100,11 +100,12 @@ Tasks::Add(const TaskList& list)
 Task*
 Tasks::Find(uint64_t id)
 {
+	Task* found = NULL;
 	for (Task& task : all) {
 		if (task.id == id)
-			return &task;
+			found = &task;
 	}
-	return NULL;
+	return found;
 }
 
 
@@ -118,11 +119,12 @@ Tasks::Find(uint64_t id) const
 TaskList*
 Tasks::FindList(uint64_t id)
 {
+	TaskList* found = NULL;
 	for (TaskList& list : lists) {
 		if (list.id == id)
-			return &list;
+			found = &list;
 	}
-	return NULL;
+	return found;
 }
 
 
@@ -185,7 +187,8 @@ static bool
 is_in_view(const Task& task, task_view view, uint64_t list,
 	const std::string& wanted, int today, task_group* group)
 {
-	*group = group_of(task, today);
+	const task_group found = group_of(task, today);
+	*group = found;
 	const bool doneToday = task.doneDay == today;
 	switch (view) {
 		case kTodayView:
@@ -193,9 +196,9 @@ is_in_view(const Task& task, task_view view, uint64_t list,
 				*group = kTodayGroup;
 				return true;
 			}
-			return *group <= kTomorrowGroup;
+			return found <= kTomorrowGroup;
 		case kComingView:
-			return *group == kTomorrowGroup || *group == kLaterGroup;
+			return found == kTomorrowGroup || found == kLaterGroup;
 		case kEverythingView:
 			return !task.IsDone() || doneToday;
 		case kDoneView:

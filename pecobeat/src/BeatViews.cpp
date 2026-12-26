@@ -10,6 +10,7 @@
 
 #include <Catalog.h>
 #include <GradientLinear.h>
+#include <ScrollBar.h>
 #include <Window.h>
 
 #include <R5Icons.h>
@@ -93,7 +94,7 @@ is_second_button(BView* view)
 
 PadView::PadView(const Song* song)
 	:
-	BView("pads", B_WILL_DRAW | B_FULL_UPDATE_ON_RESIZE),
+	BView("pads", B_WILL_DRAW | B_FRAME_EVENTS | B_FULL_UPDATE_ON_RESIZE),
 	fSong(song),
 	fPattern(0),
 	fBar(0),
@@ -111,6 +112,7 @@ PadView::AttachedToWindow()
 {
 	SetViewUIColor(B_DOCUMENT_BACKGROUND_COLOR);
 	SetLowUIColor(B_DOCUMENT_BACKGROUND_COLOR);
+	_UpdateScrollBar();
 }
 
 
@@ -147,8 +149,31 @@ PadView::SetNow(int pad)
 void
 PadView::UpdateSize()
 {
-	InvalidateLayout();
+	_UpdateScrollBar();
 	Invalidate();
+}
+
+
+void
+PadView::FrameResized(float width, float height)
+{
+	_UpdateScrollBar();
+}
+
+
+void
+PadView::_UpdateScrollBar()
+{
+	BScrollBar* const bar = ScrollBar(B_VERTICAL);
+	if (bar == NULL)
+		return;
+	const float row = px(kPadHeight + kRowGap);
+	const float all = px(2 * kTop + kSmallSquare)
+		+ fSong->instruments.size() * row;
+	const float seen = Bounds().Height() + 1;
+	bar->SetRange(0, std::max(0.0f, all - seen));
+	bar->SetProportion(std::min(1.0f, seen / all));
+	bar->SetSteps(row, std::max(row, seen - row));
 }
 
 
@@ -158,8 +183,7 @@ PadView::MinSize()
 	const float width = 2 * kSide + kNameWidth
 		+ kPadsPerBar * (kGap + kSmallestPad)
 		+ (kPadsPerBar / kPadsPerBeat - 1) * kGap;
-	const float height = 2 * kTop + kSmallSquare
-		+ fSong->instruments.size() * (kPadHeight + kRowGap);
+	const float height = 2 * kTop + kSmallSquare + 3 * (kPadHeight + kRowGap);
 	return BSize(px(width), px(height));
 }
 
