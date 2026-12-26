@@ -1,0 +1,93 @@
+<!-- SPDX-FileCopyrightText: 2026 R5 Operating System Contributors -->
+<!-- SPDX-License-Identifier: MIT -->
+# TowerUp
+
+TowerUp is a game about a city tower and the people in it, seen from the side. You build freely, and the tower gets stars for what it becomes. The name, the drawings, the people and the sounds are R5's own.
+
+## The parts
+
+| Class | What it does |
+|---|---|
+| `World` | the rules: rooms, lifts, money, time, goals. It has no picture and no Haiku header |
+| `People` | names, days and moods |
+| `Shelf` | reads the pictures when they are needed, and forgets the ones that were not used for a while |
+| `Scene` | turns the world and a view into a list of pictures to draw |
+| `Canvas` | draws that list with the processor, on several threads |
+| `VulkanPainter` | draws the same list with Vulkan |
+| `TowerView` | the view in the window; its own thread runs the time and draws |
+| `TowerWindow`, `Panel` | the window and the glass panels over it |
+| `BuildPalette`, `InfoPanel`, `MapView` | what is in the panels |
+
+`World`, `Shelf`, `Scene`, `Canvas` and `VulkanPainter` are plain C++17, so `tests/` runs them on the build computer.
+
+`TowerView` holds one lock while the time runs and the list is made, and draws without it. Whoever locks more than one thing does it in this order: the game's window, a panel, the world.
+
+## Building
+
+- The ground is 220 meters wide. A tower goes up to floor 163 and down to basement 10. Above floor 40 it must become narrower, and building becomes more expensive.
+- Nothing floats: a room needs a floor under it. A lobby lies on the ground and on every 15th floor.
+- There can be more than one tower, with sky bridges between them.
+- On a roof: gardens, solar panels, the crown (from floor 60) and a helipad (from floor 100).
+
+## Rooms
+
+| Kind | What it does |
+|---|---|
+| Homes in three sizes | sold once, to people alone, couples, families, friends or seniors. Unhappy people leave and get their money back |
+| Offices | rent every season. People come in the morning and go out for lunch |
+| Hotel rooms: single, double, suite | paid for each night. Must be cleaned |
+| Fast food, coffee bar, restaurant, pub | money from the visitors of that day |
+| Shops | rent, and visitors from the city |
+| Cinema | many visitors at once. You choose a new film or a grand film |
+| Party hall | two parties a day |
+| Housekeeping | cleans the hotel rooms, by service lift. Without it there is vermin |
+| Security, medical center, recycling | a larger tower needs them |
+| Parking and ramp | below the street |
+| Tram stop and metro station | bring visitors |
+
+Most kinds have several interiors, up to 14 for a shop. A new room gets one of them, and the arrows in the panel of the room choose another.
+
+## Lifts, stairs and escalators
+
+- A lift goes up to 30 floors. An express lift stops at lobbies and below the street. A service lift is for the people who clean and guard.
+- A shaft has up to eight cars. For each shaft you choose the floors where it stops, how many cars work in each part of the day, on workdays and in the weekend, and where a free car waits.
+- Stairs and escalators go one floor up. People take a few of them, and then want a lift.
+
+## People
+
+Everyone has a name, a home or a job, a day and a mood. You can click someone, give them another name and follow them. The mood comes from waiting, noise next door, the rent, vermin and what is near. The button with the people colors the rooms by mood, the calculator by rent.
+
+## Time, money and seasons
+
+- A day has a morning, lunch, afternoon, evening and night. Two workdays and a weekend day are a season, and four seasons a year.
+- Rent has four steps for each room. The page of the tower has the balance of this season and the one before.
+- Energy is paid every season. Winter costs more gas, summer more power. Solar panels give most in summer, and what is left is sold.
+- Trees, streets and the weather follow the season.
+
+## Goals and events
+
+- Stars at 80, 250, 700, 1500 and 2400 people, each with something the tower needs. A judge sleeps in a suite before the fourth star. The last title is a real Tower.
+- People who live in the tower sometimes have a wish. A wish that comes true brings money.
+- A fire asks for the fire brigade or your patience, a threat for money or security. There can be something old in the ground.
+
+## Drawing
+
+Every picture was made beforehand in Blender (`towerup/art`), by day and in the evening, in two sizes. The game mixes the two by the hour, and reads the large size when you come close.
+
+With Vulkan and a real graphics card the card draws. Without one the processor draws the same list; that is also what happens when Vulkan stops working. "Draw with the graphics card" in the menu More turns the card off. `tests/towerup_picture.cpp` compares the two.
+
+## The window
+
+The tower fills the window. Each panel is a window of its own without a border, so the compositor blurs the tower behind it. Without a compositor it is a plain panel. The bar at the bottom has the groups of things to build, in words; a group shows its cards. The icons in the panels are Haiku's (`Icons.rdef`).
+
+Keys: arrows move, + and - zoom, space pauses, Esc puts away the tool, then the cards, then the page.
+
+## Saving
+
+A tower saves itself, in the settings folder of the person. Several towers can exist beside each other. The file starts with `TowerUp1 `. New versions must keep reading it:
+
+- add a new `RoomKind` only at the end of the list;
+- never give a picture another number;
+- raise the number in the first word when the fields change, and keep the code that reads the older ones.
+
+A file that cannot be read stays as it is.

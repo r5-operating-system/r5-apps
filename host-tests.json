@@ -63,6 +63,16 @@
 		]
 	},
 	{
+		"source": "games/tests/towerup_test.cpp",
+		"includes": [
+			"games/towerup"
+		],
+		"others": [
+			"games/towerup/World.cpp",
+			"games/towerup/People.cpp"
+		]
+	},
+	{
 		"source": "lightsoff/tests/light_game_test.cpp",
 		"includes": [
 			"lightsoff/src"

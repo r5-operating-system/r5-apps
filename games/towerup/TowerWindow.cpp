@@ -523,6 +523,12 @@ TowerWindow::DispatchMessage(BMessage* message, BHandler* handler)
 	// Keys that a panel passes on
 	if (message->what == B_KEY_DOWN && handler == this)
 		handler = fTower;
+	if (message->what == B_KEY_DOWN && handler == fTower
+		&& message->GetInt8("byte", 0) == B_SPACE) {
+		if (message->GetInt32("be:key_repeat", 0) == 0)
+			PostMessage(kMsgPause);
+		return;
+	}
 	BWindow::DispatchMessage(message, handler);
 }
 
