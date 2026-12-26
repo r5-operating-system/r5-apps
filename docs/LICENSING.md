@@ -119,11 +119,11 @@ The owner chose seven games for R5's store: Snake, Rockfall, Peggy, HexVexed, No
 
 The owner asked for a game about a city tower, with work of our own.
 
-1. **Project and sources.** R5's own game. For the people in the pictures: MakeHuman, https://github.com/makehumancommunity/makehuman, commit `a8bc2d54ff0ac92e78ff71431b1023eda42bf482`: the base mesh, the skeleton with its weights, and 30 body shapes. Three icons come from Haiku. No code comes from another game.
+1. **Project and sources.** R5's own game. For the people in the pictures: MakeHuman, https://github.com/makehumancommunity/makehuman, commit `a8bc2d54ff0ac92e78ff71431b1023eda42bf482`: the base mesh, the skeleton with its weights, and 30 body shapes. Three icons come from Haiku. The two pieces of music were written for this game. No code comes from another game.
 2. **Licence.** The program, the scripts, the pictures, the sounds and the program icon: MIT. MakeHuman's files: CC0-1.0, by `LICENSE.ASSETS.md` of that project, read there; the code of MakeHuman is AGPL and is not used. Haiku's icons: MIT.
 3. **Copyright holders.** R5 Operating System Contributors (2026). Haiku, Inc. for the three icons.
-4. **Tools.** The pictures are rendered with Blender 4.5 (GPL). Blender's licence does not cover what someone makes with it, and nothing of Blender is in the package. The scripts call Blender's Python interface; they are not in the package either.
-5. **Dependencies.** libbe, libgame, libroot, libtranslation, `libr5ui.so`, `libr5icons.so`, `libr5game.so`, and Haiku's static `liblocalestub.a` (MIT). Vulkan is opened at run time. The script stops at any other library.
+4. **Tools.** The pictures are rendered with Blender 4.5 (GPL). Blender's licence does not cover what someone makes with it, and nothing of Blender is in the package. The letters in the pictures, those of the name too, were drawn with the font that Blender has built in; the pictures show the letters, and the font is not in the package. The scripts call Blender's Python interface; they are not in the package either.
+5. **Dependencies.** libbe, libgame, libmedia, libroot, libtranslation, `libr5ui.so`, `libr5icons.so`, `libr5game.so`, and Haiku's static `liblocalestub.a` (MIT). Vulkan is opened at run time. The script stops at any other library.
 6. **Integration.** `games/towerup`, built by `games/build-game.sh`. The pictures are in git as WebP. MakeHuman's files are not; `games/towerup/art/README.md` says where they come from.
 7. **Names and likeness.** TowerUp belongs to the genre of tower building games. The rules of a genre are free to use; its best known games are not named in the program or in the package text, and no picture, sound, text or name was taken from them. The people do not show anyone who exists. No trademark search was done for the name TowerUp.
 8. **What a binary release must ship.** The MIT text, which Haiku has. No source offer.

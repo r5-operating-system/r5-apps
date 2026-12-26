@@ -538,10 +538,10 @@ TowerWindow::_ShowStart()
 {
 	if (fAtStart || !_Save())
 		return;
+	_PutToolAway();
 	bool before[kPanels];
 	for (int i = 0; i < kPanels; i++)
 		before[i] = _IsShown(i);
-	_PutToolAway();
 	fLastView = fTower->Looks();
 	fAtStart = true;
 	fTower->SetTitle(true);
@@ -563,10 +563,11 @@ TowerWindow::_LeaveStart()
 	bool before[kPanels];
 	for (int i = 0; i < kPanels; i++)
 		before[i] = _IsShown(i);
-	fAtStart = false;
 	fTower->SetTitle(false);
 	_SetSpeed(1);
 	_SetShows(kShowAll);
+	// Last: until here nothing else shows a panel.
+	fAtStart = false;
 	_UpdatePanels(before);
 	fTower->MakeFocus();
 }
