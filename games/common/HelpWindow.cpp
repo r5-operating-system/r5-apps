@@ -37,11 +37,16 @@ make_text(const char* text, float width)
 }
 
 
-HelpWindow::HelpWindow(BRect game, const HelpText* texts, size_t count)
+HelpWindow::HelpWindow(BRect game, const HelpText* texts, size_t count,
+	BWindow* owner)
 	:
 	BWindow(BRect(0, 0, 10, 10), B_TRANSLATE("Help"), B_TITLED_WINDOW,
 		B_NOT_RESIZABLE | B_NOT_ZOOMABLE | B_CLOSE_ON_ESCAPE)
 {
+	if (owner != NULL) {
+		SetFeel(B_FLOATING_SUBSET_WINDOW_FEEL);
+		AddToSubset(owner);
+	}
 	const float width = roundf(be_plain_font->Size() * 34);
 	BButton* close = new BButton("ok", B_TRANSLATE("OK"),
 		new BMessage(B_QUIT_REQUESTED));
