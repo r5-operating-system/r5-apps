@@ -87,13 +87,18 @@ static void
 test_building()
 {
 	World world(3);
+	// An empty piece of ground: nothing to save, and the first hint
+	CHECK(world.TopFloor() == -1 && world.Changes() == 0);
 	CHECK(world.Build(kOffice, 1, 100) == kNoSupport);
+	CHECK(world.TopFloor() == -1 && world.Changes() == 0);
 	CHECK(world.BuildGround(kLobby, 0, 90, 40) == kBuilt);
+	CHECK(world.TopFloor() == 0 && world.Changes() > 0);
 	CHECK(world.Build(kOffice, 1, 100, true) == kBuilt);
 	CHECK(world.RoomAt(1, 100) == NULL);
 	const int64_t money = world.Money();
 	CHECK(world.Build(kOffice, 1, 100) == kBuilt);
 	CHECK(world.Money() == money - 40000 - 8 * 400);
+	CHECK(world.TopFloor() == 1);
 	CHECK(world.Build(kOffice, 1, 104) == kInTheWay);
 	CHECK(world.Build(kOffice, 3, 100) == kNoSupport);
 	CHECK(world.Build(kHotelSuite, 1, 110) == kNoStar);

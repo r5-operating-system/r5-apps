@@ -1250,7 +1250,7 @@ Scene::_AddWeather(const World& world)
 		const float t = (world.Now() % night - night + 220) / 220.0f;
 		int middle = 0;
 		int count = 0;
-		const int top = world.TopFloor();
+		const int top = std::max(0, world.TopFloor());
 		for (int x = 0; x < kCells; x++) {
 			if (world.HasGround(top, x)) {
 				middle += x;

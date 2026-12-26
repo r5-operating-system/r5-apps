@@ -371,6 +371,7 @@ public:
 									{ return fPeople; }
 			int					Count(RoomKind kind) const
 									{ return fCounts[kind]; }
+			// The highest floor, or -1 when nothing stands on the ground
 			int					TopFloor() const;
 			int					Changes() const { return fChanges; }
 				// goes up with every change of what is built
