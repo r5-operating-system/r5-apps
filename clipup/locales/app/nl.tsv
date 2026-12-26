@@ -1,0 +1,41 @@
+# SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
+# SPDX-License-Identifier: MIT
+About ClipUp…	Over ClipUp…
+Earlier	Eerder
+Enhanced for R5 Operating System	Verbeterd voor R5 Operating System
+Files	Bestanden
+Files, from %app%	Bestanden, uit %app%
+Forget	Vergeet
+Forget everything that is not pinned	Vergeet alles wat niet vastgezet is
+From %app%	Uit %app%
+Keyboard shortcuts…	Sneltoetsen…
+License	Licentie
+Link	Link
+Link, from %app%	Link, uit %app%
+More	Meer
+Nothing copied yet	Nog niets gekopieerd
+Nothing found	Niets gevonden
+Only spaces	Alleen spaties
+Paste	Plak
+Picture, %width% by %height%	Afbeelding, %width% bij %height%
+Pin	Zet vast
+Pinned	Vastgezet
+Search what you copied	Zoek in wat je kopieerde
+Something that is not text or a picture	Iets anders dan tekst of een afbeelding
+Stop ClipUp	Stop ClipUp
+Text	Tekst
+Text, from %app%	Tekst, uit %app%
+The version for R5	De versie voor R5
+This cannot be put on the clipboard.	Dit kan niet op het klembord.
+Today	Vandaag
+Unpin	Maak los
+What you copied before is still there.	Wat je eerder kopieerde, is er nog.
+What you pinned cannot be saved.	Wat je vastzette, kan niet worden bewaard.
+just now	zojuist
+{0, plural,one{# file from %folder%}other{# files from %folder%}}	{0, plural,one{# bestand uit %folder%}other{# bestanden uit %folder%}}
+{0, plural,one{# minute ago}other{# minutes ago}}	{0, plural,one{# minuut geleden}other{# minuten geleden}}
+Enter	Enter
+paste	plakken
+pin	vastzetten
+Del	Del
+forget	vergeten
