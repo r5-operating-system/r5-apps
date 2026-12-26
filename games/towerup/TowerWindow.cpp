@@ -28,6 +28,7 @@
 #include <algorithm>
 #include <math.h>
 #include <memory>
+#include <stdlib.h>
 
 #include <AccentButton.h>
 #include <ChromeView.h>
@@ -294,8 +295,7 @@ TowerWindow::_MakeFigure(int which)
 		kIconPeople, kIconClear };
 	BGroupView* const row = new BGroupView(B_HORIZONTAL, 8);
 	IconView* const icon = new IconView(kIcons[which], 24);
-	if (which == kStarsFigure)
-		fWeatherIcon = icon;
+	fFigureIcons[which] = icon;
 	BGroupView* const figure = new BGroupView(B_VERTICAL, 0);
 	row->GroupLayout()->AddView(icon, 0);
 	row->GroupLayout()->AddView(figure, 1);
@@ -355,6 +355,8 @@ TowerWindow::_SetSizes()
 			}
 		}
 	}
+
+	fFigureRoom = -1;
 
 	BAutolock lock(fPanels[kStartPanel]);
 	fStartGroup->GroupLayout()->SetSpacing(roundf(8 * unit));
@@ -651,6 +653,42 @@ TowerWindow::_FitDock(BSize most)
 }
 
 
+// 0 is the usual one, 1 has less between them, and 2 has no pictures.
+void
+TowerWindow::_SetFigures(int fit)
+{
+	const float unit = be_plain_font->Size() / 12;
+	fPanels[kFiguresPanel]->SetSizes(fit == 1 ? 8 : 16, fit == 1 ? 12 : 24, 7);
+	for (IconView* const icon : fFigureIcons) {
+		BGroupView* const row = dynamic_cast<BGroupView*>(icon->Parent());
+		row->GroupLayout()->SetSpacing(roundf((fit == 1 ? 4 : 8) * unit));
+		const bool hidden = icon->IsHidden(icon);
+		if (fit == 2 && !hidden)
+			icon->Hide();
+		else if (fit != 2 && hidden)
+			icon->Show();
+	}
+}
+
+
+// Between the two other panels at the top when that is possible
+void
+TowerWindow::_FitFigures(float room)
+{
+	if (room == fFigureRoom)
+		return;
+	fFigureRoom = room;
+	const BSize any(1e6f, 1e6f);
+	for (int fit = 0; fit <= 2; fit++) {
+		_SetFigures(fit);
+		if (fPanels[kFiguresPanel]->WantedSize(any).width <= room)
+			return;
+	}
+	// They get a row of their own.
+	_SetFigures(0);
+}
+
+
 void
 TowerWindow::_PlacePanels()
 {
@@ -674,6 +712,13 @@ TowerWindow::_PlacePanels()
 		else if (i == kDockPanel)
 			_FitDock(most);
 		sizes[i] = fPanels[i]->WantedSize(most);
+	}
+	{
+		BAutolock lock(fPanels[kFiguresPanel]);
+		_FitFigures(area.Width() - sizes[kSpeedPanel].width
+			- sizes[kButtonsPanel].width - 2 * near);
+		sizes[kFiguresPanel] = fPanels[kFiguresPanel]->WantedSize(
+			area.Size());
 	}
 	_PlaceLower(sizes, places);
 	{
@@ -1246,6 +1291,10 @@ TowerWindow::Show()
 	if (Lock()) {
 		fStarted = true;
 		fTower->MakeFocus();
+		if (getenv("TOWERUP_PANELS") != NULL) {
+			BAutolock lock(fPanels[kInfoPanel]);
+			fInfo->CheckPages();
+		}
 		_PlacePanels();
 		for (int i = 0; i < kPanels; i++) {
 			// Every panel must run; those with nothing to show stay hidden.
@@ -1692,7 +1741,7 @@ TowerWindow::_Update()
 
 	{
 		BAutolock lock(fPanels[kFiguresPanel]);
-		fWeatherIcon->SetIcon(weather);
+		fFigureIcons[kStarsFigure]->SetIcon(weather);
 		for (int i = 0; i < kFigures; i++) {
 			if (values[i] != fValues[i]->Text())
 				fValues[i]->SetText(values[i]);
