@@ -75,7 +75,8 @@ public:
 			// Lock the world before using it, and only for a moment.
 			bool				LockWorld() { return fLock.Lock(); }
 			void				UnlockWorld() { fLock.Unlock(); }
-			World&				TheWorld() { return *fWorld; }
+			World&				TheWorld() { World& world = *fWorld;
+									return world; }
 			// Another tower; the view owns it.
 			void				SetWorld(World* world);
 			std::vector<News>	TakeNews();

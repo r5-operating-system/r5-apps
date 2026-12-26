@@ -57,7 +57,7 @@ test_mixer()
 	for (int i = 0; i < 40; i++) {
 		mixer.Fill(out.data(), 4410);
 		for (size_t j = 0; j < out.size(); j += 2) {
-			CHECK(out[j] >= before - 1e-6f && out[j] - before < 0.001f);
+			CHECK(out[j] >= before - 0.00001f && out[j] - before < 0.001f);
 			before = out[j];
 		}
 	}

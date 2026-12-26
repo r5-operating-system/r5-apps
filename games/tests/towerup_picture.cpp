@@ -55,6 +55,9 @@ private:
 };
 
 
+#define NEED(what) need(what, __LINE__)
+
+
 static void
 need(bool good, int line)
 {
@@ -63,7 +66,6 @@ need(bool good, int line)
 		exit(1);
 	}
 }
-#define NEED(what) need(what, __LINE__)
 
 
 // Two towers with a bit of everything
