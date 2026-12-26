@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
+# SPDX-License-Identifier: MIT
+# R5 ToDo is R5's own program, with the idea and the old task files of
+# HaikuToDo. Nothing of it is fetched (docs/LICENSING.md, "R5 ToDo").
+TODO_VERSION=1.0
+HAIKUTODO_URL=https://github.com/AdrianArroyoCalle/haiku-todo
+HAIKUTODO_COMMIT=2b8f6ea07e7034f4fe9564e6419587dad9f00217
