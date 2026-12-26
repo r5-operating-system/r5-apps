@@ -20,7 +20,7 @@ class BBitmap;
 // The resources of Icons.rdef
 enum IconName {
 	kNoIcon = 0,
-	kIconPeople = 100,
+	kIconPeople = 201,
 	kIconCalculator,
 	kIconLetter
 };
