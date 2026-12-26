@@ -1150,13 +1150,15 @@ World::_MakeWays()
 
 	for (const auto& pair : fRooms) {
 		const Room& room = pair.second;
-		if (room.kind != kStairs && room.kind != kEscalator)
+		// What is on a roof has steps to the floor below it.
+		const bool roof = is_roof(room.kind) && room.kind != kSolar;
+		if (room.kind != kStairs && room.kind != kEscalator && !roof)
 			continue;
 		const float low = room.x + 0.8f;
-		const float high = room.kind == kStairs ? low : room.x + 5.7f;
-		const float cost = room.kind == kStairs ? 42 : 24;
-		const int from = _NodeAt(room.floor, room.x);
-		const int to = _NodeAt(room.floor + 1, room.x);
+		const float high = room.kind == kEscalator ? room.x + 5.7f : low;
+		const float cost = room.kind == kEscalator ? 24 : 42;
+		const int from = _NodeAt(room.floor - roof, room.x);
+		const int to = _NodeAt(room.floor + !roof, room.x);
 		if (from < 0 || to < 0)
 			continue;
 		const Link up = { false, room.id, to, low, cost };
@@ -1279,7 +1281,8 @@ World::_NextLeg(Person& person)
 	person.stopX = best->x;
 	if (!best->lift) {
 		const Room& stairs = *FindRoom(best->id);
-		person.exitFloor = stairs.floor == floor ? floor + 1 : floor - 1;
+		const int lower = stairs.floor - is_roof(stairs.kind);
+		person.exitFloor = lower == floor ? floor + 1 : floor - 1;
 		return;
 	}
 	const Lift& lift = *FindLift(best->id);
@@ -1842,10 +1845,11 @@ World::_Move(Person& person)
 			const Room* const stairs = FindRoom(person.link);
 			const bool rolls = stairs->kind == kEscalator;
 			const float step = rolls ? 0.045f : 0.026f;
-			const bool up = person.exitFloor > stairs->floor;
+			const int lower = stairs->floor - is_roof(stairs->kind);
+			const bool up = person.exitFloor > lower;
 			person.floor += up ? step : -step;
 			const float part = std::max(0.0f, std::min(1.0f,
-				person.floor - stairs->floor));
+				person.floor - lower));
 			if (rolls)
 				person.x = stairs->x + 0.8f + 4.9f * part;
 			if ((up && part >= 1) || (!up && part <= 0)) {

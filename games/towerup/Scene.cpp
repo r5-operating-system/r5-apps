@@ -485,7 +485,7 @@ Scene::_AddRooms(World& world)
 			const Room& room = pair.second;
 			if (room.kind != kTramStop && room.kind != kParking
 				&& room.kind != kRamp && room.kind != kStairs
-				&& room.kind != kEscalator
+				&& room.kind != kEscalator && room.kind != kSolar
 				&& !world.CanReach(room.floor, room.x)) {
 				fUnreached.insert(pair.first);
 			}
@@ -973,6 +973,9 @@ Scene::_AddPeople(World& world, float part, float ticks)
 			}
 		} else if (person.state == kClimbing) {
 			const Room* const stairs = world.FindRoom(person.link);
+			// The steps to a roof are behind a door.
+			if (stairs != NULL && is_roof(stairs->kind))
+				continue;
 			if (stairs != NULL) {
 				const float up = within(pose.floor - stairs->floor, 0, 1);
 				pose.floor = stairs->floor;

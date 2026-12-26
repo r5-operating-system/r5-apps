@@ -30,7 +30,7 @@ TowerUp is a game about a city tower and the people in it, seen from the side. Y
 - The ground is 220 meters wide. A tower goes up to floor 163 and down to basement 10. Above floor 40 it must become narrower, and building becomes more expensive.
 - Nothing floats: a room needs a floor under it. A lobby lies on the ground and on every 15th floor.
 - There can be more than one tower, with sky bridges between them.
-- On a roof: gardens, solar panels, the crown (from floor 60) and a helipad (from floor 100).
+- On a roof: gardens, solar panels, the crown (from floor 60) and a helipad (from floor 100). A garden, the crown and the helipad have steps to the floor below them.
 
 ## Rooms
 
