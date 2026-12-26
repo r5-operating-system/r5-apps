@@ -1909,7 +1909,8 @@ TowerWindow::_ShowHelp()
 		{ B_TRANSLATE_MARK("Keyboard"),
 			B_TRANSLATE_MARK("1 to 6 open a group. The arrow keys pick a "
 				"card and Enter takes it; then click where you want it. "
-				"Delete demolishes and Esc puts the tool away. Space is pause, comma slower and period faster. "
+				"Delete demolishes and Esc puts the tool away. Space is "
+				"pause, comma slower and period faster. "
 				"N shows the news, S satisfaction, R rents and F10 the menu. "
 				"Tab goes to the panel on the right.") }
 	};
