@@ -79,8 +79,10 @@ PasteTarget::Paste() const
 	if (info == NULL)
 		return;
 	BMessenger window;
+	// To whatever has the focus in the window, as the keys of app_server are.
+	// A window looks for its shortcuts only in those.
 	BMessenger::Private(window).SetTo(info->team, info->client_port,
-		info->client_token);
+		B_PREFERRED_TOKEN);
 	free(info);
 
 	BMessage key(B_KEY_DOWN);

@@ -40,7 +40,6 @@
 #include <stdlib.h>
 
 #include <algorithm>
-#include <functional>
 #include <string>
 
 #include "AppParts.h"
@@ -103,27 +102,6 @@ baseline(const BFont& font, float top, float bottom)
 	font_height height;
 	font.GetHeight(&height);
 	return roundf((top + bottom + height.ascent - height.descent) / 2);
-}
-
-
-static BBitmap*
-draw_bitmap(float side, const std::function<void(BView*)>& draw)
-{
-	const BRect frame(0, 0, side - 1, side - 1);
-	BBitmap* const bitmap = new BBitmap(frame, B_RGBA32, true);
-	BView* const view = new BView(frame, NULL, B_FOLLOW_NONE, B_WILL_DRAW);
-	bitmap->AddChild(view);
-	if (bitmap->Lock()) {
-		view->SetDrawingMode(B_OP_COPY);
-		view->SetHighColor(0, 0, 0, 0);
-		view->FillRect(frame);
-		view->SetDrawingMode(B_OP_ALPHA);
-		view->SetBlendingMode(B_PIXEL_ALPHA, B_ALPHA_COMPOSITE);
-		draw(view);
-		view->Sync();
-		bitmap->Unlock();
-	}
-	return bitmap;
 }
 
 
@@ -715,6 +693,10 @@ ToDoWindow::MessageReceived(BMessage* message)
 			_TitleTyped();
 			break;
 		case kMsgTitleDone:
+			// It also comes when the field loses the focus, for example with
+			// Tab to the note. Only Enter is the end of a task.
+			if (!fTitle->TextView()->IsFocus())
+				break;
 			if (fAdding && fCurrent != 0) {
 				_NewTask();
 				fTitle->MakeFocus(true);

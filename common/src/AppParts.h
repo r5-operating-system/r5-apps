@@ -11,9 +11,13 @@
 #include <InterfaceDefs.h>
 #include <Messenger.h>
 #include <String.h>
+#include <Slider.h>
 #include <Window.h>
 
+#include <functional>
 
+
+class BBitmap;
 class BMessage;
 
 namespace BAppearanceKit {
@@ -41,8 +45,13 @@ status_t	write_message(const BString& path, const BMessage& message);
 // Puts a file that cannot be read aside, so that it is not written over.
 void		keep_damaged_file(const BString& path);
 
-// Glass behind the window and these parts of it. Call it after Show().
+// Glass behind the window and these parts of it. A card in such a part, and
+// what is on it, stays as it is. Call it after Show().
 void		show_glass(BWindow* window, BView* const* parts, int32 count);
+
+// A picture of side x side pixels with what "draw" draws, and nothing behind
+// it. The caller deletes it.
+BBitmap*	draw_bitmap(float side, const std::function<void(BView*)>& draw);
 
 // Gives a button with a text the symbol, in the colour of its text.
 void		set_symbol(BAppearanceKit::BToolButton* button, int32 glyph);
@@ -50,6 +59,18 @@ void		set_symbol(BAppearanceKit::BToolButton* button, int32 glyph);
 // Puts the program "file", which lies beside the app, in the Deskbar under
 // this name, or takes it out.
 void		show_in_deskbar(const char* name, const char* file, bool show);
+
+
+// BSlider::Draw() fills what is around its bar, which would be a box on the
+// glass.
+class GlassSlider : public BSlider {
+public:
+								GlassSlider(const char* name,
+									BMessage* message, int32 lowest,
+									int32 highest);
+
+	virtual	void				Draw(BRect updateRect);
+};
 
 
 // Sits in front of the main window, on glass.

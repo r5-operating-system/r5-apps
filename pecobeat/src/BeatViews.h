@@ -62,10 +62,11 @@ private:
 
 
 // Squares with letters beside each other. When there is no room for all of
-// them, the chosen one and those beside it are in view.
+// them, there is an arrow at each end, and the chosen one and those beside it
+// are in view.
 class StripView : public BView {
 public:
-			// "plus": a last square that adds one.
+			// "plus": a last square that adds one. It is always in view.
 								StripView(const char* name, uint32 choose,
 									uint32 menu, bool plus);
 
@@ -79,16 +80,23 @@ public:
 	virtual	void				FrameResized(float width, float height);
 
 private:
-			int					_Count() const;
+			int					_Count() const
+									{ return fPatterns.size(); }
+			int					_Shown() const;
+			bool				_Scrolls() const
+									{ return _Shown() < _Count(); }
 			BRect				_Frame(int index) const;
-			void				_ScrollTo(float offset);
+			BRect				_PlusFrame() const;
+			BRect				_ArrowFrame(bool forward) const;
+			void				_ScrollTo(int first);
+			void				_DrawArrow(bool forward);
 
 			std::vector<int>	fPatterns;
 			int					fChosen;
 			const uint32		fChoose;
 			const uint32		fMenu;
 			const bool			fPlus;
-			float				fOffset;
+			int					fFirst;		// that is shown
 };
 
 // How wide a strip is with this many squares.

@@ -22,6 +22,7 @@
 #include <Path.h>
 #include <Roster.h>
 
+#include <Card.h>
 #include <ChromeView.h>
 #include <R5Icons.h>
 #include <R5UI.h>
@@ -122,6 +123,21 @@ keep_damaged_file(const BString& path)
 // #pragma mark - windows
 
 
+// Like set_chrome_glass(), which also takes the color from behind what is on a
+// card, so that the glass shows through it.
+static void
+set_glass(BView* view)
+{
+	if (dynamic_cast<BCard*>(view) != NULL)
+		return;
+	if (view->ViewColor() == B_TRANSPARENT_COLOR)
+		view->SetViewUIColor(B_PANEL_BACKGROUND_COLOR);
+	set_view_glass(view, true);
+	for (int32 i = 0; BView* const child = view->ChildAt(i); i++)
+		set_glass(child);
+}
+
+
 void
 show_glass(BWindow* window, BView* const* parts, int32 count)
 {
@@ -129,8 +145,29 @@ show_glass(BWindow* window, BView* const* parts, int32 count)
 		return;
 	set_window_glass(window, true);
 	for (int32 i = 0; i < count; i++)
-		set_chrome_glass(parts[i], true);
+		set_glass(parts[i]);
 	window->Unlock();
+}
+
+
+BBitmap*
+draw_bitmap(float side, const std::function<void(BView*)>& draw)
+{
+	const BRect frame(0, 0, side - 1, side - 1);
+	BBitmap* const bitmap = new BBitmap(frame, B_RGBA32, true);
+	BView* const view = new BView(frame, NULL, B_FOLLOW_NONE, B_WILL_DRAW);
+	bitmap->AddChild(view);
+	if (bitmap->Lock()) {
+		view->SetDrawingMode(B_OP_COPY);
+		view->SetHighColor(0, 0, 0, 0);
+		view->FillRect(frame);
+		view->SetDrawingMode(B_OP_ALPHA);
+		view->SetBlendingMode(B_PIXEL_ALPHA, B_ALPHA_COMPOSITE);
+		draw(view);
+		view->Sync();
+		bitmap->Unlock();
+	}
+	return bitmap;
 }
 
 
@@ -162,6 +199,24 @@ show_in_deskbar(const char* name, const char* file, bool show)
 		&& get_ref_for_path(path.Path(), &ref) == B_OK) {
 		deskbar.AddItem(&ref);
 	}
+}
+
+
+// #pragma mark - GlassSlider
+
+
+GlassSlider::GlassSlider(const char* name, BMessage* message, int32 lowest,
+	int32 highest)
+	:
+	BSlider(name, NULL, message, lowest, highest, B_HORIZONTAL)
+{
+}
+
+
+void
+GlassSlider::Draw(BRect updateRect)
+{
+	DrawSlider();
 }
 
 

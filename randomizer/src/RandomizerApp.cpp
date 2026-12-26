@@ -15,7 +15,6 @@
 #include <MenuItem.h>
 #include <MessageRunner.h>
 #include <PopUpMenu.h>
-#include <Slider.h>
 #include <StringView.h>
 
 #include <AboutPanel.h>
@@ -221,8 +220,8 @@ RandomizerWindow::RandomizerWindow()
 	BStringView* const label = new BStringView("length label",
 		B_TRANSLATE("Length"));
 	label->SetFont(be_bold_font);
-	fLength = new BSlider("length", NULL, new BMessage(kMsgLength),
-		kShortestPassword, kLongestPassword, B_HORIZONTAL);
+	fLength = new GlassSlider("length", new BMessage(kMsgLength),
+		kShortestPassword, kLongestPassword);
 	fLength->SetModificationMessage(new BMessage(kMsgLength));
 	fLength->SetToolTip(B_TRANSLATE("How many characters"));
 	fNumber = new BStringView("number", "");
