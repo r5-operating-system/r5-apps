@@ -32,7 +32,7 @@ trap 'rm -rf "$WORK"' EXIT
 		echo
 		[[ "$stage" == vert ]] && echo "static const uint32_t kTowerVertSpv[] = {" \
 			|| echo "static const uint32_t kTowerFragSpv[] = {"
-		grep -v '^[[:space:]]*//' "$WORK/$stage.txt" | sed 's/^[[:space:]]*/	/; s/[[:space:]]*$//'
+		grep -v '^[[:space:]]*//' "$WORK/$stage.txt" | sed 's/^[[:space:]]*/	/; s/[[:space:]]*$//; s/,0x/, 0x/g'
 		echo "};"
 	done
 	echo
