@@ -8,7 +8,9 @@
 #define SPEAKER_H
 
 
-#include <SupportDefs.h>
+#include <OS.h>
+
+#include <atomic>
 
 #include "Atmosphere.h"
 
@@ -31,11 +33,19 @@ private:
 								Speaker(const Speaker&);
 			Speaker&			operator=(const Speaker&);
 
-			void				_Start();
+	static	int32				_Prepare(void* data);
+			void				_ReadWaves();
+			void				_MakePlayer();
+			void				_StopWhenSilent();
 
 			Mixer*				fMixer;
 			BSoundPlayer*		fPlayer;
-			bool				fStarted;
+			// Reads the files and finds the media server: that takes too long
+			// for the window. What is above is the thread's until fReady.
+			thread_id			fThread;
+			std::atomic<bool>	fReady;
+			bigtime_t			fNextTry;	// when there is no player
+			bool				fPlays;
 			bigtime_t			fLastLift;
 };
 
