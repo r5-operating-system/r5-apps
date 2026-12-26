@@ -57,6 +57,12 @@
 		]
 	},
 	{
+		"source": "games/tests/games_test.cpp",
+		"includes": [
+			"games/common"
+		]
+	},
+	{
 		"source": "lightsoff/tests/light_game_test.cpp",
 		"includes": [
 			"lightsoff/src"

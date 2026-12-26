@@ -17,6 +17,8 @@ Each app has its translations in `locales/`, one `.tsv` file for each language: 
 
 Code that more than one R5 program uses belongs in r5os, not in a copy here. The build scripts read it from there (`scripts/r5os.sh`).
 
+Code that only apps in this repository share goes in the `common/` of a group, such as `games/common`. A group is one folder with `common/`, a folder for each app, one build script and one `.ref`. `games/README.md` says how to add a game.
+
 ## Licences
 
 A new file is MIT and starts with an SPDX line. Something from somebody else keeps its own licence. Before you add it, tell us in an issue what it is, who made it and under which licence. No file of a game that Red Rocks plays may be added, and nothing made from one.
