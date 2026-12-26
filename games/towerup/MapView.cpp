@@ -99,6 +99,7 @@ MapView::Refresh()
 {
 	fTower->LockWorld();
 	const World& world = fTower->TheWorld();
+	const Shows shows = fTower->CurrentShows();
 	// Room for the tower, and to build more on top
 	fTop = std::min(kHighestFloor + 6, std::max(30, world.TopFloor() + 12));
 	const int rows = fTop - kLow + 1;
@@ -126,8 +127,15 @@ MapView::Refresh()
 		}
 		for (const auto& pair : world.Rooms()) {
 			const Room& room = pair.second;
-			const uint32_t color = room.fire > 0 ? 0xff3010
-				: kind_color(room.kind);
+			uint32_t color = kind_color(room.kind);
+			if (room.fire > 0)
+				color = 0xff3010;
+			else if (shows != kShowAll) {
+				// The same colors as in the tower, all others gray
+				color = overlay_color(world, room, shows);
+				if (color == 0)
+					color = 0x8b929c;
+			}
 			for (int f = 0; f < room.Floors(); f++) {
 				for (int i = 0; i < room.Cells(); i++)
 					fill(room.floor + f, room.x + i, color);

@@ -34,6 +34,7 @@ namespace BAppearanceKit {
 
 enum {
 	kMsgCloseInfo = 'clin',
+	kMsgUndo = 'undo',
 	kMsgShow = 'show'			// "room", "lift" or "person": go there
 };
 
@@ -77,6 +78,8 @@ private:
 			void				_AddTitle(const char* title);
 			void				_AddNote(const char* text);
 			void				_AddLine(int which, const char* label);
+			// This season and the last one beside each other
+			void				_AddMoneyLine(int which, const char* label);
 			void				_SetLine(int which, const char* text);
 			BarView*			_AddBar();
 			void				_SetBar(BarView* bar, float value,
@@ -84,6 +87,8 @@ private:
 			BButton*			_AddButton(const char* label, uint32 what);
 			void				_AddPicture();
 			void				_ShowPicture();
+			void				_AddName(const BString& name);
+			void				_ShowRiders(int car);
 			void				_AddPeople(const std::vector<int>& people);
 
 			void				_BuildTower(const World& world);
@@ -122,6 +127,8 @@ private:
 			BAppearanceKit::BToolButton* fFollow;
 			BAppearanceKit::BTextField* fName;
 			PlanView*			fPlan;
+			std::vector<BAppearanceKit::BToolButton*> fRiders;
+									// who is in each car
 			FloorGrid*			fFloors;
 };
 

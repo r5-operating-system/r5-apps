@@ -10,8 +10,8 @@ resource app_name_catalog_entry "x-vnd.r5-TowerUp:System name:TowerUp";
 resource app_version
 {
 	major  = 1,
-	middle = 0,
-	minor  = 2,
+	middle = 1,
+	minor  = 0,
 
 	variety = B_APPV_FINAL,
 

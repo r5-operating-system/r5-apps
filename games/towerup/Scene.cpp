@@ -485,9 +485,7 @@ Scene::_AddRooms(World& world)
 		fUnreached.clear();
 		for (const auto& pair : world.Rooms()) {
 			const Room& room = pair.second;
-			if (room.kind != kTramStop && room.kind != kParking
-				&& room.kind != kRamp && room.kind != kStairs
-				&& room.kind != kEscalator && room.kind != kSolar
+			if (World::NeedsWay(room.kind)
 				&& !world.CanReach(room.floor, room.x)) {
 				fUnreached.insert(pair.first);
 			}
@@ -1389,33 +1387,44 @@ Scene::_AddSign(const PictureRef& picture, float x, float y, float size,
 }
 
 
+uint32_t
+overlay_color(const World& world, const Room& room, Shows shows)
+{
+	static const uint32_t kRents[] = { color_of(70, 150, 214, 150),
+		color_of(80, 176, 104, 150), color_of(236, 178, 48, 150),
+		color_of(210, 74, 52, 150) };
+	if (shows == kShowAll || (!is_home(room.kind) && !is_hotel(room.kind)
+			&& room.kind != kOffice)) {
+		return 0;
+	}
+	if (shows == kShowRent)
+		return kRents[room.rent];
+	if (room.state == kEmpty)
+		return 0;
+	if (room.state == kDirty)
+		return color_of(70, 150, 214, 160);
+	const float mood = world.Quality(room, NULL, NULL);
+	const uint32_t middle = color_of(236, 178, 48, 160);
+	return mood < 0.55f ? color_between(color_of(210, 60, 44, 160), middle,
+			within((mood - 0.2f) / 0.35f, 0, 1))
+		: color_between(middle, color_of(70, 176, 96, 160),
+			within((mood - 0.55f) / 0.2f, 0, 1));
+}
+
+
 void
 Scene::_AddHand(const World& world, const Hand& hand)
 {
 	Item mark;
 	mark.kind = kDrawFill;
 	if (hand.shows != kShowAll) {
-		static const uint32_t kRents[] = { color_of(70, 150, 214, 150),
-			color_of(80, 176, 104, 150), color_of(236, 178, 48, 150),
-			color_of(210, 74, 52, 150) };
 		for (const auto& pair : world.Rooms()) {
 			const Room& room = pair.second;
 			if (!_Sees(room.x, room.floor, room.Cells(), room.Floors()))
 				continue;
-			const bool has = is_home(room.kind) || is_hotel(room.kind)
-				|| room.kind == kOffice;
-			mark.color = color_of(40, 44, 56, 110);
-			if (has && hand.shows == kShowRent)
-				mark.color = kRents[room.rent];
-			else if (has && room.state != kEmpty) {
-				const float mood = world.Quality(room, NULL, NULL);
-				const uint32_t middle = color_of(236, 178, 48, 160);
-				mark.color = mood < 0.55f ? color_between(
-						color_of(210, 60, 44, 160), middle,
-						within((mood - 0.2f) / 0.35f, 0, 1))
-					: color_between(middle, color_of(70, 176, 96, 160),
-						within((mood - 0.55f) / 0.2f, 0, 1));
-			}
+			mark.color = overlay_color(world, room, hand.shows);
+			if (mark.color == 0)
+				mark.color = color_of(40, 44, 56, 110);
 			mark.color2 = mark.color;
 			mark.to = { fView.Left(room.x) + 1,
 				fView.Bottom(room.floor + room.Floors(), fHeight) + 1,

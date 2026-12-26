@@ -15,12 +15,14 @@
 #include <Button.h>
 #include <Catalog.h>
 #include <Entry.h>
+#include <Invoker.h>
 #include <LayoutBuilder.h>
 #include <MenuItem.h>
 #include <MessageRunner.h>
 #include <PopUpMenu.h>
 #include <Roster.h>
 #include <Screen.h>
+#include <StringFormat.h>
 #include <StringView.h>
 
 #include <algorithm>
@@ -77,6 +79,7 @@ enum {
 	kMsgTaskMain = 'tmai',
 	kMsgTaskOther = 'toth',
 	kMsgSave = 'save',
+	kMsgCutOffAnyway = 'cuty',
 	kMsgNew = 'newt',
 	kMsgOpen = 'opnt',
 	kMsgRenameTower = 'rnam',
@@ -254,10 +257,14 @@ TowerWindow::TowerWindow()
 	_SetSizes();
 
 	add_shortcuts(this);
+	AddShortcut('Z', B_COMMAND_KEY, new BMessage(kMsgUndo));
 	{
 		// While someone writes a name there
 		BAutolock lock(fPanels[kInfoPanel]);
 		add_shortcuts(fPanels[kInfoPanel]);
+		// It may be about the name.
+		fPanels[kInfoPanel]->AddShortcut('Z', B_COMMAND_KEY,
+			new BMessage(kMsgUndo), fInfo);
 	}
 	_LoadSettings();
 	fTower->SetTitle(true);
@@ -1432,6 +1439,32 @@ TowerWindow::_Warn(const BString& text)
 }
 
 
+// Rooms that nobody could reach any more are easily overlooked.
+void
+TowerWindow::_AskCutOff(const BMessage& about)
+{
+	// One at a time, also when several stops are wiped off
+	if (fCutOffAlert.IsValid())
+		return;
+	static BStringFormat format(B_TRANSLATE("{0, plural, "
+		"one{Then nobody can reach # room any more.} "
+		"other{Then nobody can reach # rooms any more.}}"));
+	const int32 rooms = about.GetInt32("rooms", 0);
+	BString text;
+	if (format.Format(text, rooms) != B_OK)
+		text << rooms;
+	BMessage* const message = new BMessage(about);
+	message->what = kMsgCutOffAnyway;
+	BAlert* const alert = new BAlert("cut off", text, B_TRANSLATE("Cancel"),
+		about.HasInt32("floor") ? B_TRANSLATE("Remove stop")
+			: B_TRANSLATE("Make shorter"), NULL, B_WIDTH_AS_USUAL,
+		B_WARNING_ALERT);
+	alert->SetShortcut(0, B_ESCAPE);
+	fCutOffAlert = BMessenger(alert);
+	alert->Go(new BInvoker(message, this));
+}
+
+
 void
 TowerWindow::_CloseName()
 {
@@ -1851,6 +1884,13 @@ void
 TowerWindow::_ShowMore()
 {
 	BPopUpMenu* const menu = new BPopUpMenu("more", false, false);
+	BMenuItem* const undo = new BMenuItem(B_TRANSLATE("Undo"),
+		new BMessage(kMsgUndo), 'Z');
+	fTower->LockWorld();
+	undo->SetEnabled(fTower->TheWorld().CanUndo());
+	fTower->UnlockWorld();
+	menu->AddItem(undo);
+	menu->AddSeparatorItem();
 	menu->AddItem(new BMenuItem(B_TRANSLATE("New tower"),
 		new BMessage(kMsgNew), 'N'));
 	menu->AddItem(_MakeTowersMenu());
@@ -1912,7 +1952,8 @@ TowerWindow::_ShowHelp()
 			B_TRANSLATE_MARK("Start with a lobby on the street. Build offices "
 				"and condos above it, and connect the floors with stairs and "
 				"elevators. Drag an elevator up as far as you want it to go. "
-				"You can always extend it later.") },
+				"Later you can drag its top or bottom to make it longer or "
+				"shorter. Undo is in the menu.") },
 		{ B_TRANSLATE_MARK("Look around"),
 			B_TRANSLATE_MARK("Drag to move around and use the wheel to zoom. "
 				"The arrow keys and the map work too. Click a room, an "
@@ -2062,12 +2103,16 @@ TowerWindow::_SetShows(int shows)
 	}
 	fTower->SetShows((Shows)shows);
 	fHover = shows == kShowMood
-		? B_TRANSLATE("Green: happy. Red: unhappy.")
+		? B_TRANSLATE("Green: happy. Red: unhappy. Blue: needs cleaning.")
 		: shows == kShowRent
 			? B_TRANSLATE("Blue: low. Green: normal. Yellow: high. Red: very "
 				"high.")
 			: "";
 	_Update();
+	if (fShows[kMapPanel] && !fAtStart) {
+		BAutolock lock(fPanels[kMapPanel]);
+		fMap->Refresh();
+	}
 }
 
 
@@ -2095,6 +2140,7 @@ TowerWindow::MessageReceived(BMessage* message)
 			case kMsgZoomOut:
 			case kMsgMap:
 			case kMsgSave:
+			case kMsgUndo:
 				return;
 		}
 	}
@@ -2163,6 +2209,53 @@ TowerWindow::MessageReceived(BMessage* message)
 			fSounds.Play(message->GetBool("removed", false) ? kSoundRemove
 				: kSoundBuild);
 			_Update();
+			break;
+		}
+
+		case kMsgUndo:
+		{
+			if (fClosing)
+				break;
+			fTower->LockWorld();
+			World& world = fTower->TheWorld();
+			const bool could = world.CanUndo();
+			const bool done = world.Undo();
+			fTower->UnlockWorld();
+			fSounds.Play(done ? kSoundBuild : kSoundNo);
+			fHover = "";
+			_SetLine(done ? B_TRANSLATE("Undone.")
+				: could ? B_TRANSLATE("This can't be undone any more.")
+				: B_TRANSLATE("There is nothing to undo."));
+			fHoverUntil = system_time() + kHoverTime;
+			_Update();
+			break;
+		}
+
+		case kMsgCutOff:
+			_AskCutOff(*message);
+			break;
+
+		case kMsgCutOffAnyway:
+		{
+			if (message->GetInt32("which", 0) != 1 || fClosing)
+				break;
+			const int32 lift = message->GetInt32("lift", -1);
+			int32 floor;
+			BuildResult result = kBuilt;
+			fTower->LockWorld();
+			World& world = fTower->TheWorld();
+			if (message->FindInt32("floor", &floor) == B_OK)
+				world.SetStop(lift, floor, false);
+			else {
+				result = world.StretchLift(lift,
+					message->GetInt32("bottom", 0),
+					message->GetInt32("top", 0));
+			}
+			fTower->UnlockWorld();
+			BMessage built(kMsgBuilt);
+			built.AddInt32("result", result);
+			built.AddBool("removed", true);
+			PostMessage(&built);
 			break;
 		}
 
