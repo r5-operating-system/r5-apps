@@ -1,0 +1,28 @@
+/*
+ * SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
+ * SPDX-License-Identifier: MIT
+ *
+ * PecoBeat. PecoBeat.icons.rdef has the icon.
+ */
+
+resource app_signature "application/x-vnd.pecora-pecobeat";
+
+resource app_version
+{
+	major  = 1,
+	middle = 0,
+	minor  = 0,
+
+	variety = B_APPV_FINAL,
+
+	internal = 0,
+
+	short_info = "PecoBeat",
+	long_info  = "PecoBeat by Werner Freytag, enhanced for R5 Operating System. MIT License."
+};
+
+resource app_flags B_SINGLE_LAUNCH;
+
+resource file_types message {
+	"types" = "application/x-pecobeat-song"
+};
