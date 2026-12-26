@@ -12,11 +12,11 @@
 #include <Bitmap.h>
 #include <Catalog.h>
 #include <Cursor.h>
-#include <IconUtils.h>
 #include <Window.h>
 
 #include <algorithm>
 #include <math.h>
+#include <memory>
 #include <new>
 #include <thread>
 
@@ -24,6 +24,7 @@
 
 #include "DemoTower.h"
 #include "GlassTiles.h"
+#include "IconButton.h"
 #include "PictureLoader.h"
 #include "Texts.h"
 #include "VulkanPainter.h"
@@ -333,17 +334,14 @@ TowerView::_Tell(BMessage& message)
 }
 
 
-// One of the system's own icons, `side` pixels wide
 static PictureRef
-system_icon(const char* name, int side)
+sign_picture(IconName icon, int side)
 {
-	BBitmap bitmap(BRect(0, 0, side - 1, side - 1), B_RGBA32);
-	if (bitmap.InitCheck() != B_OK
-		|| BIconUtils::GetSystemIcon(name, &bitmap) != B_OK) {
+	const std::unique_ptr<BBitmap> bitmap(icon_bitmap(icon, side));
+	if (bitmap == NULL)
 		return PictureRef();
-	}
-	return make_picture((const uint32_t*)bitmap.Bits(), side, side,
-		bitmap.BytesPerRow(), true, 0, 0);
+	return make_picture((const uint32_t*)bitmap->Bits(), side, side,
+		bitmap->BytesPerRow(), true, 0, 0);
 }
 
 
@@ -352,9 +350,9 @@ void
 TowerView::_MakeSigns(float scale)
 {
 	const int side = (int)roundf(48 * scale);
-	const PictureRef warning = system_icon("dialog-warning", side);
-	const PictureRef idea = system_icon("dialog-idea", side);
-	const PictureRef error = system_icon("dialog-error", side);
+	const PictureRef warning = sign_picture(kIconUnreachable, side);
+	const PictureRef idea = sign_picture(kIconWish, side);
+	const PictureRef error = sign_picture(kIconAngry, side);
 	fLock.Lock();
 	fScene->SetSigns(warning, idea, error);
 	fScene->SetScale(scale);

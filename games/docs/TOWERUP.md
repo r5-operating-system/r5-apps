@@ -59,7 +59,7 @@ Most kinds have several interiors, up to 14 for a shop. A new room gets one of t
 
 ## People
 
-Everyone has a name, a home or a job, a day and a mood. You can click someone, give them another name and follow them. The mood comes from waiting, noise next door, the rent, vermin and what is near. The button with the people colors the rooms by mood, the calculator by rent.
+Everyone has a name, a home or a job, a day and a mood. You can click someone, give them another name and follow them. The mood comes from waiting, noise next door, the rent, vermin and what is near. The button with the smiling face colors the rooms by mood, the one with the coin and the paper by rent.
 
 ## Time, money and seasons
 
@@ -84,11 +84,11 @@ Nothing is drawn while the list of images is the same as the one on the screen, 
 
 ## The window
 
-The tower fills the window. Each panel is a window of its own without a border, so the compositor blurs the tower behind it. Without a compositor it is a plain panel. The bar at the bottom has the groups of things to build, in words; a group shows its cards. The icons in the panels are Haiku's (`Icons.rdef`).
+The tower fills the window. Each panel is a window of its own without a border, so the compositor blurs the tower behind it. Without a compositor it is a plain panel. The bar at the bottom has the groups of things to build, each an icon with its name below it; a group shows its cards. The panel at the top has an icon beside each figure, and the one of the weather changes with it. The icons are in `GameIcons.rdef`, drawn on the axes of the Haiku icons.
 
 The panels follow the theme: their corners are those of the theme (`theme_corner_radius()`), so square under R5 and round under R5 Modern, and their colors are light or dark with it.
 
-The signs in the tower are the icons of the system: `dialog-idea` for a wish, `dialog-warning` for a room that nobody can reach, `dialog-error` for angry people, a fire or a threat. People who stand close together share one sign.
+The signs in the tower come from the same file: a wish, a room that nobody can reach, and someone who is angry. People who stand close together share one sign.
 
 The least size is 980 by 600 with a font of 12, and less on a screen without room for that. The cards of a group then scroll sideways, with an arrow at each end, the buttons of the bar get less room round their words, and the figures go below the first row.
 

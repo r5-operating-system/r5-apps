@@ -15,7 +15,6 @@
 #include <Button.h>
 #include <Catalog.h>
 #include <Entry.h>
-#include <IconUtils.h>
 #include <LayoutBuilder.h>
 #include <MenuItem.h>
 #include <MessageRunner.h>
@@ -185,73 +184,6 @@ private:
 };
 
 
-// One of the system's own icons
-class SignView : public BView {
-public:
-	SignView(const char* icon, float side)
-		:
-		BView("sign", B_WILL_DRAW),
-		fName(icon),
-		fGivenSide(side),
-		fScale(1)
-	{
-		_SetSizes();
-	}
-
-	virtual void AttachedToWindow()
-	{
-		BView::AttachedToWindow();
-		SetViewUIColor(B_PANEL_BACKGROUND_COLOR);
-		_MakePicture();
-	}
-
-	virtual void MessageReceived(BMessage* message)
-	{
-		if (message->what == B_FONTS_UPDATED)
-			_SetSizes();
-		if (message->what == B_FONTS_UPDATED
-			|| message->what == B_SCREEN_CHANGED) {
-			_MakePicture();
-		}
-		BView::MessageReceived(message);
-	}
-
-	virtual void Draw(BRect updateRect)
-	{
-		if (fPicture == NULL)
-			return;
-		SetDrawingMode(B_OP_ALPHA);
-		SetBlendingMode(B_PIXEL_ALPHA, B_ALPHA_COMPOSITE);
-		GlassTiles::draw_frame(this, fPicture.get(), fScale);
-	}
-
-private:
-	void _SetSizes()
-	{
-		fSide = roundf(fGivenSide * be_plain_font->Size() / 12);
-		SetExplicitSize(BSize(fSide - 1, fSide - 1));
-	}
-
-	void _MakePicture()
-	{
-		if (r5_window_scale(Window(), &fScale) != B_OK || fScale <= 0)
-			fScale = 1;
-		const float side = roundf(fSide * fScale);
-		fPicture.reset(new BBitmap(BRect(0, 0, side - 1, side - 1),
-			B_RGBA32));
-		if (BIconUtils::GetSystemIcon(fName, fPicture.get()) != B_OK)
-			fPicture.reset();
-		Invalidate();
-	}
-
-	const char*					fName;
-	float						fGivenSide;	// with a font of 12
-	float						fSide;
-	float						fScale;
-	std::unique_ptr<BBitmap>	fPicture;
-};
-
-
 // "News (N)"
 static BString
 with_key(const char* text, const char* key)
@@ -351,7 +283,15 @@ TowerWindow::_MakeLayout()
 BView*
 TowerWindow::_MakeFigure(int which)
 {
+	static const IconName kIcons[kFigures] = { kIconTime, kIconMoney,
+		kIconPeople, kIconClear };
+	BGroupView* const row = new BGroupView(B_HORIZONTAL, 8);
+	IconView* const icon = new IconView(kIcons[which], 24);
+	if (which == kStarsFigure)
+		fWeatherIcon = icon;
 	BGroupView* const figure = new BGroupView(B_VERTICAL, 0);
+	row->GroupLayout()->AddView(icon, 0);
+	row->GroupLayout()->AddView(figure, 1);
 	fValues[which] = new GlassLabel("");
 	fValues[which]->SetFont(be_bold_font);
 	fNotes[which] = new GlassLabel("", true);
@@ -359,7 +299,7 @@ TowerWindow::_MakeFigure(int which)
 		view->SetTruncation(B_TRUNCATE_END);
 		figure->GroupLayout()->AddView(view);
 	}
-	return figure;
+	return row;
 }
 
 
@@ -466,10 +406,10 @@ TowerWindow::_MakePanels()
 
 	panel = fPanels[kButtonsPanel] = new Panel(this, "buttons",
 		B_HORIZONTAL, 0, true);
-	fMood = new IconButton(kIconPeople, 24, "", new BMessage(kMsgMood));
+	fMood = new IconButton(kIconMood, 24, "", new BMessage(kMsgMood));
 	fMood->SetToggle(true);
 	fMood->SetToolTip(with_key(B_TRANSLATE("Show satisfaction"), "S"));
-	fRent = new IconButton(kIconCalculator, 24, "",
+	fRent = new IconButton(kIconRent, 24, "",
 		new BMessage(kMsgRentView));
 	fRent->SetToggle(true);
 	fRent->SetToolTip(with_key(B_TRANSLATE("Show rents"), "R"));
@@ -530,7 +470,7 @@ TowerWindow::_MakePanels()
 	for (int i = 0; i < BuildPalette::CountGroups(); i++) {
 		BMessage* const message = new BMessage(kMsgGroup);
 		message->AddInt32("group", i);
-		IconButton* const button = new IconButton(kNoIcon, 0,
+		IconButton* const button = new IconButton(BuildPalette::GroupIcon(i), 24,
 			BuildPalette::GroupName(i), message);
 		button->SetTarget(this);
 		BString number;
@@ -539,7 +479,7 @@ TowerWindow::_MakePanels()
 		panel->Content()->AddView(button);
 		fGroups.push_back(button);
 	}
-	fRemove = new IconButton(kNoIcon, 0, B_TRANSLATE("Demolish"),
+	fRemove = new IconButton(kIconDemolish, 24, B_TRANSLATE("Demolish"),
 		new BMessage(kMsgRemoveTool));
 	fRemove->SetToggle(true);
 	fRemove->SetToolTip(with_key(B_TRANSLATE("Demolish"),
@@ -551,7 +491,7 @@ TowerWindow::_MakePanels()
 
 	panel = fPanels[kNewsPanel] = new Panel(this, "news", B_HORIZONTAL,
 		0, true);
-	fNewsButton = new IconButton(kIconLetter, 22, "",
+	fNewsButton = new IconButton(kIconNews, 22, "",
 		new BMessage(kMsgNewsList));
 	fNewsButton->SetToolTip(with_key(B_TRANSLATE("News"), "N"));
 	fNewsButton->SetTarget(this);
@@ -568,8 +508,7 @@ TowerWindow::_MakePanels()
 	// A fire or a threat asks for a choice.
 	panel = fPanels[kTaskPanel] = new Panel(this, "task", B_HORIZONTAL,
 		0, false);
-	// The same icon as over someone who is angry
-	SignView* const warning = new SignView("dialog-error", 28);
+	fTaskIcon = new IconView(kIconFire, 28);
 	fTaskText = new GlassLabel("");
 	fTaskText->SetFont(be_bold_font);
 	fTaskMain = new BAccentButton("main", "", new BMessage(kMsgTaskMain));
@@ -578,7 +517,7 @@ TowerWindow::_MakePanels()
 	fTaskOther->SetToolTip(B_TRANSLATE("Shift Enter"));
 	fTaskMain->SetTarget(this);
 	fTaskOther->SetTarget(this);
-	panel->Content()->AddView(warning);
+	panel->Content()->AddView(fTaskIcon);
 	panel->Content()->AddView(fTaskText);
 	panel->Content()->AddView(fTaskOther);
 	panel->Content()->AddView(fTaskMain);
@@ -1664,6 +1603,24 @@ TowerWindow::_StartNew()
 // #pragma mark - the texts
 
 
+// The moon when the sky is clear at night
+static IconName
+weather_icon(const World& world)
+{
+	switch (world.TheWeather()) {
+		case kCloudy:
+			return kIconCloudy;
+		case kRain:
+			return kIconRain;
+		case kSnow:
+			return kIconSnow;
+		default:
+			return Scene::Daylight(world.Minute(), world.TheSeason()) < 0.5f
+				? kIconNight : kIconClear;
+	}
+}
+
+
 void
 TowerWindow::_Update()
 {
@@ -1689,6 +1646,7 @@ TowerWindow::_Update()
 	} else
 		notes[kPeopleFigure] = B_TRANSLATE("A true Tower");
 	const int stars = std::min(5, world.Stars());
+	const IconName weather = weather_icon(world);
 	values[kStarsFigure] = stars_text(stars);
 	notes[kStarsFigure] = weather_name(world.TheWeather());
 	const int task = world.IsThreatened() ? kThreatTask
@@ -1701,6 +1659,7 @@ TowerWindow::_Update()
 
 	{
 		BAutolock lock(fPanels[kFiguresPanel]);
+		fWeatherIcon->SetIcon(weather);
 		for (int i = 0; i < kFigures; i++) {
 			if (values[i] != fValues[i]->Text())
 				fValues[i]->SetText(values[i]);
@@ -1768,6 +1727,7 @@ TowerWindow::_UpdateTask(int task, int money)
 	}
 	{
 		BAutolock lock(fPanels[kTaskPanel]);
+		fTaskIcon->SetIcon(task == kThreatTask ? kIconThreat : kIconFire);
 		BString text;
 		if (task == kFireTask) {
 			fTaskText->SetText(B_TRANSLATE("Fire in the tower!"));
