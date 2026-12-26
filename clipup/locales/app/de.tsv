@@ -1,0 +1,41 @@
+# SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
+# SPDX-License-Identifier: MIT
+About ClipUp…	Über ClipUp…
+Earlier	Früher
+Enhanced for R5 Operating System	Verbessert für R5 Operating System
+Files	Dateien
+Files, from %app%	Dateien, aus %app%
+Forget	Vergessen
+Forget everything that is not pinned	Alles vergessen, was nicht angeheftet ist
+From %app%	Aus %app%
+Keyboard shortcuts…	Tastenkürzel…
+License	Lizenz
+Link	Link
+Link, from %app%	Link, aus %app%
+More	Mehr
+Nothing copied yet	Noch nichts kopiert
+Nothing found	Nichts gefunden
+Only spaces	Nur Leerzeichen
+Paste	Einfügen
+Picture, %width% by %height%	Bild, %width% mal %height%
+Pin	Anheften
+Pinned	Angeheftet
+Search what you copied	Kopiertes durchsuchen
+Something that is not text or a picture	Etwas anderes als Text oder ein Bild
+Stop ClipUp	ClipUp beenden
+Text	Text
+Text, from %app%	Text, aus %app%
+The version for R5	Die Version für R5
+This cannot be put on the clipboard.	Das kann nicht in die Zwischenablage.
+Today	Heute
+Unpin	Lösen
+What you copied before is still there.	Was du vorher kopiert hast, ist noch da.
+What you pinned cannot be saved.	Was du angeheftet hast, kann nicht gespeichert werden.
+just now	gerade eben
+{0, plural,one{# file from %folder%}other{# files from %folder%}}	{0, plural,one{# Datei aus %folder%}other{# Dateien aus %folder%}}
+{0, plural,one{# minute ago}other{# minutes ago}}	{0, plural,one{vor # Minute}other{vor # Minuten}}
+Enter	Enter
+paste	einfügen
+pin	anheften
+Del	Entf
+forget	vergessen

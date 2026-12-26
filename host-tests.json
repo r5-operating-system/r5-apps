@@ -73,5 +73,29 @@
 		"includes": [
 			"bemines/src"
 		]
+	},
+	{
+		"source": "clipup/tests/clips_test.cpp",
+		"includes": [
+			"clipup/src"
+		]
+	},
+	{
+		"source": "randomizer/tests/password_test.cpp",
+		"includes": [
+			"randomizer/src"
+		]
+	},
+	{
+		"source": "pecobeat/tests/beat_test.cpp",
+		"includes": [
+			"pecobeat/src"
+		]
+	},
+	{
+		"source": "todo/tests/tasks_test.cpp",
+		"includes": [
+			"todo/src"
+		]
 	}
 ]

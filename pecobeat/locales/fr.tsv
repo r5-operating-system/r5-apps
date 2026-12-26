@@ -1,0 +1,101 @@
+# SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
+# SPDX-License-Identifier: MIT
+1 bar	1 mesure
+%count% bars	%count% mesures
+About PecoBeat…	À propos de PecoBeat…
+Add an instrument	Ajouter un instrument
+Bar	Mesure
+Cancel	Annuler
+Clear	Vider
+Click to hear it, right-click to change it.	Cliquez pour l'écouter, clic droit pour le modifier.
+Copy to	Copier vers
+Don't save	Ne pas enregistrer
+Enhanced by	Amélioré par
+Enhanced for R5 Operating System	Amélioré pour R5 Operating System
+Icons for Open and Save	Icônes Ouvrir et Enregistrer
+Insert before	Insérer avant
+Length	Longueur
+License	Licence
+Loud	Fort
+Loudest	Le plus fort
+Made by	Créé par
+More	Plus
+Move down	Descendre
+Move up	Monter
+New song	Nouveau morceau
+Normal	Normal
+Open	Ouvrir
+Pattern	Motif
+Pattern %letter%	Motif %letter%
+Play	Jouer
+Remove	Supprimer
+Repeat the song	Répéter le morceau
+Save	Enregistrer
+Save as…	Enregistrer sous…
+Save the changes to \"%song%\" first?	Enregistrer d'abord les modifications de \"%song%\" ?
+Soft	Doux
+Softest	Le plus doux
+Song	Morceau
+Sound	Son
+Space bar	Barre d'espace
+Speed	Tempo
+Stop	Arrêter
+Tap the pads and make a rhythm.	Touchez les cases et créez un rythme.
+The song cannot be opened.	Le morceau ne peut pas être ouvert.
+The song cannot be saved.	Le morceau ne peut pas être enregistré.
+There is no sound. Look at Media in Settings.	Il n'y a pas de son. Regardez Média dans les Réglages.
+This is not a song of PecoBeat.	Ce n'est pas un morceau de PecoBeat.
+Undo	Annuler
+Volume	Volume
+Kick and snare	Grosse caisse et caisse claire
+Hats and cymbals	Charleys et cymbales
+Toms	Toms
+Hand drums	Tambours à main
+Other	Autres
+Deep kick	Grosse caisse grave
+Kick	Grosse caisse
+Side stick	Cercle
+Snare	Caisse claire
+Clap	Claquement
+Tight snare	Caisse sèche
+Lowest tom	Tom très grave
+Closed hat	Charley fermé
+Floor tom	Tom basse
+Foot hat	Charley pied
+Low tom	Tom grave
+Open hat	Charley ouvert
+Middle tom	Tom médium
+High tom	Tom aigu
+Crash	Crash
+Highest tom	Tom très aigu
+Ride	Ride
+China	China
+Ride bell	Cloche ride
+Tambourine	Tambourin
+Splash	Splash
+Cowbell	Cloche
+Crash 2	Crash 2
+Vibraslap	Vibraslap
+Ride 2	Ride 2
+High bongo	Bongo aigu
+Low bongo	Bongo grave
+Muted conga	Conga étouffée
+High conga	Conga aiguë
+Low conga	Conga grave
+High timbale	Timbale aiguë
+Low timbale	Timbale grave
+High agogo	Agogo aigu
+Low agogo	Agogo grave
+Cabasa	Cabasa
+Maracas	Maracas
+Short whistle	Sifflet court
+Long whistle	Sifflet long
+Short guiro	Guiro court
+Long guiro	Guiro long
+Claves	Claves
+High block	Bloc aigu
+Low block	Bloc grave
+Muted cuica	Cuica étouffée
+Open cuica	Cuica ouverte
+Muted triangle	Triangle étouffé
+Triangle	Triangle
