@@ -105,7 +105,8 @@ private:
 									BPoint* places);
 			void				_PlacePanels();
 			void				_SetSizes();
-			void				_SetLeastSize();
+			bool				_SetLeastSize();
+				// true when the window had to grow
 			// Their panel is locked.
 			void				_FitCards(BSize most);
 			void				_FitDock(BSize most);
@@ -170,6 +171,8 @@ private:
 			bool				fShows[kPanels];
 			BView*				fInfoScroll;
 			BView*				fCardsScroll;
+			BAppearanceKit::BToolButton* fCardsBack;
+			BAppearanceKit::BToolButton* fCardsForward;
 			BAppearanceKit::BSegmentedControl* fSpeeds;
 			IconButton*			fMood;
 			IconButton*			fRent;

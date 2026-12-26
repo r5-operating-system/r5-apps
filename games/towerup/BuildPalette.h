@@ -17,6 +17,7 @@
 #include "World.h"
 
 
+class BControl;
 class Shelf;
 
 namespace BAppearanceKit {
@@ -25,7 +26,9 @@ namespace BAppearanceKit {
 
 
 enum {
-	kMsgChoose = 'choo'			// "kind", and "lift" true for a lift
+	kMsgChoose = 'choo',		// "kind", and "lift" true for a lift
+	kMsgCardsBack = 'cbak',
+	kMsgCardsForward = 'cfwd'
 };
 
 
@@ -35,6 +38,12 @@ public:
 
 	virtual	void				AttachedToWindow();
 	virtual	void				MessageReceived(BMessage* message);
+	virtual	void				ScrollTo(BPoint where);
+	virtual	void				DoLayout();
+
+			// The buttons beside the cards, for when they do not all fit
+			void				SetArrows(BControl* back,
+									BControl* forward);
 
 	static	int					CountGroups();
 	static	const char*			GroupName(int group);
@@ -47,7 +56,8 @@ public:
 									{ return fRow != NULL
 										&& fRow->Marked() != NULL; }
 			void				ClearMark();
-			void				ChooseMarked();
+			// False for one that cannot be had yet
+			bool				ChooseMarked();
 
 			void				SetPictures(Shelf& shelf, float scale);
 			// False after another font too
@@ -65,12 +75,15 @@ private:
 	};
 
 			void				_SetSizes();
+			void				_SetArrows();
 
 			std::vector<MarkGroup*> fGroups;
 			MarkGroup*			fRow;		// that shows, or NULL
 			std::vector<Entry>	fEntries;
 			int					fStars;
 			bool				fHasPictures;
+			BControl*			fBack;
+			BControl*			fForward;
 };
 
 
