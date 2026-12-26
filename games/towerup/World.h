@@ -488,7 +488,9 @@ public:
 			std::string			Save() const;
 			// Fails for a file with numbers that cannot be, and mends one
 			// in which people are in rooms or lifts that are not there.
-			bool				Load(const std::string& data);
+			// "_mended" tells whether the file was not as it should be.
+			bool				Load(const std::string& data,
+									bool* _mended = NULL);
 
 			// For the tests
 			void				SetMoney(int64_t money) { fMoney = money; }

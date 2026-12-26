@@ -168,7 +168,7 @@ is_old(int look)
 
 // When a venue opens and closes, in minutes
 static void
-opening_hours(RoomKind kind, bool weekend, int& from, int& to)
+opening_hours(RoomKind kind, bool weekend, int minute, int& from, int& to)
 {
 	from = 600;
 	to = 1320;
@@ -193,8 +193,9 @@ opening_hours(RoomKind kind, bool weekend, int& from, int& to)
 			to = 1430;
 			break;
 		case kPartyHall:
-			from = weekend ? 780 : 1140;
-			to = 1430;
+			// two parties a day
+			from = minute < 1020 ? 780 : 1140;
+			to = minute < 1020 ? 1020 : 1430;
 			break;
 		case kRoofGarden:
 		case kCrown:
@@ -2192,8 +2193,8 @@ World::IsOpen(const Room& room) const
 		return true;
 	int from;
 	int to;
-	opening_hours(room.kind, IsWeekend(), from, to);
 	const int minute = Minute();
+	opening_hours(room.kind, IsWeekend(), minute, from, to);
 	return minute >= from && minute < to && room.fire == 0
 		&& !(room.kind == kRoofGarden && fWeather >= kRain);
 }
@@ -2588,15 +2589,17 @@ World::_SendVisitors()
 		}
 		int from;
 		int to;
-		opening_hours(room.kind, IsWeekend(), from, to);
+		opening_hours(room.kind, IsWeekend(), Minute(), from, to);
 		if (Minute() > to - 60)
 			continue;
+		// The visitors of a day are for both parties.
+		const int open = room.kind == kPartyHall ? 240 + 290 : to - from;
 		// High up, fewer come from the street, but for the view.
 		const float far = is_fun(room.kind) ? 1
 			: 1 / (1 + abs(room.floor) * 0.03f);
 		const float chance = room_type(room.kind).visitors * gates * far
 			* FilmPull(room) * season_pull(room, TheSeason())
-			* 0.8f / ((to - from) * kDayTicks / 1440 / 10.0f);
+			* 0.8f / (open * kDayTicks / 1440 / 10.0f);
 		if (_Random() < chance) {
 			Person& person = _Add(kVisitor, -1);
 			_Go(person, id);
@@ -3332,7 +3335,7 @@ World::Save() const
 
 
 bool
-World::Load(const std::string& data)
+World::Load(const std::string& data, bool* _mended)
 {
 	const std::string magic(kMagic);
 	if (data.compare(0, magic.size(), magic) != 0 || data.size() < 12
@@ -3345,6 +3348,8 @@ World::Load(const std::string& data)
 	if (!reader.IsAtEnd() || !world._IsSound())
 		return false;
 	world._Mend();
+	if (_mended != NULL)
+		*_mended = world.Save() != data;
 	const int changes = fChanges;
 	*this = world;
 	fWaysOld = true;

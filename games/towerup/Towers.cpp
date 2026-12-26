@@ -161,6 +161,35 @@ load_tower_file(const char* path, std::string& data)
 
 
 status_t
+keep_old_tower(const BString& name, const std::string& data, BPath& folder)
+{
+	status_t status = find_directory(B_USER_SETTINGS_DIRECTORY, &folder);
+	if (status == B_OK)
+		status = folder.Append("TowerUp/repaired");
+	if (status == B_OK)
+		status = create_directory(folder.Path(), 0755);
+	for (int i = 1; status == B_OK; i++) {
+		BString leaf(name);
+		if (i > 1)
+			leaf << " " << i;
+		leaf << kEnding;
+		BPath path(folder.Path(), leaf);
+		status = path.InitCheck();
+		if (status != B_OK)
+			break;
+		if (!BEntry(path.Path()).Exists()) {
+			return r5_replace_file_typed(path.Path(), data.data(),
+				data.size(), kTowerType);
+		}
+		std::string before;
+		if (load_tower_file(path.Path(), before) == B_OK && before == data)
+			return B_OK;
+	}
+	return status;
+}
+
+
+status_t
 rename_tower(const BString& from, const BString& to)
 {
 	BPath before;

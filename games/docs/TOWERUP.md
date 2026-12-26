@@ -42,7 +42,7 @@ TowerUp is a game about a city tower and the people in it, seen from the side. Y
 | Fast food, coffee bar, restaurant, pub | money from the visitors of that day |
 | Shops | rent, and visitors from the city |
 | Cinema | many visitors at once. You choose a new film or a grand film |
-| Party hall | two parties a day |
+| Party hall | two parties a day, from 13:00 to 17:00 and from 19:00 |
 | Housekeeping | cleans the hotel rooms, by service lift. Without it there is vermin |
 | Security, medical center, recycling | a larger tower needs them |
 | Parking and ramp | below the street |
@@ -131,6 +131,8 @@ A tower saves itself, in the settings folder of the person. Several towers can e
 - raise the number in the first word when the fields change, and keep the code that reads the older ones.
 
 A file that cannot be read stays as it is. `Load()` refuses numbers that cannot be: an unknown kind, two rooms in one place, the same id twice, or more or less than the whole file. It mends people who point at something that is gone. A guest or a VIP without a room goes outside; a resident or a worker without one is left out; and everyone is in one room, queue or car at most. Versions 1.0 and 1.0.1 could write such files, when a room was demolished while the game was paused or after its guest had checked out.
+
+When `Load()` had to mend something, the window first keeps the file as it was in `TowerUp/repaired`, beside the folder `towers`, and says so. When that copy cannot be made, the repaired tower gets another name, so the old file is never overwritten.
 
 `Save()` leaves out who is about to go, and the window reads what it is about to write before it replaces the last file.
 

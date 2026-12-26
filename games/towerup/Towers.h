@@ -26,6 +26,10 @@ status_t				save_tower(const BString& name,
 							const std::string& data);
 status_t				load_tower(const BString& name, std::string& data);
 status_t				load_tower_file(const char* path, std::string& data);
+// Of a tower that had to be repaired: a copy of the file as it was, in a
+// folder of its own. "folder" is where it is.
+status_t				keep_old_tower(const BString& name,
+							const std::string& data, BPath& folder);
 // B_FILE_EXISTS when there is one with that name
 status_t				rename_tower(const BString& from, const BString& to);
 // The name when the file is in the folder of the towers, or an empty one

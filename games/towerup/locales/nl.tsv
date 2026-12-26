@@ -43,7 +43,6 @@ Build a tower in the city and watch it come to life.	Bouw een toren in de stad e
 Build the floor above this first.	Bouw eerst de verdieping erboven.
 Busiest at lunch	Het drukst rond lunchtijd
 Busiest in the evening	Het drukst in de avond
-Busiest in the evening. Loud for the neighbors	's Avonds het drukst. Lawaaiig voor de buren
 Busiest in the morning	Het drukst in de ochtend
 Call the fire department, %money%	Bel de brandweer, %money%
 Cancel	Annuleren
@@ -273,6 +272,8 @@ The last good file was kept.	Het laatste goede bestand is er nog.
 The name is too long.	De naam is te lang.
 The settings of TowerUp could not be saved.	De instellingen van TowerUp konden niet worden bewaard.
 The tower %name% can't be opened. Its file was not changed.	De toren %name% kan niet worden geopend. Het bestand is niet veranderd.
+The tower %name% was damaged and has been repaired. A copy of the old file is in %folder%.	De toren %name% was beschadigd en is hersteld. Een kopie van het oude bestand staat in %folder%.
+The tower %name% was damaged and has been repaired. The old file stays as it is. The repaired tower is called %new%.	De toren %name% was beschadigd en is hersteld. Het oude bestand blijft zoals het is. De herstelde toren heet %new%.
 The tower could not be renamed.	De toren kon geen andere naam krijgen.
 The tower could not be saved.	De toren kon niet worden bewaard.
 The tower could not be saved. If you quit now, you lose everything since the last save.	De toren kon niet worden bewaard. Als je nu stopt, ben je alles sinds de vorige keer kwijt.
@@ -291,6 +292,7 @@ Total	Totaal
 TowerUp tower	TowerUp-toren
 Tram stop	Tramhalte
 Twin room	2-persoonskamer
+Two parties a day. Loud for the neighbors	Twee feesten per dag. Lawaaiig voor de buren
 Up to 30 floors. Drag up from the lobby	Tot 30 verdiepingen. Sleep vanaf de lobby omhoog
 Use graphics card	Videokaart gebruiken
 Use this style, %money%	Kies deze stijl, %money%

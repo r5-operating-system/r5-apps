@@ -43,7 +43,6 @@ Build a tower in the city and watch it come to life.	Construisez une tour en vil
 Build the floor above this first.	Construisez d'abord l'étage au-dessus.
 Busiest at lunch	Surtout à midi
 Busiest in the evening	Surtout le soir
-Busiest in the evening. Loud for the neighbors	Surtout le soir. Bruyant pour les voisins
 Busiest in the morning	Surtout le matin
 Call the fire department, %money%	Appeler les pompiers, %money%
 Cancel	Annuler
@@ -273,6 +272,8 @@ The last good file was kept.	Le dernier bon fichier a été gardé.
 The name is too long.	Le nom est trop long.
 The settings of TowerUp could not be saved.	Les réglages de TowerUp n'ont pas pu être enregistrés.
 The tower %name% can't be opened. Its file was not changed.	La tour %name% ne peut pas être ouverte. Son fichier n'a pas été modifié.
+The tower %name% was damaged and has been repaired. A copy of the old file is in %folder%.	La tour %name% était abîmée et a été réparée. Une copie de l'ancien fichier se trouve dans %folder%.
+The tower %name% was damaged and has been repaired. The old file stays as it is. The repaired tower is called %new%.	La tour %name% était abîmée et a été réparée. L'ancien fichier reste tel quel. La tour réparée s'appelle %new%.
 The tower could not be renamed.	La tour n'a pas pu être renommée.
 The tower could not be saved.	La tour n'a pas pu être enregistrée.
 The tower could not be saved. If you quit now, you lose everything since the last save.	La tour n'a pas pu être enregistrée. Si vous quittez maintenant, vous perdez tout depuis la dernière fois.
@@ -291,6 +292,7 @@ Total	Total
 TowerUp tower	Tour TowerUp
 Tram stop	Tramway
 Twin room	Chambre double
+Two parties a day. Loud for the neighbors	Deux fêtes par jour. Bruyant pour les voisins
 Up to 30 floors. Drag up from the lobby	Jusqu'à 30 étages. Glissez vers le haut depuis le hall
 Use graphics card	Utiliser la carte graphique
 Use this style, %money%	Choisir, %money%
