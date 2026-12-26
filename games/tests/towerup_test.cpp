@@ -43,7 +43,8 @@ check_world(const World& world)
 	for (const auto& pair : world.Rooms()) {
 		const Room& room = pair.second;
 		CHECK(world.RoomAt(room.floor, room.x) == &room);
-		CHECK((int)room.people.size() <= room_type(room.kind).people);
+		CHECK((int)room.people.size() <= (is_home(room.kind) ? 6
+			: room_type(room.kind).people));
 		for (const int id : room.people)
 			CHECK(world.FindPerson(id) != NULL);
 		for (const int id : room.inside) {
@@ -134,6 +135,13 @@ test_building()
 	CHECK(world.Build(kTramStop, 0, 10) == kOnlyOne);
 	CHECK(world.Build(kCrown, 6, 104) == kWrongFloor);
 
+	// The lobby can be three floors high.
+	CHECK(world.Build(kGallery, 2, 151) == kWrongFloor);
+	CHECK(world.Build(kGallery, 1, 151) == kBuilt);
+	CHECK(world.Build(kGallery, 2, 152) == kWrongFloor);
+	CHECK(world.Build(kGallery, 2, 151) == kBuilt);
+	CHECK(world.Build(kGallery, 3, 151) == kWrongFloor);
+
 	CHECK(world.BuildLift(kNormalLift, 0, 31, 120) == kTooFar);
 	Lift* const lift = world.LiftAt(3, 101);
 	CHECK(lift != NULL);
@@ -144,6 +152,14 @@ test_building()
 	for (int i = 0; i < 7; i++)
 		CHECK(world.AddCar(lift->id) == kBuilt);
 	CHECK(world.AddCar(lift->id) == kTooFar);
+
+	CHECK(world.Build(kCinema, 1, 159) == kBuilt);
+	const int cinema = world.RoomAt(2, 160)->id;
+	CHECK(world.FilmPull(*world.FindRoom(cinema)) == 1);
+	run(world, 5 * kDayTicks);
+	CHECK(world.FilmPull(*world.FindRoom(cinema)) < 0.7f);
+	CHECK(world.ShowFilm(cinema, true));
+	CHECK(world.FilmPull(*world.FindRoom(cinema)) > 1.5f);
 	check_world(world);
 }
 
@@ -165,6 +181,7 @@ build_tower(World& world, int floors)
 	CHECK(world.Build(kCoffeeBar, 1, 74) == kBuilt);
 	CHECK(world.Build(kRestaurant, 1, 108) == kBuilt);
 	CHECK(world.Build(kShop, 1, 123) == kBuilt);
+	CHECK(world.Build(kPub, 1, 131) == kBuilt);
 	CHECK(world.Build(kEscalator, 0, 84) == kBuilt);
 	CHECK(world.BuildGround(kFloor, -1, 105, 30) == kBuilt);
 	CHECK(world.Build(kHousekeeping, -1, 108) == kBuilt);
@@ -218,8 +235,33 @@ test_life()
 	CHECK(world.Stars() >= 3);
 	CHECK(wishes);
 	CHECK(cleaned == 0);
+
+	// All kinds of people live there, and no two homes beside each other
+	// look the same.
+	std::set<int> households;
+	std::set<int> looks;
+	for (const auto& pair : world.Rooms()) {
+		const Room& room = pair.second;
+		if (room.kind != kHomeMedium || room.state != kUsed)
+			continue;
+		households.insert(room.household);
+		looks.insert(room.look);
+		int children = 0;
+		for (const int id : room.people)
+			children += world.FindPerson(id)->kind == kChild;
+		CHECK(!room.people.empty() && room.people.size() <= 5);
+		CHECK((children > 0) == (room.household == kOneParent
+			|| room.household == kFamily));
+	}
+	CHECK(households.size() >= 4);
+	CHECK((int)looks.size() == room_type(kHomeMedium).looks);
+	Room* const shop = world.RoomAt(1, 124);
+	const int64_t money = world.Money();
+	CHECK(!world.SetLook(shop->id, room_type(kShop).looks));
+	CHECK(world.SetLook(shop->id, (shop->look + 1) % 14));
+	CHECK(world.Money() == money - World::LookCost(kShop));
 	for (const RoomKind kind : { kFastFood, kCoffeeBar, kRestaurant, kShop,
-			kOffice, kHomeMedium, kHotelDouble }) {
+			kPub, kOffice, kHomeMedium, kHotelDouble }) {
 		CHECK(visited.count(kind) == 1);
 	}
 	CHECK(world.LastQuarter().offices > 0 && world.LastQuarter().hotels > 0

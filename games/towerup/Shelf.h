@@ -1,0 +1,88 @@
+/*
+ * SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
+ * SPDX-License-Identifier: MIT
+ *
+ * The pictures: all of them small, and from near the large ones, read by a
+ * thread of its own when they are needed. No Haiku headers.
+ */
+#ifndef SHELF_H
+#define SHELF_H
+
+
+#include <condition_variable>
+#include <map>
+#include <mutex>
+#include <string>
+#include <thread>
+#include <vector>
+
+#include "Canvas.h"
+
+
+class PictureReader {
+public:
+	virtual						~PictureReader();
+
+	// Reads "small/<name>" or "large/<name>"; with make_picture(). NULL
+	// when it is not there. Called from several threads.
+	virtual	PictureRef			Read(const std::string& path, bool cut,
+									int scale, int finest) = 0;
+};
+
+
+class Shelf {
+public:
+	enum {
+		kSmallScale = 2		// a quarter of the size
+	};
+
+								Shelf(PictureReader* reader);
+								~Shelf();
+
+			// False when one is missing; `Missing()` says which.
+			bool				ReadSmall(Canvas& canvas);
+			const std::string&	Missing() const { return fMissing; }
+
+			int					Find(const std::string& name) const;
+			// `finest`: the size that is wanted, 0 for full. A smaller one
+			// comes back until that has been read.
+			PictureRef			Get(int index, int finest);
+			// Once for every image: lets go of what was not used for long.
+			void				Tidy();
+			// Goes up when a large picture was read.
+			int					Changes();
+			void				WaitForAll();
+
+private:
+	struct Entry {
+		std::string		name;
+		bool			cut;
+		PictureRef		small;
+		PictureRef		large;
+		int				wanted;		// size, or -1
+		int				used;		// when
+	};
+
+								Shelf(const Shelf&);
+			Shelf&				operator=(const Shelf&);
+
+			void				_Add(const std::string& name, bool cut);
+			void				_Read();
+
+			PictureReader*		fReader;
+			std::vector<Entry>	fEntries;
+			std::map<std::string, int> fNames;
+			std::string			fMissing;
+			std::vector<int>	fQueue;
+			int					fTime;
+			int					fChanges;
+			bool				fReading;
+			bool				fQuit;
+			std::mutex			fLock;
+			std::condition_variable fWork;
+			std::condition_variable fIdle;
+			std::thread			fThread;
+};
+
+
+#endif	// SHELF_H

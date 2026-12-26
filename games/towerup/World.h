@@ -58,6 +58,9 @@ enum RoomKind {
 	kRoofGarden,
 	kTramStop,
 	kCrown,
+	kGallery,		// makes the lobby two or three floors high
+	kPub,
+		// New kinds go here, at the end: saved towers hold these numbers.
 	kRoomKinds
 };
 
@@ -115,6 +118,19 @@ enum RoomState {
 };
 
 
+// Who live in a home together
+enum Household {
+	kSingle = 0,
+	kPair,
+	kOneParent,
+	kFamily,
+	kFriends,
+	kSeniors,
+	kThreeAges,		// with a grandmother or grandfather
+	kHouseholds
+};
+
+
 struct Room {
 	int			id;
 	RoomKind	kind;
@@ -129,7 +145,9 @@ struct Room {
 	int			today;		// visitors
 	int			yesterday;
 	int64_t		earned;		// this quarter
-	int			fire;		// how strong, 0 to 100
+	int			fire;		// how strong
+	Household	household;
+	bool		grandFilm;	// of a cinema, on since "since"
 	std::vector<int> people;	// who belong here
 	std::vector<int> inside;	// who is there
 
@@ -223,6 +241,7 @@ enum NewsKind {
 	kNewsStar = 0,		// value: how many
 	kNewsMovedIn,		// room
 	kNewsMovedOut,		// room
+	kNewsGrew,			// room, person: a partner, or a child
 	kNewsQuarter,		// money: what it brought
 	kNewsFire,			// room; choose
 	kNewsFireOut,
@@ -303,6 +322,16 @@ public:
 			// Takes away what is there. False when it holds something up.
 			bool				Remove(int floor, int x);
 			void				SetRent(int room, int rent);
+			// A new film for a cinema; a grand one draws more people.
+	static	int64_t				FilmCost(bool grand)
+									{ return grand ? 90000 : 30000; }
+			bool				ShowFilm(int room, bool grand);
+			// How many people it draws: 1 for a usual new one
+			float				FilmPull(const Room& room) const;
+			// Another interior; for a shop also another trade
+	static	int64_t				LookCost(RoomKind kind)
+									{ return room_type(kind).cost / 10; }
+			bool				SetLook(int room, int look);
 			void				Renew(int room);
 				// against vermin, for money
 
@@ -384,6 +413,8 @@ public:
 			int64_t				BrigadeCost() const;
 			bool				CallBrigade();
 			int					FireCount() const { return fFires; }
+			bool				IsFighting() const
+									{ return fFightAt > 0 && fTick >= fFightAt; }
 			bool				PayThreat();
 			void				SearchThreat();
 			bool				IsThreatened() const { return fThreat > 0; }
@@ -429,6 +460,11 @@ private:
 			void				_Tell(NewsKind kind, int room = -1,
 									int person = -1, int value = 0,
 									int64_t money = 0);
+			Person&				_AddToHome(Room& room, PersonKind kind,
+									bool old = false);
+			void				_ChooseHousehold(Room& room);
+			void				_GrowHouseholds();
+			int					_FreshLook(RoomKind kind);
 			void				_Pay(int64_t money, int64_t Balance::*where);
 			bool				_Holds(int floor, int x) const;
 			bool				_IsFree(int floor, int x, int cells) const;

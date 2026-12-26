@@ -8,58 +8,30 @@
 
 #include "People.h"
 
-
-template<size_t kCount>
-static std::vector<Place>
-list_of(const Place (&places)[kCount])
-{
-	return std::vector<Place>(places, places + kCount);
-}
+#include <string.h>
 
 
 const std::vector<Place>&
-places_of(RoomKind kind)
+places_of(RoomKind kind, int look)
 {
 	static const std::vector<Place> kNone;
-	static const std::vector<Place> kHomes[] = { list_of(kHomeSmallPlaces),
-		list_of(kHomeMediumPlaces), list_of(kHomeLargePlaces) };
-	static const std::vector<Place> kOffices = list_of(kOfficePlaces);
-	static const std::vector<Place> kHotels[] = { list_of(kHotelSinglePlaces),
-		list_of(kHotelDoublePlaces), list_of(kHotelSuitePlaces) };
-	static const std::vector<Place> kVenues[] = { list_of(kFastFoodPlaces),
-		list_of(kCoffeeBarPlaces), list_of(kRestaurantPlaces),
-		list_of(kShopPlaces), list_of(kCinemaPlaces),
-		list_of(kPartyHallPlaces) };
-	static const std::vector<Place> kServices[] = {
-		list_of(kHousekeepingPlaces), list_of(kSecurityPlaces),
-		list_of(kMedicalPlaces), list_of(kRecyclingPlaces) };
-	static const std::vector<Place> kMetros = list_of(kMetroPlaces);
-	static const std::vector<Place> kGardens = list_of(kRoofGardenPlaces);
-	static const std::vector<Place> kTrams = list_of(kTramStopPlaces);
-	static const std::vector<Place> kCrowns = list_of(kCrownPlaces);
-
-	if (is_home(kind))
-		return kHomes[kind - kHomeSmall];
-	if (is_hotel(kind))
-		return kHotels[kind - kHotelSingle];
-	if (kind >= kFastFood && kind <= kPartyHall)
-		return kVenues[kind - kFastFood];
-	if (kind >= kHousekeeping && kind <= kRecycling)
-		return kServices[kind - kHousekeeping];
-	switch (kind) {
-		case kOffice:
-			return kOffices;
-		case kMetro:
-			return kMetros;
-		case kRoofGarden:
-			return kGardens;
-		case kTramStop:
-			return kTrams;
-		case kCrown:
-			return kCrowns;
-		default:
-			return kNone;
-	}
+	static const std::vector<std::vector<std::vector<Place>>> kAll = [] {
+		std::vector<std::vector<std::vector<Place>>> all(kRoomKinds);
+		for (int i = 0; i < kRoomKinds; i++) {
+			const RoomType& type = room_type((RoomKind)i);
+			all[i].resize(type.looks);
+			for (const auto& list : kPlaceLists) {
+				if (strcmp(list.picture, type.picture) == 0
+					&& list.look < type.looks) {
+					all[i][list.look].assign(list.places,
+						list.places + list.count);
+				}
+			}
+		}
+		return all;
+	}();
+	return look >= 0 && look < (int)kAll[kind].size() ? kAll[kind][look]
+		: kNone;
 }
 
 
