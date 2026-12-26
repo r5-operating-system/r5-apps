@@ -5,6 +5,8 @@
  * Makes pictures of TowerUp without R5, and says how long that takes:
  *   towerup_picture <folder with .raw pictures> <out.ppm> <minute> <zoom>
  *       <x> <floor> [width height [what]]
+ * With -DWITH_VULKAN it also draws with Vulkan, says how far that is from
+ * the same picture, and writes it beside the first.
  */
 
 
@@ -16,6 +18,9 @@
 #include <chrono>
 
 #include "../towerup/Scene.h"
+#ifdef WITH_VULKAN
+#	include "../towerup/VulkanPainter.h"
+#endif
 
 
 // width, height, then the pixels, all in 32 bits; see tests/run.sh
@@ -140,6 +145,22 @@ build(World& world)
 }
 
 
+static void
+write_picture(const char* name, const std::vector<uint32_t>& pixels,
+	int width, int height)
+{
+	FILE* const file = fopen(name, "wb");
+	NEED(file != NULL);
+	fprintf(file, "P6 %d %d 255\n", width, height);
+	for (const uint32_t color : pixels) {
+		const uint8_t bytes[] = { (uint8_t)(color >> 16),
+			(uint8_t)(color >> 8), (uint8_t)color };
+		fwrite(bytes, 1, 3, file);
+	}
+	fclose(file);
+}
+
+
 int
 main(int argc, char** argv)
 {
@@ -216,14 +237,38 @@ main(int argc, char** argv)
 	}
 	printf("while moving the view: %.1f ms\n", drawing / 20);
 
-	FILE* const file = fopen(argv[2], "wb");
-	NEED(file != NULL);
-	fprintf(file, "P6 %d %d 255\n", width, height);
-	for (const uint32_t color : pixels) {
-		const uint8_t bytes[] = { (uint8_t)(color >> 16),
-			(uint8_t)(color >> 8), (uint8_t)color };
-		fwrite(bytes, 1, 3, file);
+	write_picture(argv[2], pixels, width, height);
+#ifdef WITH_VULKAN
+	VulkanPainter painter;
+	NEED(painter.Init(NULL, width, height, true));
+	passed();
+	for (int i = 0; i < 20; i++) {
+		NEED(painter.Draw(scene.Still(), scene.Moving())
+			== VulkanPainter::kDrawn);
 	}
-	fclose(file);
+	std::vector<uint32_t> others;
+	NEED(painter.ReadBack(others));
+	printf("%s: %.1f ms an image\n", painter.DeviceName().c_str(),
+		passed() / 20);
+	int64_t all = 0;
+	int far = 0;
+	for (size_t i = 0; i < pixels.size(); i++) {
+		int most = 0;
+		for (int shift = 0; shift < 24; shift += 8) {
+			const int off = abs((int)(pixels[i] >> shift & 255)
+				- (int)(others[i] >> shift & 255));
+			most = std::max(most, off);
+			all += off;
+		}
+		far += most > 48;
+	}
+	const float mean = all / 3.0f / pixels.size();
+	const float part = 100.0f * far / pixels.size();
+	printf("mean difference %.2f of 255, %.2f%% of the pixels far off\n",
+		mean, part);
+	write_picture((std::string(argv[2]) + ".vulkan.ppm").c_str(), others,
+		width, height);
+	NEED(mean < 3 && part < 3);
+#endif
 	return 0;
 }

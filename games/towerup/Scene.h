@@ -77,6 +77,9 @@ public:
 			// Not at the same time as Build(). The world may go on.
 			void				Draw(Canvas& canvas, uint32_t* pixels,
 									int pixelsPerRow);
+			// The same for another painter: these below, then those.
+			const std::vector<Item>& Still() const { return fStill; }
+			const std::vector<Item>& Moving() const { return fMoving; }
 
 			// Who is at this place on the screen, or -1
 			int					PersonAt(float left, float top) const;
