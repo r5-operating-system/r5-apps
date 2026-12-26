@@ -1,0 +1,126 @@
+# SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
+# SPDX-License-Identifier: MIT
+#
+# The checks of r5os on every pull request: the policy checks (licence headers,
+# style, titles, "How this was tested"), the host tests of the apps with
+# AddressSanitizer and UBSan, and cppcheck and clang-tidy on the changed
+# lines. The scripts are not copied: they come from the commit of r5os in
+# r5os.ref.
+#
+# pull_request, not pull_request_target: read-only token, no secrets, also for
+# a pull request from a fork.
+
+name: checks
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  policy:
+    name: policy checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check out the pull request
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          path: apps
+          persist-credentials: false
+
+      - name: Which r5os
+        id: r5os
+        run: |
+          commit="$(tr -d '\r\n' < apps/r5os.ref)"
+          [[ "$commit" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::r5os.ref is not a commit"; exit 1; }
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+
+      - name: Check out what the checks need of r5os
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: r5-operating-system/r5os
+          ref: ${{ steps.r5os.outputs.commit }}
+          path: r5os
+          fetch-depth: 1
+          filter: blob:none
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            distro/apps/sendan
+            distro/third_party/pugixml
+
+      - name: Policy checks
+        working-directory: apps
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          THIRD_PARTY: ${{ contains(github.event.pull_request.labels.*.name, 'third-party-import') }}
+          # Read by the script from the environment, never put in the shell line.
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          args=()
+          if [[ "$THIRD_PARTY" == true ]]; then args+=(--label third-party-import); fi
+          python3 ../r5os/scripts/check-pr-policy.py --apps --github "${args[@]}" "$BASE_SHA" "$HEAD_SHA"
+
+  quality:
+    name: quality checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out the pull request
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          path: apps
+          persist-credentials: false
+
+      - name: Which r5os
+        id: r5os
+        run: |
+          commit="$(tr -d '\r\n' < apps/r5os.ref)"
+          [[ "$commit" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::r5os.ref is not a commit"; exit 1; }
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+
+      - name: Check out what the checks need of r5os
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: r5-operating-system/r5os
+          ref: ${{ steps.r5os.outputs.commit }}
+          path: r5os
+          fetch-depth: 1
+          filter: blob:none
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            distro/apps/sendan
+            distro/third_party/pugixml
+
+      - name: Install cppcheck and clang-tidy
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends cppcheck clang-tidy
+
+      - name: Host tests with AddressSanitizer and UBSan
+        working-directory: apps
+        run: python3 ../r5os/scripts/quality/host-tests.py --apps
+
+      # Also when the host tests failed: the two report different bugs.
+      - name: Static analysis of the changed lines
+        if: ${{ !cancelled() }}
+        working-directory: apps
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python3 ../r5os/scripts/quality/static-check.py --apps "$BASE_SHA" "$HEAD_SHA"

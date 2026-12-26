@@ -1,0 +1,99 @@
+# SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
+# SPDX-License-Identifier: MIT
+#
+# Haiku formatting on the changed lines of a pull request, as advice: the job
+# never fails. The formatter is built once (r5os:scripts/ci/build-haiku-format.sh,
+# about 16 minutes) and kept in the Actions cache. The runs on main keep it
+# there, where every pull request can read it.
+
+name: format check
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    paths: [.github/workflows/format-check.yml, r5os.ref]
+  schedule:
+    - cron: "47 3 */3 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: format-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  format:
+    name: haiku-format on changed lines
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Check out the pull request
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          path: apps
+          persist-credentials: false
+
+      - name: Which r5os
+        id: r5os
+        run: |
+          commit="$(tr -d '\r\n' < apps/r5os.ref)"
+          [[ "$commit" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::r5os.ref is not a commit"; exit 1; }
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+
+      - name: Check out what the checks need of r5os
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: r5-operating-system/r5os
+          ref: ${{ steps.r5os.outputs.commit }}
+          path: r5os
+          fetch-depth: 1
+          filter: blob:none
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            distro/apps/sendan
+            distro/third_party/pugixml
+
+      - name: Which haiku-format
+        id: which
+        run: echo "key=$(bash r5os/scripts/ci/build-haiku-format.sh --key)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore haiku-format from the cache
+        id: cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/haiku-format
+          key: ${{ steps.which.outputs.key }}
+
+      - name: Build haiku-format (only when not cached)
+        id: build
+        if: steps.cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        run: bash r5os/scripts/ci/build-haiku-format.sh
+
+      - name: Save haiku-format to the cache
+        if: steps.cache.outputs.cache-hit != 'true' && steps.build.outcome == 'success'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/haiku-format
+          key: ${{ steps.which.outputs.key }}
+
+      - name: Format check
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        working-directory: apps
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ ! -x "$HOME/haiku-format/haiku-format" ]; then
+            echo "::warning title=format::haiku-format could not be built; the format check did not run"
+            exit 0
+          fi
+          export PATH="$HOME/haiku-format:$PATH"
+          python3 ../r5os/scripts/check-format.py --apps --github --binary haiku-format "$BASE_SHA"

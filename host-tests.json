@@ -1,0 +1,78 @@
+[
+	{
+		"source": "redrocks/tests/files_test.cpp",
+		"includes": [
+			"redrocks/engine"
+		],
+		"others": [
+			"redrocks/engine/*.cpp",
+			"redrocks/tests/MadeUpFiles.cpp"
+		]
+	},
+	{
+		"source": "redrocks/tests/play_test.cpp",
+		"includes": [
+			"redrocks/engine"
+		],
+		"others": [
+			"redrocks/engine/*.cpp",
+			"redrocks/tests/MadeUpFiles.cpp"
+		]
+	},
+	{
+		"source": "photograbber/tests/ptp_test.cpp",
+		"includes": [
+			"photograbber/src"
+		]
+	},
+	{
+		"source": "abook/tests/calendar_test.cpp",
+		"includes": [
+			"abook/src"
+		]
+	},
+	{
+		"source": "mrpeeps/tests/person_fields_test.cpp",
+		"includes": [
+			"mrpeeps/src"
+		]
+	},
+	{
+		"source": "pogger/tests/feed_parser_test.cpp",
+		"includes": [
+			"pogger/src",
+			"r5os:distro/third_party/pugixml"
+		]
+	},
+	{
+		"source": "pogger/tests/html_to_text_test.cpp",
+		"includes": [
+			"pogger/tests/host",
+			"r5os:distro/apps/sendan"
+		]
+	},
+	{
+		"source": "takenotes/tests/note_rules_test.cpp",
+		"includes": [
+			"takenotes/src"
+		]
+	},
+	{
+		"source": "filwip/tests/eraser_test.cpp",
+		"includes": [
+			"filwip/src"
+		]
+	},
+	{
+		"source": "lightsoff/tests/light_game_test.cpp",
+		"includes": [
+			"lightsoff/src"
+		]
+	},
+	{
+		"source": "bemines/tests/mine_game_test.cpp",
+		"includes": [
+			"bemines/src"
+		]
+	}
+]

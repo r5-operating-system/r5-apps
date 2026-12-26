@@ -1,2 +1,49 @@
-# r5-apps
-Apps and games made or enhanced for R5 Operating System
+<!-- SPDX-FileCopyrightText: 2026 R5 Operating System Contributors -->
+<!-- SPDX-License-Identifier: MIT -->
+# Apps for R5
+
+Apps and games made or enhanced for [R5 Operating System](https://github.com/r5-operating-system/r5os). In R5 you install them from Appsolutely, the app store. Programs that come with R5 itself are in the r5os repository.
+
+| App | What it does | Folder | Licence of the package |
+|---|---|---|---|
+| A-Book | Your appointments, month by month, with reminders | `abook` | MIT |
+| BeMines | Find the mines without stepping on one | `bemines` | MIT; the sounds are CC-BY-3.0 |
+| BeShare | Share files and chat | `beshare` | Public domain according to HaikuPorts, BSD-3-Clause, Zlib and MIT |
+| FilWip | Clean up what programs leave behind | `filwip` | Somebody Public License, not a free licence |
+| LibreSprite | Draw pixel art and small animations | `libresprite` | GPL-2.0-only |
+| Lights Off | Turn off all the lights | `lightsoff` | MIT |
+| Mr. Peeps! | A card for everyone you know | `mrpeeps` | MIT |
+| PhotoGrabber | Copy your photos, day by day | `photograbber` | MIT |
+| Pogger | Read the news of websites with a feed | `pogger` | MIT and Open Tracker License |
+| Red Rocks | Play the first Commander Keen episode with your own files | `redrocks` | MIT |
+| TakeNotes | Sticky notes that save themselves | `takenotes` | GPL-2.0-only |
+
+Most of these apps were first made by other people for BeOS and Haiku. The README in each folder says who made it, what we changed and why.
+
+## Licences
+
+`LICENSE` (MIT) covers the files R5 wrote. It does not cover everything in here: each app has its own licence, described in its folder. `THIRD_PARTY_NOTICES.md` names what comes from other people, `docs/LICENSING.md` has the reports, and `LICENSES/` has the texts that more than one app can need.
+
+## Build an app
+
+You build in Linux, or in WSL on Windows. You need:
+
+- a checkout of r5os, because the apps use its headers and some of its source files;
+- a Haiku tree that R5 was built in, by default `~/r5os/haiku` (`HAIKU` names another one). The README of r5os says how to make one;
+- for LibreSprite and Lights Off, also what R5's Mesa build leaves behind.
+
+```sh
+R5OS=~/src/r5os abook/build-abook.sh
+```
+
+The package comes in `packages/x86_64`. `tests/run.sh` in the folder of an app tests its rules on your own computer; that needs no Haiku tree.
+
+In our documentation, a path that starts with `r5os:` is a file in the r5os repository.
+
+## Releases
+
+The packages are still GitHub Releases of r5os, and Appsolutely gets them from there.
+
+## Help
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
