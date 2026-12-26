@@ -1,3 +1,8 @@
+This licence covers the files that R5 Operating System wrote for this
+repository. It does not cover everything here. Each app has its own folder,
+and the README in it says which licence its other parts and its package have.
+THIRD_PARTY_NOTICES.md names what comes from other people.
+
 MIT License
 
 Copyright (c) 2026 R5 Operating System
