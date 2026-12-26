@@ -23,7 +23,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 . "$HERE/../scripts/r5os.sh"
 HAIKU=${HAIKU:-$HOME/r5os/haiku}
 SRCROOT=${SRCROOT:-$HOME/r5os/beshare-build}
-OUT_DIR=${OUT_DIR:-$APPS/packages/x86_64}
+OUT_DIR=${OUT_DIR:-$R5APPS/packages/x86_64}
 
 # shellcheck source=beshare/beshare.ref
 . <(tr -d '\r' < "$HERE/beshare.ref")

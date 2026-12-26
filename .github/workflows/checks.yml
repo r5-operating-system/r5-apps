@@ -4,7 +4,8 @@
 # The checks of r5os on every pull request: the policy checks (licence headers,
 # style, titles, "How this was tested"), the host tests of the apps with
 # AddressSanitizer and UBSan, and cppcheck and clang-tidy on the changed
-# lines. The scripts are not copied: they come from the commit of r5os in
+# lines. scripts/check-scripts.sh looks at the shell scripts. The other
+# checks are not copied: they come from the commit of r5os in
 # r5os.ref.
 #
 # pull_request, not pull_request_target: read-only token, no secrets, also for
@@ -104,6 +105,9 @@ jobs:
           sparse-checkout: |
             scripts
             distro/third_party/pugixml
+
+      - name: The shell scripts
+        run: bash apps/scripts/check-scripts.sh
 
       - name: Install cppcheck and clang-tidy
         run: |

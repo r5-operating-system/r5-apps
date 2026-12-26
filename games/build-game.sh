@@ -20,7 +20,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 . "$HERE/../scripts/r5os.sh"
 HAIKU=${HAIKU:-$HOME/r5os/haiku}
 SRCROOT=${SRCROOT:-$HOME/r5os/games-build}
-OUT_DIR=${OUT_DIR:-$APPS/packages/x86_64}
+OUT_DIR=${OUT_DIR:-$R5APPS/packages/x86_64}
 
 GAME=${1:-}
 if [[ "$GAME" == all ]]; then
@@ -216,7 +216,7 @@ for language in de fr nl; do
 	cat "$HERE/common/locales/$language.tsv" "$HERE/$GAME/locales/$language.tsv" \
 		> "$WORK/locales/$language.tsv"
 done
-python3 -I "$APPS/scripts/make-catalogs.py" "$WORK/en.catkeys" \
+python3 -I "$R5APPS/scripts/make-catalogs.py" "$WORK/en.catkeys" \
 	"$WORK/none" "$WORK/locales" "$WORK/catkeys"
 for keys in "$WORK"/catkeys/*.catkeys; do
 	language="$(basename "$keys" .catkeys)"

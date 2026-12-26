@@ -28,6 +28,7 @@ A new file is MIT and starts with an SPDX line. Something from somebody else kee
 GitHub runs the checks of r5os on every pull request, from the commit in `r5os.ref`. To run them yourself, from the folder of this repository, with r5os beside it:
 
 ```sh
+scripts/check-scripts.sh
 python3 ../r5os/scripts/quality/host-tests.py --apps
 python3 ../r5os/scripts/check-pr-policy.py --apps origin/main HEAD
 python3 ../r5os/scripts/quality/static-check.py --apps origin/main HEAD

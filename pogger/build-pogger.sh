@@ -22,7 +22,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 . "$HERE/../scripts/r5os.sh"
 HAIKU=${HAIKU:-$HOME/r5os/haiku}
 SRCROOT=${SRCROOT:-$HOME/r5os/pogger-build}
-OUT_DIR=${OUT_DIR:-$APPS/packages/x86_64}
+OUT_DIR=${OUT_DIR:-$R5APPS/packages/x86_64}
 
 # shellcheck source=pogger/pogger.ref
 . <(tr -d '\r' < "$HERE/pogger.ref")
@@ -141,7 +141,7 @@ program() {
 	(( $(wc -l < "$WORK/$file.en.catkeys") > 4 )) \
 		|| { echo "ERROR: the texts of $file were not found" >&2; exit 1; }
 	mkdir -p "$WORK/no-locales" "$STAGE/data/locale/catalogs/$signature"
-	python3 -I "$APPS/scripts/make-catalogs.py" "$WORK/$file.en.catkeys" \
+	python3 -I "$R5APPS/scripts/make-catalogs.py" "$WORK/$file.en.catkeys" \
 		"$WORK/no-locales" "$HERE/locales/$locales" "$WORK/catkeys/$file"
 	for keys in "$WORK/catkeys/$file"/*.catkeys; do
 		language="$(basename "$keys" .catkeys)"

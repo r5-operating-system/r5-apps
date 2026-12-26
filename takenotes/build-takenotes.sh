@@ -22,7 +22,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 . "$HERE/../scripts/r5os.sh"
 HAIKU=${HAIKU:-$HOME/r5os/haiku}
 SRCROOT=${SRCROOT:-$HOME/r5os/takenotes-build}
-OUT_DIR=${OUT_DIR:-$APPS/packages/x86_64}
+OUT_DIR=${OUT_DIR:-$R5APPS/packages/x86_64}
 
 # shellcheck source=takenotes/takenotes.ref
 . <(tr -d '\r' < "$HERE/takenotes.ref")
@@ -137,7 +137,7 @@ ln -s ../../../../apps/TakeNotes/TakeNotes "$STAGE/data/deskbar/menu/Application
 (( $(wc -l < "$WORK/en.catkeys") > 30 )) || { echo "ERROR: the texts were not found" >&2; exit 1; }
 # Only R5's: the German file of TakeNotes 1.5 is in English.
 mkdir "$WORK/no-locales"
-python3 -I "$APPS/scripts/make-catalogs.py" "$WORK/en.catkeys" "$WORK/no-locales" \
+python3 -I "$R5APPS/scripts/make-catalogs.py" "$WORK/en.catkeys" "$WORK/no-locales" \
 	"$HERE/locales" "$WORK/catkeys"
 for keys in "$WORK"/catkeys/*.catkeys; do
 	language="$(basename "$keys" .catkeys)"

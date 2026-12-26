@@ -17,7 +17,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 . "$HERE/../scripts/r5os.sh"
 HAIKU=${HAIKU:-$HOME/r5os/haiku}
 SRCROOT=${SRCROOT:-$HOME/r5os/redrocks-build}
-OUT_DIR=${OUT_DIR:-$APPS/packages/x86_64}
+OUT_DIR=${OUT_DIR:-$R5APPS/packages/x86_64}
 
 VER=1.1.0
 REV=1
@@ -116,7 +116,7 @@ ln -s ../../../../apps/RedRocks "$STAGE/data/deskbar/menu/Games/Red Rocks"
 "$CXX" "${CXXFLAGS[@]}" -DB_COLLECTING_CATKEYS -E -P "$WORK"/src/*.cpp > "$WORK/texts.pre"
 "$COLLECT" -s "$SIGNATURE" -w -o "$WORK/en.catkeys" "$WORK/texts.pre"
 (( $(wc -l < "$WORK/en.catkeys") > 35 )) || { echo "ERROR: the texts were not found" >&2; exit 1; }
-python3 -I "$APPS/scripts/make-catalogs.py" "$WORK/en.catkeys" - \
+python3 -I "$R5APPS/scripts/make-catalogs.py" "$WORK/en.catkeys" - \
 	"$HERE/locales" "$WORK/catkeys" | tee "$WORK/catalogs.txt"
 if grep -v ' 0 in English$' "$WORK/catalogs.txt"; then
 	echo "ERROR: a text has no translation in locales" >&2

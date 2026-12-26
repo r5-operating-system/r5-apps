@@ -18,7 +18,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 . "$HERE/../scripts/r5os.sh"
 HAIKU=${HAIKU:-$HOME/r5os/haiku}
 SRCROOT=${SRCROOT:-$HOME/r5os/mrpeeps-build}
-OUT_DIR=${OUT_DIR:-$APPS/packages/x86_64}
+OUT_DIR=${OUT_DIR:-$R5APPS/packages/x86_64}
 
 # shellcheck source=mrpeeps/mrpeeps.ref
 . <(tr -d '\r' < "$HERE/mrpeeps.ref")
@@ -117,7 +117,7 @@ SIGNATURE=x-vnd.wgp-MrPeeps
 (( $(wc -l < "$WORK/en.catkeys") > 20 )) \
 	|| { echo "ERROR: the texts were not found" >&2; exit 1; }
 mkdir -p "$WORK/no-locales" "$STAGE/data/locale/catalogs/$SIGNATURE"
-python3 -I "$APPS/scripts/make-catalogs.py" "$WORK/en.catkeys" \
+python3 -I "$R5APPS/scripts/make-catalogs.py" "$WORK/en.catkeys" \
 	"$WORK/no-locales" "$HERE/locales" "$WORK/catkeys"
 for keys in "$WORK"/catkeys/*.catkeys; do
 	language="$(basename "$keys" .catkeys)"

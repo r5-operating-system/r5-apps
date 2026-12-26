@@ -22,7 +22,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 . "$HERE/../scripts/r5os.sh"
 HAIKU=${HAIKU:-$HOME/r5os/haiku}
 SRCROOT=${SRCROOT:-$HOME/r5os/bemines-build}
-OUT_DIR=${OUT_DIR:-$APPS/packages/x86_64}
+OUT_DIR=${OUT_DIR:-$R5APPS/packages/x86_64}
 
 # shellcheck source=bemines/bemines.ref
 . <(tr -d '\r' < "$HERE/bemines.ref")
@@ -71,7 +71,7 @@ for lib in "$REL/preferences/r5ui/libr5ui.so" "$REL/preferences/r5icons/libr5ico
 	[[ -e "$lib" ]] || { echo "ERROR: missing $lib (build the Haiku tree first)" >&2; exit 1; }
 done
 
-[[ -f "$APPS/LICENSES/CC-BY-3.0.txt" ]] || {
+[[ -f "$R5APPS/LICENSES/CC-BY-3.0.txt" ]] || {
 	echo "ERROR: missing LICENSES/CC-BY-3.0.txt" >&2; exit 1; }
 
 ARCHIVE="$SRCROOT/BeMines-${BEMINES_VERSION}.tar.gz"
@@ -155,7 +155,7 @@ ln -s ../../../../apps/BeMines/BeMines "$STAGE/data/deskbar/menu/Applications/Be
 "$CXX" "${CXXFLAGS[@]}" -DB_COLLECTING_CATKEYS -E -P "$WORK"/src/*.cpp > "$WORK/texts.pre"
 "$COLLECT" -s "$SIGNATURE" -w -o "$WORK/en.catkeys" "$WORK/texts.pre"
 (( $(wc -l < "$WORK/en.catkeys") > 50 )) || { echo "ERROR: the texts were not found" >&2; exit 1; }
-python3 -I "$APPS/scripts/make-catalogs.py" "$WORK/en.catkeys" "$UPSTREAM/src/locales" \
+python3 -I "$R5APPS/scripts/make-catalogs.py" "$WORK/en.catkeys" "$UPSTREAM/src/locales" \
 	"$HERE/locales" "$WORK/catkeys"
 for keys in "$WORK"/catkeys/*.catkeys; do
 	language="$(basename "$keys" .catkeys)"
@@ -187,7 +187,7 @@ done
 
 # --- package ---
 tr -d '\r' < "$HERE/LICENSE.bemines" > "$STAGE/data/licenses/BeMines"
-tr -d '\r' < "$APPS/LICENSES/CC-BY-3.0.txt" > "$STAGE/data/licenses/CC-BY-3.0"
+tr -d '\r' < "$R5APPS/LICENSES/CC-BY-3.0.txt" > "$STAGE/data/licenses/CC-BY-3.0"
 cat > "$STAGE/documentation/packages/bemines/SOURCE.txt" <<TEXT
 BeMines ${BEMINES_VERSION} by DarkWyrm and HaikuArchives, enhanced for R5
 Operating System.

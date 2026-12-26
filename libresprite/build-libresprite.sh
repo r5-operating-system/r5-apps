@@ -21,7 +21,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 HAIKU=${HAIKU:-$HOME/r5os/haiku}
 MESAROOT=${MESAROOT:-$HOME/r5os/mesa-build}
 SRCROOT=${SRCROOT:-$HOME/r5os/libresprite-build}
-OUT_DIR=${OUT_DIR:-$APPS/packages/x86_64}
+OUT_DIR=${OUT_DIR:-$R5APPS/packages/x86_64}
 
 # shellcheck source=libresprite/libresprite.ref
 . <(tr -d '\r' < "$HERE/libresprite.ref")

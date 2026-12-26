@@ -21,7 +21,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 . "$HERE/../scripts/r5os.sh"
 HAIKU=${HAIKU:-$HOME/r5os/haiku}
 SRCROOT=${SRCROOT:-$HOME/r5os/lightsoff-build}
-OUT_DIR=${OUT_DIR:-$APPS/packages/x86_64}
+OUT_DIR=${OUT_DIR:-$R5APPS/packages/x86_64}
 
 # shellcheck source=lightsoff/lightsoff.ref
 . <(tr -d '\r' < "$HERE/lightsoff.ref")
@@ -97,7 +97,7 @@ for name in $SHARED; do
 	done
 done
 for name in $COMMON; do
-	for f in "$APPS/games/common/$name".{cpp,h}; do
+	for f in "$R5APPS/games/common/$name".{cpp,h}; do
 		tr -d '\r' < "$f" > "$WORK/shared/$(basename "$f")"
 	done
 done
@@ -150,7 +150,7 @@ ln -s ../../../../apps/LightsOff/LightsOff "$STAGE/data/deskbar/menu/Application
 (( $(wc -l < "$WORK/en.catkeys") > 35 )) || { echo "ERROR: the texts were not found" >&2; exit 1; }
 mkdir "$WORK/none"
 	# 1.1 has no translations
-python3 -I "$APPS/scripts/make-catalogs.py" "$WORK/en.catkeys" \
+python3 -I "$R5APPS/scripts/make-catalogs.py" "$WORK/en.catkeys" \
 	"$WORK/none" "$HERE/locales" "$WORK/catkeys"
 for keys in "$WORK"/catkeys/*.catkeys; do
 	language="$(basename "$keys" .catkeys)"
