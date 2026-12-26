@@ -27,6 +27,7 @@ class BMessageRunner;
 class BStringView;
 class BuildPalette;
 class IconButton;
+class IconView;
 class InfoPanel;
 class MapView;
 class MarkGroup;
@@ -180,6 +181,8 @@ private:
 			IconButton*			fNewsButton;
 			std::vector<IconButton*> fGroups;
 			IconButton*			fRemove;
+			IconView*			fWeatherIcon;
+			IconView*			fTaskIcon;
 			int					fGroup;		// whose cards show, or -1
 			BStringView*		fValues[kFigures];
 			BStringView*		fNotes[kFigures];
