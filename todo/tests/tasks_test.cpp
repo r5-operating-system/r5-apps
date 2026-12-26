@@ -63,11 +63,11 @@ test_days()
 	for (int number = -200000; number < 200000; number += 1) {
 		int year, month, day;
 		day_date(number, &year, &month, &day);
-		if (day_number(year, month, day) != number || month < 1 || month > 12
-			|| day < 1 || day > 31) {
-			CHECK(!"a day that does not come back");
+		const bool comesBack = day_number(year, month, day) == number
+			&& month >= 1 && month <= 12 && day >= 1 && day <= 31;
+		CHECK(comesBack);
+		if (!comesBack)
 			break;
-		}
 	}
 	// The days on which the clock changes too.
 	for (int number = 20454; number < 20454 + 365; number++) {
