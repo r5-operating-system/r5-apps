@@ -106,8 +106,8 @@ ToDoDeskbarItem::Instantiate(BMessage* archive)
 
 
 // What Deskbar looks up in this file.
-extern "C" _EXPORT BView*
-instantiate_deskbar_item(float maxWidth, float maxHeight)
+extern "C" _EXPORT BView* instantiate_deskbar_item(float maxWidth,
+	float maxHeight)
 {
 	return new ToDoDeskbarItem(BRect(0, 0, maxHeight - 1, maxHeight - 1));
 }

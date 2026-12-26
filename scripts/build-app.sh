@@ -18,7 +18,7 @@ set -euo pipefail
 . "$HERE/../scripts/r5os.sh"
 HAIKU=${HAIKU:-$HOME/r5os/haiku}
 SRCROOT=${SRCROOT:-$HOME/r5os/$NAME-build}
-OUT_DIR=${OUT_DIR:-$APPS/packages/x86_64}
+OUT_DIR=${OUT_DIR:-$R5APPS/packages/x86_64}
 # The first R5 build whose libr5ui has BAboutPanel::SetVersionNote().
 HAIKU_REQUIRES=${HAIKU_REQUIRES:-'haiku >= r1~beta6_r5_10121'}
 
@@ -68,7 +68,7 @@ app_start() {
 	mkdir -p "$WORK/src" "$WORK/r5" "$WORK/obj" "$BIN" \
 		"$STAGE/data/deskbar/menu/Applications" \
 		"$STAGE/documentation/packages/$NAME"
-	app_copy "$WORK/src" "$APPS"/common/src/* "$HERE"/src/*
+	app_copy "$WORK/src" "$R5APPS"/common/src/* "$HERE"/src/*
 	# Copies of the public headers, so that no path of this computer is in the
 	# program.
 	app_copy "$WORK/r5" "$R5OS"/distro/ui/*.h "$R5OS"/distro/icons/*.h \
@@ -125,13 +125,13 @@ app_program() {
 	done
 	for keys in "$HERE/locales/$locales"/*.tsv; do
 		name="$(basename "$keys")"
-		cat "$keys" "$APPS/common/locales/$name" > "$WORK/tsv/$file/$name"
+		cat "$keys" "$R5APPS/common/locales/$name" > "$WORK/tsv/$file/$name"
 	done
 	# -P: collectcatkeys does not read past the line marks of a preprocessor
 	"$CXX" "${CXXFLAGS[@]}" -DB_COLLECTING_CATKEYS -E -P \
 		"${sources[@]/%/.cpp}" > "$WORK/$file.pre"
 	"$COLLECT" -s "$signature" -w -o "$WORK/$file.en.catkeys" "$WORK/$file.pre"
-	python3 -I "$APPS/scripts/make-catalogs.py" "$WORK/$file.en.catkeys" \
+	python3 -I "$R5APPS/scripts/make-catalogs.py" "$WORK/$file.en.catkeys" \
 		"$WORK/no-locales" "$WORK/tsv/$file" "$WORK/catkeys/$file"
 	for keys in "$WORK/catkeys/$file"/*.catkeys; do
 		language="$(basename "$keys" .catkeys)"

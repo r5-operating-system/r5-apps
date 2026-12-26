@@ -99,7 +99,7 @@ PecoBeatApp::AboutRequested()
 	about->AddInfo(B_TRANSLATE("Enhanced by"),
 		"R5 Operating System Contributors");
 	about->AddInfo(B_TRANSLATE("Icons for Open and Save"),
-		"Michele Frau, Stephan A\xc3\x9fmus (Haiku)");
+		"Michele Frau, Stephan A\xc3\x9fmus");
 	about->AddInfo(B_TRANSLATE("License"), "MIT");
 	about->Show();
 }

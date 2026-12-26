@@ -147,11 +147,12 @@ Clips::SetPinned(uint64_t id, bool pinned, std::vector<uint64_t>* gone)
 const Clip*
 Clips::Find(uint64_t id) const
 {
+	const Clip* found = NULL;
 	for (const Clip& clip : fClips) {
 		if (clip.id == id)
-			return &clip;
+			found = &clip;
 	}
-	return NULL;
+	return found;
 }
 
 

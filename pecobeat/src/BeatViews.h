@@ -25,6 +25,7 @@ public:
 			void				SetNow(int pad);
 			// Another number of instruments.
 			void				UpdateSize();
+	virtual	void				FrameResized(float width, float height);
 
 	virtual	void				AttachedToWindow();
 	virtual	void				Draw(BRect updateRect);
@@ -37,6 +38,7 @@ public:
 	virtual	BSize				MaxSize();
 
 private:
+			void				_UpdateScrollBar();
 			BRect				_PadFrame(int row, int pad) const;
 			BRect				_NameFrame(int row) const;
 			BRect				_AddFrame() const;
