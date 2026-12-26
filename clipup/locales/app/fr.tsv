@@ -1,0 +1,41 @@
+# SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
+# SPDX-License-Identifier: MIT
+About ClipUp…	À propos de ClipUp…
+Earlier	Avant
+Enhanced for R5 Operating System	Amélioré pour R5 Operating System
+Files	Fichiers
+Files, from %app%	Fichiers, de %app%
+Forget	Oublier
+Forget everything that is not pinned	Oublier tout ce qui n'est pas épinglé
+From %app%	De %app%
+Keyboard shortcuts…	Raccourcis clavier…
+License	Licence
+Link	Lien
+Link, from %app%	Lien, de %app%
+More	Plus
+Nothing copied yet	Rien de copié pour le moment
+Nothing found	Rien trouvé
+Only spaces	Seulement des espaces
+Paste	Coller
+Picture, %width% by %height%	Image, %width% sur %height%
+Pin	Épingler
+Pinned	Épinglé
+Search what you copied	Chercher dans ce que vous avez copié
+Something that is not text or a picture	Autre chose que du texte ou une image
+Stop ClipUp	Arrêter ClipUp
+Text	Texte
+Text, from %app%	Texte, de %app%
+The version for R5	La version pour R5
+This cannot be put on the clipboard.	Impossible de mettre ceci dans le presse-papiers.
+Today	Aujourd'hui
+Unpin	Détacher
+What you copied before is still there.	Ce que vous avez copié avant est toujours là.
+What you pinned cannot be saved.	Ce que vous avez épinglé ne peut pas être enregistré.
+just now	à l'instant
+{0, plural,one{# file from %folder%}other{# files from %folder%}}	{0, plural,one{# fichier de %folder%}other{# fichiers de %folder%}}
+{0, plural,one{# minute ago}other{# minutes ago}}	{0, plural,one{il y a # minute}other{il y a # minutes}}
+Enter	Entrée
+paste	coller
+pin	épingler
+Del	Suppr
+forget	oublier

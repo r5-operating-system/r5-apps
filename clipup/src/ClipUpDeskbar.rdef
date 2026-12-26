@@ -1,0 +1,24 @@
+/*
+ * SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
+ * SPDX-License-Identifier: MIT
+ *
+ * ClipUp in the Deskbar. ClipUp.icons.rdef has the icon.
+ */
+
+resource app_signature "application/x-vnd.pecora-clipup2-deskbar";
+
+resource app_version
+{
+	major  = 2,
+	middle = 0,
+	minor  = 3,
+
+	variety = B_APPV_FINAL,
+
+	internal = 0,
+
+	short_info = "ClipUp in the Deskbar",
+	long_info  = "ClipUp, enhanced for R5 Operating System. MIT License."
+};
+
+resource app_flags B_MULTIPLE_LAUNCH | B_BACKGROUND_APP;
