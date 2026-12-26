@@ -13,6 +13,7 @@
 
 #include <vector>
 
+#include "Panel.h"
 #include "World.h"
 
 
@@ -33,12 +34,25 @@ public:
 								BuildPalette();
 
 	virtual	void				AttachedToWindow();
+	virtual	void				MessageReceived(BMessage* message);
 
 	static	int					CountGroups();
 	static	const char*			GroupName(int group);
 			void				ShowGroup(int group);
 
+			// For the keyboard: a ring round one of the cards
+			void				MoveMark(int step);
+				// 0: the first
+			bool				HasMark() const
+									{ return fRow != NULL
+										&& fRow->Marked() != NULL; }
+			void				ClearMark();
+			void				ChooseMarked();
+
 			void				SetPictures(Shelf& shelf, float scale);
+			// False after another font too
+			bool				HasPictures() const { return fHasPictures; }
+			void				ForgetPictures() { fHasPictures = false; }
 			// What can be had now
 			void				SetStars(int stars);
 			void				ChooseNothing();
@@ -50,9 +64,13 @@ private:
 		BAppearanceKit::BChoiceCard*	card;
 	};
 
-			std::vector<BView*>	fGroups;
+			void				_SetSizes();
+
+			std::vector<MarkGroup*> fGroups;
+			MarkGroup*			fRow;		// that shows, or NULL
 			std::vector<Entry>	fEntries;
 			int					fStars;
+			bool				fHasPictures;
 };
 
 

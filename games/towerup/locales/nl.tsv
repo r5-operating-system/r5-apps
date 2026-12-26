@@ -11,6 +11,7 @@
 %room%, %floor%: pests! Nobody cleaned here.	%room%, %floor%: ongedierte! Hier is niet schoongemaakt.
 %room%, %floor%: the tenants moved out.	%room%, %floor%: de huurders zijn vertrokken.
 %season%, year %year%	%season%, jaar %year%
+1 to 6 open a group. The arrow keys pick a card and Enter takes it; then click where you want it. Delete demolishes and Esc puts the tool away. Space is pause, comma slower and period faster. N shows the news, S satisfaction, R rents and F10 the menu. Tab goes to the panel on the right.	Met 1 tot en met 6 open je een groep. Met de pijltjes kies je een kaart en Enter pakt hem; klik dan waar je hem wilt. Delete is slopen en Esc bergt het gereedschap op. Spatie is pauze, komma langzamer en punt sneller. N toont het nieuws, S de tevredenheid, R de huren en F10 het menu. Tab gaat naar het paneel rechts.
 A VIP is staying in a suite tonight.	Vannacht logeert er een VIP in een suite.
 A couple	Een stel
 A family	Een gezin
@@ -61,6 +62,7 @@ Construction	Bouwen
 Continue with %name%	Verder met %name%
 Crown	Kroon
 Deep underground. Brings lots of visitors	Diep onder de grond. Brengt veel bezoekers
+Delete	Delete
 Demolish	Slopen
 Did something just fly over the roof?	Vloog daar iets over het dak?
 Drag to extend this elevator	Sleep om deze lift te verlengen
@@ -101,6 +103,7 @@ Game speed	Snelheid
 Gas	Gas
 Getting smaller	Wordt minder
 Getting started	Aan de slag
+Go on without saving	Doorgaan zonder bewaren
 Going home	Gaat naar huis
 Going to: %room%	Op weg naar: %room%
 Good	Goed
@@ -124,6 +127,7 @@ In use	In gebruik
 It can't reach that far.	Zo ver reikt het niet.
 Keep everyone happy	Houd iedereen tevreden
 Keep playing	Verder spelen
+Keyboard	Toetsen
 Last season	Vorig seizoen
 Leaving the tower	Verlaat de toren
 Lets cars in. Start in basement 1	Laat auto's binnen. Begin in kelder 1
@@ -220,6 +224,7 @@ Security found the bomb in time.	De beveiliging vond de bom op tijd.
 Seniors	Senioren
 Service elevator	Dienstlift
 Services	Voorzieningen
+Shift Enter	Shift Enter
 Shop	Winkel
 Shops	Winkels
 Shops & food	Winkels en horeca
@@ -250,14 +255,21 @@ Summer	Zomer
 The VIP loved your tower.	De VIP vond je toren geweldig.
 The VIP was not impressed, but will be back.	De VIP was niet onder de indruk, maar komt terug.
 The best room in the hotel. VIPs stay here	De beste kamer van het hotel. Hier logeren VIP's
+The disk is full.	De schijf is vol.
+The disk is read-only.	Op deze schijf kan niet worden geschreven.
 The fire is being put out.	De brand wordt geblust.
 The fire is out.	De brand is uit.
+The folder could not be opened.	De map kon niet worden geopend.
+The name is too long.	De naam is te lang.
 The settings of TowerUp could not be saved.	De instellingen van TowerUp konden niet worden bewaard.
 The tower %name% can't be opened. Its file was not changed.	De toren %name% kan niet worden geopend. Het bestand is niet veranderd.
+The tower could not be renamed.	De toren kon geen andere naam krijgen.
 The tower could not be saved.	De toren kon niet worden bewaard.
 The tower could not be saved. If you quit now, you lose everything since the last save.	De toren kon niet worden bewaard. Als je nu stopt, ben je alles sinds de vorige keer kwijt.
 The tower has to be narrower at this height.	Op deze hoogte moet de toren smaller zijn.
 The version for R5	De versie voor R5
+There is a problem with the disk (%error%).	Er is iets mis met de schijf (%error%).
+There is not enough memory.	Er is te weinig geheugen.
 This season	Dit seizoen
 This season %money%	Seizoen %money%
 This space is taken.	Deze plek is bezet.
@@ -266,6 +278,7 @@ Today	Vandaag
 Too expensive	Te duur
 Too noisy	Te veel lawaai
 Total	Totaal
+TowerUp tower	TowerUp-toren
 Tram stop	Tramhalte
 Twin room	Tweepersoons
 Two parties a day. Loud for the neighbors	Twee feesten per dag. Lawaaiig voor de buren
@@ -292,6 +305,7 @@ You can't afford this.	Daar heb je geen geld voor.
 You can't build this on this floor.	Dit kan niet op deze verdieping.
 You can't demolish this. Another floor depends on it.	Dit kan niet weg. Een andere verdieping rust erop.
 You did it! Your building is now a true Tower.	Het is je gelukt! Je gebouw is nu een echte Toren.
+You don't have permission to change files there.	Je mag daar geen bestanden veranderen.
 You need more stars to build this.	Hiervoor heb je meer sterren nodig.
 You pay more for gas in winter and more for power in summer. Solar panels make the most power in summer, and you sell what you don't use.	In de winter betaal je meer voor gas en in de zomer meer voor stroom. Zonnepanelen leveren in de zomer het meest op, en wat je niet gebruikt verkoop je.
 You're open! Let the clock run and keep building.	Je bent open! Laat de tijd lopen en bouw verder.

@@ -77,7 +77,9 @@ Everyone has a name, a home or a job, a day and a mood. You can click someone, g
 
 Every picture was made beforehand in Blender (`towerup/art`), by day and in the evening, in two sizes. The game mixes the two by the hour, and reads the large size when you come close.
 
-With Vulkan and a real graphics card the card draws. Without one the processor draws the same list; that is also what happens when Vulkan stops working. "Draw with the graphics card" in the menu More turns the card off. `tests/towerup_picture.cpp` compares the two.
+With Vulkan and a real graphics card the card draws. Without one the processor draws the same list; that is also what happens when Vulkan stops working. "Use graphics card" in the menu More turns the card off, and tries again a card that stopped. `tests/towerup_picture.cpp` compares the two.
+
+Nothing is drawn while the list of images is the same as the one on the screen, or while the window is minimized or on another workspace. The time goes on there. Sizes in pixels follow the scale of the screen (`Scene::SetScale()`), and the view is saved as it is at a scale of 1. The painter makes its images again when the window or the scale changed, never because a size that it was given differs by a pixel.
 
 ## The window
 
@@ -86,6 +88,8 @@ The tower fills the window. Each panel is a window of its own without a border, 
 The panels follow the theme: their corners are those of the theme (`theme_corner_radius()`), so square under R5 and round under R5 Modern, and their colors are light or dark with it.
 
 The signs in the tower are the icons of the system: `dialog-idea` for a wish, `dialog-warning` for a room that nobody can reach, `dialog-error` for angry people, a fire or a threat. People who stand close together share one sign.
+
+The least size is 980 by 600 with a font of 12, and less on a screen without room for that. The cards of a group then scroll sideways, the buttons of the bar get less room round their words, and the figures go below the first row.
 
 ## The start screen
 
@@ -101,9 +105,21 @@ Nothing is recorded: `make-sounds.py` calculates every sound while the package i
 - The city by day, crickets on warm nights, rain, wind high up, people talking, the metro and the helicopter. They go round, and `listen()` decides four times a second how loud each is: from far away you hear the city, from near the people.
 - A lift that opens its doors in view gives a soft bell. Building, removing, money, news, a star and an alarm have a short sound (`GameSounds`, shared with R5's other games).
 
-Music and Sound are two items in the menu More. A window that is minimized is silent, and a tower that is paused only has music. `Mixer` exists because `BFileGameSound` ignores the volume of a sound with one channel.
+Music and Sound are two items in the menu More. The files are read and the player is made in a thread of its own; without a media server it tries again every ten seconds, and the player stops when there is nothing to hear. A window that is minimized is silent, and a tower that is paused only has music. `Mixer` exists because `BFileGameSound` ignores the volume of a sound with one channel.
 
-Keys: arrows move, + and - zoom, space pauses, Esc puts away the tool, then the cards, then the page.
+| Key | What it does |
+|---|---|
+| arrows, Page Up, Page Down | move the view; with a marked card, left and right mark another |
+| + and - | zoom |
+| 1 to 6 | open a group and mark its first card; again closes it |
+| Enter | take the marked card; without one the blue button of an event, and with Shift the other |
+| Delete | demolish |
+| Space, comma, period | pause, slower, faster |
+| N, S, R, F10 | news, satisfaction, rents, the menu More |
+| Tab | to the page at the right, and along it; Esc goes back |
+| Esc | put away the tool, then the cards, then the page |
+
+On the start screen up, down and Enter choose a button. To place a room or an elevator you need the mouse. Only the panel with the page can have the keyboard: the others avoid the focus, and `TowerWindow::_TakeKey()` gives them their keys.
 
 ## Saving
 
@@ -114,3 +130,5 @@ A tower saves itself, in the settings folder of the person. Several towers can e
 - raise the number in the first word when the fields change, and keep the code that reads the older ones.
 
 A file that cannot be read stays as it is.
+
+A tower has the type `application/x-vnd.r5-towerup-tower`, so Tracker opens it with the game. One from another folder is copied to the folder of the towers first. When saving or renaming fails the game says why, and another tower opens only after the player chose to go on without saving.

@@ -21,16 +21,17 @@
 #include <MessageRunner.h>
 #include <PopUpMenu.h>
 #include <Roster.h>
+#include <Screen.h>
 #include <StringView.h>
 
 #include <algorithm>
 #include <math.h>
+#include <memory>
 
 #include <AccentButton.h>
 #include <ChromeView.h>
 #include <OverlayScrollView.h>
 #include <R5Icons.h>
-#include <R5IconView.h>
 #include <R5UI.h>
 #include <SegmentedControl.h>
 #include <TextField.h>
@@ -38,6 +39,7 @@
 
 #include "BuildPalette.h"
 #include "GameSettings.h"
+#include "GlassTiles.h"
 #include "HelpWindow.h"
 #include "IconButton.h"
 #include "InfoPanel.h"
@@ -53,7 +55,6 @@
 
 
 using BAppearanceKit::BAccentButton;
-using BAppearanceKit::BIconView;
 using BAppearanceKit::BOverlayScrollView;
 using BAppearanceKit::BSegmentedControl;
 using BAppearanceKit::BTextField;
@@ -104,12 +105,14 @@ static const char* const kFields[] = { "window frame", "tower", "sound",
 	"music", "card", "map", "zoom", "left", "floor" };
 static const bigtime_t kSaveTime = 60 * 1000000LL;
 static const bigtime_t kHoverTime = 4 * 1000000LL;
+static const int32 kFirstDigitKey = 0x12;	// 1, in the upper row
 static const int kSpeedSteps[] = { 0, 1, 3, 10 };
 static const size_t kMostNews = 20;
-static const float kFirstZoom = 22;
+static const float kFirstZoom = 22;		// at a scale of 1
 // Round the panels, and between them, with a font of 12
 static const float kEdge = 16;
 static const float kNear = 10;
+static const float kCardsEdge = 12;		// in the panel of the cards
 
 const char* const TowerWindow::kSounds[] = { "build.wav", "remove.wav",
 	"no.wav", "money.wav", "star.wav", "alarm.wav", "news.wav", "pick.wav" };
@@ -118,14 +121,17 @@ const char* const TowerWindow::kSounds[] = { "build.wav", "remove.wav",
 // The name of a tower
 class NameWindow : public BWindow {
 public:
-	NameWindow(BRect over, const BString& name, BMessenger target)
+	// Over `game`, whose panels would go away under another kind of window
+	NameWindow(BWindow* game, const BString& name)
 		:
 		BWindow(BRect(0, 0, 10, 10), B_TRANSLATE("Name of the tower"),
-			B_TITLED_WINDOW, B_NOT_RESIZABLE | B_NOT_ZOOMABLE
-				| B_NOT_MINIMIZABLE | B_CLOSE_ON_ESCAPE
-				| B_AUTO_UPDATE_SIZE_LIMITS),
-		fTarget(target)
+			B_TITLED_WINDOW_LOOK, B_FLOATING_SUBSET_WINDOW_FEEL,
+			B_NOT_RESIZABLE | B_NOT_ZOOMABLE | B_NOT_MINIMIZABLE
+				| B_CLOSE_ON_ESCAPE | B_AUTO_UPDATE_SIZE_LIMITS),
+		fTarget(game),
+		fBefore(name)
 	{
+		AddToSubset(game);
 		fField = new BTextField("name");
 		fField->SetText(name);
 		fField->TextView()->SetMaxBytes(60);
@@ -145,7 +151,7 @@ public:
 				.Add(use)
 				.End();
 		SetDefaultButton(use);
-		CenterIn(over);
+		CenterIn(game->Frame());
 		fField->MakeFocus();
 		fField->TextView()->SelectAll();
 	}
@@ -157,6 +163,7 @@ public:
 			name.Trim();
 			BMessage chosen(kMsgNewName);
 			chosen.AddString("name", name);
+			chosen.AddString("before", fBefore);
 			fTarget.SendMessage(&chosen);
 			Quit();
 		} else
@@ -165,8 +172,91 @@ public:
 
 private:
 	BMessenger		fTarget;
+	BString			fBefore;	// the tower that it is about
 	BTextField*		fField;
 };
+
+
+// One of the system's own icons
+class SignView : public BView {
+public:
+	SignView(const char* icon, float side)
+		:
+		BView("sign", B_WILL_DRAW),
+		fName(icon),
+		fGivenSide(side),
+		fScale(1)
+	{
+		_SetSizes();
+	}
+
+	virtual void AttachedToWindow()
+	{
+		BView::AttachedToWindow();
+		SetViewUIColor(B_PANEL_BACKGROUND_COLOR);
+		_MakePicture();
+	}
+
+	virtual void MessageReceived(BMessage* message)
+	{
+		if (message->what == B_FONTS_UPDATED)
+			_SetSizes();
+		if (message->what == B_FONTS_UPDATED
+			|| message->what == B_SCREEN_CHANGED) {
+			_MakePicture();
+		}
+		BView::MessageReceived(message);
+	}
+
+	virtual void Draw(BRect updateRect)
+	{
+		if (fPicture == NULL)
+			return;
+		SetDrawingMode(B_OP_ALPHA);
+		SetBlendingMode(B_PIXEL_ALPHA, B_ALPHA_COMPOSITE);
+		GlassTiles::draw_frame(this, fPicture.get(), fScale);
+	}
+
+private:
+	void _SetSizes()
+	{
+		fSide = roundf(fGivenSide * be_plain_font->Size() / 12);
+		SetExplicitSize(BSize(fSide - 1, fSide - 1));
+	}
+
+	void _MakePicture()
+	{
+		if (r5_window_scale(Window(), &fScale) != B_OK || fScale <= 0)
+			fScale = 1;
+		const float side = roundf(fSide * fScale);
+		fPicture.reset(new BBitmap(BRect(0, 0, side - 1, side - 1),
+			B_RGBA32));
+		if (BIconUtils::GetSystemIcon(fName, fPicture.get()) != B_OK)
+			fPicture.reset();
+		Invalidate();
+	}
+
+	const char*					fName;
+	float						fGivenSide;	// with a font of 12
+	float						fSide;
+	float						fScale;
+	std::unique_ptr<BBitmap>	fPicture;
+};
+
+
+// "News (N)"
+static BString
+with_key(const char* text, const char* key)
+{
+	return BString(text) << " (" << key << ")";
+}
+
+
+static bool
+is_choice(int task)
+{
+	return task == kFireTask || task == kThreatTask;
+}
 
 
 static void
@@ -213,7 +303,6 @@ TowerWindow::TowerWindow()
 	fHeardTick(0),
 	fHoverUntil(0),
 	fUsesCard(true),
-	fHasPictures(false),
 	fClosing(false),
 	fStarted(false),
 	fSpeedBefore(1),
@@ -222,6 +311,7 @@ TowerWindow::TowerWindow()
 {
 	_MakeLayout();
 	_MakePanels();
+	_SetSizes();
 
 	add_shortcuts(this);
 	{
@@ -245,8 +335,6 @@ void
 TowerWindow::_MakeLayout()
 {
 	fTower = new TowerView();
-	const float unit = be_plain_font->Size() / 12;
-	fTower->SetExplicitMinSize(BSize(980 * unit, 600 * unit));
 	BLayoutBuilder::Group<>(this, B_VERTICAL, 0)
 		.Add(fTower);
 }
@@ -259,13 +347,7 @@ TowerWindow::_MakeFigure(int which)
 	fValues[which] = new GlassLabel("");
 	fValues[which]->SetFont(be_bold_font);
 	fNotes[which] = new GlassLabel("", true);
-	BFont small(be_plain_font);
-	small.SetSize(roundf(small.Size() * 0.92f));
-	fNotes[which]->SetFont(&small);
-	const float width = roundf(be_plain_font->Size()
-		* (which == kStarsFigure ? 5.5f : 10.5f));
 	for (BStringView* const view : { fValues[which], fNotes[which] }) {
-		view->SetExplicitSize(BSize(width, B_SIZE_UNSET));
 		view->SetTruncation(B_TRUNCATE_END);
 		figure->GroupLayout()->AddView(view);
 	}
@@ -273,15 +355,81 @@ TowerWindow::_MakeFigure(int which)
 }
 
 
+// Everything that follows the font and the screen: at the start, and again
+// when one of them is another
+void
+TowerWindow::_SetSizes()
+{
+	const float unit = be_plain_font->Size() / 12;
+	_SetLeastSize();
+	static const struct {
+		float	spacing;
+		float	x;
+		float	y;
+	} kSizes[kPanels] = {
+		{ 0, 9, 8 },		// speed
+		{ 16, 24, 7 },		// figures
+		{ 4, 12, 6 },		// buttons
+		{ 8, 12, 10 },		// info
+		{ 0, kCardsEdge, kCardsEdge },
+		{ 2, 8, 7 },		// dock
+		{ 6, 12, 4 },		// news
+		{ 0, 8, 8 },		// map
+		{ 10, 14, 10 },		// task
+		{ 0, 16, 16 }		// start
+	};
+	for (int i = 0; i < kPanels; i++) {
+		BAutolock lock(fPanels[i]);
+		fPanels[i]->SetSizes(kSizes[i].spacing, kSizes[i].x, kSizes[i].y);
+	}
+
+	{
+		BAutolock lock(fPanels[kFiguresPanel]);
+		BFont small(be_plain_font);
+		small.SetSize(roundf(small.Size() * 0.92f));
+		for (int i = 0; i < kFigures; i++) {
+			fNotes[i]->SetFont(&small);
+			const float width = roundf(be_plain_font->Size()
+				* (i == kStarsFigure ? 5.5f : 10.5f));
+			for (BStringView* const view : { fValues[i], fNotes[i] }) {
+				// In a narrow window they are cut off.
+				view->SetExplicitMinSize(BSize(roundf(width / 2),
+					B_SIZE_UNSET));
+				view->SetExplicitPreferredSize(BSize(width, B_SIZE_UNSET));
+				view->SetExplicitMaxSize(BSize(width, B_SIZE_UNSET));
+			}
+		}
+	}
+
+	BAutolock lock(fPanels[kStartPanel]);
+	fStartGroup->GroupLayout()->SetSpacing(roundf(8 * unit));
+	const float wide = roundf(300 * unit);
+	fNewTower->SetExplicitSize(BSize(B_SIZE_UNSET, B_SIZE_UNSET));
+	const float high = fNewTower->PreferredSize().height;
+	for (BButton* const button : { (BButton*)fContinue, fNewTower,
+			fOpenTower, fQuitButton }) {
+		button->SetExplicitSize(BSize(wide, high));
+	}
+}
+
+
+// As small as the panels allow, and never more than there is room for
+void
+TowerWindow::_SetLeastSize()
+{
+	const float unit = be_plain_font->Size() / 12;
+	BSize room;
+	game_window_room(this, room);
+	fTower->SetExplicitMinSize(BSize(
+		std::min(floorf(980 * unit), floorf(room.width)),
+		std::min(floorf(600 * unit), floorf(room.height))));
+	UpdateSizeLimits();
+}
+
+
 void
 TowerWindow::_MakePanels()
 {
-	const float unit = be_plain_font->Size() / 12;
-	const auto inset = [unit](Panel* panel, float x, float y) {
-		panel->Content()->SetInsets(roundf(x * unit), roundf(y * unit),
-			roundf(x * unit), roundf(y * unit));
-	};
-
 	Panel* panel = fPanels[kSpeedPanel] = new Panel(this, "speed",
 		B_HORIZONTAL, 0, true);
 	fSpeeds = new BSegmentedControl("speed", new BMessage(kMsgSpeed));
@@ -291,39 +439,36 @@ TowerWindow::_MakePanels()
 	fSpeeds->AddSegment("10\xC3\x97");
 	fSpeeds->SetAccentChosen(true);
 	fSpeeds->SetValue(1);
-	fSpeeds->SetToolTip(B_TRANSLATE("Game speed"));
+	fSpeeds->SetToolTip(with_key(B_TRANSLATE("Game speed"), ",  ."));
 	fSpeeds->SetTarget(this);
 	panel->Content()->AddView(fSpeeds);
-	inset(panel, 9, 8);
 
 	panel = fPanels[kFiguresPanel] = new Panel(this, "figures",
-		B_HORIZONTAL, roundf(16 * unit), true);
+		B_HORIZONTAL, 0, true);
 	for (int i = 0; i < kFigures; i++)
 		panel->Content()->AddView(_MakeFigure(i));
 	panel->SetPressMessage(kMsgTowerPage);
-	inset(panel, 24, 7);
 
 	panel = fPanels[kButtonsPanel] = new Panel(this, "buttons",
-		B_HORIZONTAL, roundf(4 * unit), true);
+		B_HORIZONTAL, 0, true);
 	fMood = new IconButton(kIconPeople, 24, "", new BMessage(kMsgMood));
 	fMood->SetToggle(true);
-	fMood->SetToolTip(B_TRANSLATE("Show satisfaction"));
+	fMood->SetToolTip(with_key(B_TRANSLATE("Show satisfaction"), "S"));
 	fRent = new IconButton(kIconCalculator, 24, "",
 		new BMessage(kMsgRentView));
 	fRent->SetToggle(true);
-	fRent->SetToolTip(B_TRANSLATE("Show rents"));
+	fRent->SetToolTip(with_key(B_TRANSLATE("Show rents"), "R"));
 	fMore = new BToolButton("more", R5_GLYPH_MORE, new BMessage(kMsgMore));
-	fMore->SetToolTip(B_TRANSLATE("More"));
+	fMore->SetToolTip(with_key(B_TRANSLATE("More"), "F10"));
 	for (BControl* const button : { (BControl*)fMood, (BControl*)fRent,
 			(BControl*)fMore }) {
 		button->SetTarget(this);
 		panel->Content()->AddView(button);
 	}
-	inset(panel, 12, 6);
 
 	// What was clicked
 	panel = fPanels[kInfoPanel] = new Panel(this, "info", B_VERTICAL,
-		roundf(8 * unit), false, true);
+		0, false, true);
 	GlassLabel* const title = new GlassLabel("");
 	title->SetFont(be_bold_font);
 	title->SetTruncation(B_TRUNCATE_END);
@@ -341,77 +486,76 @@ TowerWindow::_MakePanels()
 	head->GroupLayout()->AddView(close);
 	panel->Content()->AddView(head, 0);
 	panel->Content()->AddView(fInfoScroll, 1);
-	inset(panel, 12, 10);
 
 	// What can be built
 	panel = fPanels[kCardsPanel] = new Panel(this, "cards", B_VERTICAL, 0,
 		false);
 	fPalette = new BuildPalette();
-	panel->Content()->AddView(fPalette);
-	inset(panel, 12, 12);
+	fCardsScroll = new BOverlayScrollView("cards", fPalette, 0, true, false,
+		B_NO_BORDER);
+	panel->Content()->AddView(fCardsScroll);
 
 	panel = fPanels[kDockPanel] = new Panel(this, "dock", B_HORIZONTAL,
-		roundf(2 * unit), true);
+		0, true);
 	for (int i = 0; i < BuildPalette::CountGroups(); i++) {
 		BMessage* const message = new BMessage(kMsgGroup);
 		message->AddInt32("group", i);
 		IconButton* const button = new IconButton(kNoIcon, 0,
 			BuildPalette::GroupName(i), message);
 		button->SetTarget(this);
+		BString number;
+		number << i + 1;
+		button->SetToolTip(with_key(BuildPalette::GroupName(i), number));
 		panel->Content()->AddView(button);
 		fGroups.push_back(button);
 	}
 	fRemove = new IconButton(kNoIcon, 0, B_TRANSLATE("Demolish"),
 		new BMessage(kMsgRemoveTool));
 	fRemove->SetToggle(true);
+	fRemove->SetToolTip(with_key(B_TRANSLATE("Demolish"),
+		B_TRANSLATE("Delete")));
 	fRemove->SetTarget(this);
 	BToolSeparator* const line = new BToolSeparator();
 	panel->Content()->AddView(line);
 	panel->Content()->AddView(fRemove);
-	inset(panel, 8, 7);
 
 	panel = fPanels[kNewsPanel] = new Panel(this, "news", B_HORIZONTAL,
-		roundf(6 * unit), true);
+		0, true);
 	fNewsButton = new IconButton(kIconLetter, 22, "",
 		new BMessage(kMsgNewsList));
-	fNewsButton->SetToolTip(B_TRANSLATE("News"));
+	fNewsButton->SetToolTip(with_key(B_TRANSLATE("News"), "N"));
 	fNewsButton->SetTarget(this);
 	fLine = new GlassLabel("");
 	fLine->SetTruncation(B_TRUNCATE_END);
 	panel->Content()->AddView(fNewsButton);
 	panel->Content()->AddView(fLine);
-	inset(panel, 12, 4);
 
 	panel = fPanels[kMapPanel] = new Panel(this, "map", B_VERTICAL, 0,
 		false);
 	fMap = new MapView(fTower);
 	panel->Content()->AddView(fMap);
-	inset(panel, 8, 8);
 
 	// A fire or a threat asks for a choice.
 	panel = fPanels[kTaskPanel] = new Panel(this, "task", B_HORIZONTAL,
-		roundf(10 * unit), false);
+		0, false);
 	// The same icon as over someone who is angry
-	const float side = roundf(28 * unit);
-	BBitmap icon(BRect(0, 0, side - 1, side - 1), B_RGBA32);
-	BIconView* const warning = new BIconView("warning",
-		BIconUtils::GetSystemIcon("dialog-error", &icon) == B_OK
-			? &icon : NULL);
+	SignView* const warning = new SignView("dialog-error", 28);
 	fTaskText = new GlassLabel("");
 	fTaskText->SetFont(be_bold_font);
 	fTaskMain = new BAccentButton("main", "", new BMessage(kMsgTaskMain));
 	fTaskOther = new BButton("other", "", new BMessage(kMsgTaskOther));
+	fTaskMain->SetToolTip("Enter");
+	fTaskOther->SetToolTip(B_TRANSLATE("Shift Enter"));
 	fTaskMain->SetTarget(this);
 	fTaskOther->SetTarget(this);
 	panel->Content()->AddView(warning);
 	panel->Content()->AddView(fTaskText);
 	panel->Content()->AddView(fTaskOther);
 	panel->Content()->AddView(fTaskMain);
-	inset(panel, 14, 10);
 
 	// The start screen: under the name of the game
 	panel = fPanels[kStartPanel] = new Panel(this, "start", B_VERTICAL,
-		roundf(8 * unit), false);
+		0, false);
 	fContinue = new BAccentButton("continue", "",
 		new BMessage(kMsgContinue));
 	fStartNote = new GlassLabel("", true);
@@ -420,20 +564,18 @@ TowerWindow::_MakePanels()
 		new BMessage(kMsgNew));
 	fOpenTower = new BButton("open",
 		B_TRANSLATE("Open tower" B_UTF8_ELLIPSIS), new BMessage(kMsgTowers));
-	BButton* const quit = new BButton("quit", B_TRANSLATE("Quit"),
+	fQuitButton = new BButton("quit", B_TRANSLATE("Quit"),
 		new BMessage(B_QUIT_REQUESTED));
-	const float wide = roundf(300 * unit);
-	panel->Content()->AddView(fContinue);
-	panel->Content()->AddView(fStartNote);
+	fStartGroup = new MarkGroup(B_VERTICAL, 8);
+	panel->Content()->AddView(fStartGroup);
+	fStartGroup->GroupLayout()->AddView(fContinue);
+	fStartGroup->GroupLayout()->AddView(fStartNote);
 	for (BButton* const button : { (BButton*)fContinue, fNewTower,
-			fOpenTower, quit }) {
+			fOpenTower, fQuitButton }) {
 		button->SetTarget(this);
-		button->SetExplicitSize(BSize(wide,
-			fNewTower->PreferredSize().height));
 		if (button != fContinue)
-			panel->Content()->AddView(button);
+			fStartGroup->GroupLayout()->AddView(button);
 	}
-	inset(panel, 16, 16);
 
 	for (int i = 0; i < kPanels; i++) {
 		fShows[i] = i != kInfoPanel && i != kCardsPanel && i != kTaskPanel;
@@ -483,6 +625,48 @@ TowerWindow::_PlaceLower(const BSize* sizes, BPoint* places)
 }
 
 
+// The cards scroll when they are wider than the window.
+void
+TowerWindow::_FitCards(BSize most)
+{
+	const float unit = be_plain_font->Size() / 12;
+	const float wide = most.width - 2 * roundf(kCardsEdge * unit);
+	// The scroll bar lies over what scrolls: below the cards.
+	fPalette->GroupLayout()->SetInsets(0, 0, 0,
+		fPalette->PreferredSize().width > wide ? roundf(12 * unit) : 0);
+	const BSize cards = fPalette->PreferredSize();
+	const BSize size(std::min(cards.width, wide), cards.height);
+	if (fCardsScroll->ExplicitMinSize() != size)
+		fCardsScroll->SetExplicitSize(size);
+}
+
+
+// The bar shrinks when it is wider than the window: first the room beside the
+// words, and only then the words.
+void
+TowerWindow::_FitDock(BSize most)
+{
+	float buttons = 0;
+	float full = 0;
+	float labels = 0;
+	std::vector<IconButton*> all(fGroups);
+	all.push_back(fRemove);
+	for (IconButton* const button : all) {
+		buttons += button->MinSize().width + 1;
+		full += button->FullWidth();
+		labels += button->LabelWidth();
+	}
+	const float wanted = fPanels[kDockPanel]->GetLayout()->PreferredSize().width
+		- buttons + full;
+	const float beside = 16 * be_plain_font->Size() / 12 * all.size();
+	const float over = wanted - most.width;
+	const float room = over <= 0 ? 1 : over <= beside ? 1 - over / beside
+		: std::max(-0.8f, (beside - over) / labels);
+	for (IconButton* const button : all)
+		button->SetRoom(room);
+}
+
+
 void
 TowerWindow::_PlacePanels()
 {
@@ -502,7 +686,10 @@ TowerWindow::_PlacePanels()
 			fInfoScroll->SetExplicitMinSize(BSize(B_SIZE_UNSET, 60));
 			fInfoScroll->SetExplicitPreferredSize(BSize(
 				fInfo->PreferredSize().width, fInfo->PreferredSize().height));
-		}
+		} else if (i == kCardsPanel)
+			_FitCards(most);
+		else if (i == kDockPanel)
+			_FitDock(most);
 		sizes[i] = fPanels[i]->WantedSize(most);
 	}
 	_PlaceLower(sizes, places);
@@ -530,7 +717,16 @@ TowerWindow::_PlacePanels()
 		area.top);
 	places[kFiguresPanel] = BPoint(std::max(middle(sizes[kFiguresPanel]),
 		area.left + sizes[kSpeedPanel].width + near), area.top);
-	const float under = area.top + sizes[kFiguresPanel].height + near;
+	if (places[kFiguresPanel].x + sizes[kFiguresPanel].width + near
+			> places[kButtonsPanel].x) {
+		// No room between the two: below them
+		places[kFiguresPanel] = BPoint(std::max(area.left,
+			middle(sizes[kFiguresPanel])), area.top + near
+				+ std::max(sizes[kSpeedPanel].height,
+					sizes[kButtonsPanel].height));
+	}
+	const float under = places[kFiguresPanel].y
+		+ sizes[kFiguresPanel].height + near;
 	places[kTaskPanel] = BPoint(middle(sizes[kTaskPanel]), under);
 	places[kNewsPanel] = BPoint(area.left,
 		area.bottom - sizes[kNewsPanel].height);
@@ -554,9 +750,16 @@ TowerWindow::_PlacePanels()
 	places[kStartPanel] = BPoint(start.x, std::max(area.top,
 		std::min(start.y, area.bottom - sizes[kStartPanel].height)));
 
-	const float low = fShows[kMapPanel] ? places[kMapPanel].y - near
-		: area.bottom;
+	// Down to what is below it
 	BSize& info = sizes[kInfoPanel];
+	float low = area.bottom;
+	for (const int which : { kCardsPanel, kDockPanel, kNewsPanel,
+			kMapPanel }) {
+		if (fShows[which] && places[which].x + sizes[which].width + near
+				> area.right - info.width) {
+			low = std::min(low, places[which].y - near);
+		}
+	}
 	info.height = std::min(info.height, std::max(120.0f, low - under));
 	places[kInfoPanel] = BPoint(area.right - info.width, under);
 
@@ -575,13 +778,37 @@ TowerWindow::_ShowPanel(int which, bool shows)
 	fShows[which] = shows;
 	if (!fStarted || fClosing || fAtStart)
 		return;
+	const bool active = _IsActive();
 	_PlacePanels();
 	if (shows)
 		fPanels[which]->Show();
 	else
 		fPanels[which]->Hide();
-	if (which == kInfoPanel)
+	// Not while someone works in another program: this also happens by
+	// itself, when a person whose page it is leaves the city.
+	if (which == kInfoPanel && active)
 		_TakeKeys();
+}
+
+
+bool
+TowerWindow::_IsHere() const
+{
+	return !IsMinimized()
+		&& (Workspaces() & (1 << current_workspace())) != 0;
+}
+
+
+// The game is in front: this window or one that belongs to it
+bool
+TowerWindow::_IsActive() const
+{
+	if (!_IsHere())
+		return false;
+	bool active = IsActive();
+	for (int i = 0; i < kPanels; i++)
+		active = active || fPanels[i]->IsActive();
+	return active;
 }
 
 
@@ -620,13 +847,14 @@ TowerWindow::_UpdatePanels(const bool* before)
 void
 TowerWindow::_ShowStart()
 {
-	if (fAtStart || !_Save())
+	if (fAtStart || !_SaveOrAsk())
 		return;
+	_CloseName();
 	_PutToolAway();
 	bool before[kPanels];
 	for (int i = 0; i < kPanels; i++)
 		before[i] = _IsShown(i);
-	fLastView = fTower->Looks();
+	fLastView = _Looks();
 	fAtStart = true;
 	fTower->SetTitle(true);
 	fTower->SetSpeed(1);
@@ -682,6 +910,7 @@ TowerWindow::_UpdateStart()
 	BString label(B_TRANSLATE("Continue with %name%"));
 	label.ReplaceFirst("%name%", fName);
 	BAutolock lock(fPanels[kStartPanel]);
+	fStartGroup->SetMarked(NULL);
 	fContinue->SetLabel(label);
 	if (fContinue->IsHidden(fContinue) == any) {
 		if (any)
@@ -759,6 +988,8 @@ TowerWindow::_UpdateSound()
 void
 TowerWindow::_EndPanels()
 {
+	_CloseName();
+	fHelp.SendMessage(B_QUIT_REQUESTED);
 	for (int i = 0; i < kPanels; i++) {
 		if (fPanels[i] != NULL && fPanels[i]->Lock())
 			fPanels[i]->End();
@@ -772,9 +1003,11 @@ void
 TowerWindow::_ShowGroup(int group)
 {
 	fGroup = group;
-	if (group >= 0) {
+	{
 		BAutolock lock(fPanels[kCardsPanel]);
-		fPalette->ShowGroup(group);
+		fPalette->ClearMark();
+		if (group >= 0)
+			fPalette->ShowGroup(group);
 	}
 	{
 		BAutolock lock(fPanels[kDockPanel]);
@@ -806,9 +1039,45 @@ void
 TowerWindow::ScreenChanged(BRect frame, color_space space)
 {
 	BWindow::ScreenChanged(frame, space);
-	// Another scale needs other pictures.
-	fHasPictures = false;
+	{
+		// Another scale needs other pictures.
+		BAutolock lock(fPanels[kCardsPanel]);
+		if (!lock.IsLocked())
+			return;
+		fPalette->ForgetPictures();
+	}
+	_SetLeastSize();
+	BSize room;
+	game_window_room(this, room);
+	if (Bounds().Width() > room.width || Bounds().Height() > room.height)
+		keep_game_window_on_screen(this);
 	_PlacePanels();
+}
+
+
+void
+TowerWindow::WorkspaceActivated(int32 workspace, bool active)
+{
+	BWindow::WorkspaceActivated(workspace, active);
+	fTower->SetHidden(!_IsHere());
+}
+
+
+void
+TowerWindow::WorkspacesChanged(uint32 before, uint32 now)
+{
+	BWindow::WorkspacesChanged(before, now);
+	fTower->SetHidden(!_IsHere());
+}
+
+
+void
+TowerWindow::WindowActivated(bool active)
+{
+	BWindow::WindowActivated(active);
+	// It may have come back in another way than with Minimize().
+	if (active)
+		fTower->SetHidden(false);
 }
 
 
@@ -818,20 +1087,157 @@ TowerWindow::DispatchMessage(BMessage* message, BHandler* handler)
 	// Keys that a panel passes on
 	if (message->what == B_KEY_DOWN && handler == this)
 		handler = fTower;
-	const int8 byte = message->GetInt8("byte", 0);
-	if (message->what == B_KEY_DOWN && handler == fTower && fAtStart
-		&& byte == B_ENTER) {
-		// The first button
-		PostMessage(fName.IsEmpty() ? kMsgNew : kMsgContinue);
-		return;
-	}
-	if (message->what == B_KEY_DOWN && handler == fTower
-		&& byte == B_SPACE) {
-		if (message->GetInt32("be:key_repeat", 0) == 0)
-			PostMessage(kMsgPause);
+	if (message->what == B_KEY_DOWN && handler == fTower && !fClosing
+		&& fPanels[0] != NULL && _TakeKey(*message)) {
 		return;
 	}
 	BWindow::DispatchMessage(message, handler);
+}
+
+
+// Every key that is not for the view of the tower. As in R5's other games the
+// arrows go along what can be chosen, and Enter chooses it.
+bool
+TowerWindow::_TakeKey(const BMessage& message)
+{
+	const int32 held = message.GetInt32("modifiers", 0);
+	if ((held & (B_COMMAND_KEY | B_CONTROL_KEY | B_OPTION_KEY)) != 0)
+		return false;
+	const int8 byte = message.GetInt8("byte", 0);
+	const int32 key = message.GetInt32("key", 0);
+	// Most keys do one thing for each press.
+	const bool again = message.GetInt32("be:key_repeat", 0) > 0;
+	if (fAtStart)
+		return (byte == B_ENTER && again) || _TakeStartKey(byte);
+
+	const bool looks = fTower->CurrentTool() == TowerView::kLook;
+	bool marks;
+	{
+		BAutolock lock(fPanels[kCardsPanel]);
+		marks = looks && fGroup >= 0 && fPalette->HasMark();
+		if (marks && (byte == B_LEFT_ARROW || byte == B_RIGHT_ARROW)) {
+			fPalette->MoveMark(byte == B_LEFT_ARROW ? -1 : 1);
+			return true;
+		}
+	}
+	if (byte == B_ESCAPE || byte == B_LEFT_ARROW || byte == B_RIGHT_ARROW)
+		return false;
+	// Also where the digits need Shift, but not a sign that zooms
+	int group = byte >= '1' && byte <= '9' ? byte - '1' : -1;
+	if (group < 0 && key >= kFirstDigitKey && key < kFirstDigitKey + 9
+		&& byte != '-' && byte != '+' && byte != '=') {
+		group = key - kFirstDigitKey;
+	}
+	if (group >= 0) {
+		if (group >= BuildPalette::CountGroups() || again)
+			return true;
+		const bool closes = group == fGroup && marks;
+		_PutToolAway();
+		_ShowGroup(closes ? -1 : group);
+		if (!closes) {
+			BAutolock lock(fPanels[kCardsPanel]);
+			fPalette->MoveMark(0);
+		}
+		return true;
+	}
+
+	uint32 what = 0;
+	switch (byte) {
+		case B_ENTER:
+			if (marks) {
+				BAutolock lock(fPanels[kCardsPanel]);
+				if (!again)
+					fPalette->ChooseMarked();
+				return true;
+			}
+			if (is_choice(fTaskKind)) {
+				what = (held & B_SHIFT_KEY) == 0 ? kMsgTaskMain
+					: fTaskKind == kThreatTask ? kMsgTaskOther : 0;
+			}
+			break;
+		case B_SPACE:
+			what = kMsgPause;
+			break;
+		case B_TAB:
+			if (fShows[kInfoPanel]) {
+				BAutolock lock(fPanels[kInfoPanel]);
+				fPanels[kInfoPanel]->TakeKeyboard();
+			}
+			return true;
+		case B_DELETE:
+			what = kMsgRemoveTool;
+			break;
+		case B_FUNCTION_KEY:
+			if (key != B_F10_KEY)
+				return false;
+			what = kMsgMore;
+			break;
+		case ',':
+		case '.':
+		{
+			int step = 0;
+			while (step < 3 && kSpeedSteps[step] != fTower->Speed())
+				step++;
+			_SetSpeed(kSpeedSteps[std::max(0, std::min(3,
+				step + (byte == ',' ? -1 : 1)))]);
+			return true;
+		}
+		case 'n':
+		case 'N':
+			what = kMsgNewsList;
+			break;
+		case 's':
+		case 'S':
+			what = kMsgMood;
+			break;
+		case 'r':
+		case 'R':
+			what = kMsgRentView;
+			break;
+		default:
+			return false;
+	}
+	if (what == 0 || again)
+		return true;
+	// These say with their button whether it is on.
+	const int panel = what == kMsgRemoveTool ? kDockPanel : kButtonsPanel;
+	IconButton* const button = what == kMsgRemoveTool ? fRemove
+		: what == kMsgMood ? fMood : what == kMsgRentView ? fRent : NULL;
+	if (button != NULL) {
+		BAutolock lock(fPanels[panel]);
+		button->SetValue(button->Value() == B_CONTROL_ON ? B_CONTROL_OFF
+			: B_CONTROL_ON);
+	}
+	PostMessage(what);
+	return true;
+}
+
+
+bool
+TowerWindow::_TakeStartKey(int8 byte)
+{
+	if (byte != B_UP_ARROW && byte != B_DOWN_ARROW && byte != B_ENTER)
+		return true;
+	BAutolock lock(fPanels[kStartPanel]);
+	std::vector<BView*> buttons;
+	find_navigable(fStartGroup, buttons);
+	if (buttons.empty())
+		return true;
+	const auto found = std::find(buttons.begin(), buttons.end(),
+		fStartGroup->Marked());
+	if (byte == B_ENTER) {
+		// The first, until the arrows chose another
+		BButton* const button = dynamic_cast<BButton*>(
+			found != buttons.end() ? *found : buttons.front());
+		if (button != NULL)
+			button->Invoke();
+		return true;
+	}
+	int at = found == buttons.end() ? -1 : found - buttons.begin();
+	at = std::max(0, std::min((int)buttons.size() - 1,
+		at + (byte == B_UP_ARROW ? -1 : 1)));
+	fStartGroup->SetMarked(buttons[at]);
+	return true;
 }
 
 
@@ -862,8 +1268,8 @@ TowerWindow::Show()
 void
 TowerWindow::Minimize(bool minimize)
 {
-	fTower->SetMinimized(minimize);
 	BWindow::Minimize(minimize);
+	fTower->SetHidden(!_IsHere());
 	_UpdateSound();
 }
 
@@ -872,10 +1278,12 @@ bool
 TowerWindow::QuitRequested()
 {
 	if (!fClosing) {
-		if (!_Save()) {
-			BAlert* const alert = new BAlert("save",
+		const status_t status = _Save();
+		if (status != B_OK) {
+			BAlert* const alert = new BAlert("save", BString(
 				B_TRANSLATE("The tower could not be saved. If you quit now, "
-					"you lose everything since the last save."),
+					"you lose everything since the last save."))
+					<< "\n\n" << failure_text(status),
 				B_TRANSLATE("Keep playing"), B_TRANSLATE("Quit"), NULL,
 				B_WIDTH_AS_USUAL, B_WARNING_ALERT);
 			alert->SetShortcut(0, B_ESCAPE);
@@ -884,9 +1292,11 @@ TowerWindow::QuitRequested()
 		}
 		fClosing = true;
 		fSpeaker.BeQuiet();
-		if (!_SaveSettings()) {
-			BAlert* const alert = new BAlert("settings", B_TRANSLATE("The "
-				"settings of TowerUp could not be saved."),
+		const status_t kept = _SaveSettings();
+		if (kept != B_OK) {
+			BAlert* const alert = new BAlert("settings", BString(
+				B_TRANSLATE("The settings of TowerUp could not be saved."))
+					<< " " << failure_text(kept),
 				B_TRANSLATE("OK"), NULL, NULL, B_WIDTH_AS_USUAL,
 				B_WARNING_ALERT);
 			alert->SetFlags(alert->Flags() | B_CLOSE_ON_ESCAPE);
@@ -943,13 +1353,14 @@ TowerWindow::_LoadSettings()
 }
 
 
-bool
+status_t
 TowerWindow::_SaveSettings()
 {
 	// Makes the folder that they are in
 	BPath folder;
-	if (towers_folder(folder) != B_OK)
-		return false;
+	const status_t status = towers_folder(folder);
+	if (status != B_OK)
+		return status;
 	BMessage settings;
 	settings.AddRect("window frame", Frame());
 	settings.AddString("tower", fName);
@@ -957,20 +1368,38 @@ TowerWindow::_SaveSettings()
 	settings.AddBool("music", fMusic);
 	settings.AddBool("card", fUsesCard);
 	settings.AddBool("map", fShows[kMapPanel]);
-	const View view = fAtStart ? fLastView : fTower->Looks();
+	const View view = fAtStart ? fLastView : _Looks();
 	settings.AddFloat("zoom", view.zoom);
 	settings.AddFloat("left", view.x);
 	settings.AddFloat("floor", view.floor);
 	return save_game_settings(kSettings, settings, kFields,
-		sizeof(kFields) / sizeof(kFields[0])) == B_OK;
+		sizeof(kFields) / sizeof(kFields[0]));
 }
 
 
-bool
+// As at a scale of 1, so that it is the same on another screen
+View
+TowerWindow::_Looks()
+{
+	View view = fTower->Looks();
+	view.zoom /= fTower->Scale();
+	return view;
+}
+
+
+void
+TowerWindow::_JumpTo(View view)
+{
+	view.zoom *= fTower->Scale();
+	fTower->Jump(view);
+}
+
+
+status_t
 TowerWindow::_Save()
 {
 	if (fAtStart)
-		return true;
+		return B_OK;
 	fTower->LockWorld();
 	// An empty piece of ground is not worth a file.
 	const bool any = fTower->TheWorld().Changes() > 0
@@ -978,7 +1407,58 @@ TowerWindow::_Save()
 	const std::string data = any ? fTower->TheWorld().Save()
 		: std::string();
 	fTower->UnlockWorld();
-	return !any || save_tower(fName, data) == B_OK;
+	return any ? save_tower(fName, data) : B_OK;
+}
+
+
+// Before this tower goes away; false to stay with it
+bool
+TowerWindow::_SaveOrAsk()
+{
+	const status_t status = _Save();
+	if (status == B_OK)
+		return true;
+	BAlert* const alert = new BAlert("save", BString(
+		B_TRANSLATE("The tower could not be saved.")) << " "
+			<< failure_text(status),
+		B_TRANSLATE("Keep playing"), B_TRANSLATE("Go on without saving"),
+		NULL, B_WIDTH_AS_USUAL, B_WARNING_ALERT);
+	alert->SetShortcut(0, B_ESCAPE);
+	return alert->Go() == 1;
+}
+
+
+void
+TowerWindow::_Warn(const BString& text)
+{
+	BAlert* const alert = new BAlert("warning", text, B_TRANSLATE("OK"),
+		NULL, NULL, B_WIDTH_AS_USUAL, B_WARNING_ALERT);
+	alert->SetFlags(alert->Flags() | B_CLOSE_ON_ESCAPE);
+	alert->Go(NULL);
+}
+
+
+void
+TowerWindow::_CloseName()
+{
+	fNameWindow.SendMessage(B_QUIT_REQUESTED);
+	fNameWindow = BMessenger();
+}
+
+
+// Another window of the game that is open already comes to the front.
+static bool
+show_again(const BMessenger& window)
+{
+	if (!window.LockTarget())
+		return false;
+	BLooper* looper = NULL;
+	window.Target(&looper);
+	BWindow* const open = dynamic_cast<BWindow*>(looper);
+	if (open != NULL)
+		open->Activate();
+	looper->Unlock();
+	return open != NULL;
 }
 
 
@@ -1002,23 +1482,56 @@ TowerWindow::_Open(const BString& name)
 		BString text(B_TRANSLATE("The tower %name% can't be opened. Its file "
 			"was not changed."));
 		text.ReplaceFirst("%name%", name);
-		BAlert* const alert = new BAlert("open", text, B_TRANSLATE("OK"),
-			NULL, NULL, B_WIDTH_AS_USUAL, B_WARNING_ALERT);
-		alert->SetFlags(alert->Flags() | B_CLOSE_ON_ESCAPE);
-		alert->Go(NULL);
+		_Warn(text);
 		return false;
 	}
 	// Where it was left, if that is known
 	const View view = fAtStart && name == fName && fLastView.zoom > 0
 		? fLastView : _FirstView();
+	_CloseName();
 	fTower->SetWorld(world);
 	_LeaveStart();
-	fTower->Jump(view);
+	_SetShows(kShowAll);
+	_JumpTo(view);
 	_Rename(name);
 	fNews.clear();
 	_Pick(-1, -1, -1);
 	_PutToolAway();
 	return true;
+}
+
+
+// A file that was opened in Tracker
+void
+TowerWindow::_OpenFile(const entry_ref& ref)
+{
+	BString name = tower_name_of(ref);
+	if (name.IsEmpty()) {
+		// From elsewhere: the game keeps a tower of its own from it.
+		std::string data;
+		World world;
+		status_t status = load_tower_file(BPath(&ref).Path(), data);
+		if (status == B_OK && world.Load(data)) {
+			name = ref.name;
+			if (name.EndsWith(".tower"))
+				name.Truncate(name.Length() - strlen(".tower"));
+			name = free_tower_name(name);
+			status = save_tower(name, data);
+			if (status != B_OK) {
+				_Warn(BString(B_TRANSLATE("The tower could not be saved."))
+					<< " " << failure_text(status));
+				return;
+			}
+		} else {
+			BString text(B_TRANSLATE("The tower %name% can't be opened. Its "
+				"file was not changed."));
+			text.ReplaceFirst("%name%", ref.name);
+			_Warn(text);
+			return;
+		}
+	}
+	if ((fAtStart || name != fName) && _SaveOrAsk())
+		_Open(name);
 }
 
 
@@ -1034,6 +1547,10 @@ TowerWindow::_FirstView()
 		BAutolock lock(fPanels[which]);
 		if (which == kCardsPanel)
 			fPalette->ShowGroup(0);
+		if (which == kCardsPanel)
+			_FitCards(most);
+		else if (which == kDockPanel)
+			_FitDock(most);
 		sizes[which] = fPanels[which]->WantedSize(most);
 		if (which == kCardsPanel && fGroup > 0)
 			fPalette->ShowGroup(fGroup);
@@ -1043,9 +1560,7 @@ TowerWindow::_FirstView()
 	// With some ground above the cards, and in a low window some sky
 	const float below = std::min(Bounds().Height() * 0.75f,
 		ConvertToScreen(Bounds()).bottom - places[kCardsPanel].y + 24 * unit);
-	const float scale = fTower->PixelSize().height
-		/ (fTower->Bounds().Height() + 1);
-	const float deep = below * scale / kFirstZoom / kFloorMeters;
+	const float deep = below / kFirstZoom / kFloorMeters;
 	const View view = { kFirstZoom, 88, -deep };
 	return view;
 }
@@ -1055,9 +1570,11 @@ void
 TowerWindow::_StartNew()
 {
 	const BString name = new_tower_name();
+	_CloseName();
 	fTower->SetWorld(new World((uint32_t)system_time()));
 	_LeaveStart();
-	fTower->Jump(_FirstView());
+	_SetShows(kShowAll);
+	_JumpTo(_FirstView());
 	_Rename(name);
 	fNews.clear();
 	_Pick(-1, -1, -1);
@@ -1129,8 +1646,7 @@ TowerWindow::_Update()
 	{
 		BAutolock lock(fPanels[kCardsPanel]);
 		fPalette->SetStars(stars);
-		if (!fHasPictures && fTower->Pictures() != NULL) {
-			fHasPictures = true;
+		if (!fPalette->HasPictures() && fTower->Pictures() != NULL) {
 			float scale = 1;
 			if (r5_window_scale(this, &scale) != B_OK || scale <= 0)
 				scale = 1;
@@ -1327,8 +1843,10 @@ TowerWindow::_ShowMore()
 	BMenuItem* const card = new BMenuItem(
 		B_TRANSLATE("Use graphics card"), new BMessage(kMsgCard));
 	card->SetMarked(fUsesCard && !fTower->CardName().IsEmpty());
-	// Without a card there is nothing to choose.
-	card->SetEnabled(!fUsesCard || !fTower->CardName().IsEmpty());
+	// Without a card there is nothing to choose. One that stopped can be
+	// tried again.
+	card->SetEnabled(!fUsesCard || !fTower->CardName().IsEmpty()
+		|| fTower->HadCard());
 	menu->AddItem(card);
 	menu->AddSeparatorItem();
 	menu->AddItem(new BMenuItem(B_TRANSLATE("Help"),
@@ -1375,7 +1893,13 @@ TowerWindow::_ShowHelp()
 		{ B_TRANSLATE_MARK("Energy"),
 			B_TRANSLATE_MARK("You pay more for gas in winter and more for "
 				"power in summer. Solar panels make the most power in summer, "
-				"and you sell what you don't use.") }
+				"and you sell what you don't use.") },
+		{ B_TRANSLATE_MARK("Keyboard"),
+			B_TRANSLATE_MARK("1 to 6 open a group. The arrow keys pick a "
+				"card and Enter takes it; then click where you want it. "
+				"Delete demolishes and Esc puts the tool away. Space is pause, comma slower and period faster. "
+				"N shows the news, S satisfaction, R rents and F10 the menu. "
+				"Tab goes to the panel on the right.") }
 	};
 	const size_t count = sizeof(kTexts) / sizeof(kTexts[0]);
 	HelpText texts[count];
@@ -1383,7 +1907,11 @@ TowerWindow::_ShowHelp()
 		texts[i].title = B_TRANSLATE_NOCOLLECT(kTexts[i].title);
 		texts[i].text = B_TRANSLATE_NOCOLLECT(kTexts[i].text);
 	}
-	(new HelpWindow(Frame(), texts, count))->Show();
+	if (show_again(fHelp))
+		return;
+	HelpWindow* const help = new HelpWindow(Frame(), texts, count, this);
+	fHelp = BMessenger(help);
+	help->Show();
 }
 
 
@@ -1541,6 +2069,13 @@ TowerWindow::MessageReceived(BMessage* message)
 
 		case kMsgNews:
 			_TakeNews();
+			break;
+
+		case kMsgLooks:
+			if (fShows[kMapPanel] && !fAtStart && !fClosing) {
+				BAutolock lock(fPanels[kMapPanel]);
+				fMap->ShowLooks();
+			}
 			break;
 
 		case kMsgPainterStopped:
@@ -1731,25 +2266,31 @@ TowerWindow::MessageReceived(BMessage* message)
 		}
 
 		case kMsgSave:
-			if (!fClosing && !_Save()) {
-				_SetLine(B_TRANSLATE("The tower could not be saved."));
-				fHoverUntil = system_time() + kHoverTime;
-			} else if (!fClosing && !_SaveSettings()) {
-				_SetLine(B_TRANSLATE("The settings of TowerUp could not be "
-					"saved."));
-				fHoverUntil = system_time() + kHoverTime;
-			}
+		{
+			if (fClosing)
+				break;
+			const status_t status = _Save();
+			const status_t kept = status == B_OK ? _SaveSettings() : B_OK;
+			if (status == B_OK && kept == B_OK)
+				break;
+			fHover = "";
+			_SetLine(BString(status != B_OK
+				? B_TRANSLATE("The tower could not be saved.")
+				: B_TRANSLATE("The settings of TowerUp could not be saved."))
+				<< " " << failure_text(status != B_OK ? status : kept));
+			fHoverUntil = system_time() + 2 * kHoverTime;
 			break;
+		}
 
 		case kMsgNew:
-			if (_Save())
+			if (_SaveOrAsk())
 				_StartNew();
 			break;
 
 		case kMsgOpen:
 		{
 			const BString name(message->GetString("name", ""));
-			if ((fAtStart || name != fName) && _Save())
+			if ((fAtStart || name != fName) && _SaveOrAsk())
 				_Open(name);
 			break;
 		}
@@ -1773,31 +2314,30 @@ TowerWindow::MessageReceived(BMessage* message)
 			break;
 
 		case kMsgRenameTower:
-			(new NameWindow(Frame(), fName, BMessenger(this)))->Show();
+			if (!fAtStart && !show_again(fNameWindow)) {
+				NameWindow* const window = new NameWindow(this, fName);
+				fNameWindow = BMessenger(window);
+				window->Show();
+			}
 			break;
 
 		case kMsgNewName:
 		{
 			const BString name(message->GetString("name", ""));
-			if (name.IsEmpty() || name == fName)
-				break;
-			const std::vector<BString> names = tower_names();
-			if (std::find(names.begin(), names.end(), name) != names.end()) {
-				(new BAlert("name", B_TRANSLATE("You already have a tower "
-					"with this name."), B_TRANSLATE("OK")))->Go(NULL);
+			// Another tower may have come meanwhile.
+			if (fAtStart || name.IsEmpty() || name == fName
+				|| fName != message->GetString("before", "")) {
 				break;
 			}
-			BPath folder;
-			if (towers_folder(folder) != B_OK)
-				break;
-			BString before(folder.Path());
-			before << "/" << fName << ".tower";
-			BString leaf(name);
-			leaf << ".tower";
-			BEntry entry(before);
-			if (!entry.Exists() || entry.Rename(leaf) == B_OK) {
+			const status_t status = rename_tower(fName, name);
+			if (status == B_OK) {
 				_Rename(name);
 				PostMessage(kMsgSave);
+			} else if (status == B_FILE_EXISTS)
+				_Warn(failure_text(status));
+			else {
+				_Warn(BString(B_TRANSLATE("The tower could not be renamed."))
+					<< " " << failure_text(status));
 			}
 			break;
 		}
@@ -1806,9 +2346,30 @@ TowerWindow::MessageReceived(BMessage* message)
 		{
 			BPath folder;
 			entry_ref ref;
-			if (_Save() && towers_folder(folder) == B_OK
-				&& get_ref_for_path(folder.Path(), &ref) == B_OK) {
-				be_roster->Launch(&ref);
+			// The folder opens anyway: it may show what is wrong.
+			const status_t saved = _Save();
+			if (saved != B_OK) {
+				_Warn(BString(B_TRANSLATE("The tower could not be saved."))
+					<< " " << failure_text(saved));
+			}
+			status_t status = towers_folder(folder);
+			if (status == B_OK)
+				status = get_ref_for_path(folder.Path(), &ref);
+			if (status == B_OK)
+				status = be_roster->Launch(&ref);
+			if (status != B_OK && status != B_ALREADY_RUNNING) {
+				_Warn(BString(B_TRANSLATE("The folder could not be opened."))
+					<< " " << failure_text(status));
+			}
+			break;
+		}
+
+		case B_REFS_RECEIVED:
+		{
+			entry_ref ref;
+			if (!fClosing && message->FindRef("refs", &ref) == B_OK) {
+				Activate();
+				_OpenFile(ref);
 			}
 			break;
 		}
@@ -1819,12 +2380,20 @@ TowerWindow::MessageReceived(BMessage* message)
 			break;
 
 		case kMsgCard:
-			fUsesCard = !fUsesCard;
+			// What the mark in the menu shows, the other way round; after a
+			// card stopped this tries it again.
+			fUsesCard = !fUsesCard || fTower->CardName().IsEmpty();
 			fTower->SetUseCard(fUsesCard);
 			break;
 
 		case kMsgHelp:
 			_ShowHelp();
+			break;
+
+		case B_FONTS_UPDATED:
+			BWindow::MessageReceived(message);
+			_SetSizes();
+			_PlacePanels();
 			break;
 
 		case B_COLORS_UPDATED:

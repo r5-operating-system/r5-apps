@@ -31,6 +31,7 @@ enum {
 	kMsgState = 'stat',			// a few times a second
 	kMsgNews = 'news',			// "index" in TakeNews()
 	kMsgToolDone = 'tdon',		// Escape
+	kMsgLooks = 'look',			// the view went somewhere else
 	kMsgPainterStopped = 'pstp'
 };
 
@@ -66,11 +67,15 @@ public:
 			void				Stop();
 			void				Join();
 			bool				IsRunning() const { return fThread >= 0; }
-			void				SetMinimized(bool minimized);
+			// Minimized, or on another workspace: the time goes on, and
+			// nothing is drawn.
+			void				SetHidden(bool hidden);
 			// Not with a graphics card, even if there is one
 			void				SetUseCard(bool use);
 			// The card that draws, or an empty text
 			BString				CardName();
+			// A card drew before, also when it has stopped since.
+			bool				HadCard() const { return fHadCard; }
 
 			// Lock the world before using it, and only for a moment.
 			bool				LockWorld() { return fLock.Lock(); }
@@ -102,6 +107,9 @@ public:
 			View				Looks();
 			void				LookAt(float cell, float floor);
 				// the middle, smoothly
+			// The zoom is in pixels for a meter; the same tower is as large
+			// at every scale with this one more.
+			float				Scale() const { return fScale; }
 			void				Jump(const View& view);
 			void				ZoomBy(float factor);
 			BSize				PixelSize() const;
@@ -112,6 +120,10 @@ private:
 
 	static	int32				_Run(void* data);
 			void				_Loop();
+			void				_Wake();
+			void				_SizeChanged();
+			void				_MakeSigns(float scale);
+			void				_TellLooks(bigtime_t now);
 			bool				_PaintCard(VulkanPainter*& painter);
 			bool				_PaintBitmap();
 			void				_MoveView(float seconds);
@@ -135,13 +147,17 @@ private:
 
 			thread_id			fThread;
 			std::atomic<bool>	fStop;
-			std::atomic<bool>	fMinimized;
+			std::atomic<bool>	fHidden;
+			sem_id				fWakes;		// a tower that stands still waits
 			std::atomic<bool>	fUseCard;
+			std::atomic<bool>	fTriesCard;
+			std::atomic<bool>	fHadCard;
 			std::atomic<bool>	fCardDraws;
+			std::atomic<int>	fResized;	// goes up with every change
 			std::atomic<int>	fWidth;		// pixels
 			std::atomic<int>	fHeight;
 			std::atomic<int>	fSpeed;
-			float				fScale;
+			std::atomic<float>	fScale;
 			std::string			fCard;
 
 			BLocker				fFrontLock;
@@ -153,6 +169,12 @@ private:
 			float				fTitlePart;	// how much of it is there
 			float				fTitleTime;	// seconds
 			std::string			fDemo;		// its tower, saved
+
+			std::vector<Item>	fDrawnStill;	// the last image
+			std::vector<Item>	fDrawnMoving;
+			bool				fDrawn;		// there is one that is right
+			View				fToldLooks;	// with kMsgLooks
+			bigtime_t			fToldTime;
 
 			View				fView;
 			View				fGoal;

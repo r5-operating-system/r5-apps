@@ -13,6 +13,7 @@
 #include <Themes.h>
 
 #include "GameApp.h"
+#include "Towers.h"
 #include "TowerWindow.h"
 
 
@@ -26,6 +27,23 @@ public:
 		:
 		GameApp("application/x-vnd.r5-TowerUp", "TowerUp")
 	{
+	}
+
+	virtual void ReadyToRun()
+	{
+		install_tower_type();
+		GameApp::ReadyToRun();
+		if (fRefs.what == B_REFS_RECEIVED)
+			fWindow.SendMessage(&fRefs);
+	}
+
+	// A tower that was opened in Tracker
+	virtual void RefsReceived(BMessage* message)
+	{
+		if (fWindow.IsValid())
+			fWindow.SendMessage(message);
+		else
+			fRefs = *message;
 	}
 
 	virtual void MessageReceived(BMessage* message)
@@ -42,7 +60,9 @@ public:
 protected:
 	virtual BWindow* MakeWindow()
 	{
-		return new TowerWindow();
+		BWindow* const window = new TowerWindow();
+		fWindow = BMessenger(window);
+		return window;
 	}
 
 	virtual void FillAbout(BAppearanceKit::BAboutPanel* about)
@@ -54,6 +74,10 @@ protected:
 		about->AddInfo(B_TRANSLATE("People models"),
 			"MakeHuman (CC0)");
 	}
+
+private:
+	BMessenger	fWindow;
+	BMessage	fRefs;		// from before there was a window
 };
 
 

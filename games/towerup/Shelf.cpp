@@ -192,6 +192,17 @@ Shelf::Get(int index, int finest)
 }
 
 
+bool
+Shelf::HasRead(int index, int finest)
+{
+	if (index < 0 || finest >= kSmallScale)
+		return true;
+	std::unique_lock<std::mutex> locker(fLock);
+	const Entry& entry = fEntries[index];
+	return entry.large != NULL && entry.large->finest <= finest;
+}
+
+
 void
 Shelf::_Read()
 {

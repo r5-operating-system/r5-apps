@@ -34,28 +34,42 @@ public:
 
 			// It stays on after a click, until the next.
 			void				SetToggle(bool toggle);
+			// Less room beside a label, 1 to 0, when the bar would not fit;
+			// below 0 the label itself is cut off.
+			void				SetRoom(float room);
+			float				LabelWidth();
+			// With a label, and with room 1
+			float				FullWidth();
 
+	virtual	void				SetEnabled(bool enabled);
 	virtual	void				AttachedToWindow();
 	virtual	void				Draw(BRect updateRect);
 	virtual	void				MouseDown(BPoint where);
 	virtual	void				MouseMoved(BPoint where, uint32 transit,
 									const BMessage* dragMessage);
 	virtual	void				MouseUp(BPoint where);
+			// None after a press until the pointer has left, as
+			// BToolButton: it would cover the menu that opened.
+	virtual	bool				GetToolTipAt(BPoint point, BToolTip** _tip);
 	virtual	void				MessageReceived(BMessage* message);
 	virtual	BSize				MinSize();
 	virtual	BSize				MaxSize();
 	virtual	BSize				PreferredSize();
 
 private:
+			void				_SetSizes();
 			void				_MakePicture();
 
 			IconName			fIcon;
+			float				fGivenSide;	// with a font of 12
 			float				fSide;
+			float				fRoom;
 			std::unique_ptr<BBitmap> fPicture;
 			float				fScale;
 			bool				fToggles;
 			bool				fInside;
 			bool				fPressed;
+			bool				fNoTip;
 };
 
 

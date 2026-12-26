@@ -8,6 +8,7 @@
 #define TOWERS_H
 
 
+#include <Entry.h>
 #include <Path.h>
 #include <String.h>
 
@@ -24,6 +25,17 @@ BString					last_tower_name();
 status_t				save_tower(const BString& name,
 							const std::string& data);
 status_t				load_tower(const BString& name, std::string& data);
+status_t				load_tower_file(const char* path, std::string& data);
+// B_FILE_EXISTS when there is one with that name
+status_t				rename_tower(const BString& from, const BString& to);
+// The name when the file is in the folder of the towers, or an empty one
+BString					tower_name_of(const entry_ref& ref);
+// `name`, or with a number when there is one already
+BString					free_tower_name(const BString& name);
+// Tracker opens a tower with the game, and shows its icon.
+void					install_tower_type();
+// What went wrong, for a person: a sentence
+BString					failure_text(status_t status);
 
 
 #endif	// TOWERS_H
