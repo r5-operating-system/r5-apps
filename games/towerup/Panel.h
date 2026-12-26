@@ -36,6 +36,11 @@ private:
 };
 
 
+enum {
+	kMsgPanelSized = 'pnsz'		// what is in it has another size
+};
+
+
 class Panel : public BWindow {
 public:
 			// Round ends in every theme, or the corners of a card. Only one

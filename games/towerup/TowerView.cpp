@@ -12,6 +12,7 @@
 #include <Bitmap.h>
 #include <Catalog.h>
 #include <Cursor.h>
+#include <IconUtils.h>
 #include <Window.h>
 
 #include <algorithm>
@@ -270,6 +271,20 @@ TowerView::_Tell(BMessage& message)
 }
 
 
+// One of the system's own icons, `side` pixels wide
+static PictureRef
+system_icon(const char* name, int side)
+{
+	BBitmap bitmap(BRect(0, 0, side - 1, side - 1), B_RGBA32);
+	if (bitmap.InitCheck() != B_OK
+		|| BIconUtils::GetSystemIcon(name, &bitmap) != B_OK) {
+		return PictureRef();
+	}
+	return make_picture((const uint32_t*)bitmap.Bits(), side, side,
+		bitmap.BytesPerRow(), true, 0, 0);
+}
+
+
 void
 TowerView::_Loop()
 {
@@ -277,6 +292,10 @@ TowerView::_Loop()
 		Shelf* const shelf = new Shelf(new PictureLoader());
 		shelf->ReadSmall(fCanvas);
 		Scene* const scene = new Scene(*shelf);
+		const int side = (int)roundf(48 * fScale);
+		scene->SetSigns(system_icon("dialog-warning", side),
+			system_icon("dialog-idea", side),
+			system_icon("dialog-error", side));
 		fLock.Lock();
 		fShelf = shelf;
 		fScene = scene;

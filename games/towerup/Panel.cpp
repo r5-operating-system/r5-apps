@@ -8,7 +8,6 @@
 
 #include "Panel.h"
 
-#include <ControlLook.h>
 #include <GroupLayout.h>
 #include <TextView.h>
 
@@ -16,6 +15,7 @@
 #include <math.h>
 
 #include <ChromeView.h>
+#include <Themes.h>
 #include <WindowEffects.h>
 
 
@@ -29,21 +29,6 @@ edge_color()
 	rgb_color color = make_color(255, 255, 255);
 	color.alpha = panel.IsLight() ? 170 : 50;
 	return color;
-}
-
-
-// The theme of the controls says whether cards have round corners
-// (docs/LIBR5.md, "Following the controls").
-static bool
-has_round_cards()
-{
-	float left = 0;
-	float top = 0;
-	float right = 0;
-	float bottom = 0;
-	be_control_look->GetBackgroundInsets(BControlLook::B_MENU_BAR_BACKGROUND,
-		0, left, top, right, bottom);
-	return left > 6;
 }
 
 
@@ -108,6 +93,17 @@ public:
 
 
 // #pragma mark - Panel
+
+
+static void
+invalidate_all(BView* view)
+{
+	view->Invalidate();
+	for (BView* child = view->ChildAt(0); child != NULL;
+			child = child->NextSibling()) {
+		invalidate_all(child);
+	}
+}
 
 
 Panel::Panel(BWindow* over, const char* name, orientation direction,
@@ -178,10 +174,10 @@ Panel::Place(BPoint where, BSize size)
 		MoveTo(where);
 	if (frame.Width() != size.width || frame.Height() != size.height)
 		ResizeTo(size.width, size.height);
-	const float unit = be_plain_font->Size() / 12;
-	const float radius = fRound ? std::min(roundf(28 * unit),
-			floorf((size.height + 1) / 2))
-		: has_round_cards() ? roundf(18 * unit) : 0;
+	// Square under R5, round under R5 Modern
+	float radius = theme_corner_radius(B_THEME_CORNER_PANEL);
+	if (fRound && radius > 0)
+		radius = std::min(64.0f, floorf((size.height + 1) / 2));
 	if (radius != fRadius) {
 		fRadius = radius;
 		set_window_corner_radius(this, radius);
@@ -233,10 +229,14 @@ Panel::MessageReceived(BMessage* message)
 
 		case B_COLORS_UPDATED:
 		case B_FONTS_UPDATED:
+		case B_THEME_CHANGED:
 			// The theme may have other corners.
 			BWindow::MessageReceived(message);
 			fRadius = -1;
 			Place(Frame().LeftTop(), Frame().Size());
+			invalidate_all(fView);
+			// Another font needs other sizes.
+			fOver.SendMessage(kMsgPanelSized);
 			break;
 
 		// From the controls to the game

@@ -145,6 +145,24 @@ build(World& world)
 }
 
 
+// A thin one, with pubs below and a helipad on it
+static void
+build_high(World& world)
+{
+	world.SetMoney(900000000);
+	NEED(world.BuildGround(kLobby, 0, 186, 30) == kBuilt);
+	for (int floor = 1; floor <= 104; floor++) {
+		NEED(world.BuildGround(floor % 15 == 0 ? kLobby : kFloor, floor,
+			194, 14) == kBuilt);
+		if (floor % 15 == 0)
+			continue;
+		NEED(world.Build(floor < 7 ? kPub : floor % 2 ? kHomeLarge
+			: kCoffeeBar, floor, 194) == kBuilt);
+	}
+	NEED(world.Build(kHelipad, 105, 195) == kBuilt);
+}
+
+
 static void
 write_picture(const char* name, const std::vector<uint32_t>& pixels,
 	int width, int height)
@@ -166,7 +184,7 @@ main(int argc, char** argv)
 {
 	if (argc < 7) {
 		printf("usage: %s folder out.ppm minute zoom x floor"
-			" [width height [fire|mood|build]]\n", argv[0]);
+			" [width height [fire|mood|build|summer|autumn|winter|high]]\n", argv[0]);
 		return 1;
 	}
 	Canvas canvas;
@@ -192,7 +210,15 @@ main(int argc, char** argv)
 	const int height = argc > 8 ? atoi(argv[8]) : 800;
 	const std::string what(argc > 9 ? argv[9] : "");
 	Scene scene(shelf);
-	while (world.Day() < 4 || world.Minute() < minute)
+	RawReader signs(argv[1]);
+	scene.SetSigns(signs.Read("small/sign-warning", true, 0, 0),
+		signs.Read("small/sign-idea", true, 0, 0),
+		signs.Read("small/sign-error", true, 0, 0));
+	if (what == "high")
+		build_high(world);
+	const int day = what == "summer" ? 4 : what == "autumn" ? 7
+		: what == "winter" ? 10 : 4;
+	while (world.Day() < day || world.Minute() < minute)
 		world.Tick();
 	printf("%d people, playing: %.0f ms\n", world.Population(), passed());
 	Hand hand;

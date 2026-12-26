@@ -67,6 +67,13 @@ class Scene {
 public:
 								Scene(Shelf& shelf);
 
+			// The signs over rooms and people: nobody can get there, someone
+			// has a wish, someone is angry. Without them there are colored
+			// dots.
+			void				SetSigns(const PictureRef& warning,
+									const PictureRef& idea,
+									const PictureRef& error);
+
 			// Before each Tick(), so that everyone moves evenly
 			void				Remember(const World& world);
 			// `part`: how much of the next tick has gone by; `ticks`: since
@@ -148,6 +155,8 @@ private:
 			void				_AddWeather(const World& world);
 			void				_AddHand(const World& world,
 									const Hand& hand);
+			void				_AddSign(const PictureRef& picture, float x,
+									float y, float size, uint32_t color);
 			bool				_IsLit(const World& world,
 									const Room& room) const;
 			float				_RoomLight(const World& world,
@@ -175,6 +184,9 @@ private:
 			int					fSkyline[2][2];
 			int					fLooks[kLooks];
 			PictureRef			fClouds[3];
+			PictureRef			fWarning;
+			PictureRef			fIdea;
+			PictureRef			fError;
 
 			View				fView;
 			int					fWidth;

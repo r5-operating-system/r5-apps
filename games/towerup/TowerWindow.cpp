@@ -11,9 +11,11 @@
 #include <Alert.h>
 #include <Application.h>
 #include <Autolock.h>
+#include <Bitmap.h>
 #include <Button.h>
 #include <Catalog.h>
 #include <Entry.h>
+#include <IconUtils.h>
 #include <LayoutBuilder.h>
 #include <MenuItem.h>
 #include <MessageRunner.h>
@@ -28,6 +30,7 @@
 #include <ChromeView.h>
 #include <OverlayScrollView.h>
 #include <R5Icons.h>
+#include <R5IconView.h>
 #include <R5UI.h>
 #include <SegmentedControl.h>
 #include <TextField.h>
@@ -50,6 +53,7 @@
 
 
 using BAppearanceKit::BAccentButton;
+using BAppearanceKit::BIconView;
 using BAppearanceKit::BOverlayScrollView;
 using BAppearanceKit::BSegmentedControl;
 using BAppearanceKit::BTextField;
@@ -351,12 +355,19 @@ TowerWindow::_MakePanels()
 	// A fire or a threat asks for a choice.
 	panel = fPanels[kTaskPanel] = new Panel(this, "task", B_HORIZONTAL,
 		roundf(10 * unit), false);
+	// The same icon as over someone who is angry
+	const float side = roundf(28 * unit);
+	BBitmap icon(BRect(0, 0, side - 1, side - 1), B_RGBA32);
+	BIconView* const warning = new BIconView("warning",
+		BIconUtils::GetSystemIcon("dialog-error", &icon) == B_OK
+			? &icon : NULL);
 	fTaskText = new GlassLabel("");
 	fTaskText->SetFont(be_bold_font);
 	fTaskMain = new BAccentButton("main", "", new BMessage(kMsgTaskMain));
 	fTaskOther = new BButton("other", "", new BMessage(kMsgTaskOther));
 	fTaskMain->SetTarget(this);
 	fTaskOther->SetTarget(this);
+	panel->Content()->AddView(warning);
 	panel->Content()->AddView(fTaskText);
 	panel->Content()->AddView(fTaskOther);
 	panel->Content()->AddView(fTaskMain);
@@ -1268,7 +1279,7 @@ TowerWindow::MessageReceived(BMessage* message)
 			_ShowPanel(kInfoPanel, false);
 			break;
 
-		case kMsgInfoSized:
+		case kMsgPanelSized:
 			_PlacePanels();
 			break;
 
