@@ -8,6 +8,7 @@
 
 #include "Panel.h"
 
+#include <Application.h>
 #include <GroupLayout.h>
 #include <TextView.h>
 
@@ -207,15 +208,35 @@ Panel::QuitRequested()
 void
 Panel::DispatchMessage(BMessage* message, BHandler* handler)
 {
-	// Keys that nobody writes with here are for the tower.
-	if (fKeys && (message->what == B_KEY_DOWN || message->what == B_KEY_UP)
-		&& dynamic_cast<BTextView*>(CurrentFocus()) == NULL) {
+	// Keys that nobody writes with here are for the tower. Not those with
+	// Command: a window takes a shortcut only from a key of its own.
+	const bool command = (message->GetInt32("modifiers", 0) & B_COMMAND_KEY)
+		!= 0;
+	if (fKeys && !command && !_Writes()
+		&& (message->what == B_KEY_DOWN || message->what == B_KEY_UP)) {
 		fOver.SendMessage(message);
 		return;
 	}
 	if (fPress != 0 && message->what == B_MOUSE_DOWN)
 		fOver.SendMessage(fPress);
+	const int8 byte = message->GetInt8("byte", 0);
+	const bool ends = message->what == B_KEY_DOWN && !command && _Writes()
+		&& (byte == B_ENTER || byte == B_ESCAPE);
+	const bool click = message->what == B_MOUSE_UP;
 	BWindow::DispatchMessage(message, handler);
+	if (!fKeys)
+		return;
+	if (ends && _Writes())
+		CurrentFocus()->MakeFocus(false);
+	if ((ends || click) && !_Writes())
+		fOver.SendMessage(kMsgPanelDone);
+}
+
+
+bool
+Panel::_Writes() const
+{
+	return dynamic_cast<BTextView*>(CurrentFocus()) != NULL;
 }
 
 
@@ -237,6 +258,10 @@ Panel::MessageReceived(BMessage* message)
 			invalidate_all(fView);
 			// Another font needs other sizes.
 			fOver.SendMessage(kMsgPanelSized);
+			break;
+
+		case B_ABOUT_REQUESTED:
+			be_app->PostMessage(B_ABOUT_REQUESTED);
 			break;
 
 		// From the controls to the game

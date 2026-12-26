@@ -19,6 +19,8 @@ status_t				towers_folder(BPath& folder);
 std::vector<BString>	tower_names();
 // "My tower", or with a number when there is one already
 BString					new_tower_name();
+// The one that was saved last, or an empty name
+BString					last_tower_name();
 status_t				save_tower(const BString& name,
 							const std::string& data);
 status_t				load_tower(const BString& name, std::string& data);

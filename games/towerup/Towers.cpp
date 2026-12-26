@@ -64,6 +64,39 @@ tower_names()
 }
 
 
+static status_t
+tower_path(const BString& name, BPath& path)
+{
+	const status_t status = towers_folder(path);
+	if (status != B_OK)
+		return status;
+	if (name.IsEmpty() || name.FindFirst('/') >= 0)
+		return B_BAD_VALUE;
+	BString leaf(name);
+	leaf << kEnding;
+	return path.Append(leaf);
+}
+
+
+BString
+last_tower_name()
+{
+	BString last;
+	time_t newest = 0;
+	for (const BString& name : tower_names()) {
+		BPath path;
+		time_t changed;
+		if (tower_path(name, path) == B_OK
+			&& BEntry(path.Path()).GetModificationTime(&changed) == B_OK
+			&& (last.IsEmpty() || changed > newest)) {
+			last = name;
+			newest = changed;
+		}
+	}
+	return last;
+}
+
+
 BString
 new_tower_name()
 {
@@ -76,20 +109,6 @@ new_tower_name()
 		name << " " << i;
 	}
 	return name;
-}
-
-
-static status_t
-tower_path(const BString& name, BPath& path)
-{
-	const status_t status = towers_folder(path);
-	if (status != B_OK)
-		return status;
-	if (name.IsEmpty() || name.FindFirst('/') >= 0)
-		return B_BAD_VALUE;
-	BString leaf(name);
-	leaf << kEnding;
-	return path.Append(leaf);
 }
 
 

@@ -37,14 +37,15 @@ private:
 
 
 enum {
-	kMsgPanelSized = 'pnsz'		// what is in it has another size
+	kMsgPanelSized = 'pnsz',	// what is in it has another size
+	kMsgPanelDone = 'pndn'		// it needs the keyboard no longer
 };
 
 
 class Panel : public BWindow {
 public:
 			// Round ends in every theme, or the corners of a card. Only one
-			// with `keys` takes the keyboard.
+			// with `keys` takes the keyboard, and only for its text fields.
 								Panel(BWindow* over, const char* name,
 									orientation direction, float spacing,
 									bool round, bool keys = false);
@@ -66,6 +67,8 @@ public:
 	virtual	bool				QuitRequested();
 
 private:
+			bool				_Writes() const;
+
 			BMessenger			fOver;
 			PanelView*			fView;
 			bool				fRound;
