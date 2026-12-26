@@ -8,6 +8,54 @@ A path that starts with `r5os:` is a file in https://github.com/r5-operating-sys
 
 ## Reports
 
+### ClipUp, report of 26 Dec 2026
+
+1. **Project and source.** ClipUp 2.0.3, https://github.com/HaikuArchives/ClipUp, commit `3194969712796b4298c1ad4a88ef19a0c40b41f9`.
+2. **Licence.** MIT, by HaikuPorts' recipe. The repository has no licence file. R5's programs, icon and translations: MIT.
+3. **Copyright holders.** Werner Freytag (2001-2008). R5 Operating System Contributors (2026).
+4. **What R5 uses.** The name and the signature. No code, text or picture of ClipUp is in the package.
+5. **Combination.** Everything is MIT. No conflict.
+6. **Dependencies.** libbe, libroot, `libr5ui.so`, `libr5icons.so`, and Haiku's static `liblocalestub.a` and `libshared.a` (MIT). The script stops at any other library.
+7. **Integration.** `clipup`: R5's own programs and a build script.
+8. **Patents, trademarks.** None known. The name ClipUp is kept. About says who made it and that R5 enhanced it.
+9. **What a binary release must ship.** The MIT text (Haiku has it, the package names it) and the credit in About.
+
+### Randomizer, report of 26 Dec 2026
+
+1. **Project and source.** Randomizer 1.2.2, https://github.com/HaikuArchives/Randomizer, archive sha256 `e913e443ab4f1256ecf3c188ce7bc734c906b68749a2616b5ecaf92bd61d3a72` (the hash of HaikuPorts' recipe).
+2. **Licence.** MIT (`LICENSE` in the archive). R5's program and translations: MIT.
+3. **Copyright holders.** Sergey S. Kazenyuk (2005-2009), Humdinger and Janus (2018-2020), HaikuArchives Team (2021). R5 Operating System Contributors (2026).
+4. **What R5 uses.** The name, the signature and the icon, which the build script takes from the archive. No code of the archive is in the package.
+5. **Combination.** Everything is MIT. No conflict.
+6. **Dependencies.** libbe, libroot, `libr5ui.so`, `libr5icons.so`, `libr5security.so`, and Haiku's static `liblocalestub.a` and `libshared.a` (MIT). The script stops at any other library.
+7. **Integration.** `randomizer`: R5's own program and a build script. The archive is fetched by sha256, not stored in git.
+8. **Patents, trademarks.** None known. The name Randomizer is kept. About says who made it and that R5 enhanced it.
+9. **What a binary release must ship.** The MIT text (Haiku has it, the package names it) and the credit in About.
+
+### PecoBeat, report of 26 Dec 2026
+
+1. **Project and source.** PecoBeat 1.0, https://github.com/HaikuArchives/PecoBeat, commit `48b8cad73ede4669c54b7a3a9c6703863d529637`.
+2. **Licence.** MIT: the README says "Released under the terms of the MIT license with permission from Werner Freytag". An older text in the repository says that all graphics, "especially the icon", need the author's consent, so its pictures, icon, manual and example songs are not used. R5's program, icon, drums and translations: MIT. The icons for Open and Save: MIT, from Haiku's `src/apps/showimage/ToolBarIcons.cpp`.
+3. **Copyright holders.** Werner Freytag (2001-2008). The Haiku Project (2011), artwork by Michele Frau and Stephan Aßmus. R5 Operating System Contributors (2026).
+4. **What R5 uses.** The name, the signature, the type of the song file and the names of its fields, so that old songs open. The names of the drums are those of General MIDI, in our own words. The drums are calculated; no recording is in the package.
+5. **Combination.** Everything is MIT. No conflict.
+6. **Dependencies.** libbe, libroot, `libr5ui.so`, `libr5icons.so`, `libmedia.so`, `libtracker.so`, and Haiku's static `liblocalestub.a` and `libshared.a` (MIT). The script stops at any other library.
+7. **Integration.** `pecobeat`: R5's own program and a build script, which takes the two icons from the Haiku source.
+8. **Patents, trademarks.** None known. The name PecoBeat is kept. About says who made it and that R5 enhanced it.
+9. **What a binary release must ship.** The MIT text (Haiku has it, the package names it) and the credit in About.
+
+### R5 ToDo, report of 26 Dec 2026
+
+1. **Project and source.** R5's own program. The idea comes from HaikuToDo, https://github.com/AdrianArroyoCalle/haiku-todo, commit `2b8f6ea07e7034f4fe9564e6419587dad9f00217`.
+2. **Licence.** R5 ToDo: MIT. HaikuToDo: MIT (`LICENSE` in its repository).
+3. **Copyright holders.** R5 Operating System Contributors (2026). For HaikuToDo: Adrián Arroyo Calle (2014-2015).
+4. **What R5 uses.** The place and the names of the attributes of the files of HaikuToDo, so that its tasks can be read. No code, text or picture of it is in the package.
+5. **Combination.** Everything is MIT. No conflict.
+6. **Dependencies.** libbe, libroot, `libr5ui.so`, `libr5icons.so`, and Haiku's static `liblocalestub.a` and `libshared.a` (MIT). The script stops at any other library.
+7. **Integration.** `todo`: R5's own programs and a build script. `DateTimeView` comes from Sendan (`r5os:distro/apps/sendan`, MIT).
+8. **Patents, trademarks.** None known. The program has a name and a signature of its own, so HaikuToDo can stay installed beside it. About names HaikuToDo.
+9. **What a binary release must ship.** The MIT text (Haiku has it, the package names it) and the credit in About.
+
 ### FilWip, report of 25 Dec 2026
 
 The owner chose R5 versions for apps that keep their files in a fixed home folder. FilWip is one of the first four.
@@ -177,6 +225,10 @@ The repository, the package and the tests have no file of the game and nothing m
 
 | Component | In this git tree? | License as documented | Notes |
 |---|---|---|---|
+| ClipUp 2.0.3 (name) | R5's programs and build script in `clipup`. Package `clipup-2.0.3.r5.1-1` | MIT (Werner Freytag; R5's programs). Report above, "ClipUp" | An app that a person installs, in place of HaikuPorts' clipup-2.0.3-3 |
+| Randomizer 1.2.2 (name, icon) | R5's program and build script in `randomizer`; the archive is fetched by sha256, not stored in git. Package `randomizer-1.2.2.r5.1-1` | MIT (Sergey S. Kazenyuk, Humdinger, Janus, HaikuArchives Team; R5's program). Report above, "Randomizer" | An app that a person installs, in place of HaikuPorts' randomizer-1.2.2-1 |
+| PecoBeat 1.0 (name, song file) | R5's program and build script in `pecobeat`. Package `pecobeat-1.0.r5.1-1` | MIT (Werner Freytag; two icons from Haiku; R5's program). Report above, "PecoBeat" | An app that a person installs, in place of HaikuPorts' pecobeat-1.0-2 |
+| R5 ToDo 1.0 | R5's programs and build script in `todo`. Package `r5todo-1.0-1` | MIT (R5's programs). Report above, "R5 ToDo" | An app that a person installs. It reads the tasks of HaikuToDo |
 | PhotoGrabber 2.3.4 (name) | R5's program and build script in `photograbber`. Package `photograbber-2.3.4.r5.1-1`, a GitHub Release | MIT (Jan-Rixt Van Hoye; icon from Haiku; R5's program). Report above, "PhotoGrabber" | An app that a person installs, in place of HaikuPorts' photograbber-2.3.4-2 |
 | A-Book 1.1 (name) | R5's programs and build script in `abook`. Package `a_book-1.1.r5.1-1`, a GitHub Release | MIT (Maurice Michalski; icon from Haiku; R5's programs). Report above, "A-Book" | An app that a person installs, in place of HaikuPorts' a_book-1.1-5 |
 | Mr. Peeps! 1.2 (name) | R5's program and build script in `mrpeeps`. Package `mrpeeps-1.2.r5.1-1`, a GitHub Release | MIT (DarkWyrm; icon from Haiku; R5's program). Report above, "Mr. Peeps" | An app that a person installs, in place of HaikuPorts' mrpeeps-1.2-4 |

@@ -9,6 +9,7 @@ Apps and games made or enhanced for [R5 Operating System](https://github.com/r5-
 | A-Book | Your appointments, month by month, with reminders | `abook` | MIT |
 | BeMines | Find the mines without stepping on one | `bemines` | MIT; the sounds are CC-BY-3.0 |
 | BeShare | Share files and chat | `beshare` | Public domain according to HaikuPorts, BSD-3-Clause, Zlib and MIT |
+| ClipUp | Find what you copied before | `clipup` | MIT |
 | FilWip | Clean up what programs leave behind | `filwip` | Somebody Public License, not a free licence |
 | Flood | Give the whole field one color | `games/flood` | MIT |
 | HexVexed | Lay the tiles so that the numbers match | `games/hexvexed` | MIT |
@@ -16,9 +17,12 @@ Apps and games made or enhanced for [R5 Operating System](https://github.com/r5-
 | Lights Off | Turn off all the lights | `lightsoff` | MIT |
 | Mr. Peeps! | A card for everyone you know | `mrpeeps` | MIT |
 | Nonogram | Find the full squares with the numbers | `games/nonogram` | MIT |
+| PecoBeat | Make rhythms with drums | `pecobeat` | MIT |
 | Peggy | Find the hidden row of colors | `games/peggy` | MIT |
 | PhotoGrabber | Copy your photos, day by day | `photograbber` | MIT |
 | Pogger | Read the news of websites with a feed | `pogger` | MIT and Open Tracker License |
+| R5 ToDo | What you have to do, today first | `todo` | MIT |
+| Randomizer | Make passwords that nobody can guess | `randomizer` | MIT |
 | Red Rocks | Play the first Commander Keen episode with your own files | `redrocks` | MIT |
 | Rockfall | Break the rocks before they hit your ship | `games/rockfall` | MIT |
 | Snake | Eat the eggs, and do not bite yourself | `games/snake` | MIT |
@@ -27,7 +31,7 @@ Apps and games made or enhanced for [R5 Operating System](https://github.com/r5-
 
 Most of these apps were first made by other people for BeOS and Haiku. The README in each folder says who made it, what we changed and why.
 
-Apps that share code are together in one folder, with that code in `common/` and one build script. `games/` is such a group. Lights Off has its own folder and uses `games/common` too.
+Apps that share code are together in one folder, with that code in `common/` and one build script. `games/` is such a group. Lights Off has its own folder and uses `games/common` too. Apps that share less have a folder of their own and use `common/` and `scripts/build-app.sh`; `common/README.md` says how.
 
 ## Licences
 
