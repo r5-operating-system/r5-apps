@@ -39,7 +39,7 @@ A path that starts with `r5os:` is a file in https://github.com/r5-operating-sys
 3. **Copyright holders.** Werner Freytag (2001-2008). The Haiku Project (2011), artwork by Michele Frau and Stephan Aßmus. R5 Operating System Contributors (2026).
 4. **What R5 uses.** The name, the signature, the type of the song file and the names of its fields, so that old songs open. The names of the drums are those of General MIDI, in our own words. The drums are calculated; no recording is in the package.
 5. **Combination.** Everything is MIT. No conflict.
-6. **Dependencies.** libbe, libroot, `libr5ui.so`, `libr5icons.so`, `libmedia.so`, `libtracker.so`, and Haiku's static `liblocalestub.a` and `libshared.a` (MIT). The script stops at any other library.
+6. **Dependencies.** libbe, libroot, `libr5ui.so`, `libr5icons.so`, `libr5storage.so`, `libmedia.so`, `libtracker.so`, and Haiku's static `liblocalestub.a` and `libshared.a` (MIT). The script stops at any other library.
 7. **Integration.** `pecobeat`: R5's own program and a build script, which takes the two icons from the Haiku source.
 8. **Patents, trademarks.** None known. The name PecoBeat is kept. About says who made it and that R5 enhanced it.
 9. **What a binary release must ship.** The MIT text (Haiku has it, the package names it) and the credit in About.
