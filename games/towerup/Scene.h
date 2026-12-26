@@ -74,6 +74,11 @@ public:
 									const PictureRef& idea,
 									const PictureRef& error);
 
+			// The start screen: 0 not there, to 1. The name of the game
+			// stands at the left, and there are no signs.
+			void				SetTitle(float strength) { fTitle = strength; }
+	static	Frame				TitlePlace(int width, int height);
+
 			// Before each Tick(), so that everyone moves evenly
 			void				Remember(const World& world);
 			// `part`: how much of the next tick has gone by; `ticks`: since
@@ -155,6 +160,7 @@ private:
 			void				_AddWeather(const World& world);
 			void				_AddHand(const World& world,
 									const Hand& hand);
+			void				_AddTitle();
 			void				_AddSign(const PictureRef& picture, float x,
 									float y, float size, uint32_t color);
 			bool				_IsLit(const World& world,
@@ -195,6 +201,9 @@ private:
 			float				fDay;		// 0 night to 1 day
 			float				fTime;		// ticks, for what moves by itself
 			int					fImage;
+			int					fName;		// the picture of it
+			float				fTitle;
+			std::vector<std::pair<float, float>> fSigns;	// of this image
 
 			std::vector<Item>	fStill;
 			std::vector<Item>	fMoving;

@@ -15,11 +15,13 @@
 #include <vector>
 
 #include "GameSounds.h"
+#include "Speaker.h"
 #include "World.h"
 
 
 class BButton;
 class BControl;
+class BMenu;
 class BMessageRunner;
 class BStringView;
 class BuildPalette;
@@ -70,6 +72,7 @@ private:
 		kNewsPanel,
 		kMapPanel,
 		kTaskPanel,
+		kStartPanel,
 		kPanels
 	};
 	enum Sound {
@@ -93,6 +96,17 @@ private:
 			BView*				_MakeFigure(int which);
 			void				_MakePanels();
 			void				_PlacePanels();
+			// The start screen has only its own panel.
+			bool				_IsShown(int which) const
+									{ return which == kStartPanel ? fAtStart
+										: fShows[which] && !fAtStart; }
+			void				_UpdatePanels(const bool* before);
+			void				_ShowStart();
+			void				_LeaveStart();
+			void				_UpdateStart();
+			void				_UpdateSound();
+			void				_ShowTowers();
+			BMenu*				_MakeTowersMenu();
 			void				_ShowPanel(int which, bool shows);
 			void				_EndPanels();
 			void				_ShowGroup(int group);
@@ -104,7 +118,7 @@ private:
 			void				_LoadSettings();
 			void				_SaveSettings();
 			bool				_Save();
-			void				_Open(const BString& name);
+			bool				_Open(const BString& name);
 			void				_StartNew();
 			void				_Rename(const BString& name);
 			void				_ShowMore();
@@ -145,8 +159,17 @@ private:
 			BAppearanceKit::BAccentButton* fTaskMain;
 			BButton*			fTaskOther;
 			int					fTaskKind;
+			BStringView*		fStartNote;
+			BAppearanceKit::BAccentButton* fContinue;
+			BButton*			fNewTower;
+			BButton*			fOpenTower;
+			bool				fAtStart;
+			View				fLastView;	// of the last tower
 
 			GameSounds			fSounds;
+			Speaker				fSpeaker;
+			bool				fMusic;
+			int					fHeardTick;
 			BString				fName;
 			std::deque<OldNews>	fNews;
 			BString				fHover;

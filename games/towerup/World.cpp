@@ -28,7 +28,6 @@ static const int kStreetNode = 0;
 static const int kNoFloor = kLowestFloor - 1;
 static const int kPatience = 900;
 	// ticks before someone gives up on a lift
-static const int kDoorTicks = 8;
 static const float kGoodEnough = 0.45f;
 static const float kTooBad = 0.32f;
 

@@ -4,7 +4,7 @@
 #
 # The rules of the games on the build computer, with AddressSanitizer and
 # UBSan. Run in WSL. The last lines are "games_test: ok" and
-# "towerup_test: ok" when all passed.
+# "towerup_test: ok" when all passed, after "towerup_sound_test: ok".
 set -eu
 cd "$(dirname "$0")/.."
 out="$(mktemp -d)"
@@ -14,8 +14,14 @@ FLAGS=(-std=c++17 -fsanitize=address,undefined -fno-sanitize-recover=all
 g++ "${FLAGS[@]}" -I common tests/games_test.cpp -o "$out/games" &
 games=$!
 g++ "${FLAGS[@]}" tests/towerup_test.cpp towerup/World.cpp towerup/People.cpp \
-	-o "$out/towerup"
+	-o "$out/towerup" &
+towerup=$!
+g++ "${FLAGS[@]}" tests/towerup_sound_test.cpp \
+	towerup/{Atmosphere,Canvas,DemoTower,Mixer,People,Scene,Shelf,World}.cpp \
+	-lpthread -o "$out/sound"
 wait "$games"
+wait "$towerup"
+"$out/sound"
 "$out/games"
 # its parts beside each other
 parts=()

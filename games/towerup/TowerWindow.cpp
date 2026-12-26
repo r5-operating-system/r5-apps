@@ -83,6 +83,10 @@ enum {
 	kMsgNewName = 'nnam',
 	kMsgFolder = 'fold',
 	kMsgSound = 'sond',
+	kMsgMusic = 'musi',
+	kMsgStart = 'strt',
+	kMsgContinue = 'cont',
+	kMsgTowers = 'twrs',
 	kMsgCard = 'card',
 	kMsgHelp = 'help'
 };
@@ -96,11 +100,12 @@ enum {
 
 static const char* const kSettings = "TowerUp";
 static const char* const kFields[] = { "window frame", "tower", "sound",
-	"card", "map", "zoom", "left", "floor" };
+	"music", "card", "map", "zoom", "left", "floor" };
 static const bigtime_t kSaveTime = 60 * 1000000LL;
 static const bigtime_t kHoverTime = 4 * 1000000LL;
 static const int kSpeedSteps[] = { 0, 1, 3, 10 };
 static const size_t kMostNews = 20;
+static const View kFirstView = { 22, 88, -2.2f };
 
 const char* const TowerWindow::kSounds[] = { "build.wav", "remove.wav",
 	"no.wav", "money.wav", "star.wav", "alarm.wav", "news.wav", "pick.wav" };
@@ -171,7 +176,11 @@ TowerWindow::TowerWindow()
 	fShows(),
 	fGroup(-1),
 	fTaskKind(kNoTask),
+	fAtStart(true),
+	fLastView(kFirstView),
 	fSounds("sounds", kSounds, kSoundCount),
+	fMusic(true),
+	fHeardTick(0),
 	fHoverUntil(0),
 	fUsesCard(true),
 	fHasPictures(false),
@@ -195,7 +204,8 @@ TowerWindow::TowerWindow()
 	AddShortcut('/', B_COMMAND_KEY | B_SHIFT_KEY,
 		new BMessage(B_ABOUT_REQUESTED));
 	_LoadSettings();
-	_Update();
+	fTower->SetTitle(true);
+	_UpdateStart();
 }
 
 
@@ -373,6 +383,32 @@ TowerWindow::_MakePanels()
 	panel->Content()->AddView(fTaskMain);
 	inset(panel, 14, 10);
 
+	// The start screen: under the name of the game
+	panel = fPanels[kStartPanel] = new Panel(this, "start", B_VERTICAL,
+		roundf(8 * unit), false, true);
+	fContinue = new BAccentButton("continue", "",
+		new BMessage(kMsgContinue));
+	fStartNote = new GlassLabel("", true);
+	fStartNote->SetAlignment(B_ALIGN_CENTER);
+	fNewTower = new BButton("new", B_TRANSLATE("New tower"),
+		new BMessage(kMsgNew));
+	fOpenTower = new BButton("open",
+		B_TRANSLATE("Open tower" B_UTF8_ELLIPSIS), new BMessage(kMsgTowers));
+	BButton* const quit = new BButton("quit", B_TRANSLATE("Quit"),
+		new BMessage(B_QUIT_REQUESTED));
+	const float wide = roundf(300 * unit);
+	panel->Content()->AddView(fContinue);
+	panel->Content()->AddView(fStartNote);
+	for (BButton* const button : { (BButton*)fContinue, fNewTower,
+			fOpenTower, quit }) {
+		button->SetTarget(this);
+		button->SetExplicitSize(BSize(wide,
+			fNewTower->PreferredSize().height));
+		if (button != fContinue)
+			panel->Content()->AddView(button);
+	}
+	inset(panel, 16, 16);
+
 	for (int i = 0; i < kPanels; i++) {
 		fShows[i] = i != kInfoPanel && i != kCardsPanel && i != kTaskPanel;
 	}
@@ -443,6 +479,13 @@ TowerWindow::_PlacePanels()
 	places[kCardsPanel] = BPoint(std::max(area.left, left),
 		bottom - cards.height);
 
+	const ::Frame title = Scene::TitlePlace(fTower->Bounds().IntegerWidth() + 1,
+		fTower->Bounds().IntegerHeight() + 1);
+	const BPoint start = fTower->ConvertToScreen(BPoint(title.left,
+		title.bottom)) + BPoint(0, gap);
+	places[kStartPanel] = BPoint(start.x, std::max(area.top,
+		std::min(start.y, area.bottom - sizes[kStartPanel].height)));
+
 	const float low = fShows[kMapPanel] ? places[kMapPanel].y - near
 		: area.bottom;
 	BSize& info = sizes[kInfoPanel];
@@ -462,13 +505,161 @@ TowerWindow::_ShowPanel(int which, bool shows)
 	if (fShows[which] == shows)
 		return;
 	fShows[which] = shows;
-	if (!fStarted || fClosing)
+	if (!fStarted || fClosing || fAtStart)
 		return;
 	_PlacePanels();
 	if (shows)
 		fPanels[which]->Show();
 	else
 		fPanels[which]->Hide();
+}
+
+
+void
+TowerWindow::_UpdatePanels(const bool* before)
+{
+	if (!fStarted || fClosing)
+		return;
+	_PlacePanels();
+	for (int i = 0; i < kPanels; i++) {
+		if (_IsShown(i) && !before[i])
+			fPanels[i]->Show();
+		else if (!_IsShown(i) && before[i])
+			fPanels[i]->Hide();
+	}
+}
+
+
+// #pragma mark - the start screen
+
+
+void
+TowerWindow::_ShowStart()
+{
+	if (fAtStart || !_Save())
+		return;
+	bool before[kPanels];
+	for (int i = 0; i < kPanels; i++)
+		before[i] = _IsShown(i);
+	_PutToolAway();
+	fLastView = fTower->Looks();
+	fAtStart = true;
+	fTower->SetTitle(true);
+	fTower->SetSpeed(1);
+	fTower->SetShows(kShowAll);
+	fNews.clear();
+	SetTitle("TowerUp");
+	_UpdateStart();
+	_UpdatePanels(before);
+}
+
+
+// A tower of the player is there.
+void
+TowerWindow::_LeaveStart()
+{
+	if (!fAtStart)
+		return;
+	bool before[kPanels];
+	for (int i = 0; i < kPanels; i++)
+		before[i] = _IsShown(i);
+	fAtStart = false;
+	fTower->SetTitle(false);
+	_SetSpeed(1);
+	_SetShows(kShowAll);
+	_UpdatePanels(before);
+	fTower->MakeFocus();
+}
+
+
+void
+TowerWindow::_UpdateStart()
+{
+	const std::vector<BString> names = tower_names();
+	const bool any = std::find(names.begin(), names.end(), fName)
+		!= names.end();
+	BString note;
+	if (any) {
+		std::string data;
+		World world;
+		if (load_tower(fName, data) == B_OK && world.Load(data)) {
+			note = B_TRANSLATE("%number% people");
+			note.ReplaceFirst("%number%", number_text(world.Population()));
+			note.Prepend(" \xC2\xB7 ");
+			note.Prepend(stars_text(std::min(5, world.Stars())));
+		}
+	}
+	BString label(B_TRANSLATE("Continue with %name%"));
+	label.ReplaceFirst("%name%", fName);
+	BAutolock lock(fPanels[kStartPanel]);
+	fContinue->SetLabel(label);
+	if (fContinue->IsHidden(fContinue) == any) {
+		if (any)
+			fContinue->Show();
+		else
+			fContinue->Hide();
+	}
+	fStartNote->SetText(note);
+	if (fStartNote->IsHidden(fStartNote) != note.IsEmpty()) {
+		if (note.IsEmpty())
+			fStartNote->Hide();
+		else
+			fStartNote->Show();
+	}
+	fOpenTower->SetEnabled(!names.empty());
+	fPanels[kStartPanel]->SetDefaultButton(any ? fContinue : fNewTower);
+	(any ? (BButton*)fContinue : fNewTower)->MakeFocus();
+}
+
+
+BMenu*
+TowerWindow::_MakeTowersMenu()
+{
+	BMenu* const towers = new BMenu(B_TRANSLATE("Open tower"));
+	for (const BString& name : tower_names()) {
+		BMessage* const message = new BMessage(kMsgOpen);
+		message->AddString("name", name);
+		BMenuItem* const item = new BMenuItem(name, message);
+		item->SetMarked(name == fName && !fAtStart);
+		towers->AddItem(item);
+	}
+	towers->SetEnabled(towers->CountItems() > 0);
+	towers->SetTargetForItems(this);
+	return towers;
+}
+
+
+void
+TowerWindow::_ShowTowers()
+{
+	BPopUpMenu* const menu = new BPopUpMenu("towers", false, false);
+	BMenu* const towers = _MakeTowersMenu();
+	while (BMenuItem* const item = towers->RemoveItem((int32)0))
+		menu->AddItem(item);
+	delete towers;
+	menu->SetTargetForItems(this);
+	menu->SetAsyncAutoDestruct(true);
+	const BRect frame = _ScreenFrame(kStartPanel, fOpenTower);
+	menu->Go(frame.LeftBottom() + BPoint(0, 2), true, false, frame, true);
+}
+
+
+void
+TowerWindow::_UpdateSound()
+{
+	if (IsMinimized() || (!fMusic && !fSounds.IsEnabled())) {
+		fSpeaker.BeQuiet();
+		return;
+	}
+	const BSize size = fTower->PixelSize();
+	fTower->LockWorld();
+	const World& world = fTower->TheWorld();
+	const Atmosphere what = listen(world, fTower->Looks(), (int)size.width,
+		(int)size.height, fAtStart, fHeardTick);
+	fHeardTick = world.Now();
+	fTower->UnlockWorld();
+	// While the time stands still, so does the city.
+	fSpeaker.Play(what, fMusic, fSounds.IsEnabled() && fTower->Speed() > 0);
 }
 
 
@@ -556,7 +747,7 @@ TowerWindow::Show()
 		_PlacePanels();
 		for (int i = 0; i < kPanels; i++) {
 			// Every panel must run; those with nothing to show stay hidden.
-			if (!fShows[i])
+			if (!_IsShown(i))
 				fPanels[i]->Hide();
 			fPanels[i]->Show();
 		}
@@ -573,6 +764,7 @@ TowerWindow::Minimize(bool minimize)
 {
 	fTower->SetMinimized(minimize);
 	BWindow::Minimize(minimize);
+	_UpdateSound();
 }
 
 
@@ -591,6 +783,7 @@ TowerWindow::QuitRequested()
 				return false;
 		}
 		fClosing = true;
+		fSpeaker.BeQuiet();
 		_SaveSettings();
 		delete fSaveRunner;
 		fSaveRunner = NULL;
@@ -615,6 +808,7 @@ TowerWindow::_LoadSettings()
 	BMessage settings;
 	load_game_settings(kSettings, settings);
 	fSounds.SetEnabled(settings.GetBool("sound", true));
+	fMusic = settings.GetBool("music", true);
 	fUsesCard = settings.GetBool("card", true);
 	fTower->SetUseCard(fUsesCard);
 	fShows[kMapPanel] = settings.GetBool("map", true);
@@ -633,20 +827,12 @@ TowerWindow::_LoadSettings()
 		CenterIn(room);
 	}
 
-	const std::vector<BString> names = tower_names();
-	const BString last(settings.GetString("tower", ""));
-	if (std::find(names.begin(), names.end(), last) != names.end()) {
-		_Open(last);
-		const View view = { settings.GetFloat("zoom", 0),
-			settings.GetFloat("left", 0), settings.GetFloat("floor", 0) };
-		if (view.zoom > 0)
-			fTower->Jump(view);
-	}
-	if (fName.IsEmpty()) {
-		_Rename(new_tower_name());
-		// How to begin
-		fShows[kInfoPanel] = true;
-	}
+	// The start screen offers it.
+	fName = settings.GetString("tower", "");
+	const View view = { settings.GetFloat("zoom", 0),
+		settings.GetFloat("left", 0), settings.GetFloat("floor", 0) };
+	if (view.zoom > 0)
+		fLastView = view;
 }
 
 
@@ -657,9 +843,10 @@ TowerWindow::_SaveSettings()
 	settings.AddRect("window frame", Frame());
 	settings.AddString("tower", fName);
 	settings.AddBool("sound", fSounds.IsEnabled());
+	settings.AddBool("music", fMusic);
 	settings.AddBool("card", fUsesCard);
 	settings.AddBool("map", fShows[kMapPanel]);
-	const View view = fTower->Looks();
+	const View view = fAtStart ? fLastView : fTower->Looks();
 	settings.AddFloat("zoom", view.zoom);
 	settings.AddFloat("left", view.x);
 	settings.AddFloat("floor", view.floor);
@@ -671,6 +858,8 @@ TowerWindow::_SaveSettings()
 bool
 TowerWindow::_Save()
 {
+	if (fAtStart)
+		return true;
 	fTower->LockWorld();
 	// An empty piece of ground is not worth a file.
 	const bool any = fTower->TheWorld().Changes() > 0
@@ -692,7 +881,7 @@ TowerWindow::_Rename(const BString& name)
 }
 
 
-void
+bool
 TowerWindow::_Open(const BString& name)
 {
 	std::string data;
@@ -706,13 +895,18 @@ TowerWindow::_Open(const BString& name)
 			NULL, NULL, B_WIDTH_AS_USUAL, B_WARNING_ALERT);
 		alert->SetFlags(alert->Flags() | B_CLOSE_ON_ESCAPE);
 		alert->Go(NULL);
-		return;
+		return false;
 	}
+	// Where it was left, if that is known
+	const View view = fAtStart && name == fName ? fLastView : kFirstView;
 	fTower->SetWorld(world);
+	_LeaveStart();
+	fTower->Jump(view);
 	_Rename(name);
 	fNews.clear();
 	_Pick(-1, -1, -1);
 	_PutToolAway();
+	return true;
 }
 
 
@@ -721,8 +915,8 @@ TowerWindow::_StartNew()
 {
 	const BString name = new_tower_name();
 	fTower->SetWorld(new World((uint32_t)system_time()));
-	const View view = { 22, 88, -2.2f };
-	fTower->Jump(view);
+	_LeaveStart();
+	fTower->Jump(kFirstView);
 	_Rename(name);
 	fNews.clear();
 	_Pick(-1, -1, -1);
@@ -738,7 +932,7 @@ TowerWindow::_StartNew()
 void
 TowerWindow::_Update()
 {
-	if (fClosing)
+	if (fClosing || fAtStart)
 		return;
 	BString values[kFigures];
 	BString notes[kFigures];
@@ -880,6 +1074,8 @@ void
 TowerWindow::_TakeNews()
 {
 	const std::vector<News> all = fTower->TakeNews();
+	if (fAtStart)
+		return;
 	fTower->LockWorld();
 	const World& world = fTower->TheWorld();
 	int sound = -1;
@@ -962,21 +1158,13 @@ TowerWindow::_ShowMore()
 	BPopUpMenu* const menu = new BPopUpMenu("more", false, false);
 	menu->AddItem(new BMenuItem(B_TRANSLATE("New tower"),
 		new BMessage(kMsgNew), 'N'));
-	BMenu* const towers = new BMenu(B_TRANSLATE("Open tower"));
-	for (const BString& name : tower_names()) {
-		BMessage* const message = new BMessage(kMsgOpen);
-		message->AddString("name", name);
-		BMenuItem* const item = new BMenuItem(name, message);
-		item->SetMarked(name == fName);
-		towers->AddItem(item);
-	}
-	towers->SetEnabled(towers->CountItems() > 0);
-	towers->SetTargetForItems(this);
-	menu->AddItem(towers);
+	menu->AddItem(_MakeTowersMenu());
 	menu->AddItem(new BMenuItem(B_TRANSLATE("Rename" B_UTF8_ELLIPSIS),
 		new BMessage(kMsgRenameTower)));
 	menu->AddItem(new BMenuItem(B_TRANSLATE("Show the files"),
 		new BMessage(kMsgFolder)));
+	menu->AddItem(new BMenuItem(B_TRANSLATE("Start screen"),
+		new BMessage(kMsgStart)));
 	menu->AddSeparatorItem();
 	menu->AddItem(new BMenuItem(B_TRANSLATE("Closer"),
 		new BMessage(kMsgZoomIn), '+'));
@@ -987,6 +1175,10 @@ TowerWindow::_ShowMore()
 	map->SetMarked(fShows[kMapPanel]);
 	menu->AddItem(map);
 	menu->AddSeparatorItem();
+	BMenuItem* const music = new BMenuItem(B_TRANSLATE("Music"),
+		new BMessage(kMsgMusic));
+	music->SetMarked(fMusic);
+	menu->AddItem(music);
 	BMenuItem* const sound = new BMenuItem(B_TRANSLATE("Sound"),
 		new BMessage(kMsgSound));
 	sound->SetMarked(fSounds.IsEnabled());
@@ -1185,10 +1377,23 @@ TowerWindow::MessageReceived(BMessage* message)
 		BWindow::MessageReceived(message);
 		return;
 	}
+	if (fAtStart) {
+		// Keys that belong to a tower
+		switch (message->what) {
+			case kMsgPause:
+			case kMsgZoomIn:
+			case kMsgZoomOut:
+			case kMsgMap:
+			case kMsgSave:
+				return;
+		}
+	}
 	switch (message->what) {
 		case kMsgState:
-			if (!fClosing)
+			if (!fClosing) {
 				_Update();
+				_UpdateSound();
+			}
 			break;
 
 		case kMsgNews:
@@ -1392,10 +1597,28 @@ TowerWindow::MessageReceived(BMessage* message)
 		case kMsgOpen:
 		{
 			const BString name(message->GetString("name", ""));
-			if (name != fName && _Save())
+			if ((fAtStart || name != fName) && _Save())
 				_Open(name);
 			break;
 		}
+
+		case kMsgContinue:
+			if (fAtStart)
+				_Open(fName);
+			break;
+
+		case kMsgStart:
+			_ShowStart();
+			break;
+
+		case kMsgTowers:
+			_ShowTowers();
+			break;
+
+		case kMsgMusic:
+			fMusic = !fMusic;
+			_UpdateSound();
+			break;
 
 		case kMsgRenameTower:
 			(new NameWindow(Frame(), fName, BMessenger(this)))->Show();
@@ -1440,6 +1663,7 @@ TowerWindow::MessageReceived(BMessage* message)
 
 		case kMsgSound:
 			fSounds.SetEnabled(!fSounds.IsEnabled());
+			_UpdateSound();
 			break;
 
 		case kMsgCard:

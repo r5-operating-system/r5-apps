@@ -208,6 +208,9 @@ struct Person {
 };
 
 
+// How long the doors of a lift stay open
+static const int kDoorTicks = 8;
+
 struct Car {
 	float		at;			// floor
 	int			way;		// -1, 0 or 1

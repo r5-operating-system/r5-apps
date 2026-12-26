@@ -97,6 +97,7 @@ Shelf::Names()
 				add(name + "-evening", other.cut);
 		}
 	}
+	add("title-0-evening", true);
 	for (int look = 0; look < kLooks; look++) {
 		char name[20];
 		snprintf(name, sizeof(name), "person-%02d", look);

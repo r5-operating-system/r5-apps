@@ -2061,6 +2061,92 @@ def skyline(w, k):
         x += a + random.uniform(-0.5, 1.5)
 
 
+def facade():
+    """A wall with windows. In each, chance decides whether someone is home."""
+    m = bpy.data.materials.new('facade')
+    m.use_nodes = True
+    n, l = m.node_tree.nodes, m.node_tree.links
+    b = n['Principled BSDF']
+    b.inputs['Roughness'].default_value = 0.55
+
+    def math_(op, a, c=0.0):
+        o = n.new('ShaderNodeMath')
+        o.operation = op
+        for i, v in enumerate((a, c)):
+            if hasattr(v, 'links'):
+                l.new(v, o.inputs[i])
+            else:
+                o.inputs[i].default_value = v
+        return o.outputs[0]
+    at = n.new('ShaderNodeSeparateXYZ')
+    l.new(n.new('ShaderNodeNewGeometry').outputs['Position'], at.inputs[0])
+    x = math_('DIVIDE', at.outputs['X'], 0.3)
+    z = math_('DIVIDE', at.outputs['Z'], 0.4)
+    fx, fz = math_('FRACT', x), math_('FRACT', z)
+    inside = math_('MULTIPLY', math_('MULTIPLY', math_('GREATER_THAN', fx, 0.24),
+                                     math_('LESS_THAN', fx, 0.76)),
+                   math_('MULTIPLY', math_('GREATER_THAN', fz, 0.22),
+                         math_('LESS_THAN', fz, 0.74)))
+    cell = n.new('ShaderNodeCombineXYZ')
+    l.new(math_('FLOOR', x), cell.inputs[0])
+    l.new(math_('FLOOR', z), cell.inputs[1])
+    chance = n.new('ShaderNodeTexWhiteNoise')
+    chance.noise_dimensions = '2D'
+    l.new(cell.outputs[0], chance.inputs['Vector'])
+    # only in front, not on the roofs
+    way = n.new('ShaderNodeSeparateXYZ')
+    l.new(n.new('ShaderNodeNewGeometry').outputs['Normal'], way.inputs[0])
+    inside = math_('MULTIPLY', inside, math_('LESS_THAN',
+                                             way.outputs['Y'], -0.5))
+    lit = math_('MULTIPLY', inside, math_('GREATER_THAN',
+                                          chance.outputs['Value'], 0.3))
+    ramp = n.new('ShaderNodeValToRGB')
+    for i, (where, color) in enumerate(((0.3, 'ff8a28'), (0.75, 'ffb850'),
+                                        (1.0, 'ffe2a8'))):
+        e = ramp.color_ramp.elements[i] if i < 2 \
+            else ramp.color_ramp.elements.new(where)
+        e.position, e.color = where, (*rgb(color), 1)
+    l.new(chance.outputs['Value'], ramp.inputs[0])
+    mix = n.new('ShaderNodeMix')
+    mix.data_type = 'RGBA'
+    l.new(inside, mix.inputs['Factor'])
+    mix.inputs[6].default_value = (*rgb('33415e'), 1)
+    mix.inputs[7].default_value = (*rgb('18202e'), 1)
+    l.new(mix.outputs[2], b.inputs['Base Color'])
+    l.new(ramp.outputs[0], b.inputs['Emission Color'])
+    l.new(math_('MULTIPLY', lit, 1.5), b.inputs['Emission Strength'])
+    return m
+
+
+def title(w, k):
+    """The name of the game: letters that are buildings, with a neon line."""
+    def text(extrude, bevel, m, y):
+        curve = bpy.data.curves.new('title', 'FONT')
+        curve.body = 'TowerUp'
+        curve.size = 6.4
+        curve.offset = 0.1	# bold
+        curve.space_character = 1.08
+        curve.align_x = 'CENTER'
+        curve.extrude = extrude
+        curve.bevel_depth = bevel
+        curve.fill_mode = 'NONE' if extrude == 0 else 'BOTH'
+        curve.bevel_resolution = 3
+        curve.materials.append(m)
+        o = bpy.data.objects.new('title', curve)
+        o.rotation_euler = (math.radians(90), 0, 0)
+        o.location = (w / 2, y, 1.6)
+        bpy.context.scene.collection.objects.link(o)
+        bpy.context.view_layer.update()
+        o.scale = (min(1, (w - 1.2) / o.dimensions.x),) * 3
+        return o
+    text(0.7, 0.03, facade(), 1.0)
+    text(0, 0.035, light('title line', '38a8ff', 3.2), 0.2)
+    # A mast with a red light, on the T
+    box(2.55, 0.9, 5.45, 0.07, 0.07, 1.5, material('mast', rgb('c0c8d4'), 0.4))
+    ball = light('mast light', 'ff2010', 5)
+    box(2.5, 0.85, 6.9, 0.17, 0.17, 0.17, ball)
+
+
 # name: what makes it, width in meters, floors, how many looks, and where it
 # stands. "cut": the picture is see-through where nothing is.
 ROOMS = [
@@ -2107,12 +2193,13 @@ ROOMS = [
     ('tram-stop', tram_stop, 14, 2, 1),
     ('soil', soil, 12, 2, 1),
     ('skyline', skyline, 96, 1, 2),
+    ('title', title, 24, 1, 1),
 ]
 MESSY = ('hotel-single', 'hotel-double', 'hotel-suite')
 # Outside: a picture for each season, spring first
 SEASONAL = ('roof-garden', 'tram-stop')
 CUT = ('roof-garden', 'solar', 'helipad', 'helicopter', 'crown', 'bridge', 'cabin', 'car', 'train', 'tram',
-       'street', 'tram-stop', 'skyline', 'sleigh')
+       'street', 'tram-stop', 'skyline', 'sleigh', 'title')
 # These look the same by day and in the evening.
 ONE_TIME = ('helicopter', 'housekeeping', 'recycling', 'parking', 'ramp', 'metro', 'cinema',
             'cabin', 'car', 'sleigh', 'soil', 'train', 'stairs', 'shaft')
@@ -2188,7 +2275,8 @@ def render(folder, samples, part, names):
         path = os.path.join(folder, '%s-%s.png' % (
             file, 'evening' if parts.EVENING else 'day'))
         if names and name not in names or i % of != which \
-                or parts.EVENING and name in ONE_TIME or os.path.exists(path):
+                or parts.EVENING and name in ONE_TIME \
+                or not parts.EVENING and name == 'title' or os.path.exists(path):
             continue
         start = time.time()
         clear()
@@ -2197,8 +2285,8 @@ def render(folder, samples, part, names):
         make(w, *args)
         if not parts.EVENING:
             add_sun()
-        dots = PIXELS if name != 'skyline' else 16
-        high = 432 * floors if name != 'skyline' else 720
+        dots = {'skyline': 16, 'title': 56}.get(name, PIXELS)
+        high = {'skyline': 720, 'title': 480}.get(name, 432 * floors)
         r.resolution_x, r.resolution_y = w * dots, high
         r.film_transparent = name in CUT
         camera.ortho_scale = max(r.resolution_x, r.resolution_y) / dots
