@@ -9,10 +9,9 @@
 #include "GameApp.h"
 
 #include <Catalog.h>
+#include <Window.h>
 
 #include <AboutPanel.h>
-
-#include "GameWindow.h"
 
 
 #undef B_TRANSLATION_CONTEXT

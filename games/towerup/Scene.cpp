@@ -1110,6 +1110,16 @@ Scene::_AddPeople(World& world, float part, float ticks)
 }
 
 
+void
+Scene::Forget()
+{
+	fShown.clear();
+	fSpots.clear();
+	fUnreached.clear();
+	fChanges = -1;
+}
+
+
 int
 Scene::PersonAt(float left, float top) const
 {
