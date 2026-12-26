@@ -116,7 +116,9 @@ private:
 			BRect				_ScreenFrame(int panel, BView* view);
 			void				_SetLine(const BString& text);
 			void				_LoadSettings();
-			void				_SaveSettings();
+			bool				_SaveSettings();
+			View				_FirstView();
+			void				_TakeKeys();
 			bool				_Save();
 			bool				_Open(const BString& name);
 			void				_StartNew();

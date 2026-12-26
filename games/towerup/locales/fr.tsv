@@ -45,7 +45,7 @@ Cancel	Annuler
 Cars	Cabines
 Cars at work	Cabines en service
 Cars need a ramp on this floor first.	Les voitures ont d'abord besoin d'une rampe ici.
-Choose Ways and then Lobby, and drag along the ground to build one.	Choisissez Accès puis Hall, et glissez le long du sol pour en construire un.
+Choose Ways and then Lobby, and drag along the ground to build one.	Choisissez Bâtiment puis Hall, et glissez le long du sol pour en construire un.
 Choose something below to build it.	Choisissez quelque chose en bas pour le construire.
 Cinema	Cinéma
 Cleans the hotel rooms	Nettoie les chambres d'hôtel
@@ -109,7 +109,7 @@ Helipad	Héliport
 Help	Aide
 High	Élevé
 High ceiling	Haut plafond
-High up	En haut
+High up	Au sommet
 Home	Logement
 Homes	Logements
 Hotel	Hôtel
@@ -283,7 +283,7 @@ Visits the tower	Visite la tour
 Waiting for a lift	Attente d'un ascenseur
 Waiting now	Attendent
 Waits for a lift	Attend un ascenseur
-Ways	Accès
+Ways	Bâtiment
 Weekend	Week-end
 What happened	Ce qui s'est passé
 Where a free car waits	Où attend une cabine libre
@@ -306,3 +306,4 @@ Music	Musique
 Start screen	Écran d’accueil
 Continue with %name%	Continuer avec %name%
 Open tower…	Ouvrir une tour…
+The settings of TowerUp could not be saved.	Les réglages de TowerUp n’ont pas pu être enregistrés.

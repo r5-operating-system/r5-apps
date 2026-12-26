@@ -45,7 +45,7 @@ Cancel	Annuleren
 Cars	Cabines
 Cars at work	Cabines in dienst
 Cars need a ramp on this floor first.	Auto's hebben hier eerst een oprit nodig.
-Choose Ways and then Lobby, and drag along the ground to build one.	Kies Wegen en dan Lobby, en sleep over de grond om er een te bouwen.
+Choose Ways and then Lobby, and drag along the ground to build one.	Kies Gebouw en dan Lobby, en sleep over de grond om er een te bouwen.
 Choose something below to build it.	Kies onderaan iets om het te bouwen.
 Cinema	Bioscoop
 Cleans the hotel rooms	Maakt de hotelkamers schoon
@@ -109,7 +109,7 @@ Helipad	Helihaven
 Help	Hulp
 High	Hoog
 High ceiling	Hoog plafond
-High up	Hoogte
+High up	Bovenin
 Home	Woning
 Homes	Woningen
 Hotel	Hotel
@@ -283,7 +283,7 @@ Visits the tower	Bezoekt de toren
 Waiting for a lift	Wachten op een lift
 Waiting now	Wachten nu
 Waits for a lift	Wacht op een lift
-Ways	Wegen
+Ways	Gebouw
 Weekend	Weekend
 What happened	Wat er gebeurde
 Where a free car waits	Waar een vrije cabine wacht
@@ -306,3 +306,4 @@ Music	Muziek
 Start screen	Startscherm
 Continue with %name%	Verder met %name%
 Open tower…	Toren openen…
+The settings of TowerUp could not be saved.	De instellingen van TowerUp konden niet worden bewaard.

@@ -45,7 +45,7 @@ Cancel	Abbrechen
 Cars	Kabinen
 Cars at work	Kabinen im Einsatz
 Cars need a ramp on this floor first.	Autos brauchen hier zuerst eine Rampe.
-Choose Ways and then Lobby, and drag along the ground to build one.	Wähl Wege und dann Lobby, und zieh am Boden entlang, um eine zu bauen.
+Choose Ways and then Lobby, and drag along the ground to build one.	Wähl Gebäude und dann Lobby, und zieh am Boden entlang, um eine zu bauen.
 Choose something below to build it.	Wähl unten etwas, um es zu bauen.
 Cinema	Kino
 Cleans the hotel rooms	Putzt die Hotelzimmer
@@ -283,7 +283,7 @@ Visits the tower	Besucht den Turm
 Waiting for a lift	Warten auf den Aufzug
 Waiting now	Warten jetzt
 Waits for a lift	Wartet auf einen Aufzug
-Ways	Wege
+Ways	Gebäude
 Weekend	Wochenende
 What happened	Was geschah
 Where a free car waits	Wo eine freie Kabine wartet
@@ -306,3 +306,4 @@ Music	Musik
 Start screen	Startbildschirm
 Continue with %name%	Weiter mit %name%
 Open tower…	Turm öffnen…
+The settings of TowerUp could not be saved.	Die Einstellungen von TowerUp konnten nicht gespeichert werden.
