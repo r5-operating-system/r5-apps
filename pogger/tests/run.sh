@@ -8,9 +8,10 @@
 # Run in WSL with R5OS set (scripts/r5os.sh). The last line is
 # "feed_parser_test: ok" when all passed.
 set -eu
-cd "$(dirname "$0")/.."
+# Before the cd: R5OS may be a relative path.
 # shellcheck source=scripts/r5os.sh
-. ../scripts/r5os.sh
+. "$(dirname "$0")/../../scripts/r5os.sh"
+cd "$(dirname "$0")/.."
 out="$(mktemp)"
 trap 'rm -f "$out"' EXIT
 g++ -std=c++17 -fsanitize=address,undefined -fno-sanitize-recover=all \
