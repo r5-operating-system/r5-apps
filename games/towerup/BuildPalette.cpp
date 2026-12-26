@@ -31,28 +31,29 @@ using BAppearanceKit::BChoiceCard;
 
 static const int kLift = 1000;		// before the number of a LiftKind
 static const int kEnd = -1;
-static const float kPictureWidth = 94;
+static const float kPictureWidth = 110;
 static const float kPictureHeight = 40;
-static const float kCardWidth = 108;
+static const float kCardWidth = 124;
 
 static const struct {
 	const char*	name;
-	int			kinds[9];
+	int			kinds[8];
 } kGroups[] = {
-	{ B_TRANSLATE_MARK("Ways"),
+	{ B_TRANSLATE_MARK("Lobby & elevators"),
 		{ kLobby, kFloor, kLift + kNormalLift, kStairs, kEscalator,
-			kLift + kServiceLift, kLift + kExpressLift, kBridge, kEnd } },
-	{ B_TRANSLATE_MARK("Rooms"),
-		{ kOffice, kHomeSmall, kHomeMedium, kHomeLarge, kHotelSingle,
-			kHotelDouble, kHotelSuite, kEnd } },
-	{ B_TRANSLATE_MARK("Going out"),
-		{ kFastFood, kCoffeeBar, kPub, kRestaurant, kShop, kRoofGarden,
-			kCinema, kPartyHall, kEnd } },
+			kLift + kServiceLift, kLift + kExpressLift, kEnd } },
+	{ B_TRANSLATE_MARK("Offices & condos"),
+		{ kOffice, kHomeSmall, kHomeMedium, kHomeLarge, kEnd } },
+	{ B_TRANSLATE_MARK("Hotel"),
+		{ kHotelSingle, kHotelDouble, kHotelSuite, kHousekeeping, kEnd } },
+	{ B_TRANSLATE_MARK("Shops & food"),
+		{ kFastFood, kCoffeeBar, kPub, kRestaurant, kShop, kCinema,
+			kPartyHall, kEnd } },
 	{ B_TRANSLATE_MARK("Services"),
-		{ kHousekeeping, kSecurity, kMedical, kRecycling, kRamp, kParking,
-			kTramStop, kMetro, kEnd } },
-	{ B_TRANSLATE_MARK("High up"),
-		{ kGallery, kSolar, kCrown, kHelipad, kEnd } }
+		{ kSecurity, kMedical, kRecycling, kRamp, kParking, kTramStop,
+			kMetro, kEnd } },
+	{ B_TRANSLATE_MARK("Extras"),
+		{ kGallery, kBridge, kRoofGarden, kSolar, kCrown, kHelipad, kEnd } }
 };
 static const int kGroupCount = sizeof(kGroups) / sizeof(kGroups[0]);
 

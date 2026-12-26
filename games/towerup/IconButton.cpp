@@ -103,7 +103,7 @@ IconButton::MinSize()
 		bold.SetFace(B_BOLD_FACE);
 		font_height height;
 		bold.GetHeight(&height);
-		size.width = ceilf(bold.StringWidth(Label())) + roundf(28 * unit()) - 1;
+		size.width = ceilf(bold.StringWidth(Label())) + roundf(26 * unit()) - 1;
 		size.height = ceilf(height.ascent + height.descent)
 			+ roundf(14 * unit()) - 1;
 	}
