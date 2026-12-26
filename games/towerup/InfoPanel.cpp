@@ -746,7 +746,7 @@ InfoPanel::_BuildTower(const World& world)
 	if (world.TopFloor() < 0 || world.Population() == 0) {
 		_AddTitle(B_TRANSLATE("How to begin"));
 		_AddNote(world.TopFloor() < 0
-			? B_TRANSLATE("Choose Lobby at the left, and drag along the "
+			? B_TRANSLATE("Choose Ways and then Lobby, and drag along the "
 				"ground to build one.")
 			: world.Count(kOffice) + world.Count(kHomeSmall)
 					+ world.Count(kHomeMedium) == 0

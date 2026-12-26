@@ -682,7 +682,7 @@ TowerWindow::_Open(const BString& name)
 	World* const world = new World();
 	if (load_tower(name, data) != B_OK || !world->Load(data)) {
 		delete world;
-		BString text(B_TRANSLATE("The tower \"%name%\" cannot be read. "
+		BString text(B_TRANSLATE("The tower %name% cannot be read. "
 			"Nothing was changed in its file."));
 		text.ReplaceFirst("%name%", name);
 		BAlert* const alert = new BAlert("open", text, B_TRANSLATE("OK"),
@@ -945,7 +945,7 @@ TowerWindow::_ShowMore()
 	BPopUpMenu* const menu = new BPopUpMenu("more", false, false);
 	menu->AddItem(new BMenuItem(B_TRANSLATE("New tower"),
 		new BMessage(kMsgNew), 'N'));
-	BMenu* const towers = new BMenu(B_TRANSLATE("Open"));
+	BMenu* const towers = new BMenu(B_TRANSLATE("Open tower"));
 	for (const BString& name : tower_names()) {
 		BMessage* const message = new BMessage(kMsgOpen);
 		message->AddString("name", name);
