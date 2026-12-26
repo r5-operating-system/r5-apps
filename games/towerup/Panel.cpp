@@ -33,6 +33,15 @@ edge_color()
 }
 
 
+rgb_color
+quiet_text_color()
+{
+	const rgb_color panel = ui_color(B_PANEL_BACKGROUND_COLOR);
+	return mix_color(panel, ui_color(B_PANEL_TEXT_COLOR),
+		panel.IsLight() ? 215 : 175);
+}
+
+
 GlassLabel::GlassLabel(const char* text, bool quiet)
 	:
 	BStringView("label", text),
@@ -63,8 +72,7 @@ void
 GlassLabel::_SetColor()
 {
 	if (fQuiet) {
-		SetHighColor(mix_color(ui_color(B_PANEL_BACKGROUND_COLOR),
-			ui_color(B_PANEL_TEXT_COLOR), 175));
+		SetHighColor(quiet_text_color());
 		Invalidate();
 	}
 }

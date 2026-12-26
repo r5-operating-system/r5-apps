@@ -95,8 +95,8 @@ private:
 			void				_MakeLayout();
 			BView*				_MakeFigure(int which);
 			void				_MakePanels();
-			BPoint				_CardsPlace(BSize dock, BSize cards,
-									BSize map);
+			void				_PlaceLower(const BSize* sizes,
+									BPoint* places);
 			void				_PlacePanels();
 			// The start screen has only its own panel.
 			bool				_IsShown(int which) const
