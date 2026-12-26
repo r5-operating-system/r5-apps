@@ -1,0 +1,601 @@
+/*
+ * SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
+ * SPDX-License-Identifier: MIT
+ *
+ * The tower and everyone in it: what stands where, how people get around,
+ * what they pay and what they think of it. No Haiku headers, so that
+ * tests/towerup_test.cpp can play it on any computer.
+ *
+ * Sizes: a cell is one meter wide. Floor 0 is at the street. Time goes in
+ * ticks, ten in a second at normal speed; a day has kDayTicks of them.
+ */
+#ifndef WORLD_H
+#define WORLD_H
+
+
+#include <stdint.h>
+
+#include <map>
+#include <string>
+#include <vector>
+
+
+static const int kCells = 220;
+static const int kLowestFloor = -10;
+static const int kHighestFloor = 163;
+static const int kFloors = kHighestFloor - kLowestFloor + 1;
+static const int kDayTicks = 3600;
+static const int kQuarterDays = 3;
+	// two working days and a weekend
+
+
+enum RoomKind {
+	kFloor = 0,
+	kLobby,
+	kBridge,
+	kStairs,
+	kEscalator,
+	kHomeSmall,
+	kHomeMedium,
+	kHomeLarge,
+	kOffice,
+	kHotelSingle,
+	kHotelDouble,
+	kHotelSuite,
+	kFastFood,
+	kCoffeeBar,
+	kRestaurant,
+	kShop,
+	kCinema,
+	kPartyHall,
+	kHousekeeping,
+	kSecurity,
+	kMedical,
+	kRecycling,
+	kParking,
+	kRamp,
+	kMetro,
+	kRoofGarden,
+	kTramStop,
+	kCrown,
+	kGallery,		// makes the lobby two or three floors high
+	kPub,
+	kSolar,			// on a roof
+	kHelipad,
+		// New kinds go here, at the end: saved towers hold these numbers.
+	kRoomKinds
+};
+
+enum LiftKind {
+	kNormalLift = 0,
+	kExpressLift,
+	kServiceLift,
+	kLiftKinds
+};
+
+
+struct RoomType {
+	const char*	picture;	// the name of its pictures
+	int			cells;
+	int			floors;
+	int			stars;		// that it needs
+	int			cost;
+	int			looks;		// how many pictures there are
+	int			people;		// who live, work or sleep there
+	int			income;		// a quarter, a night, or for each visitor
+	int			visitors;	// that it can draw in a day
+	int			upkeep;		// a quarter
+	int			lowest;		// where it may stand
+	int			highest;
+	int			noise;		// how far neighbors hear it, in cells
+};
+
+struct LiftType {
+	int			cells;
+	int			stars;
+	int			cost;
+	int			carCost;
+	int			upkeep;		// a quarter, for each car
+	int			most;		// floors
+	int			room;		// people in a car
+	float		speed;		// floors in a tick
+};
+
+const RoomType&	room_type(RoomKind kind);
+const LiftType&	lift_type(LiftKind kind);
+bool			is_home(RoomKind kind);
+bool			is_hotel(RoomKind kind);
+bool			is_food(RoomKind kind);
+// Has nothing on top
+bool			is_roof(RoomKind kind);
+// Not a room, but what rooms stand on.
+bool			is_ground(RoomKind kind);
+// Changes with the hour whether anyone is there.
+bool			is_venue(RoomKind kind);
+
+
+enum RoomState {
+	kEmpty = 0,		// nobody has it
+	kUsed,
+	kDirty,			// a hotel room that must be cleaned
+	kVermin
+};
+
+
+// Who live in a home together
+enum Household {
+	kSingle = 0,
+	kPair,
+	kOneParent,
+	kFamily,
+	kFriends,
+	kSeniors,
+	kThreeAges,		// with a grandmother or grandfather
+	kHouseholds
+};
+
+
+struct Room {
+	int			id;
+	RoomKind	kind;
+	int			floor;		// the lowest one
+	int			x;
+	int			look;
+	RoomState	state;
+	int			since;		// the day of this state
+	int			rent;		// 0 low to 3 high
+	int64_t		paid;		// what was paid for a home
+	float		mood;		// 0 to 1
+	int			today;		// visitors
+	int			yesterday;
+	int64_t		earned;		// this quarter
+	int			fire;		// how strong
+	Household	household;
+	bool		grandFilm;	// of a cinema, on since "since"
+	std::vector<int> people;	// who belong here
+	std::vector<int> inside;	// who is there
+
+	int			Cells() const { return room_type(kind).cells; }
+	int			Floors() const { return room_type(kind).floors; }
+};
+
+
+enum PersonKind {
+	kResident = 0,
+	kChild,
+	kWorker,
+	kGuest,			// of a hotel
+	kVisitor,
+	kCleaner,
+	kGuard,
+	kJudge			// the important guest
+};
+
+enum PersonState {
+	kOutside = 0,
+	kInside,		// in a room
+	kWalking,
+	kClimbing,		// stairs or an escalator
+	kWaiting,		// for a lift
+	kRiding
+};
+
+
+struct Person {
+	int			id;
+	PersonKind	kind;
+	int			look;
+	int			name;
+	std::string	ownName;	// given by the player
+	int			room;		// of which he or she is, or -1
+	PersonState	state;
+	int			until;		// the tick at which something else begins
+
+	float		floor;		// between two while going up or down
+	float		x;
+	int			toFloor;	// where the trip ends
+	int			toRoom;		// or -1: outside
+	int			place;		// in the room
+	float		goalX;
+	float		stopX;		// the end of this leg
+	int			link;		// that is taken there: see World::Link, or -1
+	int			exitFloor;
+	int			waitedSince;
+	float		stress;		// 0 calm to 1 angry, of today
+	float		mood;
+	int			errand;		// what a resident did today, in bits
+	bool		staff;		// may use the service lift
+};
+
+
+// How long the doors of a lift stay open
+static const int kDoorTicks = 8;
+
+struct Car {
+	float		at;			// floor
+	int			way;		// -1, 0 or 1
+	int			doors;		// ticks that they stay open
+	int			goal;		// the call it goes to
+	int			home;		// where it waits without a call
+	std::vector<int> riders;
+};
+
+// A day has six parts: night, morning, forenoon, lunch, afternoon, evening
+static const int kDayParts = 6;
+
+struct Lift {
+	int			id;
+	LiftKind	kind;
+	int			x;
+	int			bottom;
+	int			top;
+	std::vector<bool> stops;		// for each floor of the shaft
+	std::vector<Car> cars;
+	uint8_t		plan[2][kDayParts];	// cars at work; [1] at the weekend
+	// Who waits, for each floor: up and down
+	std::vector<std::vector<int>> up;
+	std::vector<std::vector<int>> down;
+	int			carried;			// people, today
+	float		waited;				// ticks, of all of them
+
+	bool		StopsAt(int floor) const
+					{ return floor >= bottom && floor <= top
+						&& stops[floor - bottom]; }
+};
+
+
+enum Season {
+	kSpring = 0,
+	kSummer,
+	kAutumn,
+	kWinter
+};
+
+
+enum NewsKind {
+	kNewsStar = 0,		// value: how many
+	kNewsMovedIn,		// room
+	kNewsMovedOut,		// room
+	kNewsGrew,			// room, person: a partner, or a child
+	kNewsQuarter,		// money: what it brought
+	kNewsFire,			// room; choose
+	kNewsFireOut,
+	kNewsBurned,
+	kNewsThreat,		// money: what is asked; choose
+	kNewsThreatFound,
+	kNewsThreatDone,	// room that was damaged
+	kNewsTreasure,		// money
+	kNewsVermin,		// room
+	kNewsJudgeComes,
+	kNewsJudgeHappy,
+	kNewsJudgeUnhappy,
+	kNewsWish,			// person, value: the RoomKind
+	kNewsWishDone,		// person, money
+	kNewsNoMoney,
+	kNewsTower,
+	kNewsSanta,
+	kNewsSeason			// value: which
+};
+
+struct News {
+	NewsKind	kind;
+	int			tick;
+	int			room;
+	int			person;
+	int			value;
+	int64_t		money;
+};
+
+struct Wish {
+	int			person;
+	RoomKind	kind;
+	int			count;		// how many there were
+	int			day;
+};
+
+enum Weather {
+	kClear = 0,
+	kCloudy,
+	kRain,
+	kSnow
+};
+
+enum BuildResult {
+	kBuilt = 0,
+	kNoMoney,
+	kNoStar,
+	kInTheWay,
+	kNoSupport,		// nothing below (or above, under the street)
+	kWrongFloor,
+	kTooFar,		// out of the ground, or a shaft that is too long
+	kOnlyOne,
+	kNeedsRamp,
+	kTooWide		// above floor 40 a tower gets narrower
+};
+
+
+class World {
+public:
+								World(uint32_t seed = 1);
+
+			void				Tick();
+
+			// #pragma mark - building
+			// With "try" nothing changes.
+			BuildResult			Build(RoomKind kind, int floor, int x,
+									bool tryOnly = false);
+			// Floors, a lobby or a bridge from x to x + cells
+			BuildResult			BuildGround(RoomKind kind, int floor, int x,
+									int cells, bool tryOnly = false);
+			int64_t				GroundCost(RoomKind kind, int floor, int x,
+									int cells) const;
+			BuildResult			BuildLift(LiftKind kind, int bottom, int top,
+									int x, bool tryOnly = false);
+			BuildResult			StretchLift(int lift, int bottom, int top,
+									bool tryOnly = false);
+			BuildResult			AddCar(int lift);
+			void				RemoveCar(int lift);
+			void				SetStop(int lift, int floor, bool stop);
+			// Takes away what is there. False when it holds something up.
+			bool				Remove(int floor, int x);
+			void				SetRent(int room, int rent);
+			// A new film for a cinema; a grand one draws more people.
+	static	int64_t				FilmCost(bool grand)
+									{ return grand ? 90000 : 30000; }
+			bool				ShowFilm(int room, bool grand);
+			// How many people it draws: 1 for a usual new one
+			float				FilmPull(const Room& room) const;
+			// Another interior; for a shop also another trade
+	static	int64_t				LookCost(RoomKind kind)
+									{ return room_type(kind).cost / 10; }
+			bool				SetLook(int room, int look);
+			void				Renew(int room);
+				// against vermin, for money
+
+			// #pragma mark - what there is
+			bool				HasGround(int floor, int x) const;
+			RoomKind			GroundAt(int floor, int x) const;
+				// kFloor, kLobby or kBridge; kRoomKinds without any
+			Room*				RoomAt(int floor, int x);
+			const Room*			RoomAt(int floor, int x) const;
+			Lift*				LiftAt(int floor, int x);
+			Room*				FindRoom(int id);
+			const Room*			FindRoom(int id) const;
+			Lift*				FindLift(int id);
+			const Lift*			FindLift(int id) const;
+			Person*				FindPerson(int id);
+			const Person*		FindPerson(int id) const;
+			const std::map<int, Room>& Rooms() const { return fRooms; }
+			const std::map<int, Lift>& Lifts() const { return fLifts; }
+			const std::map<int, Person>& People() const
+									{ return fPeople; }
+			int					Count(RoomKind kind) const
+									{ return fCounts[kind]; }
+			int					TopFloor() const;
+			int					Changes() const { return fChanges; }
+				// goes up with every change of what is built
+
+			// #pragma mark - how it goes
+			int64_t				Money() const { return fMoney; }
+			int					Stars() const { return fStars; }
+				// 6: the title Tower
+			int					Population() const { return fPopulation; }
+			int					PeopleFor(int stars) const;
+			// What the next star needs besides people: 0 when there
+			// is, else a RoomKind; kRoomKinds: the judge.
+			std::vector<int>	Missing() const;
+			int					Now() const { return fTick; }
+			int					Day() const { return fTick / kDayTicks; }
+			int					Minute() const
+									{ return (int64_t)(fTick % kDayTicks)
+										* 1440 / kDayTicks; }
+			bool				IsWeekend() const
+									{ return Day() % kQuarterDays == 2; }
+			int					Quarter() const
+									{ return Day() / kQuarterDays % 4; }
+			// The year begins in spring.
+			Season				TheSeason() const
+									{ return (Season)Quarter(); }
+			// What a day costs, and what the sun saves or brings
+			struct Energy {
+				int64_t			gas;
+				int64_t			power;
+				int64_t			sun;
+			};
+			// How wide a tower can be at a floor, what a room costs there,
+			// and how much more is paid for the view
+	static	int					MostCells(int floor);
+	static	int64_t				RoomCost(RoomKind kind, int floor);
+	static	float				ViewOf(int floor);
+			// From 0 to 1 while a helicopter is here: it comes, stands on the
+			// helipad from 0.3 to 0.7 and goes. -1: there is none.
+			float				HelicopterAt(int tick) const;
+			Energy				EnergyOf(Season season, Weather weather)
+									const;
+			int					Year() const
+									{ return Day() / kQuarterDays / 4 + 1; }
+			int					DayPart() const;
+			Weather				TheWeather() const { return fWeather; }
+			bool				IsOpen(const Room& room) const;
+			// 0 to 1: how someone likes it there, and why not
+			float				Quality(const Room& room, float* noise,
+									float* access) const;
+			bool				CanReach(int floor, int x, bool staff = false);
+			float				MeanWait() const;
+			const std::vector<Wish>& Wishes() const { return fWishes; }
+
+			struct Balance {
+				int64_t			homes;
+				int64_t			offices;
+				int64_t			hotels;
+				int64_t			food;
+				int64_t			shops;
+				int64_t			fun;
+				int64_t			building;
+				int64_t			upkeep;
+				int64_t			energy;
+				int64_t			other;
+
+				int64_t			Total() const
+									{ return homes + offices + hotels + food
+										+ shops + fun + building + upkeep
+										+ energy + other; }
+			};
+			const Balance&		ThisQuarter() const { return fBalance; }
+			const Balance&		LastQuarter() const { return fLast; }
+
+			// #pragma mark - what happens
+			std::vector<News>	TakeNews();
+			// The choices: money for the fire brigade or for the threat
+			int64_t				BrigadeCost() const;
+			bool				CallBrigade();
+			int					FireCount() const { return fFires; }
+			bool				IsFighting() const
+									{ return fFightAt > 0 && fTick >= fFightAt; }
+			bool				PayThreat();
+			void				SearchThreat();
+			bool				IsThreatened() const { return fThreat > 0; }
+			int64_t				ThreatMoney() const { return fThreatMoney; }
+
+			// The train is in the metro station, or the tram at its stop:
+			// how far it still is, in meters from its place, or a large
+			// number.
+			float				TrainAt(int offset) const;
+
+			// #pragma mark - keeping it
+			std::string			Save() const;
+			bool				Load(const std::string& data);
+
+			// For the tests
+			void				SetMoney(int64_t money) { fMoney = money; }
+			void				SetStars(int stars) { fStars = stars; }
+			void				StartFire(int room);
+			void				StartThreat();
+
+private:
+	// A way from one floor to another: "id" is a room (stairs) or a lift.
+	struct Link {
+		bool			lift;
+		int				id;
+		int				to;			// the node, or that in the lift
+		float			x;
+		float			cost;
+	};
+	struct Edge {
+		int				to;
+		float			cost;
+	};
+
+			template<class Stream>
+			void				_Stream(Stream& stream);
+
+			int					_Index(int floor, int x) const
+									{ return (floor - kLowestFloor) * kCells
+										+ x; }
+			float				_Random();
+			int					_Random(int below);
+			void				_Tell(NewsKind kind, int room = -1,
+									int person = -1, int value = 0,
+									int64_t money = 0);
+			Person&				_AddToHome(Room& room, PersonKind kind,
+									bool old = false);
+			void				_ChooseHousehold(Room& room);
+			void				_GrowHouseholds();
+			bool				_TooWide(int floor, int x, int cells) const;
+			void				_Helicopter();
+			int					_FreshLook(RoomKind kind);
+			void				_Pay(int64_t money, int64_t Balance::*where);
+			bool				_Holds(int floor, int x) const;
+			bool				_IsFree(int floor, int x, int cells) const;
+			void				_Mark(const Room& room, int id);
+			void				_RemoveRoom(int id);
+			void				_Changed();
+
+			// ways
+			void				_MakeWays();
+			int					_NodeAt(int floor, int x) const;
+			const std::vector<float>& _Distances(int node, bool staff);
+			void				_NextLeg(Person& person);
+			void				_Go(Person& person, int room);
+				// or -1: outside
+			void				_Arrive(Person& person);
+			void				_LeaveRoom(Person& person);
+			void				_LeaveQueue(Person& person);
+			void				_AddWay(int from, int to, float cost,
+									bool staffOnly);
+			float				_ExitX();
+
+			// people
+			Person&				_Add(PersonKind kind, int room);
+			void				_Forget(int id);
+			void				_Move(Person& person);
+			void				_Decide(Person& person);
+			void				_DecideResident(Person& person);
+			int					_Find(bool (*test)(RoomKind),
+									const Person& person);
+			int					_FreePlace(const Room& room,
+									bool staff) const;
+			int					_Room(const Room& room) const;
+			int					_At(int minute) const;
+			void				_MoveIn(Room& room);
+			void				_MoveOut(Room& room);
+			void				_SendHome(Room& room);
+
+			void				_MoveLift(Lift& lift);
+			void				_OpenDoors(Lift& lift, Car& car, bool works);
+			int					_CallAhead(const Lift& lift, const Car& car,
+									int way) const;
+			bool				_IsCalled(const Lift& lift, int floor,
+									int way) const;
+
+			// days
+			void				_NewDay();
+			void				_NewQuarter();
+			void				_SendVisitors();
+			void				_LetRooms();
+			void				_CheckStars();
+			void				_CheckWishes();
+			void				_Burn();
+			void				_ThreatTick();
+			float				_StressOf(const Room& room) const;
+
+			uint32_t			fSeed;
+			int					fTick;
+			int64_t				fMoney;
+			int					fStars;
+			int					fPopulation;
+			int					fNextId;
+			int					fChanges;
+			std::vector<uint8_t> fGround;	// RoomKind + 1, or 0
+			std::vector<int>	fRoomAt;	// id, or 0; lifts are negative
+			std::map<int, Room>	fRooms;
+			std::map<int, Lift>	fLifts;
+			std::map<int, Person> fPeople;
+			int					fCounts[kRoomKinds];
+			std::vector<Wish>	fWishes;
+			std::vector<News>	fNews;
+			Balance				fBalance;
+			Balance				fLast;
+			Weather				fWeather;
+			int					fFires;
+			int					fFightAt;	// when someone comes, or 0
+			int					fThreat;	// ticks that are left
+			int					fThreatRoom;
+			int64_t				fThreatMoney;
+			bool				fSearching;
+			int					fJudge;		// the person, or -1
+			int					fJudgeDay;
+			bool				fJudged;	// and was happy
+
+			// made anew when something is built
+			bool				fWaysOld;
+			std::vector<int>	fNodeAt;	// for each cell
+			std::vector<std::vector<Edge>> fEdges[2];	// for staff: [1]
+			std::map<int, int>	fLiftNodes;	// the lift's lowest floor
+			std::vector<std::vector<Link>> fLinks;		// of each node
+			std::vector<std::vector<float>> fDistances[2];
+			std::vector<int>	fGone;
+};
+
+
+#endif	// WORLD_H

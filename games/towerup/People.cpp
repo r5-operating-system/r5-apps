@@ -1,0 +1,115 @@
+/*
+ * SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
+ * SPDX-License-Identifier: MIT
+ *
+ * Who the people of TowerUp are.
+ */
+
+
+#include "People.h"
+
+#include <string.h>
+
+
+const std::vector<Place>&
+places_of(RoomKind kind, int look)
+{
+	static const std::vector<Place> kNone;
+	static const std::vector<std::vector<std::vector<Place>>> kAll = [] {
+		std::vector<std::vector<std::vector<Place>>> all(kRoomKinds);
+		for (int i = 0; i < kRoomKinds; i++) {
+			const RoomType& type = room_type((RoomKind)i);
+			all[i].resize(type.looks);
+			for (const auto& list : kPlaceLists) {
+				if (strcmp(list.picture, type.picture) == 0
+					&& list.look < type.looks) {
+					all[i][list.look].assign(list.places,
+						list.places + list.count);
+				}
+			}
+		}
+		return all;
+	}();
+	return look >= 0 && look < (int)kAll[kind].size() ? kAll[kind][look]
+		: kNone;
+}
+
+
+int
+staff_look(RoomKind kind, int place)
+{
+	switch (kind) {
+		case kFastFood:
+			return kCookLook;
+		case kRestaurant:
+			return place % 2 == 0 ? kCookLook : kWaiterLook;
+		case kMedical:
+			return kNurseLook;
+		case kRecycling:
+			return kMechanicLook;
+		case kSecurity:
+			return kGuardLook;
+		case kHousekeeping:
+			return kCleanerLook;
+		default:
+			return kWaiterLook;
+	}
+}
+
+
+int
+picture_of(Doing doing)
+{
+	switch (doing) {
+		case kStand:
+			return 8;
+		case kTalk:
+			return 9;
+		case kHold:
+			return 10;
+		case kSit:
+			return 11;
+		case kFront:
+			return 12;
+		case kWork:
+			return 9;
+		case kBack:
+			return 13;
+	}
+	return 8;
+}
+
+
+const char*
+person_name(const Person& person)
+{
+	if (!person.ownName.empty())
+		return person.ownName.c_str();
+	// In the order of the looks: a name for the first 20, three for each
+	static const char* const kNames[][6] = {
+		{ "Emma", "Clara", "Julia", "Hanna", "Marie", "Nora" },
+		{ "Kofi", "Daniel", "Samuel", "Malik", "Jonas", "Elijah" },
+		{ "Mei", "Yuki", "Lin", "Sora", "Hana", "Anh" },
+		{ "Lucas", "Thomas", "Pieter", "Martin", "Oscar", "Felix" },
+		{ "Amara", "Zola", "Naomi", "Imani", "Grace", "Ada" },
+		{ "Kenji", "Wei", "Minh", "Jun", "Hiro", "Tao" },
+		{ "Greta", "Ingrid", "Rosa", "Agnes", "Helene", "Wilma" },
+		{ "Joseph", "Isaac", "Abel", "George", "Moses", "Henry" },
+		{ "Sophie", "Lena", "Iris", "Vera", "Alice", "Eva" },
+		{ "Marcus", "Noah", "Idris", "Omar", "Leon", "Theo" },
+		{ "Aiko", "Suki", "Jia", "Mina", "Rin", "Lan" },
+		{ "Sven", "Erik", "Tim", "Bram", "Paul", "Hugo" },
+		{ "Nia", "Zara", "Leila", "Maya", "Eshe", "Ruth" },
+		{ "Walter", "Karel", "Albert", "Frank", "Victor", "Arthur" },
+		{ "Keiko", "Fumi", "Hua", "Tomo", "Ling", "Michi" },
+		{ "Ren", "Akira", "Long", "Ken", "Bao", "Shin" },
+		{ "Lotte", "Elise", "Anna", "Fleur", "Mila", "Tess" },
+		{ "Tariq", "Ben", "Kai", "Milo", "Jamal", "Ezra" },
+		{ "Yui", "Mai", "Kim", "Sana", "Nori", "Xia" },
+		{ "Finn", "Max", "Otto", "Emil", "Luca", "Sam" }
+	};
+	static const int kWithNames = sizeof(kNames) / sizeof(kNames[0]);
+	const int look = person.look < kWithNames ? person.look
+		: person.look == kCleanerLook || person.look == kNurseLook ? 0 : 3;
+	return kNames[look][person.name % 6];
+}

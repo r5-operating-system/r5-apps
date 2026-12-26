@@ -1,0 +1,222 @@
+/*
+ * SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
+ * SPDX-License-Identifier: MIT
+ *
+ * What the tower looks like. No Haiku headers, so that
+ * tests/towerup_picture.cpp can make pictures on any computer.
+ */
+#ifndef SCENE_H
+#define SCENE_H
+
+
+#include <set>
+#include <unordered_map>
+
+#include "People.h"
+#include "Shelf.h"
+#include "World.h"
+
+
+static const float kFloorMeters = 3.375f;
+	// on the screen: the pictures are 432 pixels high, 128 for a meter
+
+
+// Where someone looks: the lower left corner, and the pixels of a meter
+struct View {
+	float		zoom;
+	float		x;			// meters
+	float		floor;		// floors
+
+	float		Left(float at) const { return (at - x) * zoom; }
+	// The lower edge of a floor, in an image that is `height` high
+	float		Bottom(float at, int height) const
+					{ return height - (at - floor) * kFloorMeters * zoom; }
+	float		MetersAt(float left) const { return x + left / zoom; }
+	float		FloorAt(float top, int height) const
+					{ return floor + (height - top) / kFloorMeters / zoom; }
+};
+
+enum Shows {
+	kShowAll = 0,
+	kShowMood,
+	kShowRent
+};
+
+// What the player is doing
+struct Hand {
+	Shows		shows;
+	int			room;		// chosen, or -1
+	int			lift;
+	int			person;
+	// What would be built
+	bool		builds;
+	bool		buildsLift;
+	int			kind;		// RoomKind or LiftKind
+	int			floor;
+	int			top;
+	int			x;
+	int			cells;
+	bool		allowed;
+	bool		removes;	// a red frame instead
+
+				Hand();
+};
+
+
+class Scene {
+public:
+								Scene(Shelf& shelf);
+
+			// The signs over rooms and people: nobody can get there, someone
+			// has a wish, someone is angry. Without them there are colored
+			// dots.
+			void				SetSigns(const PictureRef& warning,
+									const PictureRef& idea,
+									const PictureRef& error);
+
+			// The start screen: 0 not there, to 1. The name of the game
+			// stands at the left, and there are no signs.
+			void				SetTitle(float strength) { fTitle = strength; }
+	static	Frame				TitlePlace(int width, int height);
+
+			// Before each Tick(), so that everyone moves evenly
+			void				Remember(const World& world);
+			// `part`: how much of the next tick has gone by; `ticks`: since
+			// the last image.
+			void				Build(World& world, const View& view,
+									int width, int height, float part,
+									float ticks, const Hand& hand);
+			// Not at the same time as Build(). The world may go on.
+			void				Draw(Canvas& canvas, uint32_t* pixels,
+									int pixelsPerRow);
+			// The same for another painter: these below, then those.
+			const std::vector<Item>& Still() const { return fStill; }
+			const std::vector<Item>& Moving() const { return fMoving; }
+
+			// The size of the last Build()
+			bool				HasSize(int width, int height) const
+									{ return fWidth == width
+										&& fHeight == height; }
+			// Another tower comes.
+			void				Forget();
+
+			// Who is at this place on the screen, or -1
+			int					PersonAt(float left, float top) const;
+			bool				PlaceOf(int person, float& x,
+									float& floor) const;
+	static	float				Daylight(int minute, Season season);
+
+private:
+	struct Shown {
+		float			beforeX;
+		float			beforeFloor;
+		float			x;
+		float			y;			// from the front, meters
+		float			z;
+		float			floor;
+		float			walked;
+		int				way;
+		int				seen;
+	};
+	struct Spot {
+		int				person;
+		Frame			frame;
+	};
+	struct Pose {
+		float			x;
+		float			y;
+		float			z;
+		float			floor;
+		float			low;
+		int				picture;
+		int				way;		// 0: as he or she came
+		bool			fixed;		// not walking there
+	};
+
+			int					_Picture(const std::string& name);
+			PictureRef			_Get(int index);
+			// In meters; `day` and `evening` are pictures of 432 pixels for
+			// a floor.
+			Item				_Tile(int day, int evening, float x,
+									float floor, float cells, float floors,
+									float light, float from = 0) const;
+			void				_Light(Item& item, float light) const;
+			bool				_Sees(float x, float floor, float cells,
+									float floors) const;
+	static	bool				_Clip(Item& item, const Frame& frame);
+
+			void				_AddSky(const World& world);
+			void				_AddGround(const World& world);
+			void				_AddRooms(World& world);
+			void				_AddLifts(World& world, float part);
+			void				_AddHelicopter(const World& world, float part);
+			void				_AddTrains(const World& world, float part);
+			void				_AddPeople(World& world, float part,
+									float ticks);
+			void				_AddPerson(std::vector<Item>& items,
+									int look, const Pose& pose, float light);
+			void				_AddStaff(const Room& room, float light);
+			void				_AddFires(const World& world);
+			void				_AddWeather(const World& world);
+			void				_AddHand(const World& world,
+									const Hand& hand);
+			void				_AddTitle();
+			void				_AddSign(const PictureRef& picture, float x,
+									float y, float size, uint32_t color);
+			bool				_IsLit(const World& world,
+									const Room& room) const;
+			float				_RoomLight(const World& world,
+									const Room& room) const;
+
+			Shelf&				fShelf;
+			// By day and in the evening
+			struct Pictures {
+				int	usual[2];
+				int	messy[2];
+				int	seasons[4][2];	// of what is outside
+			};
+			std::vector<Pictures>	fRooms[kRoomKinds];
+			int					fEmpty[2];
+			int					fShafts[kLiftKinds];
+			int					fCabins[kLiftKinds];
+			int					fCars[4];
+			int					fTrain;
+			int					fHelicopters[3];
+				// two of it flying, and one that stands
+			int					fTram;
+			int					fSleigh;
+			int					fStreet[4][2];	// by season
+			int					fSoil;
+			int					fSkyline[2][2];
+			int					fLooks[kLooks];
+			PictureRef			fClouds[3];
+			PictureRef			fWarning;
+			PictureRef			fIdea;
+			PictureRef			fError;
+
+			View				fView;
+			int					fWidth;
+			int					fHeight;
+			int					fFinest;
+			float				fDay;		// 0 night to 1 day
+			float				fTime;		// ticks, for what moves by itself
+			int					fImage;
+			int					fName;		// the picture of it
+			float				fTitle;
+			std::vector<std::pair<float, float>> fSigns;	// of this image
+
+			std::vector<Item>	fStill;
+			std::vector<Item>	fMoving;
+			std::vector<Item>	fBefore;	// fStill of the last image
+			std::vector<uint32_t> fLayer;
+			int					fLayerWidth;
+			int					fLayerHeight;
+
+			std::unordered_map<int, Shown> fShown;
+			std::vector<Spot>	fSpots;
+			std::set<int>		fUnreached;	// rooms
+			int					fChanges;
+};
+
+
+#endif	// SCENE_H

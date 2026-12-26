@@ -63,6 +63,32 @@
 		]
 	},
 	{
+		"source": "games/tests/towerup_sound_test.cpp",
+		"includes": [
+			"games/towerup"
+		],
+		"others": [
+			"games/towerup/Atmosphere.cpp",
+			"games/towerup/Canvas.cpp",
+			"games/towerup/DemoTower.cpp",
+			"games/towerup/Mixer.cpp",
+			"games/towerup/People.cpp",
+			"games/towerup/Scene.cpp",
+			"games/towerup/Shelf.cpp",
+			"games/towerup/World.cpp"
+		]
+	},
+	{
+		"source": "games/tests/towerup_test.cpp",
+		"includes": [
+			"games/towerup"
+		],
+		"others": [
+			"games/towerup/World.cpp",
+			"games/towerup/People.cpp"
+		]
+	},
+	{
 		"source": "lightsoff/tests/light_game_test.cpp",
 		"includes": [
 			"lightsoff/src"
