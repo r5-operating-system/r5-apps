@@ -110,7 +110,7 @@ if [[ "$GAME" == towerup ]]; then
 	# It has a window of its own, and reads pictures.
 	SHARED="Atlas GameSettings GameSounds GlassQuad GlassTiles"
 	COMMON="GameApp HelpWindow"
-	MORE_LIBS=(-ltranslation)
+	MORE_LIBS=(-ltranslation -lmedia)
 fi
 # What the program of the collection needs beside the puzzle itself; nullfe.c
 # is its own front end that draws nothing
@@ -203,7 +203,7 @@ fi
 
 LIBDIRS=()
 for dir in preferences/r5ui preferences/r5icons preferences/r5game kits/tracker \
-		kits/translation kits/interface kits/game kits/locale kits system/libroot; do
+		kits/translation kits/media kits/interface kits/game kits/locale kits system/libroot; do
 	LIBDIRS+=(-L"$REL/$dir" -Wl,-rpath-link,"$REL/$dir")
 done
 FOLDER=apps
@@ -275,7 +275,7 @@ fi
 needed="$("$READELF" -d "$APP" | sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p')"
 for lib in $needed; do
 	case "$lib" in
-		libbe.so|libroot.so|libgame.so|libr5ui.so|libr5icons.so|libr5game.so|libtranslation.so|libstdc++.so.*|libgcc_s.so.*) ;;
+		libbe.so|libroot.so|libgame.so|libr5ui.so|libr5icons.so|libr5game.so|libtranslation.so|libmedia.so|libstdc++.so.*|libgcc_s.so.*) ;;
 		*) echo "ERROR: unexpected library $lib" >&2; exit 1 ;;
 	esac
 done

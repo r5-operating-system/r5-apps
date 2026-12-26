@@ -82,6 +82,10 @@ public:
 			Shelf*				Pictures() { return fShelf; }
 				// NULL until they are read
 
+			// The start screen, over a tower of its own; the time goes on.
+			// Without it: SetWorld() first.
+			void				SetTitle(bool shows);
+
 			void				SetSpeed(int speed);
 				// 0: the time stands still
 			int					Speed() const { return fSpeed; }
@@ -110,6 +114,7 @@ private:
 			bool				_PaintCard(VulkanPainter*& painter);
 			bool				_PaintBitmap();
 			void				_MoveView(float seconds);
+			void				_MoveTitle(float seconds);
 			void				_KeepInside(View& view) const;
 			float				_LeastZoom() const;
 			void				_ZoomAt(float factor, BPoint where);
@@ -142,6 +147,11 @@ private:
 			BBitmap*			fFront;		// what Draw() shows
 			BBitmap*			fBack;
 			std::atomic<bool>	fShown;		// the front is on the screen
+
+			std::atomic<bool>	fTitle;
+			float				fTitlePart;	// how much of it is there
+			float				fTitleTime;	// seconds
+			std::string			fDemo;		// its tower, saved
 
 			View				fView;
 			View				fGoal;

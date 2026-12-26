@@ -18,9 +18,11 @@
 #include <algorithm>
 #include <math.h>
 #include <new>
+#include <thread>
 
 #include <R5UI.h>
 
+#include "DemoTower.h"
 #include "GlassTiles.h"
 #include "PictureLoader.h"
 #include "Texts.h"
@@ -62,6 +64,9 @@ TowerView::TowerView()
 	fFront(NULL),
 	fBack(NULL),
 	fShown(true),
+	fTitle(false),
+	fTitlePart(0),
+	fTitleTime(0),
 	fView(),
 	fGoal(),
 	fGoes(false),
@@ -161,6 +166,8 @@ TowerView::MessageReceived(BMessage* message)
 
 		case B_MOUSE_WHEEL_CHANGED:
 		{
+			if (fTitle)
+				break;
 			const float x = message->GetFloat("be:wheel_delta_x", 0);
 			const float y = message->GetFloat("be:wheel_delta_y", 0);
 			BPoint where;
@@ -289,6 +296,9 @@ void
 TowerView::_Loop()
 {
 	if (fShelf == NULL) {
+		// The tower behind the start screen lives some days meanwhile.
+		World* demo = NULL;
+		std::thread maker([&demo]() { demo = make_demo_tower(); });
 		Shelf* const shelf = new Shelf(new PictureLoader());
 		shelf->ReadSmall(fCanvas);
 		Scene* const scene = new Scene(*shelf);
@@ -296,9 +306,15 @@ TowerView::_Loop()
 		scene->SetSigns(system_icon("dialog-warning", side),
 			system_icon("dialog-idea", side),
 			system_icon("dialog-error", side));
+		maker.join();
+		const std::string saved = demo->Save();
 		fLock.Lock();
+		fDemo = saved;
 		fShelf = shelf;
 		fScene = scene;
+		if (fTitle)
+			std::swap(fWorld, demo);
+		delete demo;
 		fLock.Unlock();
 	}
 
@@ -352,7 +368,14 @@ TowerView::_Loop()
 		}
 		const std::vector<News> news = fWorld->TakeNews();
 		fNews.insert(fNews.end(), news.begin(), news.end());
-		_MoveView(seconds);
+		const float shows = fTitle ? 1 : 0;
+		fTitlePart += std::max(-1.6f * seconds, std::min(0.9f * seconds,
+			shows - fTitlePart));
+		fScene->SetTitle(fTitlePart);
+		if (fTitle)
+			_MoveTitle(seconds);
+		else
+			_MoveView(seconds);
 		int width = fWidth;
 		int height = fHeight;
 		if (painter != NULL && painter->Width() > 0) {
@@ -605,6 +628,44 @@ TowerView::_ZoomAt(float factor, BPoint where)
 
 
 // One step of the view towards where it goes; under the lock.
+// Up and down along the tower, slowly
+void
+TowerView::_MoveTitle(float seconds)
+{
+	fTitleTime += seconds;
+	fView.zoom = fHeight / (9.5f * kFloorMeters);
+	const float high = 0.5f - 0.5f * cosf(fTitleTime * 0.07f);
+	fView.floor = -1.4f + high * (kDemoTop - 3.5f);
+	// Beside the edge, which goes back higher up
+	const float back = std::max(0.0f, std::min(1.0f,
+		(fView.floor - 5) / 12));
+	fView.x = kDemoLeft + 12 * back + 3 * sinf(fTitleTime * 0.045f)
+		- 0.5f * fWidth / fView.zoom;
+}
+
+
+void
+TowerView::SetTitle(bool shows)
+{
+	fLock.Lock();
+	const std::string saved = fDemo;
+	fLock.Unlock();
+	// Not made yet at the start; _Loop() shows it then.
+	if (shows && !saved.empty()) {
+		World* const demo = new World();
+		demo->Load(saved);
+		SetWorld(demo);
+	}
+	fLock.Lock();
+	fTitle = shows;
+	fGoes = fZooms = fPans = false;
+	fDriftX = fDriftY = 0;
+	if (shows)
+		fTitleTime = 0;
+	fLock.Unlock();
+}
+
+
 void
 TowerView::_MoveView(float seconds)
 {
@@ -870,6 +931,8 @@ TowerView::_Do()
 void
 TowerView::MouseDown(BPoint where)
 {
+	if (fTitle)
+		return;
 	MakeFocus(true);
 	const int32 buttons = Window()->CurrentMessage()->GetInt32("buttons",
 		B_PRIMARY_MOUSE_BUTTON);
@@ -1012,6 +1075,8 @@ TowerView::_ReleaseMouse(BPoint where)
 void
 TowerView::KeyDown(const char* bytes, int32 numBytes)
 {
+	if (fTitle)
+		return;
 	const float step = 90 * fScale;
 	float x = 0;
 	float y = 0;

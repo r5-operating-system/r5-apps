@@ -147,6 +147,8 @@ Scene::Scene(Shelf& shelf)
 	fDay(1),
 	fTime(0),
 	fImage(0),
+	fName(shelf.Find("title-0-evening")),
+	fTitle(0),
 	fLayerWidth(0),
 	fLayerHeight(0),
 	fChanges(-1)
@@ -1299,11 +1301,63 @@ Scene::SetSigns(const PictureRef& warning, const PictureRef& idea,
 }
 
 
+// At the left, beside the tower
+void
+Scene::_AddTitle()
+{
+	// The sky a little darker, so that the letters stand out by day too
+	Item shade;
+	shade.kind = kDrawFill;
+	shade.color = color_of(10, 16, 44, (int)(90 * fTitle));
+	shade.color2 = color_of(10, 16, 44, 0);
+	shade.to = { 0, 0, (float)fWidth, roundf(fHeight * 0.55f) };
+	fMoving.push_back(shade);
+
+	Item name;
+	const float full = 1344;
+	const Frame place = TitlePlace(fWidth, fHeight);
+	const float width = place.right - place.left;
+	name.picture = fShelf.Get(fName, width > 0.6f * full ? 0 : 1);
+	if (name.picture == NULL)
+		return;
+	name.from = { 0, 0, name.picture->width, name.picture->height };
+	name.to = place;
+	const float away = roundf((1 - fTitle) * width * 0.3f);
+	name.to.left -= away;
+	name.to.right -= away;
+	name.alpha = fTitle;
+	fMoving.push_back(name);
+}
+
+
+Frame
+Scene::TitlePlace(int width, int height)
+{
+	const float wide = roundf(std::min(0.42f * width, 1.15f * height));
+	Frame place;
+	place.left = roundf(0.035f * width);
+	place.right = place.left + wide;
+	place.top = roundf(0.13f * height);
+	place.bottom = place.top + roundf(wide * 480 / 1344);
+	return place;
+}
+
+
 // `size` is half of its width.
 void
 Scene::_AddSign(const PictureRef& picture, float x, float y, float size,
 	uint32_t color)
 {
+	if (fTitle > 0)
+		return;
+	// One is enough for people who stand close together.
+	for (const auto& other : fSigns) {
+		if (fabsf(other.first - x) < 2.4f * size
+			&& fabsf(other.second - y) < 1.2f * size) {
+			return;
+		}
+	}
+	fSigns.push_back({ x, y });
 	Item sign;
 	if (picture == NULL) {
 		sign.kind = kDrawGlow;
@@ -1482,6 +1536,7 @@ Scene::Build(World& world, const View& view, int width, int height,
 	fStill.clear();
 	fMoving.clear();
 	fSpots.clear();
+	fSigns.clear();
 	_AddSky(world);
 	_AddGround(world);
 	_AddRooms(world);
@@ -1491,6 +1546,8 @@ Scene::Build(World& world, const View& view, int width, int height,
 	_AddFires(world);
 	_AddWeather(world);
 	_AddHand(world, hand);
+	if (fTitle > 0)
+		_AddTitle();
 }
 
 

@@ -17,6 +17,7 @@
 
 #include <chrono>
 
+#include "../towerup/DemoTower.h"
 #include "../towerup/Scene.h"
 #ifdef WITH_VULKAN
 #	include "../towerup/VulkanPainter.h"
@@ -184,7 +185,7 @@ main(int argc, char** argv)
 {
 	if (argc < 7) {
 		printf("usage: %s folder out.ppm minute zoom x floor"
-			" [width height [fire|mood|build|summer|autumn|winter|high]]\n", argv[0]);
+			" [width height [fire|mood|build|summer|autumn|winter|high|title]]\n", argv[0]);
 		return 1;
 	}
 	Canvas canvas;
@@ -201,15 +202,19 @@ main(int argc, char** argv)
 		printf("missing: %s\n", shelf.Missing().c_str());
 	printf("small pictures: %.0f ms\n", passed());
 
-	World world(21);
-	build(world);
+	const std::string what(argc > 9 ? argv[9] : "");
+	World made(21);
+	if (what != "title")
+		build(made);
+	World* const demo = what == "title" ? make_demo_tower() : NULL;
+	World& world = demo != NULL ? *demo : made;
 	const int minute = atoi(argv[3]);
 	const View view = { (float)atof(argv[4]), (float)atof(argv[5]),
 		(float)atof(argv[6]) };
 	const int width = argc > 8 ? atoi(argv[7]) : 1280;
 	const int height = argc > 8 ? atoi(argv[8]) : 800;
-	const std::string what(argc > 9 ? argv[9] : "");
 	Scene scene(shelf);
+	scene.SetTitle(what == "title" ? 1 : 0);
 	RawReader signs(argv[1]);
 	scene.SetSigns(signs.Read("small/sign-warning", true, 0, 0),
 		signs.Read("small/sign-idea", true, 0, 0),
@@ -218,7 +223,7 @@ main(int argc, char** argv)
 		build_high(world);
 	const int day = what == "summer" ? 4 : what == "autumn" ? 7
 		: what == "winter" ? 10 : 4;
-	while (world.Day() < day || world.Minute() < minute)
+	while (demo == NULL && (world.Day() < day || world.Minute() < minute))
 		world.Tick();
 	printf("%d people, playing: %.0f ms\n", world.Population(), passed());
 	Hand hand;
