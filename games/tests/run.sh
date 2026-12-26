@@ -25,7 +25,7 @@ wait "$towerup"
 "$out/games"
 # its parts beside each other
 parts=()
-for part in building height life trips keeping random older vip dangers damaged; do
+for part in building height life trips keeping random undo shorter names older vip dangers damaged; do
 	"$out/towerup" "$part" > "$out/$part.txt" &
 	parts+=("$!")
 done

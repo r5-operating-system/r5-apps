@@ -69,7 +69,7 @@ Deep underground. Brings lots of visitors	Loin sous terre. Amène beaucoup de vi
 Delete	Suppr
 Demolish	Démolir
 Did something just fly over the roof?	Quelque chose vient de survoler le toit ?
-Drag to extend this elevator	Glissez pour prolonger cet ascenseur
+Drag the top or the bottom to make this elevator longer or shorter	Tirez le haut ou le bas pour allonger ou raccourcir cet ascenseur
 Drag to make a floor longer	Glissez pour allonger un étage
 Drag to move around and use the wheel to zoom. The arrow keys and the map work too. Click a room, an elevator or a person to find out more. You can even follow someone through the day.	Glissez pour vous déplacer et zoomez avec la molette. Les flèches et la carte marchent aussi. Cliquez sur une pièce, un ascenseur ou une personne pour en savoir plus. Vous pouvez même suivre quelqu'un toute la journée.
 Early	Tôt
@@ -112,7 +112,7 @@ Going home	Rentre à la maison
 Going to: %room%	Va vers : %room%
 Good	Bien
 Grand lobby	Grand hall
-Green: happy. Red: unhappy.	Vert : satisfait. Rouge : mécontent.
+Green: happy. Red: unhappy. Blue: needs cleaning.	Vert : satisfait. Rouge : mécontent. Bleu : à nettoyer.
 Ground floor	Rez-de-chaussée
 Guests	Clients
 Guests pay per night	Les clients paient à la nuit
@@ -124,16 +124,18 @@ Help is on the way.	Les secours arrivent.
 High	Élevé
 Hotel	Hôtel
 Hotel guest %place%	Client de l'hôtel %place%
+Hotel guest: %room%	Client de l'hôtel : %room%
 Hotel suite	Suite
 Housekeeping	Ménage
 Idle cars wait on	Attente des cabines libres
 In an elevator	Dans l'ascenseur
+In the cars	Dans les cabines
 In use	En service
 It can't reach that far.	C'est trop loin.
 Keep everyone happy	Garder tout le monde content
 Keep playing	Continuer à jouer
 Keyboard	Clavier
-Last season	Saison précédente
+Last season	Saison passée
 Leaving the tower	Quitte la tour
 Lets cars in. Start in basement 1	Fait entrer les voitures. Commencez au sous-sol 1
 License	Licence
@@ -147,9 +149,11 @@ Low	Bas
 Lunch	Midi
 Made for TowerUp in Blender	Faites pour TowerUp avec Blender
 Maintenance	Entretien
+Make shorter	Raccourcir
 Map	Carte
 Medical center	Centre médical
 Metro station	Station de métro
+Money	Argent
 More	Plus
 More people means more stars, and every star unlocks new things to build. Most stars also need something special: click the figures at the top to see what. Above floor 40 the tower gets narrower and building costs more.	Plus de monde, c'est plus d'étoiles, et chaque étoile permet de construire plus. La plupart demandent aussi quelque chose de spécial : cliquez sur les chiffres en haut pour le voir. Au-dessus de l'étage 40, la tour devient plus étroite et plus chère.
 Morning	Matin
@@ -215,6 +219,7 @@ Quit	Quitter
 Rain	Pluie
 Recycling center	Recyclage
 Relaxed	Détendu
+Remove stop	Supprimer l'arrêt
 Rename…	Renommer…
 Renovate, %money%	Rénover, %money%
 Rent	Loyer
@@ -222,6 +227,7 @@ Rented	Loué
 Restaurant	Restaurant
 Roof garden	Toit-jardin
 Roommates	Colocataires
+Rooms to clean	Chambres à nettoyer
 Satisfaction	Satisfaction
 Search for the bomb	Chercher la bombe
 Security	Sécurité
@@ -233,6 +239,7 @@ Shift Enter	Maj Entrée
 Shop	Magasin
 Shops	Magasins
 Shops & food	Magasins et repas
+Shorter, without a refund	Plus court, sans remboursement
 Show condo	Montrer le logement
 Show files	Montrer les fichiers
 Show office	Montrer le bureau
@@ -250,7 +257,7 @@ Spring	Printemps
 Stairs	Escalier
 Start building	Commencer à construire
 Start screen	Écran d'accueil
-Start with a lobby on the street. Build offices and condos above it, and connect the floors with stairs and elevators. Drag an elevator up as far as you want it to go. You can always extend it later.	Commencez par un hall sur la rue. Construisez au-dessus des bureaux et des logements, et reliez les étages par des escaliers et des ascenseurs. Tirez un ascenseur aussi haut que vous voulez. Vous pourrez toujours le prolonger.
+Start with a lobby on the street. Build offices and condos above it, and connect the floors with stairs and elevators. Drag an elevator up as far as you want it to go. Later you can drag its top or bottom to make it longer or shorter. Undo is in the menu.	Commencez par un hall sur la rue. Construisez au-dessus des bureaux et des logements, et reliez les étages par des escaliers et des ascenseurs. Tirez un ascenseur aussi haut que vous voulez. Plus tard, tirez le haut ou le bas pour l'allonger ou le raccourcir. Annuler se trouve dans le menu.
 Status	État
 Stops	Arrêts
 Stressed	Stressé
@@ -281,6 +288,8 @@ The tower has to be narrower at this height.	À cette hauteur, la tour doit êtr
 The version for R5	La version pour R5
 There is a problem with the disk (%error%).	Il y a un problème avec le disque (%error%).
 There is not enough memory.	Il n'y a pas assez de mémoire.
+There is nothing to undo.	Il n'y a rien à annuler.
+This can't be undone any more.	Ceci ne peut plus être annulé.
 This season	Cette saison
 This season %money%	Saison %money%
 This space is taken.	Cet endroit est occupé.
@@ -293,6 +302,8 @@ TowerUp tower	Tour TowerUp
 Tram stop	Tramway
 Twin room	Chambre double
 Two parties a day. Loud for the neighbors	Deux fêtes par jour. Bruyant pour les voisins
+Undo	Annuler
+Undone.	Annulé.
 Up to 30 floors. Drag up from the lobby	Jusqu'à 30 étages. Glissez vers le haut depuis le hall
 Use graphics card	Utiliser la carte graphique
 Use this style, %money%	Choisir, %money%
@@ -304,11 +315,13 @@ Visitors today	Visiteurs du jour
 Waiting for an elevator	Attend l'ascenseur
 Waiting now	Attendent
 Weekend	Week-end
+Who is in this car	Qui est dans cette cabine
 Winter	Hiver
 Wishes	Souhaits
 Workday	Semaine
 Workdays	Semaine
 Works %place%	Travaille %place%
+Works at: %room%	Travaille à : %room%
 Yesterday	Hier
 You already have a tower with this name.	Vous avez déjà une tour de ce nom.
 You can only have one.	Vous ne pouvez en avoir qu'un.
@@ -332,4 +345,5 @@ in basement %number%	au sous-sol %number%
 on floor %number%	à l'étage %number%
 on the ground floor	au rez-de-chaussée
 {0, plural, one{# person} other{# people}}	{0, plural, one{# personne} other{# personnes}}
+{0, plural, one{Then nobody can reach # room any more.} other{Then nobody can reach # rooms any more.}}	{0, plural, one{Plus personne ne pourra atteindre # pièce.} other{Plus personne ne pourra atteindre # pièces.}}
 € %amount%	%amount% €

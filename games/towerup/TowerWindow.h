@@ -143,6 +143,7 @@ private:
 			status_t			_Save();
 			bool				_SaveOrAsk();
 			void				_Warn(const BString& text);
+			void				_AskCutOff(const BMessage& about);
 			void				_CloseName();
 			void				_OpenFile(const entry_ref& ref);
 			bool				_Open(const BString& name);
@@ -216,6 +217,7 @@ private:
 			BMessageRunner*		fSaveRunner;
 			BMessenger			fHelp;
 			BMessenger			fNameWindow;
+			BMessenger			fCutOffAlert;
 };
 
 

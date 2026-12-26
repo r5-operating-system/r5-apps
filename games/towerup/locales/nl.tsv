@@ -69,7 +69,7 @@ Deep underground. Brings lots of visitors	Diep onder de grond. Brengt veel bezoe
 Delete	Delete
 Demolish	Slopen
 Did something just fly over the roof?	Vloog daar iets over het dak?
-Drag to extend this elevator	Sleep om deze lift te verlengen
+Drag the top or the bottom to make this elevator longer or shorter	Sleep de boven- of onderkant om deze lift langer of korter te maken
 Drag to make a floor longer	Sleep om een verdieping langer te maken
 Drag to move around and use the wheel to zoom. The arrow keys and the map work too. Click a room, an elevator or a person to find out more. You can even follow someone through the day.	Sleep om rond te kijken en zoom met het muiswiel. De pijltjes en de kaart werken ook. Klik op een kamer, een lift of een persoon voor meer informatie. Je kunt iemand zelfs de hele dag volgen.
 Early	Vroeg
@@ -112,7 +112,7 @@ Going home	Gaat naar huis
 Going to: %room%	Op weg naar: %room%
 Good	Goed
 Grand lobby	Hoge lobby
-Green: happy. Red: unhappy.	Groen: tevreden. Rood: ontevreden.
+Green: happy. Red: unhappy. Blue: needs cleaning.	Groen: tevreden. Rood: ontevreden. Blauw: moet schoon.
 Ground floor	Begane grond
 Guests	Gasten
 Guests pay per night	Gasten betalen per nacht
@@ -124,10 +124,12 @@ Help is on the way.	Er is hulp onderweg.
 High	Hoog
 Hotel	Hotel
 Hotel guest %place%	Hotelgast %place%
+Hotel guest: %room%	Hotelgast: %room%
 Hotel suite	Hotelsuite
 Housekeeping	Schoonmaak
 Idle cars wait on	Lege cabines wachten op
 In an elevator	In de lift
+In the cars	In de cabines
 In use	In gebruik
 It can't reach that far.	Zo ver reikt het niet.
 Keep everyone happy	Houd iedereen tevreden
@@ -147,9 +149,11 @@ Low	Laag
 Lunch	Lunch
 Made for TowerUp in Blender	Gemaakt voor TowerUp in Blender
 Maintenance	Onderhoud
+Make shorter	Korter maken
 Map	Kaart
 Medical center	Dokterspost
 Metro station	Metrostation
+Money	Geld
 More	Meer
 More people means more stars, and every star unlocks new things to build. Most stars also need something special: click the figures at the top to see what. Above floor 40 the tower gets narrower and building costs more.	Meer mensen betekent meer sterren, en met elke ster kun je meer bouwen. Voor de meeste sterren is ook iets bijzonders nodig: klik op de cijfers bovenaan om te zien wat. Boven verdieping 40 wordt de toren smaller en bouwen duurder.
 Morning	Ochtend
@@ -215,6 +219,7 @@ Quit	Stoppen
 Rain	Regen
 Recycling center	Afvalstation
 Relaxed	Ontspannen
+Remove stop	Stop weghalen
 Rename…	Naam wijzigen…
 Renovate, %money%	Renoveren, %money%
 Rent	Huur
@@ -222,6 +227,7 @@ Rented	Verhuurd
 Restaurant	Restaurant
 Roof garden	Daktuin
 Roommates	Huisgenoten
+Rooms to clean	Kamers schoon te maken
 Satisfaction	Tevredenheid
 Search for the bomb	Zoek de bom
 Security	Beveiliging
@@ -233,6 +239,7 @@ Shift Enter	Shift Enter
 Shop	Winkel
 Shops	Winkels
 Shops & food	Winkels en horeca
+Shorter, without a refund	Korter, je krijgt geen geld terug
 Show condo	Toon woning
 Show files	Toon bestanden
 Show office	Toon kantoor
@@ -250,7 +257,7 @@ Spring	Lente
 Stairs	Trap
 Start building	Beginnen met bouwen
 Start screen	Startscherm
-Start with a lobby on the street. Build offices and condos above it, and connect the floors with stairs and elevators. Drag an elevator up as far as you want it to go. You can always extend it later.	Begin met een lobby aan de straat. Bouw er kantoren en woningen boven, en verbind de verdiepingen met trappen en liften. Sleep een lift zo ver omhoog als je wilt. Verlengen kan later altijd nog.
+Start with a lobby on the street. Build offices and condos above it, and connect the floors with stairs and elevators. Drag an elevator up as far as you want it to go. Later you can drag its top or bottom to make it longer or shorter. Undo is in the menu.	Begin met een lobby aan de straat. Bouw er kantoren en woningen boven, en verbind de verdiepingen met trappen en liften. Sleep een lift zo ver omhoog als je wilt. Later kun je de boven- of onderkant verslepen om hem langer of korter te maken. Ongedaan maken staat in het menu.
 Status	Status
 Stops	Stops
 Stressed	Gestrest
@@ -281,6 +288,8 @@ The tower has to be narrower at this height.	Op deze hoogte moet de toren smalle
 The version for R5	De versie voor R5
 There is a problem with the disk (%error%).	Er is iets mis met de schijf (%error%).
 There is not enough memory.	Er is te weinig geheugen.
+There is nothing to undo.	Er is niets om ongedaan te maken.
+This can't be undone any more.	Dit kan niet meer ongedaan worden gemaakt.
 This season	Dit seizoen
 This season %money%	Seizoen %money%
 This space is taken.	Deze plek is bezet.
@@ -293,6 +302,8 @@ TowerUp tower	TowerUp-toren
 Tram stop	Tramhalte
 Twin room	2-persoonskamer
 Two parties a day. Loud for the neighbors	Twee feesten per dag. Lawaaiig voor de buren
+Undo	Ongedaan maken
+Undone.	Ongedaan gemaakt.
 Up to 30 floors. Drag up from the lobby	Tot 30 verdiepingen. Sleep vanaf de lobby omhoog
 Use graphics card	Videokaart gebruiken
 Use this style, %money%	Kies deze stijl, %money%
@@ -304,11 +315,13 @@ Visitors today	Bezoekers vandaag
 Waiting for an elevator	Wacht op de lift
 Waiting now	Wachten nu
 Weekend	Weekend
+Who is in this car	Wie er in deze cabine zit
 Winter	Winter
 Wishes	Wensen
 Workday	Werkdag
 Workdays	Werkdagen
 Works %place%	Werkt %place%
+Works at: %room%	Werkt bij: %room%
 Yesterday	Gisteren
 You already have a tower with this name.	Je hebt al een toren met deze naam.
 You can only have one.	Je kunt er maar één hebben.
@@ -332,4 +345,5 @@ in basement %number%	in kelder %number%
 on floor %number%	op verdieping %number%
 on the ground floor	op de begane grond
 {0, plural, one{# person} other{# people}}	{0, plural, one{# mens} other{# mensen}}
+{0, plural, one{Then nobody can reach # room any more.} other{Then nobody can reach # rooms any more.}}	{0, plural, one{Dan kan niemand # ruimte meer bereiken.} other{Dan kan niemand # ruimtes meer bereiken.}}
 € %amount%	€ %amount%

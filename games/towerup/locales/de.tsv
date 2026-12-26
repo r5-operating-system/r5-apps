@@ -69,7 +69,7 @@ Deep underground. Brings lots of visitors	Tief unter der Erde. Bringt viele Besu
 Delete	Entf
 Demolish	Abreißen
 Did something just fly over the roof?	Ist da gerade etwas über das Dach geflogen?
-Drag to extend this elevator	Ziehen, um diesen Aufzug zu verlängern
+Drag the top or the bottom to make this elevator longer or shorter	Oben oder unten ziehen, um diesen Aufzug zu verlängern oder zu verkürzen
 Drag to make a floor longer	Ziehen, um ein Stockwerk zu verlängern
 Drag to move around and use the wheel to zoom. The arrow keys and the map work too. Click a room, an elevator or a person to find out more. You can even follow someone through the day.	Zieh, um dich umzusehen, und zoom mit dem Mausrad. Die Pfeiltasten und die Karte gehen auch. Klick auf einen Raum, einen Aufzug oder eine Person, um mehr zu erfahren. Du kannst sogar jemandem durch den Tag folgen.
 Early	Früh
@@ -112,7 +112,7 @@ Going home	Geht nach Hause
 Going to: %room%	Unterwegs zu: %room%
 Good	Gut
 Grand lobby	Hohe Lobby
-Green: happy. Red: unhappy.	Grün: zufrieden. Rot: unzufrieden.
+Green: happy. Red: unhappy. Blue: needs cleaning.	Grün: zufrieden. Rot: unzufrieden. Blau: muss geputzt werden.
 Ground floor	Erdgeschoss
 Guests	Gäste
 Guests pay per night	Gäste zahlen pro Nacht
@@ -124,10 +124,12 @@ Help is on the way.	Hilfe ist unterwegs.
 High	Hoch
 Hotel	Hotel
 Hotel guest %place%	Hotelgast %place%
+Hotel guest: %room%	Hotelgast: %room%
 Hotel suite	Hotelsuite
 Housekeeping	Reinigung
 Idle cars wait on	Freie Kabinen warten auf
 In an elevator	Im Aufzug
+In the cars	In den Kabinen
 In use	In Benutzung
 It can't reach that far.	So weit reicht es nicht.
 Keep everyone happy	Alle zufrieden halten
@@ -147,9 +149,11 @@ Low	Niedrig
 Lunch	Mittag
 Made for TowerUp in Blender	Für TowerUp in Blender gemacht
 Maintenance	Wartung
+Make shorter	Verkürzen
 Map	Karte
 Medical center	Arztpraxis
 Metro station	U-Bahnhof
+Money	Geld
 More	Mehr
 More people means more stars, and every star unlocks new things to build. Most stars also need something special: click the figures at the top to see what. Above floor 40 the tower gets narrower and building costs more.	Mehr Menschen bringen mehr Sterne, und mit jedem Stern kannst du mehr bauen. Für die meisten Sterne brauchst du auch etwas Besonderes: Klick oben auf die Zahlen, um es zu sehen. Über Stockwerk 40 wird der Turm schmaler und das Bauen teurer.
 Morning	Morgen
@@ -215,6 +219,7 @@ Quit	Beenden
 Rain	Regen
 Recycling center	Recyclinghof
 Relaxed	Entspannt
+Remove stop	Halt entfernen
 Rename…	Umbenennen…
 Renovate, %money%	Renovieren, %money%
 Rent	Miete
@@ -222,6 +227,7 @@ Rented	Vermietet
 Restaurant	Restaurant
 Roof garden	Dachgarten
 Roommates	WG
+Rooms to clean	Zimmer zu putzen
 Satisfaction	Zufriedenheit
 Search for the bomb	Bombe suchen
 Security	Sicherheit
@@ -233,6 +239,7 @@ Shift Enter	Umschalt Enter
 Shop	Laden
 Shops	Läden
 Shops & food	Läden & Essen
+Shorter, without a refund	Kürzer, ohne Geld zurück
 Show condo	Wohnung zeigen
 Show files	Dateien zeigen
 Show office	Büro zeigen
@@ -250,7 +257,7 @@ Spring	Frühling
 Stairs	Treppe
 Start building	Losbauen
 Start screen	Startbildschirm
-Start with a lobby on the street. Build offices and condos above it, and connect the floors with stairs and elevators. Drag an elevator up as far as you want it to go. You can always extend it later.	Beginne mit einer Lobby an der Straße. Bau darüber Büros und Wohnungen, und verbinde die Stockwerke mit Treppen und Aufzügen. Zieh einen Aufzug so weit nach oben, wie du willst. Verlängern kannst du ihn später immer noch.
+Start with a lobby on the street. Build offices and condos above it, and connect the floors with stairs and elevators. Drag an elevator up as far as you want it to go. Later you can drag its top or bottom to make it longer or shorter. Undo is in the menu.	Beginne mit einer Lobby an der Straße. Bau darüber Büros und Wohnungen, und verbinde die Stockwerke mit Treppen und Aufzügen. Zieh einen Aufzug so weit nach oben, wie du willst. Später kannst du ihn oben oder unten ziehen, um ihn zu verlängern oder zu verkürzen. Rückgängig steht im Menü.
 Status	Status
 Stops	Halte
 Stressed	Gestresst
@@ -281,6 +288,8 @@ The tower has to be narrower at this height.	In dieser Höhe muss der Turm schma
 The version for R5	Die Version für R5
 There is a problem with the disk (%error%).	Es gibt ein Problem mit der Festplatte (%error%).
 There is not enough memory.	Es ist zu wenig Speicher frei.
+There is nothing to undo.	Es gibt nichts rückgängig zu machen.
+This can't be undone any more.	Das lässt sich nicht mehr rückgängig machen.
 This season	Diese Saison
 This season %money%	Saison %money%
 This space is taken.	Dieser Platz ist belegt.
@@ -293,6 +302,8 @@ TowerUp tower	TowerUp-Turm
 Tram stop	Haltestelle
 Twin room	Doppelzimmer
 Two parties a day. Loud for the neighbors	Zwei Feste am Tag. Laut für die Nachbarn
+Undo	Rückgängig
+Undone.	Rückgängig gemacht.
 Up to 30 floors. Drag up from the lobby	Bis zu 30 Stockwerke. Von der Lobby nach oben ziehen
 Use graphics card	Grafikkarte verwenden
 Use this style, %money%	Stil nehmen, %money%
@@ -304,11 +315,13 @@ Visitors today	Besucher heute
 Waiting for an elevator	Wartet auf den Aufzug
 Waiting now	Warten jetzt
 Weekend	Wochenende
+Who is in this car	Wer in dieser Kabine ist
 Winter	Winter
 Wishes	Wünsche
 Workday	Werktag
 Workdays	Werktage
 Works %place%	Arbeitet %place%
+Works at: %room%	Arbeitet bei: %room%
 Yesterday	Gestern
 You already have a tower with this name.	Du hast schon einen Turm mit diesem Namen.
 You can only have one.	Davon kannst du nur eins haben.
@@ -332,4 +345,5 @@ in basement %number%	im Untergeschoss %number%
 on floor %number%	im Stockwerk %number%
 on the ground floor	im Erdgeschoss
 {0, plural, one{# person} other{# people}}	{0, plural, one{# Mensch} other{# Menschen}}
+{0, plural, one{Then nobody can reach # room any more.} other{Then nobody can reach # rooms any more.}}	{0, plural, one{Dann kommt niemand mehr in # Raum.} other{Dann kommt niemand mehr in # Räume.}}
 € %amount%	%amount% €
