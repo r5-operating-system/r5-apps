@@ -1,0 +1,101 @@
+# SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
+# SPDX-License-Identifier: MIT
+1 bar	1 Takt
+%count% bars	%count% Takte
+About PecoBeat…	Über PecoBeat…
+Add an instrument	Instrument hinzufügen
+Bar	Takt
+Cancel	Abbrechen
+Clear	Leeren
+Click to hear it, right-click to change it.	Klicken zum Anhören, rechts klicken zum Ändern.
+Copy to	Kopieren nach
+Don't save	Nicht speichern
+Enhanced by	Verbessert von
+Enhanced for R5 Operating System	Verbessert für R5 Operating System
+Icons for Open and Save	Symbole für Öffnen und Speichern
+Insert before	Davor einfügen
+Length	Länge
+License	Lizenz
+Loud	Laut
+Loudest	Am lautesten
+Made by	Gemacht von
+More	Mehr
+Move down	Nach unten
+Move up	Nach oben
+New song	Neuer Song
+Normal	Normal
+Open	Öffnen
+Pattern	Muster
+Pattern %letter%	Muster %letter%
+Play	Abspielen
+Remove	Entfernen
+Repeat the song	Song wiederholen
+Save	Speichern
+Save as…	Speichern unter…
+Save the changes to \"%song%\" first?	Die Änderungen an \"%song%\" erst speichern?
+Soft	Leise
+Softest	Am leisesten
+Song	Song
+Sound	Klang
+Space bar	Leertaste
+Speed	Tempo
+Stop	Stopp
+Tap the pads and make a rhythm.	Tippe auf die Felder und mach einen Rhythmus.
+The song cannot be opened.	Der Song kann nicht geöffnet werden.
+The song cannot be saved.	Der Song kann nicht gespeichert werden.
+There is no sound. Look at Media in Settings.	Es gibt keinen Ton. Sieh unter Medien in den Einstellungen nach.
+This is not a song of PecoBeat.	Das ist kein Song von PecoBeat.
+Undo	Rückgängig
+Volume	Lautstärke
+Kick and snare	Bass- und kleine Trommel
+Hats and cymbals	Hi-Hats und Becken
+Toms	Toms
+Hand drums	Handtrommeln
+Other	Andere
+Deep kick	Tiefe Bassdrum
+Kick	Bassdrum
+Side stick	Sidestick
+Snare	Snare
+Clap	Klatschen
+Tight snare	Harte Snare
+Lowest tom	Tiefste Tom
+Closed hat	Hi-Hat zu
+Floor tom	Standtom
+Foot hat	Hi-Hat Fuß
+Low tom	Tiefe Tom
+Open hat	Hi-Hat offen
+Middle tom	Mittlere Tom
+High tom	Hohe Tom
+Crash	Crash
+Highest tom	Höchste Tom
+Ride	Ride
+China	China
+Ride bell	Ride-Glocke
+Tambourine	Tamburin
+Splash	Splash
+Cowbell	Kuhglocke
+Crash 2	Crash 2
+Vibraslap	Vibraslap
+Ride 2	Ride 2
+High bongo	Hohes Bongo
+Low bongo	Tiefes Bongo
+Muted conga	Conga gedämpft
+High conga	Hohe Conga
+Low conga	Tiefe Conga
+High timbale	Hohe Timbale
+Low timbale	Tiefe Timbale
+High agogo	Hohes Agogo
+Low agogo	Tiefes Agogo
+Cabasa	Cabasa
+Maracas	Maracas
+Short whistle	Pfeife kurz
+Long whistle	Pfeife lang
+Short guiro	Guiro kurz
+Long guiro	Guiro lang
+Claves	Claves
+High block	Hoher Holzblock
+Low block	Tiefer Holzblock
+Muted cuica	Cuica gedämpft
+Open cuica	Cuica offen
+Muted triangle	Triangel gedämpft
+Triangle	Triangel

@@ -4,6 +4,24 @@
 
 What the apps have from other people. The rules and the full reports are in `docs/LICENSING.md`. A path that starts with `r5os:` is a file in https://github.com/r5-operating-system/r5os. Red Rocks has no code or data from someone else, so it is not in this list.
 
+### ClipUp
+
+Location: built by `clipup/build-clipup.sh` from R5's programs beside it. It is a package that a person installs, `clipup-2.0.3.r5.1-1`, and not part of the image.
+
+ClipUp by Werner Freytag, copyright 2001-2008, https://github.com/HaikuArchives/ClipUp, commit `3194969712796b4298c1ad4a88ef19a0c40b41f9`. License: MIT. The programs and the icon are R5's own (MIT) and have nothing of ClipUp in them but the name.
+
+### Randomizer
+
+Location: built by `randomizer/build-randomizer.sh` from R5's program beside it and the icon in the archive of Randomizer 1.2.2. It is a package that a person installs, `randomizer-1.2.2.r5.1-1`, and not part of the image.
+
+Randomizer, copyright 2005-2009 Sergey S. Kazenyuk, 2018-2020 Humdinger and Janus, 2021 HaikuArchives Team, https://github.com/HaikuArchives/Randomizer. License: MIT. The icon is theirs. The program is R5's own (MIT).
+
+### PecoBeat
+
+Location: built by `pecobeat/build-pecobeat.sh` from R5's program beside it. It is a package that a person installs, `pecobeat-1.0.r5.1-1`, and not part of the image.
+
+PecoBeat by Werner Freytag, copyright 2001-2008, https://github.com/HaikuArchives/PecoBeat, commit `48b8cad73ede4669c54b7a3a9c6703863d529637`. License: MIT. The program, the drums and the icon are R5's own (MIT). The icons for Open and Save are from Haiku's ShowImage, copyright 2011 The Haiku Project, artwork by Michele Frau and Stephan Aßmus (MIT).
+
 ### PhotoGrabber
 
 Location: built by `photograbber/build-photograbber.sh` from R5's program beside it. It is a package that a person installs, `photograbber-2.3.4.r5.1-1`, and not part of the image.
