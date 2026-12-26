@@ -1083,21 +1083,13 @@ Scene::_AddPeople(World& world, float part, float ticks)
 		if (!angry && wishing.count(drawn.person->id) == 0)
 			continue;
 		// A sign above the head
-		const float size = std::max(2.5f, 0.11f * fView.zoom);
+		const float size = within(0.2f * fView.zoom, 5, 16);
 		const float x = (spot.frame.left + spot.frame.right) / 2;
 		const float top = fView.Bottom(drawn.pose.floor, fHeight)
 			- (kSlab * kCos + drawn.pose.y * kSin + (drawn.pose.z + 1.98f)
 				* kCos) * fView.zoom;
-		Item sign;
-		sign.kind = kDrawGlow;
-		sign.size = 5;
-		sign.color = color_of(255, 255, 255, 230);
-		sign.to = { x - size * 1.3f, top - size * 1.3f, x + size * 1.3f,
-			top + size * 1.3f };
-		fMoving.push_back(sign);
-		sign.color = angry ? color_of(214, 56, 44) : color_of(238, 176, 32);
-		sign.to = { x - size, top - size, x + size, top + size };
-		fMoving.push_back(sign);
+		_AddSign(angry ? fError : fIdea, x, top - size / 2, size, angry
+			? color_of(214, 56, 44) : color_of(238, 176, 32));
 	}
 	if (fImage % 600 == 0) {
 		for (auto shown = fShown.begin(); shown != fShown.end();) {
@@ -1298,6 +1290,46 @@ Scene::_AddWeather(const World& world)
 
 
 void
+Scene::SetSigns(const PictureRef& warning, const PictureRef& idea,
+	const PictureRef& error)
+{
+	fWarning = warning;
+	fIdea = idea;
+	fError = error;
+}
+
+
+// `size` is half of its width.
+void
+Scene::_AddSign(const PictureRef& picture, float x, float y, float size,
+	uint32_t color)
+{
+	Item sign;
+	if (picture == NULL) {
+		sign.kind = kDrawGlow;
+		sign.size = 6;
+		sign.color = color_of(255, 255, 255, 230);
+		sign.to = { x - size * 1.3f, y - size * 1.3f, x + size * 1.3f,
+			y + size * 1.3f };
+		fMoving.push_back(sign);
+		sign.color = color;
+		sign.to = { x - size, y - size, x + size, y + size };
+		fMoving.push_back(sign);
+		return;
+	}
+	// Whole pixels, so that it is as sharp as on a button
+	sign.picture = picture;
+	sign.from = { 0, 0, picture->width, picture->height };
+	size = roundf(2 * size);
+	sign.to.left = roundf(x - size / 2);
+	sign.to.top = roundf(y - size / 2);
+	sign.to.right = sign.to.left + size;
+	sign.to.bottom = sign.to.top + size;
+	fMoving.push_back(sign);
+}
+
+
+void
 Scene::_AddHand(const World& world, const Hand& hand)
 {
 	Item mark;
@@ -1340,21 +1372,12 @@ Scene::_AddHand(const World& world, const Hand& hand)
 				room->Floors())) {
 			continue;
 		}
-		const float size = within(0.55f * fView.zoom, 6, 22);
+		// Not larger than the icon was made
+		const float size = within(0.6f * fView.zoom, 8,
+			fWarning != NULL ? fWarning->width / 2 : 24);
 		const float x = fView.Left(room->x + room->Cells() / 2.0f);
 		const float y = fView.Bottom(room->floor + 0.55f, fHeight);
-		Item sign;
-		sign.kind = kDrawGlow;
-		sign.size = 8;
-		sign.color = color_of(238, 170, 24);
-		sign.to = { x - size, y - size, x + size, y + size };
-		fMoving.push_back(sign);
-		mark.color = mark.color2 = color_of(40, 30, 10);
-		const float line = std::max(1.0f, size * 0.12f);
-		mark.to = { x - line, y - size * 0.55f, x + line, y + size * 0.15f };
-		fMoving.push_back(mark);
-		mark.to = { x - line, y + size * 0.32f, x + line, y + size * 0.55f };
-		fMoving.push_back(mark);
+		_AddSign(fWarning, x, y, size, color_of(238, 170, 24));
 	}
 
 	Item frame;
@@ -1391,16 +1414,7 @@ Scene::_AddHand(const World& world, const Hand& hand)
 		const float size = std::max(4.0f, 0.13f * fView.zoom);
 		const float y = spot.frame.top - size + (spot.frame.bottom
 			- spot.frame.top) * 0.02f;
-		Item sign;
-		sign.kind = kDrawGlow;
-		sign.size = 6;
-		sign.color = color_of(255, 255, 255);
-		sign.to = { x - size * 1.3f, y - size * 1.3f, x + size * 1.3f,
-			y + size * 1.3f };
-		fMoving.push_back(sign);
-		sign.color = color_of(28, 110, 220);
-		sign.to = { x - size, y - size, x + size, y + size };
-		fMoving.push_back(sign);
+		_AddSign(PictureRef(), x, y, size, color_of(28, 110, 220));
 		break;
 	}
 

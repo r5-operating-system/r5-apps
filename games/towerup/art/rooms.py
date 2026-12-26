@@ -2038,9 +2038,10 @@ def soil(w, k):
 # The city far behind the tower: "k" 0 near, 1 far.
 def skyline(w, k):
     random.seed(40 + k)
-    x = -4.0
-    while x < w + 4:
-        a = random.uniform(3.5, 9)
+    # The picture is repeated, so no house is cut off by its sides.
+    x = 0.3
+    while w - x > 4:
+        a = min(random.uniform(3.5, 9), w - x - 0.3)
         h = random.uniform(8, 30 - 12 * k) * (1.6 if random.random() < 0.15
                                               else 1)
         tone = random.choice([('8c98a8', 'a8aeb4'), ('a89c8c', 'b8b0a4'),

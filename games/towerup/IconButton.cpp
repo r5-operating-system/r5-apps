@@ -19,6 +19,7 @@
 
 #include <R5Icons.h>
 #include <R5UI.h>
+#include <Themes.h>
 
 #include "GlassTiles.h"
 
@@ -136,7 +137,9 @@ IconButton::Draw(BRect updateRect)
 		// An icon keeps its own colors, so only a tint lies behind it.
 		face.alpha = on ? (fIcon == kNoIcon ? 255 : 90) : fPressed ? 50 : 24;
 		SetHighColor(face);
-		const float radius = floorf((bounds.Height() + 1) / 2);
+		const float radius = BAppearanceKit::theme_corner_radius(
+				BAppearanceKit::B_THEME_CORNER_CONTROL) > 0
+			? floorf((bounds.Height() + 1) / 2) : 0;
 		r5_fill_round_rect(this, bounds, radius, radius);
 	}
 

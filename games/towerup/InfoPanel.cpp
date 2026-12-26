@@ -26,6 +26,7 @@
 
 #include <R5Icons.h>
 #include <R5UI.h>
+#include <Themes.h>
 #include <SegmentedControl.h>
 #include <TextField.h>
 #include <ToolButton.h>
@@ -182,7 +183,9 @@ public:
 	virtual void Draw(BRect updateRect)
 	{
 		BRect bounds = Bounds();
-		const float radius = (bounds.Height() + 1) / 2;
+		const float radius = BAppearanceKit::theme_corner_radius(
+				BAppearanceKit::B_THEME_CORNER_CONTROL) > 0
+			? (bounds.Height() + 1) / 2 : 0;
 		rgb_color ground = ui_color(B_PANEL_TEXT_COLOR);
 		ground.alpha = 40;
 		SetHighColor(ground);
@@ -279,7 +282,6 @@ public:
 
 	virtual void Draw(BRect updateRect)
 	{
-		const rgb_color panel = ui_color(B_PANEL_BACKGROUND_COLOR);
 		const rgb_color accent = ui_color(B_CONTROL_HIGHLIGHT_COLOR);
 		font_height height;
 		GetFontHeight(&height);
@@ -287,10 +289,13 @@ public:
 		for (size_t i = 0; i < fFloors.size(); i++) {
 			const bool on = fStops.count(fFloors[i]) > 0;
 			const BRect frame = _Frame(i);
-			const rgb_color face = on ? accent : tint_color(panel, 1.07f);
+			rgb_color face = on ? accent : ui_color(B_PANEL_TEXT_COLOR);
+			face.alpha = on ? 255 : 24;
 			SetHighColor(face);
-			r5_fill_round_rect(this, frame, frame.Height() / 2,
-				frame.Height() / 2);
+			const float corner = BAppearanceKit::theme_corner_radius(
+					BAppearanceKit::B_THEME_CORNER_CONTROL) > 0
+				? frame.Height() / 2 : 0;
+			r5_fill_round_rect(this, frame, corner, corner);
 			SetHighColor(on ? r5_label_color_on(accent) : quiet_color());
 			BString number;
 			number << fFloors[i];
@@ -402,22 +407,24 @@ public:
 
 	virtual void Draw(BRect updateRect)
 	{
-		const rgb_color panel = ui_color(B_PANEL_BACKGROUND_COLOR);
 		const rgb_color accent = ui_color(B_CONTROL_HIGHLIGHT_COLOR);
 		const float wide = (panel_width() + 1) / kDayParts;
-		SetDrawingMode(B_OP_OVER);
+		SetBlendingMode(B_PIXEL_ALPHA, B_ALPHA_COMPOSITE);
 		font_height height;
 		GetFontHeight(&height);
 		for (int part = 0; part < kDayParts; part++) {
 			for (int car = 0; car < kMostCars; car++) {
 				const bool works = car < std::min(fCars, (int)fPlan[part]);
 				rgb_color color = works ? accent
-					: tint_color(panel, car < fCars ? 1.12f : 1.03f);
+					: ui_color(B_PANEL_TEXT_COLOR);
+				color.alpha = works ? 255 : car < fCars ? 48 : 16;
+				SetDrawingMode(B_OP_ALPHA);
 				SetHighColor(color);
 				const float bottom = (kMostCars - car) * fRow;
 				FillRect(BRect(roundf(part * wide), bottom - fRow + 1,
 					roundf((part + 1) * wide) - 4, bottom - 1));
 			}
+			SetDrawingMode(B_OP_OVER);
 			SetHighColor(part == fNow ? ui_color(B_PANEL_TEXT_COLOR)
 				: quiet_color());
 			// The start of the part
@@ -544,7 +551,7 @@ InfoPanel::_End()
 {
 	GroupLayout()->AddItem(BSpaceLayoutItem::CreateGlue());
 	BAppearanceKit::set_chrome_glass(this);
-	Window()->PostMessage(kMsgInfoSized);
+	Window()->PostMessage(kMsgPanelSized);
 }
 
 

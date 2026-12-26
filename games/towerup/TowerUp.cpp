@@ -7,8 +7,10 @@
 
 
 #include <Catalog.h>
+#include <Window.h>
 
 #include <AboutPanel.h>
+#include <Themes.h>
 
 #include "GameApp.h"
 #include "TowerWindow.h"
@@ -24,6 +26,17 @@ public:
 		:
 		GameApp("application/x-vnd.r5-TowerUp", "TowerUp")
 	{
+	}
+
+	virtual void MessageReceived(BMessage* message)
+	{
+		GameApp::MessageReceived(message);
+		// Only the application hears of another theme; the panels have the
+		// corners of it.
+		if (message->what == BAppearanceKit::B_THEME_CHANGED) {
+			for (int32 i = 0; BWindow* const window = WindowAt(i); i++)
+				window->PostMessage(message);
+		}
 	}
 
 protected:

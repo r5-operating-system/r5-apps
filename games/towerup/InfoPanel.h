@@ -33,7 +33,6 @@ namespace BAppearanceKit {
 
 
 enum {
-	kMsgInfoSized = 'insz',		// its page has another height
 	kMsgCloseInfo = 'clin',
 	kMsgShow = 'show'			// "room", "lift" or "person": go there
 };
