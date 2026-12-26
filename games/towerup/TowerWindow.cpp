@@ -27,6 +27,7 @@
 #include <algorithm>
 #include <math.h>
 #include <memory>
+#include <stdlib.h>
 
 #include <AccentButton.h>
 #include <ChromeView.h>
@@ -1300,6 +1301,10 @@ TowerWindow::Show()
 	if (Lock()) {
 		fStarted = true;
 		fTower->MakeFocus();
+		if (getenv("TOWERUP_PANELS") != NULL) {
+			BAutolock lock(fPanels[kInfoPanel]);
+			fInfo->CheckPages();
+		}
 		_PlacePanels();
 		for (int i = 0; i < kPanels; i++) {
 			// Every panel must run; those with nothing to show stay hidden.
