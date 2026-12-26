@@ -63,7 +63,7 @@ MapView::MapView(TowerView* tower)
 	fPressed(false)
 {
 	SetViewColor(B_TRANSPARENT_COLOR);
-	SetToolTip(B_TRANSLATE("Click to go there"));
+	SetToolTip(B_TRANSLATE("Click to jump there"));
 }
 
 

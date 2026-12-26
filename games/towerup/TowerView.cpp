@@ -844,7 +844,7 @@ TowerView::_Try()
 	BuildResult result = kBuilt;
 	int64_t cost = 0;
 	if (hand.removes) {
-		message.AddString("text", B_TRANSLATE("Click to remove this"));
+		message.AddString("text", B_TRANSLATE("Click to demolish"));
 	} else if (!hand.builds) {
 		message.AddString("text", "");
 	} else if (hand.buildsLift) {
@@ -854,7 +854,7 @@ TowerView::_Try()
 		if (lift != NULL && lift->kind == kind) {
 			if (!fPressed) {
 				message.AddString("text",
-					B_TRANSLATE("Drag to make this lift longer"));
+					B_TRANSLATE("Drag to extend this elevator"));
 				hand.allowed = true;
 				_Tell(message);
 				return;
