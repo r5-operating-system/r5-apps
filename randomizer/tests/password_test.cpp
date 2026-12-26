@@ -115,6 +115,7 @@ test_strength()
 	// one of each of 4 kinds in 4 places: 4! orders
 	CHECK(fabs(password_bits(4, kCapitals | kNumbers | kSymbols)
 		- log2(24.0 * 26 * 26 * 10 * 8)) < 0.001);
+	CHECK(password_bits(3, 7) == 0);
 	CHECK(password_strength(password_bits(4, kCapitals)) == 1);
 	CHECK(password_strength(password_bits(16,
 		kCapitals | kNumbers | kNoLookalikes)) == 4);

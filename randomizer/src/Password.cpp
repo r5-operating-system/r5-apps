@@ -133,6 +133,9 @@ password_bits(int length, unsigned flags)
 		const double share = pow((double)left / characters, length);
 		part += even ? share : -share;
 	}
+	// Too short for one of each kind: there is no such password.
+	if (length < count || part <= 0)
+		return 0;
 	return length * log2((double)characters) + log2(part);
 }
 
