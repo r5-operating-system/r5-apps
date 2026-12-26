@@ -1488,7 +1488,8 @@ TowerWindow::_Open(const BString& name)
 {
 	std::string data;
 	World* const world = new World();
-	if (load_tower(name, data) != B_OK || !world->Load(data)) {
+	bool mended = false;
+	if (load_tower(name, data) != B_OK || !world->Load(data, &mended)) {
 		delete world;
 		BString text(B_TRANSLATE("The tower %name% can't be opened. Its file "
 			"was not changed."));
@@ -1500,14 +1501,35 @@ TowerWindow::_Open(const BString& name)
 	const View view = fAtStart && name == fName && fLastView.zoom > 0
 		? fLastView : _FirstView();
 	_CloseName();
+	// The file as it was is never lost: there is a copy of it, or else the
+	// repaired tower gets another name.
+	BString kept(name);
+	BString repaired;
+	if (mended) {
+		BPath folder;
+		if (keep_old_tower(name, data, folder) == B_OK) {
+			repaired = B_TRANSLATE("The tower %name% was damaged and has been "
+				"repaired. A copy of the old file is in %folder%.");
+			repaired.ReplaceFirst("%folder%", folder.Path());
+		} else {
+			kept = free_tower_name(name);
+			repaired = B_TRANSLATE("The tower %name% was damaged and has been "
+				"repaired. The old file stays as it is. The repaired tower "
+				"is called %new%.");
+			repaired.ReplaceFirst("%new%", kept);
+		}
+		repaired.ReplaceFirst("%name%", name);
+	}
 	fTower->SetWorld(world);
 	_LeaveStart();
 	_SetShows(kShowAll);
 	_JumpTo(view);
-	_Rename(name);
+	_Rename(kept);
 	fNews.clear();
 	_Pick(-1, -1, -1);
 	_PutToolAway();
+	if (!repaired.IsEmpty())
+		_Warn(repaired);
 	return true;
 }
 

@@ -43,7 +43,6 @@ Build a tower in the city and watch it come to life.	Bau einen Turm in der Stadt
 Build the floor above this first.	Bau zuerst das Stockwerk darüber.
 Busiest at lunch	Mittags am vollsten
 Busiest in the evening	Abends am vollsten
-Busiest in the evening. Loud for the neighbors	Abends am vollsten. Laut für die Nachbarn
 Busiest in the morning	Morgens am vollsten
 Call the fire department, %money%	Feuerwehr rufen, %money%
 Cancel	Abbrechen
@@ -273,6 +272,8 @@ The last good file was kept.	Die letzte gute Datei ist noch da.
 The name is too long.	Der Name ist zu lang.
 The settings of TowerUp could not be saved.	Die Einstellungen von TowerUp konnten nicht gespeichert werden.
 The tower %name% can't be opened. Its file was not changed.	Der Turm %name% kann nicht geöffnet werden. Die Datei wurde nicht geändert.
+The tower %name% was damaged and has been repaired. A copy of the old file is in %folder%.	Der Turm %name% war beschädigt und wurde repariert. Eine Kopie der alten Datei liegt in %folder%.
+The tower %name% was damaged and has been repaired. The old file stays as it is. The repaired tower is called %new%.	Der Turm %name% war beschädigt und wurde repariert. Die alte Datei bleibt, wie sie ist. Der reparierte Turm heißt %new%.
 The tower could not be renamed.	Der Turm konnte nicht umbenannt werden.
 The tower could not be saved.	Der Turm konnte nicht gespeichert werden.
 The tower could not be saved. If you quit now, you lose everything since the last save.	Der Turm konnte nicht gespeichert werden. Wenn du jetzt beendest, geht alles seit dem letzten Mal verloren.
@@ -291,6 +292,7 @@ Total	Gesamt
 TowerUp tower	TowerUp-Turm
 Tram stop	Haltestelle
 Twin room	Doppelzimmer
+Two parties a day. Loud for the neighbors	Zwei Feste am Tag. Laut für die Nachbarn
 Up to 30 floors. Drag up from the lobby	Bis zu 30 Stockwerke. Von der Lobby nach oben ziehen
 Use graphics card	Grafikkarte verwenden
 Use this style, %money%	Stil nehmen, %money%

@@ -3,3 +3,5 @@
 *.patch -text
 # The author's text, as it is.
 filwip/LICENSE.filwip -whitespace
+# as the game wrote them
+games/tests/data/*.tower -text

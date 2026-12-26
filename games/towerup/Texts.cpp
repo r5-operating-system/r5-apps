@@ -64,7 +64,7 @@ static const KindTexts kRooms[kRoomKinds] = {
 	{ B_TRANSLATE_MARK("Movie theater"),
 		B_TRANSLATE_MARK("Needs a new movie now and then") },
 	{ B_TRANSLATE_MARK("Party hall"),
-		B_TRANSLATE_MARK("Busiest in the evening. Loud for the neighbors") },
+		B_TRANSLATE_MARK("Two parties a day. Loud for the neighbors") },
 	{ B_TRANSLATE_MARK("Housekeeping"),
 		B_TRANSLATE_MARK("Cleans the hotel rooms") },
 	{ B_TRANSLATE_MARK("Security"),

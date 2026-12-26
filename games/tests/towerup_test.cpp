@@ -11,8 +11,10 @@
 #include <stdlib.h>
 
 #include <algorithm>
+#include <fstream>
 #include <memory>
 #include <set>
+#include <sstream>
 #include <string>
 
 #include "../towerup/DemoTower.h"
@@ -430,14 +432,36 @@ test_trips()
 		CHECK(most <= 9 && longest < kDayTicks / 2);
 	}
 	std::unique_ptr<World> demo(make_demo_tower());
-	run(*demo, 4 * kDayTicks);
+	std::map<int, int> climbs;
+	std::map<int, int> since;
+	std::map<int, PersonState> before;
+	int most = 0;
+	int longest = 0;
+	for (int tick = 0; tick < 5 * kDayTicks; tick++) {
+		demo->Tick();
+		for (const auto& pair : demo->People()) {
+			const PersonState state = pair.second.state;
+			if (state == kInside || state == kOutside) {
+				climbs[pair.first] = 0;
+				since[pair.first] = tick;
+			} else if (since.count(pair.first) == 0)
+				since[pair.first] = tick;
+			if (state == kClimbing && before[pair.first] != kClimbing)
+				most = std::max(most, ++climbs[pair.first]);
+			longest = std::max(longest, tick - since[pair.first]);
+			before[pair.first] = state;
+		}
+	}
 	int under = 0;
 	for (const auto& pair : demo->People()) {
 		under += pair.second.state != kInside
 			&& pair.second.state != kOutside;
 	}
-	printf("demo tower: %d people, %d under way\n",
-		(int)demo->People().size(), under);
+	printf("demo tower: %d people, %d under way, %d climbs and %d ticks at "
+		"most\n", (int)demo->People().size(), under, most, longest);
+	// At most up to a place that is full, and back again, each with a long
+	// queue at the lift
+	CHECK(most <= 9 && longest < kDayTicks);
 	CHECK(demo->People().size() < 4000 && under < 1000);
 }
 
@@ -479,6 +503,113 @@ test_keeping()
 			run(world, 2);
 			check_kept(world);
 		}
+	}
+}
+
+
+// Someone who does anything at any moment. Whatever happens, it can be saved
+// and opened again, and the opened one plays on just as well.
+static void
+test_random()
+{
+	int built = 0;
+	int removed = 0;
+	int kept = 0;
+	for (int seed = 1; seed <= 6; seed++) {
+		srand(seed);
+		World world(seed);
+		world.SetMoney(600000000);
+		world.SetStars(5);
+		build_tower(world, 6 + seed);
+		run(world, kDayTicks);
+		for (int step = 0; step < 250; step++) {
+			const int floor = rand() % 16 - 3;
+			const int x = 55 + rand() % 100;
+			switch (rand() % 12) {
+				case 0:
+				case 1:
+				case 2:
+					built += world.Build((RoomKind)(rand() % kRoomKinds),
+						floor, x) == kBuilt;
+					break;
+				case 3:
+					built += world.BuildGround(kFloor, floor, x,
+						1 + rand() % 40) == kBuilt;
+					break;
+				case 4:
+					built += world.BuildLift((LiftKind)(rand() % 3), floor,
+						floor + rand() % 12, x) == kBuilt;
+					break;
+				case 5:
+					if (world.LiftAt(floor, x) != NULL) {
+						world.StretchLift(world.LiftAt(floor, x)->id,
+							floor - rand() % 3, floor + rand() % 9);
+					}
+					break;
+				case 6:
+				case 7:
+				case 8:
+				{
+					auto room = world.Rooms().begin();
+					std::advance(room, rand() % world.Rooms().size());
+					removed += world.Remove(room->second.floor,
+						room->second.x);
+					break;
+				}
+				case 9:
+					if (world.RoomAt(floor, x) != NULL)
+						world.StartFire(world.RoomAt(floor, x)->id);
+					break;
+				case 10:
+					if (rand() % 2 == 0)
+						world.StartThreat();
+					else
+						world.CallBrigade();
+					break;
+				default:
+					removed += world.Remove(floor, x);
+					break;
+			}
+			// Now and then the time stands still.
+			const std::string data = world.Save();
+			World other(1);
+			bool mended = true;
+			CHECK(other.Load(data, &mended) && !mended);
+			CHECK(other.Save() == data);
+			kept++;
+			if (step % 10 == 0) {
+				check_world(other);
+				world.Load(data);
+			}
+			run(world, rand() % 3 * (rand() % 60));
+		}
+	}
+	printf("random play: %d built, %d demolished, %d times saved and opened\n",
+		built, removed, kept);
+}
+
+
+// Towers that 1.0.1 wrote and could not open: one after demolishing while
+// the time stood still, one after a guest had checked out of the room.
+static void
+test_older()
+{
+	for (const char* const name : { "tests/data/1.0.1-paused.tower",
+			"tests/data/1.0.1-checked-out.tower" }) {
+		std::ifstream file(name, std::ios::binary);
+		std::stringstream data;
+		data << file.rdbuf();
+		CHECK(!data.str().empty());
+		World world(1);
+		bool mended = false;
+		CHECK(world.Load(data.str(), &mended) && mended);
+		check_world(world);
+		check_kept(world);
+		printf("%s: %d rooms, %d people\n", name, (int)world.Rooms().size(),
+			(int)world.People().size());
+		CHECK(world.Rooms().size() > 20 && world.People().size() > 10);
+		run(world, 2 * kDayTicks);
+		check_world(world);
 	}
 }
 
@@ -698,6 +829,10 @@ main(int argc, char** argv)
 		test_trips();
 	if (only.empty() || only == "keeping")
 		test_keeping();
+	if (only.empty() || only == "random")
+		test_random();
+	if (only.empty() || only == "older")
+		test_older();
 	if (only.empty() || only == "vip")
 		test_vip();
 	if (only.empty() || only == "dangers")
