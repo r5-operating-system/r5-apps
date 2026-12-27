@@ -812,13 +812,11 @@ World::Build(RoomKind kind, int floor, int x, bool tryOnly, int64_t* _cost)
 const Room*
 World::_First(RoomKind kind) const
 {
-	if (Count(kind) > 0) {
-		for (const auto& pair : fRooms) {
-			if (pair.second.kind == kind)
-				return &pair.second;
-		}
-	}
-	return NULL;
+	if (Count(kind) == 0)
+		return NULL;
+	const auto found = std::find_if(fRooms.begin(), fRooms.end(),
+		[kind](const auto& pair) { return pair.second.kind == kind; });
+	return found == fRooms.end() ? NULL : &found->second;
 }
 
 
