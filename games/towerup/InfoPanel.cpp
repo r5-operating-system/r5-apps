@@ -1461,9 +1461,10 @@ least_width(BView* view)
 {
 	BGroupLayout* const group = dynamic_cast<BGroupLayout*>(
 		view->GetLayout());
-	float least = view->MinSize().width;
 	if (group == NULL)
-		return least;
+		return view->MinSize().width;
+	// Not MinSize() of the row itself: a row is set to the width of the panel,
+	// so that says nothing about what is in it.
 	const bool across = group->Orientation() == B_HORIZONTAL;
 	float all = 0;
 	int count = 0;
@@ -1478,7 +1479,7 @@ least_width(BView* view)
 	}
 	if (across)
 		all += std::max(0, count - 1) * floorf(group->Spacing()) - 1;
-	return std::max(least, all);
+	return all;
 }
 
 

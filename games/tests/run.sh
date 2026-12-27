@@ -21,6 +21,8 @@ g++ "${FLAGS[@]}" tests/towerup_sound_test.cpp \
 	-lpthread -o "$out/sound"
 wait "$games"
 wait "$towerup"
+# From the top of the repository, as host-tests.py of r5os runs them
+cd ..
 "$out/sound"
 "$out/games"
 # its parts beside each other
