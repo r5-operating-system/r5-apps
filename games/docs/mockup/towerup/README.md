@@ -213,7 +213,7 @@ A calmer screen:
 
 ## The bar of 1.5 (owner, 27 Dec 2026)
 
-One bar at the bottom replaces the two bars. The owner chose it from eleven drawings, in four rounds:
+One bar at the bottom replaces the two bars. It came out of seventeen drawings:
 
 - The bar is as wide as the window. The figures are at the left, the groups of things to build in the middle, then the views, the news and the menu, and the map at the right.
 - The yellow tab on the bar has the name of the tower.
