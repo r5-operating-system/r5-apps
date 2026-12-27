@@ -33,6 +33,10 @@ static const int kBrigadeTicks = 60;
 	// before the fire brigade is there
 static const int kMostIds = 2000000000;
 static const int kMostTicks = 1000000000;
+// The lowest floor near the sea
+static const int kWetBelow = -5;
+// The minute at which the party of a new title begins
+static const int kPartyFrom = 1140;
 static const float kGoodEnough = 0.45f;
 static const float kTooBad = 0.32f;
 
@@ -116,6 +120,13 @@ int
 looks_of(RoomKind kind, bool fine)
 {
 	return fine ? 2 : kRoomTypes[kind].looks;
+}
+
+
+bool
+has_reviews(RoomKind kind)
+{
+	return is_venue(kind) || is_hotel(kind);
 }
 
 
@@ -250,6 +261,8 @@ static const int kByCar = 32;
 // Was at the doctor today, and waits there for a turn
 static const int kTreated = 64;
 static const int kWaits = 128;
+// The VIP, when there is a helipad
+static const int kByAir = 256;
 
 // How far a lift that stands still seems to those who look for a way, in ticks
 static const float kBrokenCost = 600;
@@ -340,11 +353,11 @@ opening_hours(RoomKind kind, bool weekend, int minute, int& from, int& to)
 // #pragma mark - chance
 
 
-World::World(uint32_t seed)
+World::World(uint32_t seed, Site site, GameKind game, bool tasks)
 	:
 	fSeed(seed == 0 ? 1 : seed),
 	fTick(kDayTicks * 7 / 24),
-	fMoney(2000000),
+	fMoney(game == kRelaxedGame ? 10000000 : 2000000),
 	fStars(1),
 	fPopulation(0),
 	fNextId(1),
@@ -366,6 +379,20 @@ World::World(uint32_t seed)
 	fJudged(false),
 	fByMetro(),
 	fByCar(),
+	fSite(site),
+	fGame(game),
+	fCharacter(kNoCharacter),
+	fFeast(kNoFeast),
+	fPartyDay(-1),
+	fGuide(0),
+	fSoFar(),
+	fDays(0),
+	fWaitDays(0),
+	fLastVisitors(0),
+	fLastWait(0),
+	fHasTasks(tasks),
+	fSwapDay(-1),
+	fFreeCars(0),
 	fTakesBack(false),
 	fSteps(0),
 	fJoins(false),
@@ -374,6 +401,8 @@ World::World(uint32_t seed)
 	fTrash(-1),
 	fWaysOld(true)
 {
+	for (Story& story : fStories)
+		story = { -1, 0, -1 };
 }
 
 
@@ -422,7 +451,9 @@ World::TakeNews()
 void
 World::_Pay(int64_t money, int64_t Balance::*where)
 {
-	fMoney += money;
+	// It never runs out there, but what is earned and spent still counts.
+	if (fGame != kFreeGame)
+		fMoney += money;
 	fBalance.*where += money;
 }
 
@@ -651,6 +682,8 @@ World::BuildGround(RoomKind kind, int floor, int x, int cells, bool tryOnly,
 		return kTooFar;
 	if (floor < kLowestFloor || floor > kHighestFloor)
 		return kWrongFloor;
+	if (fSite == kCoastSite && floor < kWetBelow)
+		return kTooWet;
 	if (room_type(kind).stars > fStars)
 		return kNoStar;
 	if (floor == 0)
@@ -688,7 +721,7 @@ World::BuildGround(RoomKind kind, int floor, int x, int cells, bool tryOnly,
 	if (kind != kBridge && _TooWide(floor, x, cells))
 		return kTooWide;
 	const int64_t cost = GroundCost(kind, floor, x, cells);
-	if (cost > fMoney)
+	if (!CanPay(cost))
 		return kNoMoney;
 	if (tryOnly)
 		return kBuilt;
@@ -743,6 +776,10 @@ World::_Check(RoomKind kind, int floor, int x, int64_t& cost) const
 		|| floor > type.highest || (floor < 0 && floor + type.floors > 0)) {
 		return kWrongFloor;
 	}
+	if (fSite == kCoastSite && floor < kWetBelow)
+		return kTooWet;
+	if (fSite == kMountainSite && (is_station(kind) || kind == kStationHall))
+		return kNotHere;
 	if (kind == kMetro || kind == kTramStop || kind == kCrown
 		|| kind == kHelipad) {
 		if (Count(kind) > 0)
@@ -888,7 +925,7 @@ World::Build(RoomKind kind, int floor, int x, bool tryOnly, int64_t* _cost,
 		return result;
 	if (_cost != NULL)
 		*_cost = cost;
-	if (cost > fMoney)
+	if (!CanPay(cost))
 		return kNoMoney;
 	if (tryOnly)
 		return kBuilt;
@@ -1041,7 +1078,7 @@ World::ExtendStation(bool track, bool tryOnly, int64_t* _cost)
 			continue;
 		if (_cost != NULL)
 			*_cost = all;
-		if (all > fMoney)
+		if (!CanPay(all))
 			return kNoMoney;
 		if (tryOnly)
 			return kBuilt;
@@ -1065,6 +1102,8 @@ World::BuildLift(LiftKind kind, int bottom, int top, int x, bool tryOnly,
 		return kTooFar;
 	if (bottom < kLowestFloor || top > kHighestFloor || top < bottom)
 		return kWrongFloor;
+	if (fSite == kCoastSite && bottom < kWetBelow)
+		return kTooWet;
 	if (top - bottom + 1 > type.most)
 		return kTooFar;
 	int64_t cost = type.cost + type.carCost;
@@ -1085,7 +1124,7 @@ World::BuildLift(LiftKind kind, int bottom, int top, int x, bool tryOnly,
 	}
 	if (_cost != NULL)
 		*_cost = cost;
-	if (cost > fMoney)
+	if (!CanPay(cost))
 		return kNoMoney;
 	if (tryOnly)
 		return kBuilt;
@@ -1206,6 +1245,8 @@ World::StretchLift(int id, int bottom, int top, bool tryOnly, int64_t* _cost)
 	const LiftType& type = lift_type(lift->kind);
 	if (bottom < kLowestFloor || top > kHighestFloor)
 		return kWrongFloor;
+	if (fSite == kCoastSite && bottom < kWetBelow)
+		return kTooWet;
 	// One floor is no lift, and it stays where it is.
 	if ((top <= bottom && lift->top > lift->bottom) || top < lift->bottom
 		|| bottom > lift->top) {
@@ -1229,7 +1270,7 @@ World::StretchLift(int id, int bottom, int top, bool tryOnly, int64_t* _cost)
 	}
 	if (_cost != NULL)
 		*_cost = cost;
-	if (cost > fMoney)
+	if (!CanPay(cost))
 		return kNoMoney;
 	if (tryOnly || (bottom == lift->bottom && top == lift->top))
 		return kBuilt;
@@ -1306,13 +1347,17 @@ World::AddCar(int id)
 	Lift* const lift = FindLift(id);
 	if (lift == NULL || lift->cars.size() >= 8)
 		return kTooFar;
-	const int cost = lift_type(lift->kind).carCost;
-	if (cost > fMoney)
+	const bool reward = fFreeCars > 0;
+	const int cost = reward ? 0 : lift_type(lift->kind).carCost;
+	if (!CanPay(cost))
 		return kNoMoney;
 	const Step step(*this);
+	if (reward)
+		fFreeCars--;
 	Change change = Change();
 	change.kind = kCarAdded;
 	change.id = id;
+	change.reward = reward;
 	change.paid = cost;
 	_Note(change);
 	_Pay(-cost, &Balance::building);
@@ -1684,6 +1729,9 @@ World::_TakeBack(const Change& change, Change& back)
 				return false;
 			back.kind = kCarGone;
 			back.lift.cars.push_back(lift->cars.back());
+			back.reward = change.reward;
+			if (change.reward)
+				fFreeCars++;
 			RemoveCar(change.id);
 			break;
 		}
@@ -1691,9 +1739,14 @@ World::_TakeBack(const Change& change, Change& back)
 		case kCarGone:
 		{
 			Lift* const lift = FindLift(change.id);
-			if (lift == NULL || lift->cars.size() >= 8)
+			if (lift == NULL || lift->cars.size() >= 8
+				|| (change.reward && fFreeCars == 0)) {
 				return false;
+			}
 			back.kind = kCarAdded;
+			back.reward = change.reward;
+			if (change.reward)
+				fFreeCars--;
 			Car car = change.lift.cars[0];
 			car.riders.clear();
 			car.goal = kNoFloor;
@@ -1957,7 +2010,7 @@ World::Move(int id, int floor, int x, bool tryOnly, int64_t* _cost)
 		return result;
 	if (_cost != NULL)
 		*_cost = cost;
-	if (cost > fMoney)
+	if (!CanPay(cost))
 		return kNoMoney;
 	if (tryOnly)
 		return kBuilt;
@@ -1994,7 +2047,7 @@ bool
 World::ShowFilm(int id, bool grand)
 {
 	Room* const room = FindRoom(id);
-	if (room == NULL || room->kind != kCinema || fMoney < FilmCost(grand))
+	if (room == NULL || room->kind != kCinema || !CanPay(FilmCost(grand)))
 		return false;
 	_Pay(-FilmCost(grand), &Balance::upkeep);
 	room->grandFilm = grand;
@@ -2007,7 +2060,7 @@ bool
 World::ShowPlay(int id, bool concert)
 {
 	Room* const room = FindRoom(id);
-	if (room == NULL || room->kind != kTheater || fMoney < PlayCost())
+	if (room == NULL || room->kind != kTheater || !CanPay(PlayCost()))
 		return false;
 	_Pay(-PlayCost(), &Balance::upkeep);
 	_Dress(*room, concert ? 1 : 0, false);
@@ -2054,7 +2107,7 @@ World::SetLook(int id, int look)
 	Room* const room = FindRoom(id);
 	if (room == NULL || look < 0 || look >= looks_of(room->kind, room->fine)
 		|| look == room->look || room->kind == kTheater
-		|| room->kind == kLobbyArt || fMoney < LookCost(room->kind)) {
+		|| room->kind == kLobbyArt || !CanPay(LookCost(room->kind))) {
 		return false;
 	}
 	_Pay(-LookCost(room->kind), &Balance::building);
@@ -2094,7 +2147,7 @@ World::SetFine(int id, bool fine)
 	Room* const room = FindRoom(id);
 	const int64_t cost = room == NULL || !fine ? 0 : FineCost(room->kind);
 	if (room == NULL || room->fine == fine || !CanSetFine(*room)
-		|| cost > fMoney) {
+		|| !CanPay(cost)) {
 		return false;
 	}
 	_Pay(-cost, &Balance::building);
@@ -2140,8 +2193,11 @@ World::IncomeOf(const Room& room) const
 		return (int64_t)(room_type(room.kind).income * fine)
 			* (room.rent + 3) / 4;
 	}
-	return (int64_t)((is_home(room.kind) ? HomeRent(room.kind)
-		: room_type(room.kind).income) * fine) * (room.rent + 1) / 2;
+	const int64_t income = (int64_t)((is_home(room.kind)
+		? HomeRent(room.kind) : room_type(room.kind).income) * fine)
+			* (room.rent + 1) / 2;
+	return room.kind == kOffice && fCharacter == kBusinessTower
+		? income * 11 / 10 : income;
 }
 
 
@@ -2150,7 +2206,7 @@ World::Renew(int id)
 {
 	Room* const room = FindRoom(id);
 	const int cost = 5000;
-	if (room == NULL || room->state != kVermin || fMoney < cost)
+	if (room == NULL || room->state != kVermin || !CanPay(cost))
 		return;
 	_Pay(-cost, &Balance::upkeep);
 	room->state = kEmpty;
@@ -2534,7 +2590,7 @@ World::_Go(Person& person, int id)
 		gate = _ExitX();
 		const Room* const space = person.car > 0 ? FindRoom(person.car) : NULL;
 		const Room* pad = NULL;
-		if ((person.errand & kRich) != 0) {
+		if ((person.errand & (kRich | kByAir)) != 0) {
 			for (const auto& pair : fRooms) {
 				if (pair.second.kind == kHelipad)
 					pad = &pair.second;
@@ -3005,6 +3061,11 @@ World::_Decide(Person& person)
 			break;
 
 		case kVisitor:
+			if (person.state == kInside && !person.staff) {
+				Room* const visited = FindRoom(person.toRoom);
+				if (visited != NULL && has_reviews(visited->kind))
+					_WriteReview(*visited, person);
+			}
 			if (person.state == kInside && there != NULL
 				&& there->kind == kConference && _Random() < 0.3f
 				&& _StayOver(person)) {
@@ -3051,14 +3112,21 @@ World::_Decide(Person& person)
 				const bool waited = person.stress >= 0.35f;
 				const bool bad = Quality(*room, NULL, NULL) <= 0.55f;
 				fJudged = !waited && !bad && Count(kRestaurant) > 0;
+				// Later ones have no star to give, but pay well.
+				const int64_t thanks = fJudged && fStars > 3 ? 100000 : 0;
+				if (thanks > 0)
+					_Pay(thanks, &Balance::other);
 				_Tell(fJudged ? kNewsJudgeHappy : kNewsJudgeUnhappy, -1, -1,
 					Count(kRestaurant) == 0 ? kJudgeNoRestaurant
-						: waited ? kJudgeWaited : kJudgeBadSuite);
+						: waited ? kJudgeWaited : kJudgeBadSuite, thanks);
 				fJudge = -1;
-				fJudgeDay = fJudged ? -1 : Day() + 3;
+				fJudgeDay = fJudged || fStars > 3 ? -1 : Day() + 3;
+				if (_ComesByAir())
+					person.errand |= kByAir;
 			}
 			room->people.erase(std::remove(room->people.begin(),
 				room->people.end(), person.id), room->people.end());
+			_WriteReview(*room, person);
 			if (room->people.empty()) {
 				const int64_t paid = IncomeOf(*room);
 				room->earned += paid;
@@ -3475,7 +3543,7 @@ bool
 World::RepairLift()
 {
 	Lift* const lift = FindLift(BrokenLift());
-	if (lift == NULL || fMoney < RepairCost())
+	if (lift == NULL || !CanPay(RepairCost()))
 		return false;
 	_Pay(-RepairCost(), &Balance::upkeep);
 	_StartLift(*lift);
@@ -3821,6 +3889,8 @@ World::Quality(const Room& room, float* _noise, float* _access) const
 		quality += 0.05f;
 	if (is_home(room.kind) && Count(kRoofGarden) > 0)
 		quality += 0.05f;
+	if (is_home(room.kind) && fCharacter == kLivingTower)
+		quality += 0.06f;
 	if (_noise != NULL)
 		*_noise = noise;
 	if (_access != NULL)
@@ -3872,7 +3942,7 @@ World::Missing() const
 				missing.push_back(kRoomKinds);
 			break;
 		case 4:
-			need(kMetro);
+			need(fSite == kMountainSite ? kTramStop : kMetro);
 			need(kRoofGarden);
 			break;
 		case 5:
@@ -3898,10 +3968,13 @@ World::_CheckStars()
 		return;
 	fStars++;
 	fChanges++;
-	if (fStars == 6)
+	if (fStars == 6) {
+		fPartyDay = Day() + (Minute() < kPartyFrom ? 0 : 1);
 		_Tell(kNewsTower);
-	else
+	} else
 		_Tell(kNewsStar, -1, -1, fStars);
+	if (fStars == 3 && fCharacter == kNoCharacter)
+		_Tell(kNewsCharacter);
 }
 
 
@@ -4067,20 +4140,31 @@ World::_LetRooms()
 			continue;
 		}
 		const float quality = Quality(room, NULL, NULL);
-		if (quality < kGoodEnough || _Random() > (hotel ? 0.16f : 0.12f)
-				* quality) {
+		if (quality < kGoodEnough)
 			continue;
-		}
-		if (room.kind == kHotelSuite && fJudgeDay >= 0
-			&& Day() >= fJudgeDay && fJudge < 0) {
+		const bool judge = room.kind == kHotelSuite && fJudgeDay >= 0
+			&& Day() >= fJudgeDay && fJudge < 0;
+		// The VIP steps out when the helicopter stands on the helipad.
+		const float flight = judge && _ComesByAir() ? HelicopterAt(fTick) : -1;
+		const bool lands = flight >= 0.4f && flight < 0.7f;
+		const float guests = (fCharacter == kHotelTower ? 1.2f : 1)
+			* (fSite == kMountainSite ? 1.2f : 1);
+		if (!lands && _Random() > (hotel ? 0.16f * guests : 0.12f) * quality)
+			continue;
+		if (judge && !lands && _ComesByAir())
+			continue;
+		if (judge) {
 			room.state = kUsed;
 			Person& judge = _Add(kJudge, id);
 			room.people.push_back(judge.id);
 			fJudge = judge.id;
-			_Tell(kNewsJudgeComes, id, judge.id);
+			if (lands)
+				judge.errand |= kByAir;
+			_Tell(kNewsJudgeComes, id, judge.id, lands);
 			continue;
 		}
-		_MoveIn(room);
+		if (!_WriterTakes(room))
+			_MoveIn(room);
 	}
 }
 
@@ -4179,12 +4263,22 @@ World::_StationPull()
 }
 
 
+// How many come in each season, against the city
+static const float kSiteVisitors[kSites][4] = {
+	{ 1, 1, 1, 1 }, { 1, 1.5f, 0.9f, 0.6f }, { 0.9f, 1, 0.9f, 1.2f }
+};
+
+
 void
 World::_SendVisitors()
 {
 	const float gates = _StationPull()
 		* (Count(kTramStop) > 0 ? 1.2f : 1) * (IsWeekend() ? 1.4f : 1)
-		* (fWeather >= kRain ? 0.8f : 1);
+		* (fWeather >= kRain ? 0.8f : 1)
+		* kSiteVisitors[fSite][TheSeason()]
+		* (fSite == kMountainSite && Count(kTramStop) > 0 ? 1.4f : 1)
+		* (fFeast != kNoFeast ? 1.3f : 1)
+		* (fCharacter == kNightTower && Minute() >= 1080 ? 1.2f : 1);
 	std::vector<int> ids;
 	for (const auto& pair : fRooms) {
 		if (is_venue(pair.second.kind) && IsOpen(pair.second))
@@ -4213,6 +4307,7 @@ World::_SendVisitors()
 		const float chance = room_type(room.kind).visitors * gates * far
 			* travelers
 			* FilmPull(room) * season_pull(room, TheSeason())
+			* (room.rated == 0 ? 1 : 0.85f + 0.05f * room.rating)
 			* (has_price(room.kind) ? kDrawn[room.rent] : 1)
 			* 0.8f / (open * kDayTicks / 1440 / 10.0f);
 		if (_Random() < chance) {
@@ -4348,6 +4443,12 @@ World::_NewQuarter()
 	}
 	_Tell(kNewsQuarter, -1, -1, 0, fBalance.Total());
 	_GrowHouseholds();
+	// With a helipad someone important comes each season.
+	if (fStars > 3 && fJudge < 0 && fJudgeDay < 0 && Count(kHelipad) > 0
+		&& Count(kHotelSuite) > 0) {
+		fJudgeDay = Day() + 1;
+	}
+	_KeepQuarter();
 	fLast = fBalance;
 	fBalance = Balance();
 	if (fMoney < 0)
@@ -4374,8 +4475,7 @@ void
 World::_NewDay()
 {
 	// Of the day that ends
-	const Energy energy = EnergyOf((Season)((Day() - 1) / kQuarterDays % 4),
-		fWeather);
+	const Energy energy = EnergyOf(_SeasonOf(Day() - 1), fWeather);
 	_Pay(energy.sun + energy.wind - energy.gas - energy.power,
 		&Balance::energy);
 	int visitors = 0;
@@ -4432,9 +4532,25 @@ World::_NewDay()
 			|| pair.second.kind == kWorker;
 	}
 	fPopulation = live + beds + visitors / 8;
+	fLastVisitors = visitors;
+	fLastWait = MeanWait();
+	fSoFar.visitors += visitors;
+	fSoFar.byMetro += fByMetro.today;
+	fSoFar.byCar += fByCar.today;
+	fSoFar.mood += MeanMood();
+	fDays++;
+	if (fLastWait > 0) {
+		fSoFar.wait += fLastWait;
+		fWaitDays++;
+	}
+	// Before the lifts forget the day
+	_CheckTasks(true);
 	for (auto& pair : fLifts) {
-		pair.second.carried = 0;
-		pair.second.waited = 0;
+		Lift& lift = pair.second;
+		lift.lastCarried = lift.carried;
+		lift.lastWaited = lift.waited;
+		lift.carried = 0;
+		lift.waited = 0;
 	}
 	_Maintain();
 	for (Flow* const flow : { &fByMetro, &fByCar }) {
@@ -4458,11 +4574,18 @@ World::_NewDay()
 		: TheSeason() == kWinter ? kSnow : kRain;
 	if (Day() % kQuarterDays == 0) {
 		_NewQuarter();
-		_Tell(kNewsSeason, -1, -1, TheSeason());
+		if (TheSeason() != _SeasonOf(Day() - 1))
+			_Tell(kNewsSeason, -1, -1, TheSeason());
 		if (Quarter() == 0 && fStars >= 2)
 			_Tell(kNewsSanta);
 	}
+	_ChooseFeast();
 	_CheckWishes();
+	_CheckStories();
+	if (fHasTasks)
+		_NewTasks();
+	if (fGame == kRelaxedGame)
+		return;
 	if (fStars >= 2 && fFires == 0 && _Random() < 0.025f) {
 		std::vector<int> rooms;
 		for (const auto& pair : fRooms) {
@@ -4518,7 +4641,7 @@ World::CanCallBrigade() const
 bool
 World::CallBrigade()
 {
-	if (!CanCallBrigade() || fMoney < BrigadeCost())
+	if (!CanCallBrigade() || !CanPay(BrigadeCost()))
 		return false;
 	_Pay(-BrigadeCost(), &Balance::other);
 	fFightAt = fTick + kBrigadeTicks;
@@ -4606,7 +4729,7 @@ World::StartThreat()
 bool
 World::PayThreat()
 {
-	if (fThreat == 0 || fMoney < fThreatMoney)
+	if (fThreat == 0 || !CanPay(fThreatMoney))
 		return false;
 	_Pay(-fThreatMoney, &Balance::other);
 	fThreat = 0;
@@ -4680,6 +4803,8 @@ World::Tick()
 	if (fTick % 300 == 0) {
 		_CheckStars();
 		_CheckLifts();
+		_CheckTasks(false);
+		_SendKnown();
 	}
 	if (fFires > 0)
 		_Burn();
@@ -4839,6 +4964,20 @@ stream_room(Stream& s, Room& room)
 		for (int& day : room.past)
 			s.Number(day);
 	}
+	if (s.Version() >= 5) {
+		s.Number(room.rating);
+		s.Number(room.rated);
+		for (int& times : room.said)
+			s.Number(times);
+		room.reviews.resize(count(s, room.reviews.size(), 5));
+		for (Review& review : room.reviews) {
+			s.Number(review.name);
+			s.Number(review.look);
+			s.Number(review.stars);
+			s.Number(review.reason);
+			s.Number(review.day);
+		}
+	}
 	numbers(s, room.people, 100);
 	numbers(s, room.inside, 1000);
 }
@@ -4872,6 +5011,8 @@ stream_person(Stream& s, Person& person)
 	flag(s, person.staff);
 	if (s.Version() >= 3)
 		s.Number(person.car);
+	if (s.Version() >= 5)
+		s.Number(person.known);
 }
 
 
@@ -4930,6 +5071,10 @@ stream_lift(Stream& s, Lift& lift)
 		lift.first[i / kDayParts][i % kDayParts]
 			= std::max(-1, std::min(1, way));
 	}
+	if (s.Version() >= 5) {
+		s.Number(lift.lastCarried);
+		s.Number(lift.lastWaited);
+	}
 }
 
 
@@ -4978,6 +5123,20 @@ stream_balance(Stream& s, World::Balance& balance)
 			&balance.other }) {
 		s.Number(*value);
 	}
+}
+
+
+template<class Stream>
+void
+stream_past(Stream& s, World::Past& past)
+{
+	stream_balance(s, past.money);
+	s.Number(past.people);
+	s.Number(past.visitors);
+	s.Number(past.byMetro);
+	s.Number(past.byCar);
+	s.Number(past.mood);
+	s.Number(past.wait);
 }
 
 
@@ -5039,15 +5198,47 @@ World::_Stream(Stream& s)
 		stream_flow(s, fByMetro);
 		stream_flow(s, fByCar);
 	}
+	if (s.Version() < 5)
+		return;
+	enumeration(s, fSite, kSites);
+	enumeration(s, fGame, kGameKinds);
+	enumeration(s, fCharacter, kCharacters);
+	enumeration(s, fFeast, kFeasts);
+	s.Number(fPartyDay);
+	s.Number(fGuide);
+	fHistory.resize(count(s, fHistory.size(), kMostPast));
+	for (Past& past : fHistory)
+		stream_past(s, past);
+	stream_past(s, fSoFar);
+	s.Number(fDays);
+	s.Number(fWaitDays);
+	s.Number(fLastVisitors);
+	s.Number(fLastWait);
+	flag(s, fHasTasks);
+	fTasks.resize(count(s, fTasks.size(), kTasks));
+	for (Task& task : fTasks) {
+		enumeration(s, task.kind, kTaskKinds);
+		s.Number(task.goal);
+		s.Number(task.now);
+		flag(s, task.done);
+	}
+	s.Number(fSwapDay);
+	s.Number(fFreeCars);
+	for (Story& story : fStories) {
+		s.Number(story.step);
+		s.Number(story.since);
+		s.Number(story.came);
+	}
 }
 
 
 // The first word of a file. Version 2, of TowerUp 1.1, has the names of rooms.
 // Version 3, of 1.2, has where cars stand, the state of lifts and who comes
 // by metro and by car. Version 4, of 1.3, has the class of rooms, homes that
-// are let and the customers of a week.
+// are let and the customers of a week. Version 5, of 1.4, has the place and the
+// kind of game, tasks, stories, reviews and the figures of each season.
 static const char* const kMagics[] = { "TowerUp1 ", "TowerUp2 ",
-	"TowerUp3 ", "TowerUp4 " };
+	"TowerUp3 ", "TowerUp4 ", "TowerUp5 " };
 static const int kVersion = sizeof(kMagics) / sizeof(kMagics[0]);
 
 
@@ -5213,6 +5404,7 @@ World::_Mend()
 	fNextId = std::max(fNextId, last + 1);
 	_MendRooms();
 	_MendPeople();
+	_MendPlay();
 
 	keep_between(fFightAt, 0, fFires == 0 ? 0 : fTick + 1000);
 	keep_between(fThreat, 0, 1200);
@@ -5250,6 +5442,20 @@ World::_MendRooms()
 		keep_between(room.slow, 0, 1000000000);
 		for (int& day : room.past)
 			keep_between(day, 0, 1000000);
+		keep_between(room.rated, 0, 1000000000);
+		if (room.rated == 0)
+			room.rating = 0;
+		else
+			keep_between(room.rating, 1.0f, 5.0f);
+		for (int& times : room.said)
+			keep_between(times, 0, 1000);
+		for (Review& review : room.reviews) {
+			review.name &= 0x7fffffff;
+			keep_between(review.look, 0, (int)kLooks - 1);
+			keep_between(review.stars, 1, 5);
+			keep_between(review.reason, 0, (int)kReviewReasons - 1);
+			keep_between(review.day, 0, Day());
+		}
 	}
 	for (Flow* const flow : { &fByMetro, &fByCar }) {
 		keep_between(flow->today, 0, 1000000);
@@ -5277,6 +5483,58 @@ World::_MendRooms()
 		broken = broken || lift.broken > 0;
 		keep_between(lift.carried, 0, 100000000);
 		keep_between(lift.waited, 0.0f, 1e12f);
+		keep_between(lift.lastCarried, 0, 100000000);
+		keep_between(lift.lastWaited, 0.0f, 1e12f);
+	}
+}
+
+
+void
+World::_MendPlay()
+{
+	keep_between(fPartyDay, -1, Day() + 1);
+	keep_between(fGuide, 0, kGuideSteps);
+	const auto mend = [](Past& past, float days) {
+		for (int64_t* const value : { &past.money.homes, &past.money.offices,
+				&past.money.hotels, &past.money.food, &past.money.shops,
+				&past.money.fun, &past.money.building, &past.money.upkeep,
+				&past.money.energy, &past.money.other }) {
+			keep_between(*value, -(int64_t)1000000000000,
+				(int64_t)1000000000000);
+		}
+		keep_between(past.people, 0, 1000000);
+		keep_between(past.visitors, 0, 100000000);
+		keep_between(past.byMetro, 0, 100000000);
+		keep_between(past.byCar, 0, 100000000);
+		keep_between(past.mood, 0.0f, days);
+		keep_between(past.wait, 0.0f, 1e9f);
+	};
+	for (Past& past : fHistory)
+		mend(past, 1);
+	keep_between(fDays, 0, kQuarterDays);
+	keep_between(fWaitDays, 0, fDays);
+	mend(fSoFar, fDays);
+	keep_between(fLastVisitors, 0, 100000000);
+	keep_between(fLastWait, 0.0f, 1e9f);
+	for (Task& task : fTasks) {
+		keep_between(task.goal, 1, 1000000);
+		keep_between(task.now, 0, 1000000);
+	}
+	keep_between(fSwapDay, -1, Day());
+	keep_between(fFreeCars, 0, 100);
+	for (Story& story : fStories) {
+		keep_between(story.step, -1, 3);
+		keep_between(story.since, 0, Day());
+		keep_between(story.came, -1, Day());
+	}
+	// Each of them is one person.
+	std::set<int> known;
+	for (auto& pair : fPeople) {
+		int& who = pair.second.known;
+		if (who < 0 || who > kKnownGuests || (who > 0
+				&& !known.insert(who).second)) {
+			who = 0;
+		}
 	}
 }
 
