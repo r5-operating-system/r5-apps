@@ -175,3 +175,10 @@ The rules are small. Most of the work is the drawing: the views and the streets 
 - A tower that was saved before has no figures of earlier seasons, so its charts start in the season in which it is opened.
 - The explanation is made last, so that it fits the finished game.
 - Size: about 30 pictures, 2 to 4 MB as an estimate: from 38 to about 41 MB.
+
+## Chosen for phase 3 (owner, 27 Dec 2026)
+
+- The coast and the mountains both come in 1.4.
+- The player chooses the character of the tower, once, at the third star.
+- Assignments, known guests, reviews, surprises and the VIP by helicopter as in the pictures, the ghost too.
+- The new tower, statistics, celebration, special days, keyboard, high contrast and explanation as in the pictures.
