@@ -184,6 +184,8 @@ public:
 			// itself, a BScrollView for one, does not always tell the
 			// layouts around it about its new size.
 			void				Renew();
+			// Enter in a text field also goes to the tower, as without one.
+			void				SetEnterGoesOn() { fEnterGoesOn = true; }
 			// Against the edge of the window: square in every theme
 			void				SetFlat() { fFlat = true; }
 			// The corners belong to the theme and the size.
@@ -213,6 +215,7 @@ private:
 			PanelView*			fView;
 			bool				fRound;
 			bool				fFlat = false;
+			bool				fEnterGoesOn = false;
 			bool				fKeys;
 			bool				fGlass;
 			uint32				fPress;

@@ -48,7 +48,6 @@ All power from sun and wind, {0, plural, one{# summer day} other{# summer days}}
 Almost empty	Presque vide
 Almost full. Build another one.	Presque plein. Construisez-en un autre.
 Also needed: %room%	Il faut aussi : %room%
-Always warm, no metro	Toujours chaud, pas de métro
 An office costs %money%.	Un bureau coûte %money%.
 Aquarium	Aquarium
 Archive	Archives
@@ -139,6 +138,7 @@ Closed	Fermé
 Closer to the stars	Plus près des étoiles
 Cloudy	Nuageux
 Coffee bar	Café
+Cold, no metro	Froid, sans métro
 Concert	Concert
 Condition	État
 Condo	Appartement
@@ -288,7 +288,7 @@ Help at the start	Aide au début
 Help is coming.	Les secours arrivent.
 High	Élevé
 High contrast	Contraste élevé
-Hot, and lots of sun	Très chaud et très ensoleillé
+Hot and sunny	Chaud et ensoleillé
 Hotel	Hôtel
 Hotel guest %place%	Client de l'hôtel %place%
 Hotel guest: %room%	Client de l'hôtel : %room%
@@ -344,7 +344,6 @@ Lives alone	Vit seul
 Lobby	Hall
 Lobby & elevators	Hall et ascenseurs
 Long waits	Trop d'attente
-Long winters, no metro	Longs hivers, pas de métro
 Longer platform	Quai plus long
 Longest wait	Plus longue attente
 Look around	Se déplacer
@@ -362,7 +361,7 @@ Make %number%% of the people happy	Rendez %number% % des gens heureux
 Make more power than you use, {0, plural, one{# day} other{# days}} in a row	Produisez plus de courant que vous n'en utilisez, {0, plural, one{# jour} other{# jours}} de suite
 Make shorter	Raccourcir
 Makes the metro station longer	Allonge la station de métro
-Many travelers	Beaucoup de voyageurs
+Many travelers	Grande affluence
 Map	Carte
 Mechanic	Technicien
 Medical center	Centre médical
@@ -741,6 +740,7 @@ Waiting	En attente
 Waiting for an elevator	Attend l'ascenseur
 Waiting for housekeeping	Attendent le ménage
 Waiting now	Attendent
+Warm, no metro	Chaud, sans métro
 Way too crowded.	Beaucoup trop de monde.
 Weakest room	Pièce la plus faible
 Weather and street	Météo et rue

@@ -358,15 +358,23 @@ TowerWindow::_MakeFigure(int which)
 bool
 TowerWindow::_WidenFigure(int which)
 {
-	// With the same room for each digit it does not grow all the time.
+	// With the same room for each digit it does not grow all the time. Which
+	// one is the widest depends on the font: in Manrope it is the 0.
 	float width = 0;
 	for (BStringView* const view : { fValues[which], fNotes[which] }) {
 		BString text(view->Text());
+		char widest = '0';
+		for (char digit = '1'; digit <= '9'; digit++) {
+			if (view->StringWidth(&digit, 1) > view->StringWidth(&widest, 1))
+				widest = digit;
+		}
 		for (int32 i = 0; i < text.Length(); i++) {
 			if (text[i] >= '0' && text[i] <= '9')
-				text.SetByteAt(i, '8');
+				text.SetByteAt(i, widest);
 		}
-		width = std::max(width, ceilf(view->StringWidth(text)) + 2);
+		// Each letter may be rounded by itself.
+		width = std::max(width, ceilf(std::max(view->StringWidth(text),
+			view->StringWidth(view->Text()))) + 4);
 	}
 	if (width <= fFigureWidths[which])
 		return false;
@@ -763,6 +771,7 @@ TowerWindow::_MakePanels()
 	panel->SetTitle(B_TRANSLATE("New tower"));
 	fNew = new NewTowerView();
 	panel->Content()->AddView(fNew);
+	panel->SetEnterGoesOn();
 
 	panel = fPanels[kSettingsPanel] = new Panel(this, "settings", B_VERTICAL,
 		0, false, true, kMsgSettingsClose);
@@ -2475,8 +2484,10 @@ TowerWindow::_Warn(const BString& text)
 void
 TowerWindow::_AskRemove(const BMessage& about)
 {
-	if (fRemoveAlert.IsValid())
+	if (fRemoveAlert.IsValid()) {
+		_TakeKeys();
 		return;
+	}
 	BString what;
 	fTower->LockWorld();
 	const World& world = fTower->TheWorld();

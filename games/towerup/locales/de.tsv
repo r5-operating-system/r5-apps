@@ -48,7 +48,6 @@ All power from sun and wind, {0, plural, one{# summer day} other{# summer days}}
 Almost empty	Fast leer
 Almost full. Build another one.	Fast voll. Bau noch einen.
 Also needed: %room%	Auch nötig: %room%
-Always warm, no metro	Immer warm, keine Metro
 An office costs %money%.	Ein Büro kostet %money%.
 Aquarium	Aquarium
 Archive	Archiv
@@ -139,6 +138,7 @@ Closed	Geschlossen
 Closer to the stars	Näher an den Sternen
 Cloudy	Bewölkt
 Coffee bar	Café
+Cold, no metro	Kalt, keine Metro
 Concert	Konzert
 Condition	Zustand
 Condo	Wohnung
@@ -288,7 +288,7 @@ Help at the start	Hilfe am Anfang
 Help is coming.	Hilfe ist unterwegs.
 High	Hoch
 High contrast	Hoher Kontrast
-Hot, and lots of sun	Heiß und sehr sonnig
+Hot and sunny	Heiß und sonnig
 Hotel	Hotel
 Hotel guest %place%	Hotelgast %place%
 Hotel guest: %room%	Hotelgast: %room%
@@ -344,7 +344,6 @@ Lives alone	Lebt allein
 Lobby	Lobby
 Lobby & elevators	Lobby & Aufzüge
 Long waits	Lange Wartezeiten
-Long winters, no metro	Lange Winter, keine Metro
 Longer platform	Längerer Bahnsteig
 Longest wait	Längste Wartezeit
 Look around	Umsehen
@@ -741,6 +740,7 @@ Waiting	Wartet
 Waiting for an elevator	Wartet auf den Aufzug
 Waiting for housekeeping	Warten auf die Reinigung
 Waiting now	Warten jetzt
+Warm, no metro	Warm, keine Metro
 Way too crowded.	Viel zu voll.
 Weakest room	Schwächster Raum
 Weather and street	Wetter und Straße
