@@ -9,6 +9,7 @@
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include <algorithm>
 #include <fstream>
@@ -79,6 +80,22 @@ check_world(const World& world)
 			}
 		}
 	}
+	size_t cars = 0;
+	int broken = 0;
+	for (const auto& pair : world.Lifts()) {
+		broken += pair.second.broken > 0;
+		CHECK(pair.second.served <= world.Day());
+	}
+	CHECK(broken <= 1 && (broken == 0) == (world.BrokenLift() < 0));
+	for (const auto& pair : world.People()) {
+		if (pair.second.car == 0)
+			continue;
+		const Room* const space = world.FindRoom(pair.second.car);
+		CHECK(space != NULL && (space->kind == kParking
+				|| space->kind == kGarage) && pair.second.state != kOutside);
+		cars++;
+	}
+	CHECK(world.TakenSpaces().size() == cars);
 	for (const auto& pair : world.People()) {
 		const PersonState state = pair.second.state;
 		CHECK(seen[pair.first] == (state == kInside || state == kWaiting
@@ -845,7 +862,7 @@ test_names()
 	room->ownName = "Caf\xC3\xA9 7 end";
 	const int id = room->id;
 	const std::string data = world.Save();
-	CHECK(data.compare(0, 9, "TowerUp2 ") == 0);
+	CHECK(data.compare(0, 9, "TowerUp3 ") == 0);
 	World other(1);
 	bool mended = true;
 	CHECK(other.Load(data, &mended) && !mended);
@@ -865,31 +882,399 @@ test_names()
 	CHECK(named);
 	// A newer one is not opened, and not changed.
 	std::string newer(data);
-	newer[7] = '3';
+	newer[7] = '4';
 	CHECK(!other.Load(newer));
 	printf("names: ok\n");
 }
 
 
+// Cars on both sides of the street, and trash
+static void
+test_cars()
+{
+	World world(6);
+	world.SetMoney(600000000);
+	world.SetStars(4);
+	build_tower(world, 9);
+	CHECK(world.Build(kRamp, 0, 151) == kWrongFloor);
+	CHECK(world.Build(kRamp, 2, 151) == kNeedsRampBelow);
+	CHECK(world.Build(kGarage, 1, 151) == kNeedsRamp);
+	CHECK(world.Build(kParking, 1, 151) == kWrongFloor);
+	CHECK(world.Build(kGarage, -1, 69) == kWrongFloor);
+	CHECK(world.Build(kRamp, -1, 60) == kBuilt);
+	CHECK(world.Build(kRamp, 1, 151) == kNoSupport
+		|| world.RoomAt(1, 151) != NULL);
+	CHECK(world.BuildGround(kLobby, 0, 150, 40) == kBuilt);
+	if (world.RoomAt(1, 151) == NULL)
+		CHECK(world.Build(kRamp, 1, 151) == kBuilt);
+	CHECK(world.BuildGround(kFloor, 1, 150, 40) == kBuilt);
+	CHECK(world.BuildGround(kFloor, 2, 150, 40) == kBuilt);
+	CHECK(world.Build(kRamp, 2, 151) == kBuilt);
+	for (int i = 0; i < 3; i++) {
+		CHECK(world.Build(kParking, -1, 69 + 3 * i) == kBuilt);
+		CHECK(world.Build(kGarage, 2, 160 + 3 * i) == kBuilt);
+	}
+	// What the cars drive over stays.
+	CHECK(!world.Remove(1, 151) && !world.Remove(2, 151));
+	CHECK(world.BuildGround(kFloor, -1, 78, 27) == kBuilt);
+	CHECK(world.Spaces() == 6);
+
+	// The service lift is not for people with a car.
+	run(world, kDayTicks);
+	CHECK(!world.CanReach(-1, 69));
+	CHECK(world.Build(kStairs, -1, 90) == kBuilt);
+	CHECK(world.CanReach(-1, 69) && world.CanReach(2, 160));
+	size_t most = 0;
+	std::set<int> used;
+	for (int i = 0; i < 4 * kDayTicks; i++) {
+		world.Tick();
+		const std::set<int> taken = world.TakenSpaces();
+		most = std::max(most, taken.size());
+		used.insert(taken.begin(), taken.end());
+		if (i % 97 == 0)
+			check_world(world);
+	}
+	check_kept(world);
+	const Flow& cars = world.ByCar();
+	printf("cars: %d at most, %d yesterday, most of them at %d\n", (int)most,
+		cars.yesterday, cars.busiest);
+	CHECK(most == 6 && used.size() == 6 && cars.yesterday >= 6);
+	int all = 0;
+	for (const int hour : cars.hours)
+		all += hour;
+	CHECK(all == cars.today);
+	CHECK(world.Remove(-1, 69) && world.Remove(2, 160));
+	check_world(world);
+	CHECK(world.Spaces() == 4);
+
+	// One center is enough for 1500 people.
+	CHECK(world.BuildGround(kFloor, -2, 60, 60) == kBuilt);
+	CHECK(world.BuildGround(kFloor, -3, 60, 60) == kBuilt);
+	CHECK(world.Build(kRecycling, -3, 60) == kBuilt);
+	const float load = world.RecyclingLoad();
+	CHECK(load > 0.1f && load < 1);
+	CHECK(world.BuildGround(kFloor, -2, 72, 12) != kNoSupport);
+	CHECK(world.Build(kRecycling, -3, 72) == kBuilt);
+	CHECK(fabsf(world.RecyclingLoad() - load / 2) < 0.001f);
+}
+
+
+// The station: a hall, a longer platform and a second track
+static void
+test_station()
+{
+	World world(9);
+	world.SetMoney(600000000);
+	world.SetStars(3);
+	CHECK(world.ExtendStation(true) == kNeedsStation);
+	build_tower(world, 9);
+	world.SetStars(4);
+	for (int floor = -1; floor >= -6; floor--)
+		CHECK(world.BuildGround(kFloor, floor, 60, 90) == kBuilt);
+	CHECK(world.Build(kStationHall, -2, 60) == kNeedsStation);
+	CHECK(world.Build(kMetro, -4, 60) == kBuilt);
+	int floor = 0;
+	int x = 0;
+	CHECK(world.HallPlace(floor, x) && floor == -2 && x == 60);
+	CHECK(world.Build(kStationHall, -2, 61) == kNeedsStation);
+	CHECK(world.Build(kStationHall, -1, 60) == kNeedsStation);
+	CHECK(world.Build(kStationHall, -2, 60) == kBuilt);
+	CHECK(world.Build(kStationHall, -2, 90) == kOnlyOne);
+	CHECK(world.Build(kPlatform, -4, 92) == kNeedsStation);
+	CHECK(world.Build(kTrack, -6, 62) == kNeedsStation);
+
+	// The office is where the platform would go, and to the left it is free.
+	CHECK(world.Build(kShop, -4, 92) == kBuilt);
+	int64_t cost = 0;
+	CHECK(world.ExtendStation(false, true, &cost) == kBuilt && cost > 0);
+	int64_t money = world.Money();
+	CHECK(world.ExtendStation(false) == kBuilt);
+	CHECK(world.Money() == money - cost && world.Count(kPlatform) == 1);
+	CHECK(world.RoomAt(-4, 30)->kind == kPlatform);
+	CHECK(world.ExtendStation(false) == kOnlyOne);
+	// Everything of it at once
+	CHECK(world.Undo() && world.Count(kPlatform) == 0
+		&& world.Money() == money);
+	CHECK(world.ExtendStation(false) == kBuilt);
+	// Below, with as long a platform
+	money = world.Money();
+	CHECK(world.ExtendStation(true, false, &cost) == kBuilt);
+	CHECK(world.Money() == money - cost && world.Count(kPlatform) == 2);
+	CHECK(world.RoomAt(-6, 60)->kind == kTrack
+		&& world.RoomAt(-6, 30)->kind == kPlatform);
+	CHECK(world.ExtendStation(true) == kOnlyOne);
+	CHECK(world.Undo() && world.Count(kTrack) == 0
+		&& world.Count(kPlatform) == 1);
+	CHECK(world.ExtendStation(true) == kBuilt);
+	CHECK(!world.Remove(-4, 60));
+	world.SetMoney(1000);
+	CHECK(world.Remove(-6, 30) && world.Remove(-6, 60));
+	CHECK(world.ExtendStation(true) == kNoMoney && world.Money() < 1000000);
+	world.SetMoney(600000000);
+	CHECK(world.ExtendStation(true) == kBuilt);
+	check_kept(world);
+
+	// Travelers come out at each part that they can leave.
+	CHECK(world.BuildLift(kNormalLift, -6, 0, 140) == kBuilt);
+	CHECK(world.AddCar(world.LiftAt(-6, 140)->id) == kBuilt);
+	CHECK(world.CanReach(-6, 60) && world.CanReach(-4, 30));
+	// Shops at a passage that leads to the hall
+	CHECK(world.Build(kPassage, -2, 108) == kBuilt);
+	CHECK(world.Build(kPassage, -2, 116) == kBuilt);
+	CHECK(world.Build(kShop, -2, 124) == kBuilt);
+	CHECK(world.Build(kShop, -5, 124) == kBuilt);
+	const int near = world.RoomAt(-2, 124)->id;
+	const int far = world.RoomAt(-5, 124)->id;
+	CHECK(world.IsAtPassage(*world.FindRoom(near)));
+	CHECK(!world.IsAtPassage(*world.FindRoom(far)));
+	int walkers[2] = {};
+	std::set<int> from;
+	std::set<int> before;
+	for (int i = 0; i < 4 * kDayTicks; i++) {
+		world.Tick();
+		std::set<int> now;
+		for (const auto& pair : world.People()) {
+			if (pair.second.state == kOutside)
+				continue;
+			now.insert(pair.first);
+			if (before.count(pair.first) == 0 && pair.second.floor < 0)
+				from.insert(pair.second.floor * 1000 + (pair.second.x >= 60));
+		}
+		before = now;
+		if (i % kDayTicks == kDayTicks - 1) {
+			walkers[0] += world.FindRoom(near)->yesterday;
+			walkers[1] += world.FindRoom(far)->yesterday;
+		}
+		if (i % 97 == 0)
+			check_world(world);
+	}
+	printf("station: %d yesterday, busiest at %d, %d places; at the passage "
+		"%d, elsewhere %d\n", world.ByMetro().yesterday,
+		world.ByMetro().busiest, (int)from.size(), walkers[0], walkers[1]);
+	CHECK(from.count(-4 * 1000 + 1) == 1 && from.count(-4 * 1000) == 1
+		&& from.count(-6 * 1000 + 1) == 1 && from.count(-6 * 1000) == 1);
+	CHECK(world.ByMetro().yesterday > 50);
+	CHECK(walkers[0] > 1.5f * walkers[1]);
+}
+
+
+// What the rooms under the street do for the others
+static void
+test_cellar()
+{
+	World world(12);
+	world.SetMoney(600000000);
+	world.SetStars(5);
+	build_tower(world, 9);
+	for (int floor = -1; floor >= -4; floor--)
+		CHECK(world.BuildGround(kFloor, floor, 60, 90) == kBuilt);
+	CHECK(world.BuildLift(kNormalLift, -4, 0, 99 - 6) == kBuilt);
+	CHECK(world.BuildLift(kServiceLift, -4, 0, 140) == kBuilt);
+	run(world, 2 * kDayTicks);
+	const Room* home = NULL;
+	const Room* hotel = NULL;
+	for (const auto& pair : world.Rooms()) {
+		if (is_home(pair.second.kind) && pair.second.state == kUsed)
+			home = &pair.second;
+		if (is_hotel(pair.second.kind))
+			hotel = &pair.second;
+	}
+	CHECK(home != NULL && hotel != NULL);
+	const float before = world.Quality(*home, NULL, NULL);
+	const float rest = world.Quality(*hotel, NULL, NULL);
+	CHECK(world.Build(kStorage, 1, 60) != kBuilt);
+	CHECK(world.Build(kStorage, -2, 60) == kBuilt);
+	CHECK(world.Build(kStorage, -2, 68) == kBuilt);
+	CHECK(world.Serving(kStorage) == 2 && world.Demand(kStorage) > 0);
+	const float after = world.Quality(*home, NULL, NULL);
+	CHECK(after > before + 0.02f && after < before + 0.07f);
+	CHECK(world.Build(kSpa, -2, 108) == kBuilt);
+	CHECK(world.Quality(*hotel, NULL, NULL) > rest + 0.04f);
+	// The staff's lift is enough for a machine room and an archive.
+	const World::Energy energy = world.EnergyOf(kWinter, kCloudy);
+	CHECK(world.Build(kMachines, -3, 60) == kBuilt);
+	CHECK(world.Serving(kMachines) == 1);
+	const World::Energy less = world.EnergyOf(kWinter, kCloudy);
+	CHECK(less.gas < energy.gas * 0.95f && less.power < energy.power);
+	CHECK(world.Build(kArchive, -3, 72) == kBuilt);
+	CHECK(world.Build(kWineCellar, -3, 108) == kBuilt);
+	CHECK(world.Serving(kArchive) == 1 && world.Serving(kWineCellar) == 1);
+	CHECK(world.Build(kMuseum, -4, 60) != kBuilt);
+	CHECK(world.BuildGround(kFloor, -5, 60, 90) == kBuilt);
+	CHECK(world.BuildGround(kFloor, -6, 60, 90) == kBuilt);
+	CHECK(world.Build(kMuseum, -6, 60) == kBuilt);
+	CHECK(world.Build(kAquarium, -6, 108) == kBuilt);
+	CHECK(world.StretchLift(world.LiftAt(-4, 93)->id, -6, 0) == kBuilt);
+	int visitors[kRoomKinds] = {};
+	int children = 0;
+	int64_t earned[2] = {};
+	for (int i = 0; i < 6 * kDayTicks; i++) {
+		world.Tick();
+		if (i % kDayTicks == kDayTicks - 1) {
+			for (const auto& pair : world.Rooms()) {
+				visitors[pair.second.kind] += pair.second.yesterday;
+				if (pair.second.kind == kArchive)
+					earned[0] = std::max(earned[0],
+						(int64_t)pair.second.earned);
+			}
+		}
+		if (i % 97 != 0)
+			continue;
+		check_world(world);
+		for (const auto& pair : world.Rooms()) {
+			if (pair.second.kind != kAquarium)
+				continue;
+			for (const int id : pair.second.inside)
+				children += world.FindPerson(id)->kind == kVisitor
+					&& world.FindPerson(id)->look >= kFirstChild;
+		}
+	}
+	printf("cellar: museum %d, aquarium %d with %d children, spa %d in six "
+		"days, archive %d\n", visitors[kMuseum], visitors[kAquarium],
+		children, visitors[kSpa], (int)earned[0]);
+	CHECK(visitors[kMuseum] > 200 && visitors[kAquarium] > 250
+		&& visitors[kSpa] > 60 && children > 20 && earned[0] > 0);
+	check_kept(world);
+}
+
+
+// Lifts stand still only without maintenance, one at a time.
+static void
+test_lifts()
+{
+	for (int machines = 0; machines < 2; machines++) {
+		World world(3);
+		world.SetMoney(600000000);
+		world.SetStars(3);
+		build_tower(world, 6);
+		if (machines > 0)
+			CHECK(world.Build(kMachines, -1, 134) == kBuilt);
+		int stopped = 0;
+		int first = -1;
+		const int start = world.Day();
+		// The night has no visitors, so this is quick enough.
+		for (int day = 0; day < 22; day++) {
+			for (int i = 0; i < kDayTicks / 40; i++) {
+				run(world, 40);
+				check_world(world);
+			}
+			for (const News& news : world.TakeNews()) {
+				stopped += news.kind == kNewsLiftStopped;
+				if (stopped > 0 && first < 0)
+					first = world.Day() - start;
+			}
+		}
+		printf("lifts: %d stopped%s, the first on day %d\n", stopped,
+			machines > 0 ? " with a machine room" : "", first);
+		CHECK(machines > 0 ? stopped == 0
+			: stopped >= 1 && stopped <= 8 && first > World::kServiceDays);
+	}
+
+	// While it stands still nobody is in it, and it can be saved.
+	World world(3);
+	world.SetMoney(600000000);
+	world.SetStars(3);
+	build_tower(world, 9);
+	run(world, kDayTicks + kDayTicks * 9 / 24);
+	const int id = world.LiftAt(0, 96)->id;
+	const int other = world.LiftAt(0, 99)->id;
+	world.StopLift(id);
+	world.StopLift(other);
+	CHECK(world.BrokenLift() == id);
+	check_world(world);
+	check_kept(world);
+	const int64_t money = world.Money();
+	for (int i = 0; i < 200; i++) {
+		world.Tick();
+		for (const Car& car : world.FindLift(id)->cars)
+			CHECK(car.riders.empty());
+	}
+	check_world(world);
+	CHECK(world.RepairLift() && world.BrokenLift() < 0);
+	CHECK(!world.RepairLift());
+	CHECK(world.LastQuarter().upkeep <= 0 && world.Money() != money);
+	world.StopLift(other);
+	run(world, 599);
+	CHECK(world.BrokenLift() == other);
+	run(world, 2);
+	CHECK(world.BrokenLift() < 0
+		&& world.FindLift(other)->served == world.Day());
+	int told[2] = {};
+	for (const News& news : world.TakeNews()) {
+		told[0] += news.kind == kNewsLiftStopped;
+		told[1] += news.kind == kNewsLiftRuns;
+	}
+	CHECK(told[0] == 2 && told[1] == 2);
+	CHECK(world.Remove(0, 99) || world.LiftAt(0, 99) != NULL);
+
+	// Up first or down first: no one is left behind, and it is kept.
+	for (int part = 0; part < kDayParts; part++) {
+		world.SetFirst(id, false, part, 1);
+		world.SetFirst(id, true, part, -1);
+	}
+	world.SetFirst(id, false, 0, 7);
+	CHECK(world.FindLift(id)->first[0][0] == 1);
+	check_kept(world);
+	run(world, 3 * kDayTicks);
+	check_world(world);
+
+	// One lift that is too small for all who go up in the morning
+	World small(3);
+	small.SetMoney(600000000);
+	small.SetStars(3);
+	CHECK(small.BuildGround(kLobby, 0, 60, 90) == kBuilt);
+	CHECK(small.BuildLift(kNormalLift, 0, 12, 96) == kBuilt);
+	for (int floor = 1; floor <= 12; floor++) {
+		CHECK(small.BuildGround(kFloor, floor, 60, 90) == kBuilt);
+		for (int i = 0; i < 4; i++)
+			CHECK(small.Build(kOffice, floor, 60 + 8 * i) == kBuilt);
+	}
+	float worst = 0;
+	int least = kHighestFloor;
+	for (int i = 0; i < 3 * kDayTicks; i++) {
+		small.Tick();
+		for (int floor = 0; floor <= 12; floor++) {
+			if (small.WaitAt(floor) > worst) {
+				worst = small.WaitAt(floor);
+				least = floor;
+			}
+		}
+	}
+	printf("waiting: %.0f at most, on floor %d\n", worst, least);
+	CHECK(worst > 150 && small.WaitAt(-3) == 0 && small.WaitAt(999) == 0);
+	// At night it is over.
+	while (small.Minute() != 4 * 60)
+		small.Tick();
+	for (int floor = 0; floor <= 12; floor++)
+		CHECK(small.WaitAt(floor) < 50);
+}
+
+
 // Towers that 1.0.1 wrote and could not open: one after demolishing while
-// the time stood still, one after a guest had checked out of the room.
+// the time stood still, one after a guest had checked out of the room. And one
+// of 1.1, with a room that has a name.
 static void
 test_older()
 {
 	for (const char* const name : { "games/tests/data/1.0.1-paused.tower",
-			"games/tests/data/1.0.1-checked-out.tower" }) {
+			"games/tests/data/1.0.1-checked-out.tower",
+			"games/tests/data/version-2-names.tower" }) {
 		std::ifstream file(name, std::ios::binary);
 		std::stringstream data;
 		data << file.rdbuf();
 		CHECK(!data.str().empty());
 		World world(1);
 		bool mended = false;
-		CHECK(world.Load(data.str(), &mended) && mended);
+		CHECK(world.Load(data.str(), &mended)
+			&& mended == (strstr(name, "names") == NULL));
+		// Nothing breaks down at once.
+		for (const auto& pair : world.Lifts())
+			CHECK(pair.second.served == world.Day());
 		check_world(world);
 		check_kept(world);
 		printf("%s: %d rooms, %d people\n", name, (int)world.Rooms().size(),
 			(int)world.People().size());
-		CHECK(world.Rooms().size() > 20 && world.People().size() > 10);
+		CHECK(world.Rooms().size() > 8 && world.People().size() > 10);
 		run(world, 2 * kDayTicks);
 		check_world(world);
 	}
@@ -1121,6 +1506,14 @@ main(int argc, char** argv)
 		test_shorter();
 	if (only.empty() || only == "names")
 		test_names();
+	if (only.empty() || only == "cars")
+		test_cars();
+	if (only.empty() || only == "station")
+		test_station();
+	if (only.empty() || only == "cellar")
+		test_cellar();
+	if (only.empty() || only == "lifts")
+		test_lifts();
 	if (only.empty() || only == "older")
 		test_older();
 	if (only.empty() || only == "vip")
