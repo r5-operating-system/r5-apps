@@ -133,6 +133,8 @@ bool			is_food(RoomKind kind);
 int				looks_of(RoomKind kind, bool fine);
 // Can be of the finer class
 bool			can_be_fine(RoomKind kind);
+// Visitors and hotel guests say how they liked it.
+bool			has_reviews(RoomKind kind);
 // Visitors pay there, so it has a price.
 bool			has_price(RoomKind kind);
 // Has nothing on top
@@ -166,6 +168,28 @@ enum Household {
 };
 
 
+// Why a visitor gives that many stars
+enum ReviewReason {
+	kLikedIt = 0,
+	kGoodPrice,
+	kGoodView,
+	kVeryFine,
+	kWaitedLong,
+	kTooExpensive,
+	kTooBusy,
+	kTooLoud,
+	kReviewReasons
+};
+
+struct Review {
+	int			name;	// of the person
+	int			look;
+	int			stars;	// 1 to 5
+	int			reason;
+	int			day;
+};
+
+
 struct Room {
 	int			id;
 	RoomKind	kind;
@@ -185,6 +209,10 @@ struct Room {
 	bool		grandFilm;	// of a cinema, on since "since"
 	bool		fine;		// the finer class
 	bool		rented;		// a home that is let and not sold
+	float		rating;		// 1 to 5 stars, or 0: nobody told
+	int			rated;		// how many did
+	std::vector<Review> reviews;	// the last ones, newest first
+	int			said[kReviewReasons];	// how often lately
 	int			slow;		// days in a row with too few customers
 	int			past[5];	// visitors on the days before yesterday
 	std::string	ownName;	// given by the player
@@ -242,6 +270,7 @@ struct Person {
 	int			errand;		// what a resident did today, in bits
 	bool		staff;		// may use the service lift
 	int			car;		// the parking space where it stands, or 0
+	int			known;		// a KnownGuest + 1, or 0
 	int			legs;		// that are left before giving up; not kept
 };
 
@@ -275,6 +304,8 @@ struct Lift {
 	std::vector<std::vector<int>> down;
 	int			carried;			// people, today
 	float		waited;				// ticks, of all of them
+	int			lastCarried;		// the same, of yesterday
+	float		lastWaited;
 	int			served;				// the day of the last maintenance
 	int			broken;				// until this tick, or 0
 	// Which way empty cars look first, as "plan": 1 up, -1 down, or 0
@@ -285,6 +316,82 @@ struct Lift {
 						&& stops[floor - bottom]; }
 };
 
+
+// Where the tower stands
+enum Site {
+	kCitySite = 0,
+	kCoastSite,			// busy summers, and wet ground
+	kMountainSite,		// long winters, and no metro
+	kSites
+};
+
+enum GameKind {
+	kNormalGame = 0,
+	kRelaxedGame,		// more money, no fire and no threat
+	kFreeGame,			// the money never runs out
+	kGameKinds
+};
+
+// What the tower is known for: chosen once, from three stars
+enum Character {
+	kNoCharacter = 0,
+	kLivingTower,
+	kBusinessTower,
+	kHotelTower,
+	kNightTower,
+	kCharacters
+};
+
+// One day in each season
+enum Feast {
+	kNoFeast = 0,
+	kSpringMarket,		// on the street
+	kSummerParty,		// in the roof garden
+	kHarvestDinner,		// in the lobby
+	kEveningOfLights,	// on the street
+	kFeasts
+};
+
+enum TaskKind {
+	kTaskGuests = 0,	// hotel guests in a night
+	kTaskQuick,			// a day of short waits for the elevators
+	kTaskGreen,			// days that make more power than they cost
+	kTaskShops,
+	kTaskVisitors,		// in a day
+	kTaskRating,		// a place to eat that people like
+	kTaskHappy,			// percent
+	kTaskClean,			// days without a dirty hotel room at the end
+	kTaskHomes,			// with people in them
+	kTaskOffices,		// that are let
+	kTaskArt,			// different pieces
+	kTaskKinds
+};
+
+struct Task {
+	TaskKind	kind;
+	int			goal;
+	int			now;
+	bool		done;
+};
+
+// Someone who comes back, with a story of three steps
+enum KnownGuest {
+	kWriter = 0,		// a library, a quiet home, her book
+	kMusician,			// a pub, a theater with a concert, his concert
+	kAstronomer,		// a roof garden, an observatory, her star
+	kKnownGuests
+};
+
+// The steps of the explanation for a first tower
+static const int kGuideSteps = 6;
+// How many tasks there are at a time
+static const int kTasks = 3;
+
+struct Story {
+	int			step;	// steps that are done, or -1: not here yet
+	int			since;	// the day of the last one
+	int			came;	// the day of the last visit
+};
 
 enum Season {
 	kSpring = 0,
@@ -320,7 +427,11 @@ enum NewsKind {
 	kNewsTrash,			// value: 1 nearly as much as is recycled, 2 more
 	kNewsLiftStopped,	// value: the lift
 	kNewsLiftRuns,		// value: the lift
-	kNewsFewCustomers	// room
+	kNewsFewCustomers,	// room
+	kNewsTaskDone,		// value: a TaskKind, money: 0 for a free car
+	kNewsStory,			// value: KnownGuest * 4 + step, money
+	kNewsCharacter,		// choose
+	kNewsFeast			// value: a Feast
 };
 
 enum JudgeReason {
@@ -373,7 +484,9 @@ enum BuildResult {
 	kNeedsRampAbove,
 	kNeedsRampBelow,
 	kNeedsStation,	// below it
-	kNeedsLobby
+	kNeedsLobby,
+	kTooWet,		// near the sea
+	kNotHere		// no metro in the mountains
 };
 
 
@@ -388,7 +501,10 @@ struct Flow {
 
 class World {
 public:
-								World(uint32_t seed = 1);
+								World(uint32_t seed = 1,
+									Site site = kCitySite,
+									GameKind game = kNormalGame,
+									bool tasks = false);
 
 			void				Tick();
 
@@ -503,6 +619,11 @@ public:
 
 			// #pragma mark - how it goes
 			int64_t				Money() const { return fMoney; }
+			bool				CanPay(int64_t cost) const
+									{ return fGame == kFreeGame
+										|| cost <= fMoney; }
+			Site				TheSite() const { return fSite; }
+			GameKind			Game() const { return fGame; }
 			int					Stars() const { return fStars; }
 				// 6: the title Tower
 			int					Population() const { return fPopulation; }
@@ -521,9 +642,10 @@ public:
 									{ return Day() % kQuarterDays == 2; }
 			int					Quarter() const
 									{ return Day() / kQuarterDays % 4; }
-			// The year begins in spring.
+			// The year begins in spring. In the mountains winter begins a
+			// season earlier.
 			Season				TheSeason() const
-									{ return (Season)Quarter(); }
+									{ return _SeasonOf(Day()); }
 			// What a day costs, and what the sun saves or brings
 			struct Energy {
 				int64_t			gas;
@@ -636,6 +758,66 @@ public:
 			const Balance&		ThisQuarter() const { return fBalance; }
 			const Balance&		LastQuarter() const { return fLast; }
 
+			// What is kept of a season that is over
+			struct Past {
+				Balance			money;
+				int				people;		// at its end
+				int				visitors;
+				int				byMetro;
+				int				byCar;
+				float			mood;		// the mean of its days
+				float			wait;		// for a lift, in ticks
+			};
+	static	const size_t		kMostPast = 40;
+			// The oldest first; empty for a tower of an older version
+			const std::vector<Past>& History() const { return fHistory; }
+			// Of the season that goes on, so far; the days that are over
+			Past				SoFar() const;
+			// How content everyone is who lives or works here: 0 to 1
+			float				MeanMood() const;
+
+			// #pragma mark - what there is to do
+			bool				HasTasks() const { return fHasTasks; }
+			void				SetTasks(bool on);
+			const std::vector<Task>& Tasks() const { return fTasks; }
+	static	int64_t				TaskReward(const Task& task);
+				// 0: a car for a lift, for free
+			bool				CanSwapTask() const
+									{ return fSwapDay != Day(); }
+			bool				SwapTask(int index);
+			int					FreeCars() const { return fFreeCars; }
+			Character			TheCharacter() const { return fCharacter; }
+			bool				CanChoose() const
+									{ return fStars >= 3
+										&& fCharacter == kNoCharacter; }
+			bool				Choose(Character character);
+			const Story&		StoryOf(KnownGuest guest) const
+									{ return fStories[guest]; }
+			// Who it is now, or -1 when not here
+			int					FindKnown(KnownGuest guest) const;
+			// What the next step of a story needs, or kRoomKinds
+	static	RoomKind			StoryPlace(KnownGuest guest, int step);
+			// What visitors say most of a room, or -1
+	static	int					MostSaid(const Room& room);
+
+			// The six steps for a first tower; 0 when they are over
+			int					GuideStep() const { return fGuide; }
+			void				SetGuide(int step) { fGuide = step; }
+			// Goes on when what is asked is there. True when it did.
+			bool				CheckGuide();
+
+			// #pragma mark - what there is to see
+			// The feast of a day, and while it goes on
+			Feast				FeastToday() const { return fFeast; }
+			Feast				FeastNow() const;
+			// In the evening after the tower got its title
+			bool				Celebrates() const;
+			bool				HasRainbow() const;
+			// How far a shooting star is, 0 to 1, or -1
+			float				ShootingStar() const;
+			// Someone walks through the tower at night.
+			bool				Ghost(int& floor, float& x) const;
+
 			// #pragma mark - what happens
 			std::vector<News>	TakeNews();
 			// The choices: money for the fire brigade or for the threat
@@ -670,6 +852,8 @@ public:
 			void				StartFire(int room);
 			void				StartThreat();
 			void				StopLift(int lift);
+			void				SetStory(KnownGuest guest, int step);
+			void				SetTask(int index, TaskKind kind, int goal);
 
 private:
 	// A way from one floor to another: "id" is a room (stairs) or a lift.
@@ -706,6 +890,7 @@ private:
 		Room			room;		// as it was, with who belonged there
 		std::vector<Person> people;
 		Lift			lift;		// as it was
+		bool			reward;		// a car that was free
 	};
 	struct Done {
 		int				until;		// the tick
@@ -823,6 +1008,21 @@ private:
 			// days
 			void				_NewDay();
 			void				_NewQuarter();
+			Season				_SeasonOf(int day) const;
+			void				_KeepQuarter();
+			void				_ChooseFeast();
+			void				_NewTasks();
+			bool				_FreshTask(Task& task);
+			int					_TaskNow(TaskKind kind) const;
+			void				_CheckTasks(bool endOfDay);
+			void				_CheckStories();
+			void				_TakeHome(Room& room, KnownGuest guest);
+			bool				_WriterTakes(Room& room);
+			void				_SendKnown();
+			void				_WriteReview(Room& room,
+									const Person& person);
+			bool				_ComesByAir() const;
+			bool				_HasReached(RoomKind kind);
 			void				_SendVisitors();
 			bool				_StayOver(Person& person);
 			int					_Patients(const Room& room) const;
@@ -835,6 +1035,7 @@ private:
 			void				_Mend();
 			void				_MendRooms();
 			void				_MendPeople();
+			void				_MendPlay();
 			bool				_IsSound() const;
 			void				_ThreatTick();
 			float				_StressOf(const Room& room) const;
@@ -868,6 +1069,23 @@ private:
 			bool				fJudged;	// and was happy
 			Flow				fByMetro;
 			Flow				fByCar;
+			Site				fSite;
+			GameKind			fGame;
+			Character			fCharacter;
+			Feast				fFeast;
+			int					fPartyDay;	// or -1
+			int					fGuide;
+			std::vector<Past>	fHistory;
+			Past				fSoFar;		// mood and wait: sums
+			int					fDays;		// in these sums
+			int					fWaitDays;
+			int					fLastVisitors;	// of the last whole day
+			float				fLastWait;
+			bool				fHasTasks;
+			std::vector<Task>	fTasks;
+			int					fSwapDay;
+			int					fFreeCars;
+			Story				fStories[kKnownGuests];
 
 			// not kept
 			std::vector<Done>	fUndo;

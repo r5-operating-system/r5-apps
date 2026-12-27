@@ -104,6 +104,11 @@ person_name(const Person& person)
 {
 	if (!person.ownName.empty())
 		return person.ownName.c_str();
+	// The guests who come back, in the order of KnownGuest
+	static const char* const kKnown[kKnownGuests] = { "Ada Winter",
+		"Bas Moreno", "Nora Field" };
+	if (person.known > 0 && person.known <= kKnownGuests)
+		return kKnown[person.known - 1];
 	// In the order of the looks: a name for the first 20, three for each
 	static const char* const kNames[][6] = {
 		{ "Emma", "Clara", "Julia", "Hanna", "Marie", "Nora" },
