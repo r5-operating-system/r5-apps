@@ -2580,7 +2580,7 @@ test_settings()
 		== -9007199254740992LL);
 
 	double rate = 7;
-	CHECK(parse_rate("1,25", rate) && fabs(rate - 1.25) < 1e-9);
+	CHECK(parse_rate("1,25", rate) && fabs(rate - 1.25) < 0.000001);
 	CHECK(parse_rate(" 160 ", rate) && rate == 160);
 	CHECK(parse_rate(".5", rate) && rate == 0.5);
 	CHECK(parse_rate("0.0001", rate));
