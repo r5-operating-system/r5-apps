@@ -176,6 +176,14 @@ private:
 			void				_AddPerson(std::vector<Item>& items,
 									int look, const Pose& pose, float light);
 			void				_AddStaff(const Room& room, float light);
+			// People who are there for a feast, and who go nowhere
+			void				_AddCrowd(float x, float cells, int floor,
+									int count, bool sits, float light,
+									int seed);
+			void				_AddFeast(World& world);
+			// The evening in which the tower got its title
+			void				_AddCelebration(const World& world);
+			void				_AddNight(const World& world);
 			void				_AddFires(const World& world);
 			void				_AddWeather(const World& world);
 			void				_AddWaits(const World& world);
@@ -209,11 +217,15 @@ private:
 				// two of it flying, and one that stands
 			int					fTram;
 			int					fSleigh;
-			int					fStreet[4][2];	// by season
+			int					fStreet[kSites][4][2];	// by season
 			int					fSoil;
-			int					fSkyline[2][2];
+			int					fSkyline[kSites][4][2][2];
+				// the near one and the far one
+			int					fFeasts[4][2];
 			int					fLooks[kLooks];
 			PictureRef			fClouds[3];
+			PictureRef			fRainbow;
+			PictureRef			fBeams[4];
 			PictureRef			fWarning;
 			PictureRef			fIdea;
 			PictureRef			fError;

@@ -154,7 +154,7 @@ World::ShootingStar() const
 
 
 bool
-World::Ghost(int& floor, float& x) const
+World::Ghost(int& floor, float& x, int* _way) const
 {
 	const unsigned luck = luck_of(Day() + 1000);
 	const int start = 100 * kDayTicks / 1440;
@@ -183,8 +183,11 @@ World::Ghost(int& floor, float& x) const
 	if (best < 10)
 		return false;
 	const float way = since / 300.0f;
+	const bool right = (luck & 0x10000) != 0;
 	x = from + kGhostSpace + (best - 2 * kGhostSpace)
-		* ((luck & 0x10000) != 0 ? way : 1 - way);
+		* (right ? way : 1 - way);
+	if (_way != NULL)
+		*_way = right ? 1 : -1;
 	return true;
 }
 

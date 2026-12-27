@@ -75,6 +75,11 @@ Shelf::Names()
 		{ "soil", 1, false, false },
 		{ "skyline", 2, true, true },
 		{ "sleigh", 1, true, false },
+		{ "skyline-sea", 2, true, true },
+		{ "skyline-alps", 3, true, true },
+		{ "street-sea", 3, true, true },
+		{ "street-alps", 2, true, true },
+		{ "feast", 4, true, true },
 		{ "blades", 6, true, false }
 	};
 	for (int kind = 0; kind < kRoomKinds; kind++) {
