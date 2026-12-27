@@ -133,6 +133,7 @@ This is the whole of the third phase. Every person, story and picture is our own
 | `p3-new-tower` | a new tower: its name, place and kind of game | 1280 by 800, R5 |
 | `p3-places` | the coast and the mountains | sketch |
 | `p3-pages` | People, a known guest, the reviews of a restaurant, the character of the tower | R5 |
+| `p3-page-modern` | a page with its tab, in the other theme | 980 by 600, R5 Modern dark |
 | `p3-statistics` | the overview, with the icons of the icon designer | 1280 by 800, R5 |
 | `p3-statistics-rooms` | the page Rooms, with what guests say most | 980 by 600, R5 Modern dark |
 | `p3-assignments` | three assignments, and one that is done | 1280 by 800, R5 |
@@ -183,3 +184,4 @@ The rules are small. Most of the work is the drawing: the views and the streets 
 - Assignments, known guests, reviews, surprises and the VIP by helicopter as in the pictures, the ghost too.
 - The new tower, statistics, celebration, special days, keyboard, high contrast and explanation as in the pictures.
 - The statistics are a real window with the yellow tab of R5, which holds the name of the tower.
+- The page at the right and the New tower screen get the yellow tab too, with their name in it. The box in the tab closes them, so there is no cross in the panel any more.
