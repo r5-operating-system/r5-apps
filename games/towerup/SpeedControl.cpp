@@ -16,17 +16,23 @@
 
 #include <R5UI.h>
 
+#include "GlassTiles.h"
+#include "IconButton.h"
+
 
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "SpeedControl"
 
 
-static const float kSegmentWidth = 38;	// with a font of 12
+// With a font of 12
+static const float kSegmentWidth = 38;
+static const float kIconSide = 20;
 
 
 SpeedControl::SpeedControl(BMessage* message)
 	:
-	BSegmentedControl("speed", message)
+	BSegmentedControl("speed", message),
+	fScale(1)
 {
 	for (int32 i = 0; i < kSpeeds; i++)
 		AddSegment("");
@@ -39,7 +45,7 @@ void
 SpeedControl::AttachedToWindow()
 {
 	BSegmentedControl::AttachedToWindow();
-	_SetSizes();
+	_MakePictures();
 }
 
 
@@ -47,19 +53,57 @@ void
 SpeedControl::MessageReceived(BMessage* message)
 {
 	BSegmentedControl::MessageReceived(message);
-	if (message->what == B_FONTS_UPDATED)
-		_SetSizes();
+	if (message->what == B_FONTS_UPDATED) {
+		InvalidateLayout();
+		_MakePictures();
+	} else if (message->what == B_SCREEN_CHANGED)
+		_MakePictures();
+}
+
+
+float
+SpeedControl::_Width() const
+{
+	return kSpeeds * roundf(kSegmentWidth * be_plain_font->Size() / 12) - 1;
+}
+
+
+// BSegmentedControl does not look at the explicit sizes, and an empty label
+// is narrow.
+BSize
+SpeedControl::MinSize()
+{
+	return PreferredSize();
+}
+
+
+BSize
+SpeedControl::PreferredSize()
+{
+	return BSize(_Width(), BSegmentedControl::PreferredSize().height);
+}
+
+
+BSize
+SpeedControl::MaxSize()
+{
+	return PreferredSize();
 }
 
 
 void
-SpeedControl::_SetSizes()
+SpeedControl::_MakePictures()
 {
-	const float wide = kSpeeds * roundf(kSegmentWidth
-		* be_plain_font->Size() / 12) - 1;
-	SetExplicitMinSize(BSize(wide, B_SIZE_UNSET));
-	SetExplicitPreferredSize(BSize(wide, B_SIZE_UNSET));
-	SetExplicitMaxSize(BSize(wide, B_SIZE_UNSET));
+	if (Window() == NULL)
+		return;
+	if (r5_window_scale(Window(), &fScale) != B_OK || fScale <= 0)
+		fScale = 1;
+	const float side = roundf(kIconSide * be_plain_font->Size() / 12);
+	for (int32 i = 0; i < kSpeeds; i++) {
+		fPictures[i].reset(icon_bitmap((IconName)(kIconPause + i),
+			roundf(side * fScale)));
+	}
+	Invalidate();
 }
 
 
@@ -67,35 +111,18 @@ void
 SpeedControl::Draw(BRect updateRect)
 {
 	BSegmentedControl::Draw(updateRect);
-	const float unit = be_plain_font->Size() / 12;
 	const BRect bounds = Bounds();
 	const float wide = (bounds.Width() + 1) / kSpeeds;
-	const float middle = (bounds.Height() + 1) / 2;
-	const float high = roundf(5 * unit);
+	const float side = roundf(kIconSide * be_plain_font->Size() / 12);
 	PushState();
-	SetDrawingMode(B_OP_OVER);
+	SetDrawingMode(B_OP_ALPHA);
+	SetBlendingMode(B_PIXEL_ALPHA, B_ALPHA_COMPOSITE);
+	const float y = roundf((bounds.Height() + 1 - side) / 2);
 	for (int32 i = 0; i < kSpeeds; i++) {
-		const float x = roundf((i + 0.5f) * wide);
-		SetHighColor(Value() == i ? r5_label_color_on(
-			ui_color(B_CONTROL_HIGHLIGHT_COLOR))
-			: ui_color(B_PANEL_TEXT_COLOR));
-		if (i == 0) {
-			const float bar = roundf(3 * unit);
-			const float gap = roundf(1.5f * unit);
-			FillRect(BRect(x - gap - bar, middle - high, x - gap - 1,
-				middle + high - 1));
-			FillRect(BRect(x + gap, middle - high, x + gap + bar - 1,
-				middle + high - 1));
+		if (fPictures[i] == NULL)
 			continue;
-		}
-		// One arrow, two or three
-		const float arrow = roundf((i == 1 ? 9 : 7.5f) * unit);
-		const float left = x - roundf(i * arrow / 2) + (i == 1 ? unit : 0);
-		for (int32 j = 0; j < i; j++) {
-			FillTriangle(BPoint(left + j * arrow, middle - high),
-				BPoint(left + j * arrow, middle + high - 1),
-				BPoint(left + (j + 1) * arrow - 1, middle - 0.5f));
-		}
+		SetOrigin(roundf((i + 0.5f) * wide - side / 2), y);
+		GlassTiles::draw_frame(this, fPictures[i].get(), fScale);
 	}
 	PopState();
 }

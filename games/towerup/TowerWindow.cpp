@@ -117,6 +117,7 @@ static const size_t kMostNews = 20;
 static const float kFirstZoom = 22;		// at a scale of 1
 // Round the panels, and between them, with a font of 12
 static const float kEdge = 16;
+static const float kBarRoom = 12;
 static const float kNear = 10;
 static const float kCardsEdge = 12;		// in the panel of the cards
 // In the bar; its buttons have 13 beside their names, and 5 when it is full
@@ -243,6 +244,7 @@ TowerWindow::TowerWindow()
 		B_ASYNCHRONOUS_CONTROLS | B_AUTO_UPDATE_SIZE_LIMITS),
 	fPanels(),
 	fShows(),
+	fBarRoom(0),
 	fGroup(-1),
 	fTaskKind(kNoTask),
 	fLeftLift(-1),
@@ -366,10 +368,7 @@ TowerWindow::_SetSizes()
 	fFigureRoom = -1;
 
 	{
-		// The blue button is as high as the plain one beside it.
 		BAutolock lock(fPanels[kTaskPanel]);
-		fTaskMain->SetExplicitSize(BSize(B_SIZE_UNSET,
-			fTaskOther->PreferredSize().height));
 		BFont small(be_plain_font);
 		small.SetSize(roundf(small.Size() * 0.92f));
 		fTaskNote->SetFont(&small);
@@ -758,7 +757,8 @@ TowerWindow::_PlacePanels()
 		const float wanted = ceilf(fLine->StringWidth(fLine->Text())) + 4;
 		newsAbove = fShows[kCardsPanel] || wanted > beside;
 		const float right = fShows[kInfoPanel]
-			? sizes[kInfoPanel].width + near : 0;
+			? sizes[kInfoPanel].width - fBarRoom
+				+ roundf(kBarRoom * unit) + near : 0;
 		const float room = newsAbove ? area.Width() - around - right : beside;
 		fLine->SetExplicitSize(BSize(std::max(40 * unit,
 			std::min(room, wanted)), B_SIZE_UNSET));
@@ -771,7 +771,10 @@ TowerWindow::_PlacePanels()
 	places[kSpeedPanel] = area.LeftTop();
 	places[kButtonsPanel] = BPoint(area.right - sizes[kButtonsPanel].width,
 		area.top);
-	places[kFiguresPanel] = BPoint(std::max(middle(sizes[kFiguresPanel]),
+	// In the middle, or as far to the left as the buttons need
+	places[kFiguresPanel] = BPoint(std::max(std::min(
+		middle(sizes[kFiguresPanel]), places[kButtonsPanel].x - near
+			- sizes[kFiguresPanel].width),
 		area.left + sizes[kSpeedPanel].width + near), area.top);
 	if (places[kFiguresPanel].x + sizes[kFiguresPanel].width + near
 			> places[kButtonsPanel].x) {
@@ -806,24 +809,44 @@ TowerWindow::_PlacePanels()
 	places[kStartPanel] = BPoint(start.x, std::max(area.top,
 		std::min(start.y, area.bottom - sizes[kStartPanel].height)));
 
-	// Down to what is below it
+	// Between what is above and what is below it, and wider with a scroll bar
 	BSize& info = sizes[kInfoPanel];
-	float low = area.bottom;
-	for (const int which : { kCardsPanel, kDockPanel, kNewsPanel,
-			kMapPanel }) {
-		if (fShows[which] && places[which].x + sizes[which].width + near
-				> area.right - info.width) {
-			low = std::min(low, places[which].y - near);
+	const float wanted = info.height;
+	const float bar = roundf(kBarRoom * unit);
+	info.width -= fBarRoom;
+	fBarRoom = 0;
+	for (;;) {
+		const auto meets = [&](int which) {
+			return fShows[which] && places[which].x + sizes[which].width
+				+ near > area.right - info.width;
+		};
+		float high = under;
+		for (const int which : { kTaskPanel }) {
+			if (meets(which)) {
+				high = std::max(high, places[which].y + sizes[which].height
+					+ near);
+			}
 		}
+		float low = area.bottom;
+		for (const int which : { kCardsPanel, kDockPanel, kNewsPanel,
+				kMapPanel }) {
+			if (meets(which))
+				low = std::min(low, places[which].y - near);
+		}
+		info.height = std::min(wanted, std::max(120.0f, low - high));
+		places[kInfoPanel] = BPoint(area.right - info.width, high);
+		if (info.height >= wanted || fBarRoom > 0)
+			break;
+		fBarRoom = bar;
+		info.width += bar;
 	}
-	info.height = std::min(info.height, std::max(120.0f, low - under));
-	places[kInfoPanel] = BPoint(area.right - info.width, under);
 
 	for (int i = 0; i < kPanels; i++) {
 		BAutolock lock(fPanels[i]);
 		fPanels[i]->Place(places[i], sizes[i]);
 		BString more;
 		if (i == kInfoPanel) {
+			fInfo->SetBarRoom(fBarRoom);
 			// The page may be another one in a panel of the same size.
 			fPanels[i]->Layout(true);
 			fInfo->ShowName();
