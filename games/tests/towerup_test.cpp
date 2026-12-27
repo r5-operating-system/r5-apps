@@ -19,6 +19,7 @@
 #include <string>
 
 #include "../towerup/DemoTower.h"
+#include "../towerup/Grip.h"
 #include "../towerup/People.h"
 #include "../towerup/Preferences.h"
 #include "../towerup/World.h"
@@ -2685,6 +2686,30 @@ test_settings()
 }
 
 
+// A press on the map whose release got lost, and then a page that opens
+static void
+test_grip()
+{
+	Grip grip;
+	CHECK(!grip.Holds(1));
+	grip.Press();
+	CHECK(grip.Holds(1));
+	CHECK(!grip.Holds(0));
+	CHECK(!grip.Holds(1));		// a later press elsewhere is not this one
+	grip.Press();
+	grip.Release();
+	CHECK(!grip.Holds(1));
+
+	// Beside the map it is the edge, not a place far away.
+	const MapSpot far = map_spot(-470, -330, 170, 75, kCells, -12, 30);
+	CHECK(far.cell == 0 && far.floor == 31);
+	const MapSpot last = map_spot(900, 900, 170, 75, kCells, -12, 30);
+	CHECK(last.cell == kCells && last.floor == -12);
+	const MapSpot middle = map_spot(85, 37.5f, 170, 75, kCells, -12, 30);
+	CHECK(middle.cell == kCells / 2.0f && middle.floor == 9.5f);
+}
+
+
 int
 main(int argc, char** argv)
 {
@@ -2746,6 +2771,8 @@ main(int argc, char** argv)
 		test_title();
 	if (only.empty() || only == "settings")
 		test_settings();
+	if (only.empty() || only == "grip")
+		test_grip();
 	printf("towerup_test: ok\n");
 	return 0;
 }

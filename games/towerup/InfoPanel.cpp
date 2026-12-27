@@ -529,6 +529,10 @@ public:
 	// Along several floors at once
 	virtual void MouseMoved(BPoint where, uint32, const BMessage*)
 	{
+		if (Window()->CurrentMessage()->GetInt32("buttons",
+				B_PRIMARY_MOUSE_BUTTON) == 0) {
+			fPress = -1;		// the release got lost
+		}
 		if (fPress >= 0)
 			_Set(_At(where));
 	}
@@ -689,6 +693,10 @@ public:
 
 	virtual void MouseMoved(BPoint where, uint32, const BMessage*)
 	{
+		if (Window()->CurrentMessage()->GetInt32("buttons",
+				B_PRIMARY_MOUSE_BUTTON) == 0) {
+			fPressed = false;		// the release got lost
+		}
 		if (fPressed)
 			_Set(where);
 	}

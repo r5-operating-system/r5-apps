@@ -16,6 +16,8 @@
 
 #include <algorithm>
 #include <math.h>
+#include <stdlib.h>
+#include <stdio.h>
 #include <memory>
 #include <string.h>
 #include <new>
@@ -1603,7 +1605,25 @@ void
 TowerView::MouseMoved(BPoint where, uint32 transit, const BMessage* drag)
 {
 	const BPoint at = _Pixels(where);
+	const uint32 buttons = Window()->CurrentMessage()->GetInt32("buttons",
+		B_PRIMARY_MOUSE_BUTTON);
 	fLock.Lock();
+	if (buttons == 0 && (fPans || (fPressed && !fKeys))) {
+		// The release got lost.
+		if (fPressed && !fKeys) {
+			fWorld->JoinChanges(false);
+			fPressed = false;
+			fStretches = -1;
+		}
+		fPans = false;
+		fDriftX = fDriftY = 0;
+		fAsks.what = 0;
+		if (getenv("TOWERUP_PANELS") != NULL) {
+			printf("tower: a release got lost, move to %g, %g\n", where.x,
+				where.y);
+			fflush(stdout);
+		}
+	}
 	fInside = transit != B_EXITED_VIEW && transit != B_OUTSIDE_VIEW;
 	if (fEdges)
 		fMouse = at;
