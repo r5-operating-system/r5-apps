@@ -4077,7 +4077,8 @@ def render(folder, samples, part, names):
     scene.view_settings.look = 'AgX - Medium High Contrast'
     scene.view_settings.exposure = 0.75 if parts.EVENING else -0.2
     # A quick look: a third of the size
-    r.resolution_percentage = 33 if 'DRAFT' in os.environ else 100
+    r.resolution_percentage = int(
+        os.environ.get('DRAFT', '100'))
     r.image_settings.file_format = 'PNG'
     r.image_settings.color_mode = 'RGBA'
     camera = bpy.data.cameras.new('camera')
@@ -4098,8 +4099,9 @@ def render(folder, samples, part, names):
         make(w, *args)
         if not parts.EVENING:
             add_sun()
-        dots = {'skyline': 16, 'skyline-sea': 16, 'skyline-alps': 16, 'title': 56}.get(name, PIXELS)
-        high = {'skyline': 720, 'skyline-sea': 720, 'skyline-alps': 720, 'title': 480}.get(name, 432 * floors)
+        dots = 16 if 'skyline' in name else {'title': 56}.get(name, PIXELS)
+        high = 720 if 'skyline' in name else {'title': 480}.get(
+            name, 432 * floors)
         r.resolution_x, r.resolution_y = w * dots, high
         r.film_transparent = name in CUT
         camera.ortho_scale = max(r.resolution_x, r.resolution_y) / dots
@@ -4163,6 +4165,14 @@ def write_places(path):
     with open(path, 'w', newline='\n') as f:
         f.write(text)
 
+
+import offices  # noqa: E402
+import lands  # noqa: E402
+import venues  # noqa: E402
+offices.room = venues.room = lands.room = sys.modules[__name__]
+ROOMS += [('office-new', offices.new_office, 8, 1, len(offices.NEW_OFFICES))]
+ROOMS += venues.rooms() + lands.ROOMS
+CUT += ('skyline-isle', 'skyline-desert', 'street-isle', 'street-desert')
 
 args = sys.argv[sys.argv.index('--') + 1:]
 if args[0] == '--places':
