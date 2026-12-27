@@ -826,8 +826,8 @@ test_names()
 static void
 test_older()
 {
-	for (const char* const name : { "tests/data/1.0.1-paused.tower",
-			"tests/data/1.0.1-checked-out.tower" }) {
+	for (const char* const name : { "games/tests/data/1.0.1-paused.tower",
+			"games/tests/data/1.0.1-checked-out.tower" }) {
 		std::ifstream file(name, std::ios::binary);
 		std::stringstream data;
 		data << file.rdbuf();
