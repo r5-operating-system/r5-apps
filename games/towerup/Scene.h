@@ -42,6 +42,9 @@ enum Shows {
 	kShowRent
 };
 
+// How a room looks with that shown, or 0 where there is nothing to show
+uint32_t	overlay_color(const World& world, const Room& room, Shows shows);
+
 // What the player is doing
 struct Hand {
 	Shows		shows;

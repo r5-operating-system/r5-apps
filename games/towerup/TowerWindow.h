@@ -27,6 +27,7 @@ class BMessageRunner;
 class BStringView;
 class BuildPalette;
 class IconButton;
+class IconView;
 class InfoPanel;
 class MapView;
 class MarkGroup;
@@ -104,6 +105,8 @@ private:
 			void				_PlaceLower(const BSize* sizes,
 									BPoint* places);
 			void				_PlacePanels();
+			void				_SetFigures(int fit);
+			void				_FitFigures(float room);
 			void				_SetSizes();
 			bool				_SetLeastSize();
 				// true when the window had to grow
@@ -142,6 +145,7 @@ private:
 			status_t			_Save();
 			bool				_SaveOrAsk();
 			void				_Warn(const BString& text);
+			void				_AskCutOff(const BMessage& about);
 			void				_CloseName();
 			void				_OpenFile(const entry_ref& ref);
 			bool				_Open(const BString& name);
@@ -180,6 +184,9 @@ private:
 			IconButton*			fNewsButton;
 			std::vector<IconButton*> fGroups;
 			IconButton*			fRemove;
+			IconView*			fFigureIcons[kFigures];
+			float				fFigureRoom; // that they were fitted in, or -1
+			IconView*			fTaskIcon;
 			int					fGroup;		// whose cards show, or -1
 			BStringView*		fValues[kFigures];
 			BStringView*		fNotes[kFigures];
@@ -213,6 +220,7 @@ private:
 			BMessageRunner*		fSaveRunner;
 			BMessenger			fHelp;
 			BMessenger			fNameWindow;
+			BMessenger			fCutOffAlert;
 };
 
 

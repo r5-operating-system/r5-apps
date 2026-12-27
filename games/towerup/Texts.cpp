@@ -360,6 +360,22 @@ full_name(const Person& person)
 }
 
 
+bool
+can_have_name(RoomKind kind)
+{
+	return kind == kOffice || kind == kShop || kind == kPub || kind == kCinema
+		|| kind == kPartyHall || is_food(kind) || is_hotel(kind);
+}
+
+
+BString
+full_name(const Room& room)
+{
+	return room.ownName.empty() ? BString(room_name(room.kind))
+		: BString(room.ownName.c_str());
+}
+
+
 BString
 person_text(const World& world, const Person& person)
 {
@@ -387,6 +403,12 @@ person_text(const World& world, const Person& person)
 	}
 	if (room == NULL)
 		return B_TRANSLATE("Visitor");
+	if (!room->ownName.empty()) {
+		text = person.kind == kGuest ? B_TRANSLATE("Hotel guest: %room%")
+			: B_TRANSLATE("Works at: %room%");
+		text.ReplaceFirst("%room%", full_name(*room));
+		return text;
+	}
 	text.ReplaceFirst("%place%", place_words(room->floor));
 	return text;
 }
@@ -408,7 +430,7 @@ state_text(const World& world, const Person& person)
 			if (room->id == person.room && room->kind == kOffice)
 				return B_TRANSLATE("At work");
 			BString text(B_TRANSLATE("At: %room%"));
-			text.ReplaceFirst("%room%", room_name(room->kind));
+			text.ReplaceFirst("%room%", full_name(*room));
 			return text;
 		}
 		case kClimbing:
@@ -426,7 +448,7 @@ state_text(const World& world, const Person& person)
 			return B_TRANSLATE("Going home");
 		if (room != NULL) {
 			BString text(B_TRANSLATE("Going to: %room%"));
-			text.ReplaceFirst("%room%", room_name(room->kind));
+			text.ReplaceFirst("%room%", full_name(*room));
 			return text;
 		}
 	}
@@ -534,7 +556,8 @@ news_text(const World& world, const News& news, BString& text)
 			return false;
 	}
 	if (news.what != kRoomKinds) {
-		text.ReplaceFirst("%room%", room_name(news.what));
+		text.ReplaceFirst("%room%", news.name.empty()
+			? room_name(news.what) : news.name.c_str());
 		text.ReplaceFirst("%floor%", floor_text(news.floor));
 		text.ReplaceFirst("%place%", place_words(news.floor));
 	}

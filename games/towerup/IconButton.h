@@ -2,8 +2,8 @@
  * SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
  * SPDX-License-Identifier: MIT
  *
- * A button on glass, with one of Haiku's icons or a short name. On, it is
- * filled with the accent color.
+ * A button on glass: an icon, a short name, or the name below its icon. On, it
+ * is filled with the accent color. And an icon by itself.
  */
 #ifndef ICON_BUTTON_H
 #define ICON_BUTTON_H
@@ -11,18 +11,67 @@
 
 #include <Control.h>
 
+#include <View.h>
+
 #include <memory>
 
 
 class BBitmap;
 
 
-// The resources of Icons.rdef
+// The resources of GameIcons.rdef
 enum IconName {
 	kNoIcon = 0,
-	kIconPeople = 201,
-	kIconCalculator,
-	kIconLetter
+	kIconLobby = 204,
+	kIconOffices,
+	kIconHotel,
+	kIconShops,
+	kIconServices,
+	kIconExtras,
+	kIconDemolish,
+	kIconTime,
+	kIconMoney,
+	kIconPeople,
+	kIconClear,
+	kIconNight,
+	kIconCloudy,
+	kIconRain,
+	kIconSnow,
+	kIconMood,
+	kIconRent,
+	kIconNews,
+	kIconFire,
+	kIconThreat,
+	kIconAngry,
+	kIconWish,
+	kIconUnreachable
+};
+
+
+// `side` pixels wide, or NULL; the caller deletes it.
+BBitmap* icon_bitmap(IconName icon, float side);
+
+
+class IconView : public BView {
+public:
+								IconView(IconName icon, float side);
+	virtual						~IconView();
+
+			void				SetIcon(IconName icon);
+
+	virtual	void				AttachedToWindow();
+	virtual	void				MessageReceived(BMessage* message);
+	virtual	void				Draw(BRect updateRect);
+
+private:
+			void				_SetSizes();
+			void				_MakePicture();
+
+			IconName			fIcon;
+			float				fGivenSide;	// with a font of 12
+			float				fSide;
+			float				fScale;
+			std::unique_ptr<BBitmap> fPicture;
 };
 
 
@@ -57,6 +106,7 @@ public:
 	virtual	BSize				PreferredSize();
 
 private:
+			bool				_HasLabel() const;
 			void				_SetSizes();
 			void				_MakePicture();
 

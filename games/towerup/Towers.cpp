@@ -234,7 +234,7 @@ install_tower_type()
 	endings.AddString("extensions", kEnding + 1);
 	type.SetFileExtensions(&endings);
 	// Before the one for any text, which has 0.25
-	type.SetSnifferRule("0.90 (\"TowerUp1 \")");
+	type.SetSnifferRule("0.90 (\"TowerUp1 \" | \"TowerUp2 \")");
 	size_t size;
 	const void* const icon = BApplication::AppResources()->LoadResource(
 		B_VECTOR_ICON_TYPE, "BEOS:ICON", &size);

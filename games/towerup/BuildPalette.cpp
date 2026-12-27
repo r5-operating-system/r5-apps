@@ -73,6 +73,17 @@ BuildPalette::GroupName(int group)
 }
 
 
+IconName
+BuildPalette::GroupIcon(int group)
+{
+	static const IconName kIcons[] = { kIconLobby, kIconOffices, kIconHotel,
+		kIconShops, kIconServices, kIconExtras };
+	static_assert(sizeof(kIcons) / sizeof(kIcons[0]) == kGroupCount,
+		"an icon for each group");
+	return kIcons[group];
+}
+
+
 BuildPalette::BuildPalette()
 	:
 	BGroupView(B_VERTICAL, 0),

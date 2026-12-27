@@ -34,6 +34,7 @@ namespace BAppearanceKit {
 
 enum {
 	kMsgCloseInfo = 'clin',
+	kMsgUndo = 'undo',
 	kMsgShow = 'show'			// "room", "lift" or "person": go there
 };
 
@@ -55,6 +56,9 @@ public:
 			void				ShowLift(int id);
 			void				ShowPerson(int id);
 			bool				ShowsTower() const { return fWhat == kTower; }
+			// Once the page has its size: the name that was given stays in
+			// view, also when the page got longer above it.
+			void				ShowName();
 			// The numbers of now; kMsgCloseInfo when it is gone.
 			void				Refresh();
 			// Writes which pages are wider than the panel
@@ -80,6 +84,8 @@ private:
 			void				_AddTitle(const char* title);
 			void				_AddNote(const char* text);
 			void				_AddLine(int which, const char* label);
+			// This season and the last one beside each other
+			void				_AddMoneyLine(int which, const char* label);
 			void				_SetLine(int which, const char* text);
 			BarView*			_AddBar();
 			void				_SetBar(BarView* bar, float value,
@@ -87,6 +93,8 @@ private:
 			BButton*			_AddButton(const char* label, uint32 what);
 			void				_AddPicture();
 			void				_ShowPicture();
+			void				_AddName(const BString& name);
+			void				_ShowRiders(int car);
 			void				_AddPeople(const std::vector<int>& people);
 
 			void				_BuildTower(const World& world);
@@ -95,6 +103,7 @@ private:
 			void				_BuildLift(const Lift& lift);
 			void				_BuildPerson(const World& world,
 									const Person& person);
+			void				_SetName(const BString& text);
 			void				_RefreshTower(const World& world);
 			void				_RefreshRoom(const World& world,
 									const Room& room);
@@ -124,7 +133,13 @@ private:
 			BAppearanceKit::BSegmentedControl* fDays;
 			BAppearanceKit::BToolButton* fFollow;
 			BAppearanceKit::BTextField* fName;
+			bool				fShowsName;	// scroll to it
+			bool				fTyping;	// a name, not given yet
+			BString				fTyped;
+			int32				fSelected[2];	// in it
 			PlanView*			fPlan;
+			std::vector<BAppearanceKit::BToolButton*> fRiders;
+									// who is in each car
 			FloorGrid*			fFloors;
 };
 

@@ -13,6 +13,7 @@
 
 #include <vector>
 
+#include "IconButton.h"
 #include "Panel.h"
 #include "World.h"
 
@@ -47,6 +48,7 @@ public:
 
 	static	int					CountGroups();
 	static	const char*			GroupName(int group);
+	static	IconName			GroupIcon(int group);
 			void				ShowGroup(int group);
 
 			// For the keyboard: a ring round one of the cards

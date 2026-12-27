@@ -11,6 +11,7 @@
 #include <Bitmap.h>
 #include <Button.h>
 #include <Catalog.h>
+#include <Clipboard.h>
 #include <GridView.h>
 #include <MenuItem.h>
 #include <PopUpMenu.h>
@@ -65,6 +66,7 @@ enum {
 	kMsgFewerCars = 'car-',
 	kMsgCarHome = 'chom',
 	kMsgSetHome = 'shom',
+	kMsgRiders = 'ridr',
 	kMsgDays = 'days',
 	kMsgPlan = 'plan',
 	kMsgStop = 'stop',
@@ -78,7 +80,6 @@ enum {
 	kLinePeople = 0,
 	kLineNext,
 	kLineIncome,
-	kLineIncomeLast,
 	kLineHomes,
 	kLineOffices,
 	kLineHotels,
@@ -93,6 +94,7 @@ enum {
 	kLinePower,
 	kLineSun,
 	kLineWait,
+	kLineClean,
 	kLineState,
 	kLineSince,
 	kLineEarned,
@@ -106,8 +108,8 @@ enum {
 	kLineWaiting,
 	kLineWho,
 	kLineDoing,
-	kLineCar
-		// and a line for each car
+	kLineLast = 100
+		// more, for the same in the last season
 };
 
 static const float kPicture = 104;		// high
@@ -117,7 +119,7 @@ static const int kMostPeople = 8;
 static float
 panel_width()
 {
-	return roundf(be_plain_font->Size() * 20);
+	return roundf(be_plain_font->Size() * 24);
 }
 
 
@@ -662,6 +664,8 @@ InfoPanel::InfoPanel(TowerView* tower, BStringView* title)
 	fDays(NULL),
 	fFollow(NULL),
 	fName(NULL),
+	fShowsName(false),
+	fTyping(false),
 	fPlan(NULL),
 	fFloors(NULL)
 {
@@ -711,6 +715,18 @@ void
 InfoPanel::_Begin(What what, int id)
 {
 	fFocus = -1;
+	fTyping = fName != NULL && fName->TextView()->IsFocus();
+	if (fTyping) {
+		// Without the message it would send now: the page it is for is gone
+		// by the time that comes.
+		fName->SetMessage(NULL);
+		fTyped = fName->Text();
+		fName->TextView()->GetSelection(&fSelected[0], &fSelected[1]);
+		if (what != fWhat || id != fId) {
+			_SetName(fTyped);
+			fTyping = false;
+		}
+	}
 	if (what != fWhat || id != fId)
 		fLook = -1;
 	else if (Window()->CurrentFocus() != NULL) {
@@ -744,6 +760,7 @@ InfoPanel::_Begin(What what, int id)
 	fFollow = NULL;
 	fName = NULL;
 	fPlan = NULL;
+	fRiders.clear();
 	fFloors = NULL;
 }
 
@@ -753,7 +770,13 @@ InfoPanel::_End()
 {
 	GroupLayout()->AddItem(BSpaceLayoutItem::CreateGlue());
 	BAppearanceKit::set_chrome_glass(this);
-	if (fFocus >= 0) {
+	if (fTyping && fName != NULL) {
+		// Someone came or left while a name was typed.
+		fName->TextView()->SetText(fTyped);
+		fName->MakeFocus();
+		fName->TextView()->Select(fSelected[0], fSelected[1]);
+		fShowsName = true;
+	} else if (fFocus >= 0) {
 		std::vector<BView*> now;
 		find_navigable(this, now);
 		if (!now.empty())
@@ -802,6 +825,38 @@ InfoPanel::_AddLine(int which, const char* label)
 	line->SetExplicitSize(BSize(panel_width(), B_SIZE_UNSET));
 	GroupLayout()->AddView(line);
 	fLines.push_back({ value, which });
+}
+
+
+// The first one, without a number, has the names of the two.
+void
+InfoPanel::_AddMoneyLine(int which, const char* label)
+{
+	const BString names[] = { B_TRANSLATE("This season"),
+		B_TRANSLATE("Last season") };
+	const float wide = ceilf(std::max(be_plain_font->StringWidth(
+			money_text(-88888888)), std::max(
+				be_plain_font->StringWidth(names[0]),
+				be_plain_font->StringWidth(names[1]))));
+	BGroupView* const line = new BGroupView(B_HORIZONTAL, 6);
+	GlassLabel* const name = new GlassLabel(label, which >= 0);
+	if (which < 0)
+		name->SetFont(be_bold_font);
+	name->SetTruncation(B_TRUNCATE_END);
+	name->SetExplicitMinSize(BSize(20, B_SIZE_UNSET));
+	name->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET));
+	line->GroupLayout()->AddView(name, 1);
+	for (int i = 0; i < 2; i++) {
+		GlassLabel* const value = new GlassLabel(which < 0
+			? names[i].String() : "", which < 0 || i == 1);
+		value->SetAlignment(B_ALIGN_RIGHT);
+		value->SetExplicitSize(BSize(wide, B_SIZE_UNSET));
+		line->GroupLayout()->AddView(value, 0);
+		if (which >= 0)
+			fLines.push_back({ value, which + i * kLineLast });
+	}
+	line->SetExplicitSize(BSize(panel_width(), B_SIZE_UNSET));
+	GroupLayout()->AddView(line);
 }
 
 
@@ -922,6 +977,48 @@ InfoPanel::_AddPeople(const std::vector<int>& people)
 }
 
 
+// The player can give another one.
+void
+InfoPanel::_AddName(const BString& name)
+{
+	_AddTitle(B_TRANSLATE("Name"));
+	fName = new BTextField("name");
+	fName->SetText(name);
+	fName->SetMessage(new BMessage(kMsgName));
+	fName->SetTarget(this);
+	fName->TextView()->SetMaxBytes(40);
+	GroupLayout()->AddView(fName);
+}
+
+
+// For whom or what this page is
+void
+InfoPanel::_SetName(const BString& text)
+{
+	BString name(text);
+	name.Trim();
+	fTower->LockWorld();
+	World& world = fTower->TheWorld();
+	Person* const person = fWhat == kPerson ? world.FindPerson(fId) : NULL;
+	Room* const room = fWhat == kRoom ? world.FindRoom(fId) : NULL;
+	// The name it has already, or what it is, is no name of its own.
+	if (person != NULL && name != full_name(*person))
+		person->ownName = name.String();
+	else if (room != NULL && can_have_name(room->kind))
+		room->ownName = name == room_name(room->kind) ? "" : name.String();
+	fTower->UnlockWorld();
+}
+
+
+void
+InfoPanel::ShowName()
+{
+	if (fShowsName && fName != NULL)
+		scroll_into_view(fName);
+	fShowsName = false;
+}
+
+
 // #pragma mark - the tower
 
 
@@ -938,6 +1035,14 @@ InfoPanel::ShowTower()
 }
 
 
+static bool
+has_hotel(const World& world)
+{
+	return world.Count(kHotelSingle) + world.Count(kHotelDouble)
+		+ world.Count(kHotelSuite) > 0;
+}
+
+
 // What the page of the tower is made of; not the numbers
 uint32
 InfoPanel::_Mark(const World& world) const
@@ -948,6 +1053,7 @@ InfoPanel::_Mark(const World& world) const
 	for (const Wish& wish : world.Wishes())
 		mark = mark * 41 + wish.person + wish.kind * 7;
 	mark = mark * 3 + (world.Count(kOffice) > 0);
+	mark = mark * 3 + has_hotel(world);
 	mark = mark * 3 + (world.Lifts().size() + world.Count(kStairs) > 0);
 	return mark * 3 + (world.TopFloor() >= 0);
 }
@@ -1004,25 +1110,27 @@ InfoPanel::_BuildTower(const World& world)
 		}
 	}
 
-	_AddTitle(B_TRANSLATE("This season"));
-	_AddLine(kLineHomes, B_TRANSLATE("Condos"));
-	_AddLine(kLineOffices, B_TRANSLATE("Offices"));
-	_AddLine(kLineHotels, B_TRANSLATE("Hotel"));
-	_AddLine(kLineFood, B_TRANSLATE("Food & drinks"));
-	_AddLine(kLineShops, B_TRANSLATE("Shops"));
-	_AddLine(kLineFun, B_TRANSLATE("Entertainment"));
-	_AddLine(kLineBuilding, B_TRANSLATE("Construction"));
-	_AddLine(kLineUpkeep, B_TRANSLATE("Maintenance"));
-	_AddLine(kLineEnergy, B_TRANSLATE("Energy"));
-	_AddLine(kLineOther, B_TRANSLATE("Other"));
-	_AddLine(kLineIncome, B_TRANSLATE("Total"));
-	_AddLine(kLineIncomeLast, B_TRANSLATE("Last season"));
+	GroupLayout()->AddItem(BSpaceLayoutItem::CreateVerticalStrut(4));
+	_AddMoneyLine(-1, B_TRANSLATE("Money"));
+	_AddMoneyLine(kLineHomes, B_TRANSLATE("Condos"));
+	_AddMoneyLine(kLineOffices, B_TRANSLATE("Offices"));
+	_AddMoneyLine(kLineHotels, B_TRANSLATE("Hotel"));
+	_AddMoneyLine(kLineFood, B_TRANSLATE("Food & drinks"));
+	_AddMoneyLine(kLineShops, B_TRANSLATE("Shops"));
+	_AddMoneyLine(kLineFun, B_TRANSLATE("Entertainment"));
+	_AddMoneyLine(kLineBuilding, B_TRANSLATE("Construction"));
+	_AddMoneyLine(kLineUpkeep, B_TRANSLATE("Maintenance"));
+	_AddMoneyLine(kLineEnergy, B_TRANSLATE("Energy"));
+	_AddMoneyLine(kLineOther, B_TRANSLATE("Other"));
+	_AddMoneyLine(kLineIncome, B_TRANSLATE("Total"));
 
 	_AddTitle(B_TRANSLATE("Today"));
 	_AddLine(kLineGas, B_TRANSLATE("Gas"));
 	_AddLine(kLinePower, B_TRANSLATE("Power"));
 	_AddLine(kLineSun, B_TRANSLATE("Solar power"));
 	_AddLine(kLineWait, B_TRANSLATE("Elevator wait"));
+	if (has_hotel(world))
+		_AddLine(kLineClean, B_TRANSLATE("Rooms to clean"));
 }
 
 
@@ -1050,27 +1158,32 @@ InfoPanel::_RefreshTower(const World& world)
 			false);
 	}
 	_SetLine(kLinePeople, number_text(world.Population()));
-	const World::Balance& now = world.ThisQuarter();
-	const struct {
-		int		line;
-		int64_t	money;
-	} kValues[] = {
-		{ kLineHomes, now.homes }, { kLineOffices, now.offices },
-		{ kLineHotels, now.hotels }, { kLineFood, now.food },
-		{ kLineShops, now.shops }, { kLineFun, now.fun },
-		{ kLineBuilding, now.building }, { kLineUpkeep, now.upkeep },
-		{ kLineEnergy, now.energy }, { kLineOther, now.other },
-		{ kLineIncome, now.Total() },
-		{ kLineIncomeLast, world.LastQuarter().Total() }
-	};
-	for (const auto& value : kValues)
-		_SetLine(value.line, money_text(value.money));
+	for (const int last : { 0, 1 }) {
+		const World::Balance& season = last != 0 ? world.LastQuarter()
+			: world.ThisQuarter();
+		const struct {
+			int		line;
+			int64_t	money;
+		} kValues[] = {
+			{ kLineHomes, season.homes }, { kLineOffices, season.offices },
+			{ kLineHotels, season.hotels }, { kLineFood, season.food },
+			{ kLineShops, season.shops }, { kLineFun, season.fun },
+			{ kLineBuilding, season.building },
+			{ kLineUpkeep, season.upkeep }, { kLineEnergy, season.energy },
+			{ kLineOther, season.other }, { kLineIncome, season.Total() }
+		};
+		for (const auto& value : kValues) {
+			_SetLine(value.line + last * kLineLast,
+				money_text(value.money));
+		}
+	}
 	const World::Energy energy = world.EnergyOf(world.TheSeason(),
 		world.TheWeather());
 	_SetLine(kLineGas, money_text(-energy.gas));
 	_SetLine(kLinePower, money_text(-energy.power));
 	_SetLine(kLineSun, money_text(energy.sun));
 	_SetLine(kLineWait, minutes_text(world.MeanWait()));
+	_SetLine(kLineClean, number_text(world.DirtyRooms()));
 }
 
 
@@ -1098,10 +1211,12 @@ void
 InfoPanel::_BuildRoom(const World& world, const Room& room)
 {
 	const RoomType& type = room_type(room.kind);
-	BString title(room_name(room.kind));
+	BString title(full_name(room));
 	title << "  \xC2\xB7  " << floor_text(room.floor);
 	_AddTitle(title);
 	_AddPicture();
+	if (!room.ownName.empty())
+		_AddNote(room_name(room.kind));
 	const bool pays = is_home(room.kind) || is_hotel(room.kind)
 		|| room.kind == kOffice;
 	if (type.looks > 1 && room.kind != kLobby) {
@@ -1141,6 +1256,8 @@ InfoPanel::_BuildRoom(const World& world, const Room& room)
 		fRent->SetTarget(this);
 		GroupLayout()->AddView(fRent);
 	}
+	if (room.kind == kHousekeeping)
+		_AddLine(kLineClean, B_TRANSLATE("Rooms to clean"));
 	if (type.visitors > 0) {
 		_AddLine(kLineToday, B_TRANSLATE("Visitors today"));
 		_AddLine(kLineYesterday, B_TRANSLATE("Yesterday"));
@@ -1166,6 +1283,8 @@ InfoPanel::_BuildRoom(const World& world, const Room& room)
 			: B_TRANSLATE("People"));
 		_AddPeople(room.people);
 	}
+	if (can_have_name(room.kind))
+		_AddName(full_name(room));
 	fCounted = room.people.size() * 8 + room.state;
 }
 
@@ -1176,6 +1295,8 @@ InfoPanel::_RefreshRoom(const World& world, const Room& room)
 	BString state;
 	if (room.fire > 0)
 		state = B_TRANSLATE("On fire!");
+	else if (room.id >= 0 && !fTower->TheWorld().IsReached(room))
+		state = B_TRANSLATE("No way to walk here");
 	else if (room.state == kVermin)
 		state = B_TRANSLATE("Pests");
 	else if (room.state == kDirty)
@@ -1211,6 +1332,8 @@ InfoPanel::_RefreshRoom(const World& world, const Room& room)
 			: room.rent > 1 ? B_TRANSLATE("Too expensive")
 			: B_TRANSLATE("Poor"));
 	}
+	if (room.kind == kHousekeeping)
+		_SetLine(kLineClean, number_text(world.DirtyRooms()));
 	_SetLine(kLineToday, number_text(room.today));
 	_SetLine(kLineYesterday, number_text(room.yesterday));
 	_SetLine(kLineEarned, money_text(room.earned));
@@ -1304,6 +1427,20 @@ InfoPanel::_BuildLift(const Lift& lift)
 	_AddLine(kLineWaited, B_TRANSLATE("Average wait"));
 	_AddLine(kLineWaiting, B_TRANSLATE("Waiting now"));
 
+	_AddTitle(B_TRANSLATE("In the cars"));
+	LinkGrid* const cars = new LinkGrid();
+	for (size_t i = 0; i < lift.cars.size(); i++) {
+		BMessage* const message = new BMessage(kMsgRiders);
+		message->AddInt32("car", i);
+		PageButton* const button = make_link("riders", "", message,
+			cars->Width());
+		button->SetTarget(this);
+		button->SetToolTip(B_TRANSLATE("Who is in this car"));
+		cars->Add(button);
+		fRiders.push_back(button);
+	}
+	GroupLayout()->AddView(cars);
+
 	_AddTitle(B_TRANSLATE("Cars in service"));
 	fDays = new BSegmentedControl("days", new BMessage(kMsgDays));
 	fDays->AddSegment(B_TRANSLATE("Workdays"));
@@ -1362,6 +1499,15 @@ InfoPanel::_RefreshLift(const Lift& lift)
 	for (const auto& queue : lift.down)
 		waiting += queue.size();
 	_SetLine(kLineWaiting, number_text(waiting));
+	for (size_t i = 0; i < fRiders.size() && i < lift.cars.size(); i++) {
+		BString text;
+		text << i + 1 << "  \xC2\xB7  "
+			<< people_text(lift.cars[i].riders.size());
+		if (text != fRiders[i]->Label())
+			fRiders[i]->SetLabel(text);
+		if (fRiders[i]->IsEnabled() == lift.cars[i].riders.empty())
+			fRiders[i]->SetEnabled(!lift.cars[i].riders.empty());
+	}
 	if (fPlan != NULL) {
 		const int days = fDays->Value();
 		fPlan->Set(lift.plan[days], lift.cars.size(),
@@ -1423,13 +1569,7 @@ InfoPanel::_BuildPerson(const World& world, const Person& person)
 		GroupLayout()->AddView(button);
 	}
 	if (person.kind != kVisitor && person.kind != kGuest) {
-		_AddTitle(B_TRANSLATE("Name"));
-		fName = new BTextField("name");
-		fName->SetText(full_name(person));
-		fName->SetMessage(new BMessage(kMsgName));
-		fName->SetTarget(this);
-		fName->TextView()->SetMaxBytes(40);
-		GroupLayout()->AddView(fName);
+		_AddName(full_name(person));
 	}
 }
 
@@ -1565,6 +1705,8 @@ InfoPanel::CheckPages()
 					fLook = look;
 					_RefreshRoom(world, room);
 					check(room_name(room.kind));
+					_SetLine(kLineState, B_TRANSLATE("No way to walk here"));
+					check(room_name(room.kind));
 				}
 			}
 		}
@@ -1641,6 +1783,38 @@ InfoPanel::Refresh()
 }
 
 
+// Who is in a car, and where they get out
+void
+InfoPanel::_ShowRiders(int car)
+{
+	BPopUpMenu* const menu = new BPopUpMenu("riders", false, false);
+	fTower->LockWorld();
+	const World& world = fTower->TheWorld();
+	const Lift* const lift = world.FindLift(fId);
+	if (lift != NULL && car >= 0 && car < (int)lift->cars.size()) {
+		for (const int id : lift->cars[car].riders) {
+			const Person* const person = world.FindPerson(id);
+			if (person == NULL)
+				continue;
+			BMessage* const show = new BMessage(kMsgShow);
+			show->AddInt32("person", id);
+			menu->AddItem(new BMenuItem(full_name(*person)
+				<< "  \xC2\xB7  " << floor_text(person->exitFloor), show));
+		}
+	}
+	fTower->UnlockWorld();
+	menu->SetTargetForItems(Window());
+	menu->SetAsyncAutoDestruct(true);
+	if (car < 0 || car >= (int)fRiders.size() || menu->CountItems() == 0) {
+		delete menu;
+		return;
+	}
+	const BRect frame = fRiders[car]->ConvertToScreen(
+		fRiders[car]->Bounds());
+	menu->Go(frame.LeftBottom() + BPoint(0, 2), true, false, frame, true);
+}
+
+
 void
 InfoPanel::MessageReceived(BMessage* message)
 {
@@ -1660,6 +1834,20 @@ InfoPanel::MessageReceived(BMessage* message)
 	}
 	if (message->what == kMsgAgain) {
 		ShowAgain();
+		return;
+	}
+	if (message->what == kMsgUndo) {
+		// Of a name that is written, or else of the tower
+		BTextView* const text = dynamic_cast<BTextView*>(
+			Window()->CurrentFocus());
+		if (text != NULL)
+			text->Undo(be_clipboard);
+		else
+			Window()->PostMessage(kMsgUndo);
+		return;
+	}
+	if (message->what == kMsgRiders) {
+		_ShowRiders(message->GetInt32("car", -1));
 		return;
 	}
 	if (message->what == kMsgRent) {
@@ -1792,8 +1980,19 @@ InfoPanel::MessageReceived(BMessage* message)
 
 		case kMsgStop:
 			if (lift != NULL) {
-				world.SetStop(fId, message->GetInt32("floor", 0),
-					message->GetBool("on", true));
+				const int32 floor = message->GetInt32("floor", 0);
+				const bool on = message->GetBool("on", true);
+				const int rooms = on ? 0 : world.CutOff(fId, lift->bottom,
+					lift->top, floor);
+				if (rooms > 0) {
+					// The window asks first.
+					BMessage asks(kMsgCutOff);
+					asks.AddInt32("rooms", rooms);
+					asks.AddInt32("lift", fId);
+					asks.AddInt32("floor", floor);
+					Window()->PostMessage(&asks);
+				} else
+					world.SetStop(fId, floor, on);
 			}
 			break;
 
@@ -1804,10 +2003,9 @@ InfoPanel::MessageReceived(BMessage* message)
 			break;
 
 		case kMsgName:
-			if (person != NULL) {
-				BString name(fName->Text());
-				name.Trim();
-				person->ownName = name.String();
+			if (fName != NULL) {
+				_SetName(fName->Text());
+				fShowsName = true;
 				again = true;
 			}
 			break;

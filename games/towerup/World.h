@@ -16,6 +16,7 @@
 #include <stdint.h>
 
 #include <map>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -152,6 +153,7 @@ struct Room {
 	int			fire;		// how strong
 	Household	household;
 	bool		grandFilm;	// of a cinema, on since "since"
+	std::string	ownName;	// given by the player
 	std::vector<int> people;	// who belong here
 	std::vector<int> inside;	// who is there
 
@@ -295,6 +297,7 @@ struct News {
 	// Of the room: it may be gone when someone reads this
 	RoomKind	what;		// or kRoomKinds
 	int			floor;
+	std::string	name;		// its own name, if it has one
 };
 
 struct Wish {
@@ -348,14 +351,27 @@ public:
 			BuildResult			BuildLift(LiftKind kind, int bottom, int top,
 									int x, bool tryOnly = false,
 									int64_t* _cost = NULL);
+			// Longer or shorter: the ends as they will be
 			BuildResult			StretchLift(int lift, int bottom, int top,
 									bool tryOnly = false,
 									int64_t* _cost = NULL);
 			BuildResult			AddCar(int lift);
 			void				RemoveCar(int lift);
 			void				SetStop(int lift, int floor, bool stop);
+			// How many rooms would no longer be reached if this lift went
+			// from bottom to top only, or without the stop at "closed"
+			int					CutOff(int lift, int bottom, int top,
+									int closed = kLowestFloor - 1);
 			// Takes away what is there. False when something needs it.
 			bool				Remove(int floor, int x);
+			// Takes back what was built or demolished last, for a day. Who
+			// lived or worked in a room comes back with it. While changes
+			// are joined, as in one movement of the mouse, they are one.
+			void				JoinChanges(bool join);
+			bool				CanUndo() const
+									{ return !fUndo.empty()
+										&& fTick <= fUndoUntil; }
+			bool				Undo();
 			// Not for a home that is sold: its price was paid.
 			bool				SetRent(int room, int rent);
 			// A new film for a cinema; a grand one draws more people.
@@ -437,6 +453,14 @@ public:
 			int					DayPart() const;
 			Weather				TheWeather() const { return fWeather; }
 			bool				IsOpen(const Room& room) const;
+			// Hotel rooms that wait for housekeeping
+			int					DirtyRooms() const;
+			// False for what needs no way to it, such as a parking space
+	static	bool				NeedsWay(RoomKind kind);
+			// Nobody else goes there, so the service lift is enough.
+	static	bool				OnlyStaff(RoomKind kind);
+			// Whoever belongs there can get there, or nobody has to
+			bool				IsReached(const Room& room);
 			// 0 to 1: how someone likes it there, and why not
 			float				Quality(const Room& room, float* noise,
 									float* access) const;
@@ -513,8 +537,47 @@ private:
 		float			cost;
 	};
 
+	// Something that Undo() takes back
+	enum ChangeKind {
+		kGroundChanged,
+		kRoomBuilt,
+		kRoomGone,
+		kLiftBuilt,
+		kLiftGone,
+		kLiftEnds,
+		kCarAdded,
+		kCarGone
+	};
+	struct Change {
+		ChangeKind		kind;
+		int				id;
+		int64_t			paid;		// for building it
+		std::vector<std::pair<int, uint8_t>> ground;	// as it was
+		Room			room;		// as it was, with who belonged there
+		std::vector<Person> people;
+		Lift			lift;		// as it was
+	};
+	// The changes of one call belong together.
+	class Step {
+	public:
+								Step(World& world);
+								~Step() { fWorld.fSteps--; }
+	private:
+			World&				fWorld;
+	};
+
 			template<class Stream>
 			void				_Stream(Stream& stream);
+			std::string			_Save(int version) const;
+
+			void				_Note(const Change& change);
+			bool				_TakeBack(const Change& change);
+			bool				_ReturnRoom(const Change& change);
+			bool				_ReturnLift(const Lift& lift);
+			bool				_IsFreeForLift(const Lift& lift, int floor)
+									const;
+			void				_SetEnds(Lift& lift, int bottom, int top);
+			void				_RemoveLift(int id);
 
 			int					_Index(int floor, int x) const
 									{ return (floor - kLowestFloor) * kCells
@@ -622,6 +685,14 @@ private:
 			int					fJudge;		// the person, or -1
 			int					fJudgeDay;
 			bool				fJudged;	// and was happy
+
+			// not kept
+			std::vector<Change>	fUndo;
+			int					fUndoUntil;
+			int					fSteps;		// calls that are busy
+			bool				fJoins;
+			bool				fNewStep;	// the next change is not joined
+			std::set<int>		fSearched;	// cells that were dug before
 
 			// made anew when something is built
 			bool				fWaysOld;
