@@ -123,3 +123,55 @@ This is the whole of the second phase. Every room, picture and name is our own. 
 - Selling or renting a condo is a switch above the cards, not three more cards.
 - A shop with too few customers only gets a warning. It stays and earns little. This replaces the line about leaving in the table and on the page of the shop.
 - The finer class, prices, moving a room, undo and redo, art in the lobby and the picture of the tower as in the pictures.
+
+# Phase 3: people and playing (version 1.4)
+
+This is the whole of the third phase. Every person, story and picture is our own. The pictures are first drawings, and prices and numbers are proposals. Nothing of this is in the game yet.
+
+| Picture | Shows | Window |
+|---|---|---|
+| `p3-new-tower` | a new tower: its name, place and kind of game | 1280 by 800, R5 |
+| `p3-places` | the coast and the mountains | sketch |
+| `p3-pages` | People, a known guest, the reviews of a restaurant, the character of the tower | R5 |
+| `p3-statistics` | the overview, with the icons of the icon designer | 1280 by 800, R5 |
+| `p3-statistics-rooms` | the page Rooms, with what guests say most | 980 by 600, R5 Modern dark |
+| `p3-assignments` | three assignments, and one that is done | 1280 by 800, R5 |
+| `p3-celebration` | the evening the tower gets its title | 1280 by 800, R5 |
+| `p3-special-days` | spring market, summer party, harvest dinner, evening of lights | sketch |
+| `p3-surprises` | a rainbow, a shooting star, a ghost, a VIP by helicopter | sketch |
+| `p3-keyboard` | building with the keyboard, in high contrast | 980 by 600 |
+| `p3-explanation` | the second of six steps for a first tower | 1280 by 800, R5 |
+
+| No. | Part | There already | New | Pictures and sounds | In the save file |
+|---|---|---|---|---|---|
+| C3 | Find someone | following a person, names of your own | a page with a search field | none | nothing |
+| C4 | Money and people over time | the balance of two seasons | a screen with five tabs | 7 icons, ready | figures of each season |
+| C14 | Celebration | the title, a message | lights on the roof and guests on the street for one evening | beams of light, drawn; a tune | that it was held |
+| C15 | Kind of game | start money, fire and bomb | Normal, Relaxed, Free building | none | the kind |
+| C18 | Special days | the winter day with the sleigh | four days, one each season, with more visitors | 4 pictures; music that is there | nothing |
+| C21 | Another place | street, city behind the tower, seasons | the coast and the mountains | 2 views, 2 streets, by day, evening and season | the place |
+| N14 | Explanation | help text | six short steps that point at the button | none | how far you are |
+| N15 | Assignments | wishes | three at a time, with a reward | none | which, and how far |
+| N16 | Character | stars | one of four, chosen at the third star | none | the choice |
+| N17 | Known guests | visitors, names, wishes | three guests with a story of three steps | 3 people | who, and which step |
+| N18 | Reviews | the mood and why it changed | stars and a reason for rooms with visitors | none | the last reviews |
+| N19 | Surprises | weather, treasure | rainbow, shooting star, ghost | drawn from what is there | nothing |
+| N20 | VIP by helicopter | VIP, helipad, helicopter | the VIP lands when there is a helipad | the helicopter | nothing |
+| N22 | Keyboard, contrast | keys for the cards | place a room with the arrows; high contrast | none | nothing |
+
+## What another place changes
+
+| Place | Different |
+|---|---|
+| City | as it is now |
+| Coast | many visitors in summer and few in winter; wet ground, so basements go down to -5 |
+| Mountains | winter lasts two seasons, with more hotel guests and a higher gas bill; no metro, more by tram |
+
+The rules are small. Most of the work is the drawing: the views and the streets for four seasons, by day and in the evening. It is about a third of this phase, and it can go into a later version without changing the rest.
+
+## To settle in the code
+
+- One new number for the saved tower, `TowerUp5 `. Towers of 1.0 to 1.3 keep opening. They stand in the city, play the normal game and have no assignments until the player turns them on. A test opens one of each version.
+- A tower that was saved before has no figures of earlier seasons, so its charts start in the season in which it is opened.
+- The explanation is made last, so that it fits the finished game.
+- Size: about 30 pictures, 2 to 4 MB as an estimate: from 38 to about 41 MB.
