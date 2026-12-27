@@ -15,6 +15,7 @@
 #include <Button.h>
 #include <Catalog.h>
 #include <Entry.h>
+#include <FilePanel.h>
 #include <Invoker.h>
 #include <LayoutBuilder.h>
 #include <MenuItem.h>
@@ -34,7 +35,9 @@
 #include <ChromeView.h>
 #include <OverlayScrollView.h>
 #include <R5Icons.h>
+#include <R5Storage.h>
 #include <R5UI.h>
+#include <SegmentedControl.h>
 #include <TextField.h>
 #include <ToolButton.h>
 
@@ -46,6 +49,7 @@
 #include "InfoPanel.h"
 #include "MapView.h"
 #include "Panel.h"
+#include "PhotoView.h"
 #include "SpeedControl.h"
 #include "Texts.h"
 #include "Towers.h"
@@ -58,6 +62,7 @@
 
 using BAppearanceKit::BAccentButton;
 using BAppearanceKit::BOverlayScrollView;
+using BAppearanceKit::BSegmentedControl;
 using BAppearanceKit::BTextField;
 using BAppearanceKit::BToolButton;
 using BAppearanceKit::BToolSeparator;
@@ -93,7 +98,11 @@ enum {
 	kMsgContinue = 'cont',
 	kMsgTowers = 'twrs',
 	kMsgCard = 'card',
-	kMsgHelp = 'help'
+	kMsgHelp = 'help',
+	kMsgRedo = 'redo',
+	kMsgSells = 'sell',			// or lets
+	kMsgCancelMove = 'mvno',
+	kMsgPhoto = 'phto'
 };
 
 enum {
@@ -243,6 +252,8 @@ TowerWindow::TowerWindow()
 		B_ASYNCHRONOUS_CONTROLS | B_AUTO_UPDATE_SIZE_LIMITS),
 	fPanels(),
 	fShows(),
+	fMoving(-1),
+	fSavePanel(NULL),
 	fGroup(-1),
 	fTaskKind(kNoTask),
 	fLeftLift(-1),
@@ -266,6 +277,7 @@ TowerWindow::TowerWindow()
 
 	add_shortcuts(this);
 	AddShortcut('Z', B_COMMAND_KEY, new BMessage(kMsgUndo));
+	AddShortcut('Z', B_COMMAND_KEY | B_SHIFT_KEY, new BMessage(kMsgRedo));
 	{
 		// While someone writes a name there
 		BAutolock lock(fPanels[kInfoPanel]);
@@ -273,6 +285,8 @@ TowerWindow::TowerWindow()
 		// It may be about the name.
 		fPanels[kInfoPanel]->AddShortcut('Z', B_COMMAND_KEY,
 			new BMessage(kMsgUndo), fInfo);
+		fPanels[kInfoPanel]->AddShortcut('Z', B_COMMAND_KEY | B_SHIFT_KEY,
+			new BMessage(kMsgRedo));
 	}
 	_LoadSettings();
 	fTower->SetTitle(true);
@@ -283,6 +297,7 @@ TowerWindow::TowerWindow()
 TowerWindow::~TowerWindow()
 {
 	delete fSaveRunner;
+	delete fSavePanel;
 }
 
 
@@ -333,12 +348,15 @@ TowerWindow::_SetSizes()
 		{ 16, 24, 7 },		// figures
 		{ 4, 12, 6 },		// buttons
 		{ 8, 12, 10 },		// info
-		{ 0, kCardsEdge, kCardsEdge },
+		{ 10, kCardsEdge, kCardsEdge },
 		{ 2, fDockEdge, 7 },	// dock
 		{ 6, 12, 4 },		// news
 		{ 0, 8, 8 },		// map
 		{ 10, 14, 10 },		// task
-		{ 0, 16, 16 }		// start
+		{ 0, 16, 16 },		// start
+		{ 4, 12, 6 },		// undo
+		{ 14, 14, 10 },		// move
+		{ 0, 16, 14 }		// photo
 	};
 	for (int i = 0; i < kPanels; i++) {
 		BAutolock lock(fPanels[i]);
@@ -373,6 +391,19 @@ TowerWindow::_SetSizes()
 		BFont small(be_plain_font);
 		small.SetSize(roundf(small.Size() * 0.92f));
 		fTaskNote->SetFont(&small);
+	}
+
+	{
+		BAutolock lock(fPanels[kCardsPanel]);
+		fHomesHead->GroupLayout()->SetSpacing(roundf(12 * unit));
+		fSells->SetExplicitSize(BSize(B_SIZE_UNSET, B_SIZE_UNSET));
+		fSells->SetExplicitSize(BSize(std::max(roundf(200 * unit),
+			fSells->PreferredSize().width), B_SIZE_UNSET));
+	}
+
+	{
+		BAutolock lock(fPanels[kPhotoPanel]);
+		fPhoto->SetSizes();
 	}
 
 	BAutolock lock(fPanels[kStartPanel]);
@@ -468,9 +499,27 @@ TowerWindow::_MakePanels()
 	panel->Content()->AddView(fInfoScroll, 1);
 
 	// What can be built
-	panel = fPanels[kCardsPanel] = new Panel(this, "cards", B_HORIZONTAL, 0,
+	panel = fPanels[kCardsPanel] = new Panel(this, "cards", B_VERTICAL, 10,
 		false);
 	fPalette = new BuildPalette();
+	fHomesHead = new BGroupView(B_HORIZONTAL, 12);
+	GlassLabel* const homes = new GlassLabel(B_TRANSLATE("Condos"));
+	homes->SetFont(be_bold_font);
+	fSells = new BSegmentedControl("sells", new BMessage(kMsgSells));
+	fSells->AddSegment(B_TRANSLATE("Sell"));
+	fSells->AddSegment(B_TRANSLATE_COMMENT("Rent out", "condos"));
+	fSells->SetEqualWidths(true);
+	fSells->SetAccentChosen(true);
+	fSells->SetTarget(this);
+	fHomesHead->GroupLayout()->AddView(homes);
+	fHomesHead->GroupLayout()->AddView(fSells);
+	fHomesHead->GroupLayout()->AddView(new GlassLabel(
+		B_TRANSLATE("Rent brings in money every season."), true));
+	fHomesHead->GroupLayout()->AddItem(BSpaceLayoutItem::CreateGlue());
+	fHomesHead->Hide();
+	BGroupView* const cards = new BGroupView(B_HORIZONTAL, 0);
+	panel->Content()->AddView(fHomesHead);
+	panel->Content()->AddView(cards);
 	fCardsScroll = new BOverlayScrollView("cards", fPalette, 0, true, false,
 		B_NO_BORDER);
 	// At the ends when there are more than fit, as BCardStrip has
@@ -479,9 +528,9 @@ TowerWindow::_MakePanels()
 	fCardsForward = new BToolButton("forward", R5_GLYPH_FORWARD,
 		new BMessage(kMsgCardsForward));
 	fPalette->SetArrows(fCardsBack, fCardsForward);
-	panel->Content()->AddView(fCardsBack);
-	panel->Content()->AddView(fCardsScroll);
-	panel->Content()->AddView(fCardsForward);
+	cards->GroupLayout()->AddView(fCardsBack);
+	cards->GroupLayout()->AddView(fCardsScroll);
+	cards->GroupLayout()->AddView(fCardsForward);
 	for (BToolButton* const button : { fCardsBack, fCardsForward }) {
 		button->SetToolTip(B_TRANSLATE("More"));
 		button->SetTarget(fPalette);
@@ -574,8 +623,41 @@ TowerWindow::_MakePanels()
 			fStartGroup->GroupLayout()->AddView(button);
 	}
 
+	panel = fPanels[kUndoPanel] = new Panel(this, "undo", B_HORIZONTAL, 0,
+		true);
+	fUndo = new BToolButton("undo", R5_GLYPH_UNDO, new BMessage(kMsgUndo));
+	fUndo->SetToolTip(B_TRANSLATE("Undo"));
+	fRedo = new BToolButton("redo", R5_GLYPH_REDO, new BMessage(kMsgRedo));
+	fRedo->SetToolTip(B_TRANSLATE("Redo"));
+	for (BToolButton* const button : { fUndo, fRedo }) {
+		button->SetEnabled(false);
+		button->SetTarget(this);
+		panel->Content()->AddView(button);
+	}
+
+	// While something goes to another place
+	panel = fPanels[kMovePanel] = new Panel(this, "move", B_HORIZONTAL, 0,
+		false);
+	fMoveText = new GlassLabel("");
+	fMoveText->SetFont(be_bold_font);
+	BGroupView* const moveTexts = new BGroupView(B_VERTICAL, 0);
+	moveTexts->GroupLayout()->AddView(fMoveText);
+	moveTexts->GroupLayout()->AddView(new GlassLabel(
+		B_TRANSLATE("Click a free place. Everything goes along."), true));
+	BButton* const stay = new BButton("cancel", B_TRANSLATE("Cancel"),
+		new BMessage(kMsgCancelMove));
+	stay->SetTarget(this);
+	panel->Content()->AddView(moveTexts);
+	panel->Content()->AddView(stay);
+
+	panel = fPanels[kPhotoPanel] = new Panel(this, "photo", B_VERTICAL, 0,
+		false);
+	fPhoto = new PhotoView(fTower);
+	panel->Content()->AddView(fPhoto);
+
 	for (int i = 0; i < kPanels; i++) {
-		fShows[i] = i != kInfoPanel && i != kCardsPanel && i != kTaskPanel;
+		fShows[i] = i != kInfoPanel && i != kCardsPanel && i != kTaskPanel
+			&& i != kMovePanel && i != kPhotoPanel;
 	}
 }
 
@@ -640,6 +722,9 @@ TowerWindow::_FitCards(BSize most)
 		}
 		arrows += button->PreferredSize().width + 1;
 	}
+	// Its text begins above the first card.
+	fHomesHead->GroupLayout()->SetInsets(more ? roundf(arrows / 2) : 0, 0, 0,
+		0);
 	const BSize size(more ? wide - arrows : cards.width, cards.height);
 	if (fCardsScroll->ExplicitMinSize() != size)
 		fCardsScroll->SetExplicitSize(size);
@@ -744,7 +829,8 @@ TowerWindow::_PlacePanels()
 	{
 		BAutolock lock(fPanels[kFiguresPanel]);
 		_FitFigures(area.Width() - sizes[kSpeedPanel].width
-			- sizes[kButtonsPanel].width - 2 * near);
+			- sizes[kButtonsPanel].width - sizes[kUndoPanel].width
+			- 3 * near);
 		sizes[kFiguresPanel] = fPanels[kFiguresPanel]->WantedSize(
 			area.Size());
 	}
@@ -771,11 +857,15 @@ TowerWindow::_PlacePanels()
 	places[kSpeedPanel] = area.LeftTop();
 	places[kButtonsPanel] = BPoint(area.right - sizes[kButtonsPanel].width,
 		area.top);
-	places[kFiguresPanel] = BPoint(std::max(middle(sizes[kFiguresPanel]),
+	places[kUndoPanel] = BPoint(places[kButtonsPanel].x - near
+		- sizes[kUndoPanel].width, area.top);
+	places[kFiguresPanel] = BPoint(std::max(std::min(
+		middle(sizes[kFiguresPanel]), places[kUndoPanel].x - near
+			- sizes[kFiguresPanel].width),
 		area.left + sizes[kSpeedPanel].width + near), area.top);
 	if (places[kFiguresPanel].x + sizes[kFiguresPanel].width + near
-			> places[kButtonsPanel].x) {
-		// No room between the two: below them
+			> places[kUndoPanel].x) {
+		// No room between them: below
 		places[kFiguresPanel] = BPoint(std::max(area.left,
 			middle(sizes[kFiguresPanel])), area.top + near
 				+ std::max(sizes[kSpeedPanel].height,
@@ -784,6 +874,10 @@ TowerWindow::_PlacePanels()
 	const float under = places[kFiguresPanel].y
 		+ sizes[kFiguresPanel].height + near;
 	places[kTaskPanel] = BPoint(middle(sizes[kTaskPanel]), under);
+	places[kMovePanel] = BPoint(middle(sizes[kMovePanel]), under
+		+ (fShows[kTaskPanel] ? sizes[kTaskPanel].height + near : 0));
+	places[kPhotoPanel] = BPoint(middle(sizes[kPhotoPanel]), std::max(
+		area.top, std::min(under, area.bottom - sizes[kPhotoPanel].height)));
 	places[kNewsPanel] = BPoint(area.left,
 		area.bottom - sizes[kNewsPanel].height);
 
@@ -1077,6 +1171,11 @@ TowerWindow::_ShowGroup(int group)
 		fPalette->ClearMark();
 		if (group >= 0)
 			fPalette->ShowGroup(group);
+		const bool homes = BuildPalette::HasHomes(group);
+		if (homes && fHomesHead->IsHidden(fHomesHead))
+			fHomesHead->Show();
+		else if (!homes && !fHomesHead->IsHidden(fHomesHead))
+			fHomesHead->Hide();
 	}
 	{
 		BAutolock lock(fPanels[kDockPanel]);
@@ -1766,6 +1865,8 @@ TowerWindow::_Update()
 	const IconName weather = weather_icon(world);
 	values[kStarsFigure] = stars_text(stars);
 	notes[kStarsFigure] = weather_name(world.TheWeather());
+	const bool undo = world.CanUndo();
+	const bool redo = world.CanRedo();
 	const int broken = world.BrokenLift();
 	if (broken < 0)
 		fLeftLift = -1;
@@ -1793,6 +1894,13 @@ TowerWindow::_Update()
 			if (notes[i] != fNotes[i]->Text())
 				fNotes[i]->SetText(notes[i]);
 		}
+	}
+	{
+		BAutolock lock(fPanels[kUndoPanel]);
+		if (fUndo->IsEnabled() != undo)
+			fUndo->SetEnabled(undo);
+		if (fRedo->IsEnabled() != redo)
+			fRedo->SetEnabled(redo);
 	}
 	_UpdateTask(task, money, note);
 
@@ -2012,8 +2120,12 @@ TowerWindow::_ShowMore()
 		new BMessage(kMsgUndo), 'Z');
 	fTower->LockWorld();
 	undo->SetEnabled(fTower->TheWorld().CanUndo());
+	BMenuItem* const redo = new BMenuItem(B_TRANSLATE("Redo"),
+		new BMessage(kMsgRedo), 'Z', B_SHIFT_KEY);
+	redo->SetEnabled(fTower->TheWorld().CanRedo());
 	fTower->UnlockWorld();
 	menu->AddItem(undo);
+	menu->AddItem(redo);
 	menu->AddSeparatorItem();
 	menu->AddItem(new BMenuItem(B_TRANSLATE("New tower"),
 		new BMessage(kMsgNew), 'N'));
@@ -2022,6 +2134,9 @@ TowerWindow::_ShowMore()
 		new BMessage(kMsgRenameTower)));
 	menu->AddItem(new BMenuItem(B_TRANSLATE("Show files"),
 		new BMessage(kMsgFolder)));
+	menu->AddItem(new BMenuItem(
+		B_TRANSLATE("Picture of the tower" B_UTF8_ELLIPSIS),
+		new BMessage(kMsgPhoto)));
 	menu->AddItem(new BMenuItem(B_TRANSLATE("Start screen"),
 		new BMessage(kMsgStart)));
 	menu->AddSeparatorItem();
@@ -2077,7 +2192,12 @@ TowerWindow::_ShowHelp()
 				"and condos above it, and connect the floors with stairs and "
 				"elevators. Drag an elevator up as far as you want it to go. "
 				"Later you can drag its top or bottom to make it longer or "
-				"shorter. Undo is in the menu.") },
+				"shorter. The arrows at the top undo what you did, or do it "
+				"again.") },
+		{ B_TRANSLATE_MARK("Move something"),
+			B_TRANSLATE_MARK("Click a room and choose Move on its page. It "
+				"costs a tenth of the price. The people, the name and "
+				"everything it earned go along.") },
 		{ B_TRANSLATE_MARK("Look around"),
 			B_TRANSLATE_MARK("Drag to move around and use the wheel to zoom. "
 				"The arrow keys and the map work too. Click a room, an "
@@ -2101,7 +2221,8 @@ TowerWindow::_ShowHelp()
 		{ B_TRANSLATE_MARK("Energy"),
 			B_TRANSLATE_MARK("You pay more for gas in winter and more for "
 				"power in summer. Solar panels make the most power in summer, "
-				"and you sell what you don't use.") },
+				"and wind turbines the same in every season. You sell what "
+				"you don't use.") },
 		{ B_TRANSLATE_MARK("Keyboard"),
 			B_TRANSLATE_MARK("1 to 7 open a group. The arrow keys pick a "
 				"card and Enter takes it; then click where you want it. "
@@ -2211,9 +2332,160 @@ TowerWindow::_SetSpeed(int speed)
 void
 TowerWindow::_PutToolAway()
 {
-	fTower->SetTool(TowerView::kLook);
+	_SetTool(TowerView::kLook);
 	_ChooseNothing();
+	_ClosePhoto();
 	fHover = "";
+}
+
+
+// The bar about moving is there as long as that is the tool.
+void
+TowerWindow::_SetTool(int tool, int kind, int look, bool rented)
+{
+	fTower->SetTool((TowerView::Tool)tool, kind, look, rented);
+	fMoving = tool == TowerView::kMoveRoom ? kind : -1;
+	_ShowPanel(kMovePanel, fMoving >= 0);
+}
+
+
+// What the player took from the cards
+void
+TowerWindow::_UseChosen()
+{
+	const bool lift = fChosen.GetBool("lift", false);
+	const int32 kind = fChosen.GetInt32("kind", 0);
+	bool rented;
+	{
+		BAutolock lock(fPanels[kCardsPanel]);
+		rented = !lift && is_home((RoomKind)kind) && fPalette->IsRented();
+	}
+	_SetTool(lift ? TowerView::kBuildLift : TowerView::kBuildRoom, kind,
+		fChosen.GetInt32("look", -1), rented);
+}
+
+
+void
+TowerWindow::_StartMove(int id)
+{
+	BString text(B_TRANSLATE("Move %room%, %money%"));
+	fTower->LockWorld();
+	const Room* const room = fTower->TheWorld().FindRoom(id);
+	const bool can = room != NULL && fTower->TheWorld().CanMove(*room);
+	if (can) {
+		text.ReplaceFirst("%room%", full_name(*room));
+		text.ReplaceFirst("%money%",
+			money_text(World::RoomCost(room->kind, room->floor) / 10));
+	}
+	fTower->UnlockWorld();
+	if (!can) {
+		fSounds.Play(kSoundNo);
+		return;
+	}
+	_PutToolAway();
+	_ShowGroup(-1);
+	{
+		BAutolock lock(fPanels[kMovePanel]);
+		fMoveText->SetText(text);
+	}
+	fTower->Pick(-1, -1, -1);
+	_ShowPanel(kInfoPanel, false);
+	_SetTool(TowerView::kMoveRoom, id);
+	_PlacePanels();
+}
+
+
+// Its page comes back, where it is now.
+void
+TowerWindow::_EndMove()
+{
+	const int room = fMoving;
+	_PutToolAway();
+	fTower->LockWorld();
+	const bool there = fTower->TheWorld().FindRoom(room) != NULL;
+	fTower->UnlockWorld();
+	if (there)
+		_Pick(room, -1, -1);
+}
+
+
+void
+TowerWindow::_ShowPhoto()
+{
+	if (fShows[kPhotoPanel])
+		return;
+	_PutToolAway();
+	_ShowGroup(-1);
+	fTower->Pick(-1, -1, -1);
+	_ShowPanel(kInfoPanel, false);
+	_ShowPanel(kPhotoPanel, true);
+	BAutolock lock(fPanels[kPhotoPanel]);
+	fPhoto->Start(fName);
+}
+
+
+void
+TowerWindow::_ClosePhoto()
+{
+	if (!fShows[kPhotoPanel])
+		return;
+	if (fSavePanel != NULL)
+		fSavePanel->Hide();
+	_ShowPanel(kPhotoPanel, false);
+	BAutolock lock(fPanels[kPhotoPanel]);
+	fPhoto->Stop();
+}
+
+
+// A file for the picture, first in the player's own folder for them
+void
+TowerWindow::_AskWhere()
+{
+	if (fSavePanel == NULL) {
+		BMessenger target(this);
+		fSavePanel = new BFilePanel(B_SAVE_PANEL, &target, NULL, 0, false);
+		BPath folder;
+		if (r5_find_user_folder(R5_USER_PICTURES_FOLDER, &folder, true)
+				== B_OK) {
+			fSavePanel->SetPanelDirectory(folder.Path());
+		}
+		// The panels go away under any other kind of window.
+		BWindow* const window = fSavePanel->Window();
+		if (window->Lock()) {
+			window->SetFeel(B_FLOATING_SUBSET_WINDOW_FEEL);
+			window->AddToSubset(this);
+			window->Unlock();
+		}
+	}
+	fSavePanel->SetSaveText(BString(fName) << ".png");
+	fSavePanel->Show();
+}
+
+
+// Undo, or do again
+void
+TowerWindow::_Step(bool back)
+{
+	if (fClosing)
+		return;
+	fTower->LockWorld();
+	World& world = fTower->TheWorld();
+	const bool could = back ? world.CanUndo() : world.CanRedo();
+	const bool done = back ? world.Undo() : world.Redo();
+	fTower->UnlockWorld();
+	fSounds.Play(done ? kSoundBuild : kSoundNo);
+	fHover = "";
+	if (back) {
+		_SetLine(done ? B_TRANSLATE("Undone.")
+			: could ? B_TRANSLATE("This can't be undone any more.")
+			: B_TRANSLATE("There is nothing to undo."));
+	} else {
+		_SetLine(done ? B_TRANSLATE("Done again.")
+			: could ? B_TRANSLATE("This can't be done again any more.")
+			: B_TRANSLATE("There is nothing to do again."));
+	}
+	fHoverUntil = system_time() + kHoverTime;
+	_Update();
 }
 
 
@@ -2280,6 +2552,8 @@ TowerWindow::MessageReceived(BMessage* message)
 			case kMsgMap:
 			case kMsgSave:
 			case kMsgUndo:
+			case kMsgRedo:
+			case kMsgPhoto:
 				return;
 		}
 	}
@@ -2347,26 +2621,67 @@ TowerWindow::MessageReceived(BMessage* message)
 			}
 			fSounds.Play(message->GetBool("removed", false) ? kSoundRemove
 				: kSoundBuild);
+			if (message->GetBool("moved", false))
+				_EndMove();
 			_Update();
 			break;
 		}
 
 		case kMsgUndo:
+		case kMsgRedo:
+			_Step(message->what == kMsgUndo);
+			break;
+
+		case kMsgMoveRoom:
+			_StartMove(message->GetInt32("room", -1));
+			break;
+
+		case kMsgCancelMove:
+			_EndMove();
+			break;
+
+		case kMsgSells:
 		{
-			if (fClosing)
+			{
+				BAutolock lock(fPanels[kCardsPanel]);
+				fPalette->SetRented(fSells->Value() == 1);
+			}
+			if (fTower->CurrentTool() == TowerView::kBuildRoom)
+				_UseChosen();
+			break;
+		}
+
+		case kMsgPhoto:
+			_ShowPhoto();
+			break;
+
+		case kMsgPhotoClose:
+			_ClosePhoto();
+			break;
+
+		case kMsgPhotoSave:
+			_AskWhere();
+			break;
+
+		case B_SAVE_REQUESTED:
+		{
+			BAutolock lock(fPanels[kPhotoPanel]);
+			fPhoto->Save(*message, BMessenger(this));
+			break;
+		}
+
+		case kMsgPhotoSaved:
+		{
+			const status_t status = message->GetInt32("status", B_ERROR);
+			if (status != B_OK) {
+				_Warn(BString(B_TRANSLATE("The picture could not be saved."))
+					<< " " << failure_text(status));
 				break;
-			fTower->LockWorld();
-			World& world = fTower->TheWorld();
-			const bool could = world.CanUndo();
-			const bool done = world.Undo();
-			fTower->UnlockWorld();
-			fSounds.Play(done ? kSoundBuild : kSoundNo);
+			}
+			_ClosePhoto();
 			fHover = "";
-			_SetLine(done ? B_TRANSLATE("Undone.")
-				: could ? B_TRANSLATE("This can't be undone any more.")
-				: B_TRANSLATE("There is nothing to undo."));
+			_SetLine(B_TRANSLATE("The picture is saved."));
 			fHoverUntil = system_time() + kHoverTime;
-			_Update();
 			break;
 		}
 
@@ -2403,9 +2718,8 @@ TowerWindow::MessageReceived(BMessage* message)
 			BAutolock lock(fPanels[kDockPanel]);
 			fRemove->SetValue(B_CONTROL_OFF);
 			lock.Unlock();
-			fTower->SetTool(message->GetBool("lift", false)
-				? TowerView::kBuildLift : TowerView::kBuildRoom,
-				message->GetInt32("kind", 0));
+			fChosen = *message;
+			_UseChosen();
 			break;
 		}
 
@@ -2444,7 +2758,11 @@ TowerWindow::MessageReceived(BMessage* message)
 
 		case kMsgToolDone:
 			// Esc: first the tool, then the cards, then the page
-			if (fTower->CurrentTool() != TowerView::kLook)
+			if (fShows[kPhotoPanel])
+				_ClosePhoto();
+			else if (fMoving >= 0)
+				_EndMove();
+			else if (fTower->CurrentTool() != TowerView::kLook)
 				_PutToolAway();
 			else if (fGroup >= 0)
 				_ShowGroup(-1);
@@ -2460,7 +2778,7 @@ TowerWindow::MessageReceived(BMessage* message)
 				BAutolock lock(fPanels[kCardsPanel]);
 				fPalette->ChooseNothing();
 				lock.Unlock();
-				fTower->SetTool(TowerView::kRemove);
+				_SetTool(TowerView::kRemove);
 			} else
 				_PutToolAway();
 			break;

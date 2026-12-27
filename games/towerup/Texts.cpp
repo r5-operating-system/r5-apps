@@ -70,7 +70,8 @@ static const KindTexts kRooms[kRoomKinds] = {
 	{ B_TRANSLATE_MARK("Security"),
 		B_TRANSLATE_MARK("Puts out fires and finds bombs") },
 	{ B_TRANSLATE_MARK("Medical center"),
-		B_TRANSLATE_MARK("Office workers in a large tower want one") },
+		B_TRANSLATE_MARK("Calms people who had a hard day. Office workers "
+			"want one") },
 	{ B_TRANSLATE_MARK("Recycling center"),
 		B_TRANSLATE_MARK("Handles the trash of a large tower") },
 	{ B_TRANSLATE_MARK("Parking space"),
@@ -123,7 +124,39 @@ static const KindTexts kRooms[kRoomKinds] = {
 		B_TRANSLATE_MARK("Brings more travelers to the metro station") },
 	{ B_TRANSLATE_MARK("Parking garage"),
 		B_TRANSLATE_MARK("On floors 1 to 9. Needs a parking ramp on the same "
-			"floor") }
+			"floor") },
+	{ B_TRANSLATE_MARK("Theater"),
+		B_TRANSLATE_MARK("Open in the evening. You choose a play or a "
+			"concert") },
+	{ B_TRANSLATE_MARK("Disco"),
+		B_TRANSLATE_MARK("Opens at night. Very loud for the neighbors") },
+	{ B_TRANSLATE_MARK("Library"),
+		B_TRANSLATE_MARK("Free for everyone. Residents up to 10 floors away "
+			"are happier") },
+	{ B_TRANSLATE_MARK("Art gallery"),
+		B_TRANSLATE_MARK("Sells tickets. Quiet for the neighbors") },
+	{ B_TRANSLATE_MARK("Conference center"),
+		B_TRANSLATE_MARK("Busy on workdays. Some visitors stay in your "
+			"hotel") },
+	{ B_TRANSLATE_MARK("Shared office"),
+		B_TRANSLATE_MARK("People pay per day. Closed at the weekend") },
+	{ B_TRANSLATE_MARK("Panorama bar"),
+		B_TRANSLATE_MARK("On a roof. The higher it is, the more it earns") },
+	{ B_TRANSLATE_MARK("Observatory"),
+		B_TRANSLATE_MARK("On a roof. Opens in the evening when the sky is "
+			"clear") },
+	{ B_TRANSLATE_MARK("Wind turbine"),
+		B_TRANSLATE_MARK("On a roof. Makes power in every season") },
+	{ B_TRANSLATE_MARK("Art"),
+		B_TRANSLATE_MARK("In a lobby. Everyone in the tower likes it") }
+};
+
+// In the order of the looks
+static const char* const kArt[] = {
+	B_TRANSLATE_MARK("Statue"),
+	B_TRANSLATE_MARK("Fountain"),
+	B_TRANSLATE_MARK_COMMENT("Mobile", "a work of art that hangs"),
+	B_TRANSLATE_MARK("Tree with bench")
 };
 
 static const KindTexts kLifts[kLiftKinds] = {
@@ -267,6 +300,15 @@ room_note(RoomKind kind)
 
 
 const char*
+art_name(int look)
+{
+	return look == 2
+		? B_TRANSLATE_NOCOLLECT_COMMENT(kArt[2], "a work of art that hangs")
+		: B_TRANSLATE_NOCOLLECT(kArt[look]);
+}
+
+
+const char*
 lift_name(LiftKind kind)
 {
 	return B_TRANSLATE_NOCOLLECT(kLifts[kind].name);
@@ -372,6 +414,8 @@ result_text(BuildResult result)
 				"first.");
 		case kNeedsStation:
 			return B_TRANSLATE("This goes on top of the metro station.");
+		case kNeedsLobby:
+			return B_TRANSLATE("This only goes in a lobby.");
 		default:
 			return "";
 	}
@@ -401,15 +445,19 @@ can_have_name(RoomKind kind)
 {
 	return kind == kOffice || kind == kShop || kind == kPub || kind == kCinema
 		|| kind == kPartyHall || kind == kMuseum || kind == kAquarium
-		|| kind == kSpa || is_food(kind) || is_hotel(kind);
+		|| kind == kSpa || kind == kTheater || kind == kDisco
+		|| kind == kLibrary || kind == kArtGallery || kind == kConference
+		|| kind == kSharedOffice || kind == kPanoramaBar
+		|| kind == kObservatory || is_food(kind) || is_hotel(kind);
 }
 
 
 BString
 full_name(const Room& room)
 {
-	return room.ownName.empty() ? BString(room_name(room.kind))
-		: BString(room.ownName.c_str());
+	return !room.ownName.empty() ? BString(room.ownName.c_str())
+		: room.kind == kLobbyArt ? BString(art_name(room.look))
+		: BString(room_name(room.kind));
 }
 
 
@@ -601,6 +649,9 @@ news_text(const World& world, const News& news, BString& text)
 			break;
 		case kNewsLiftRuns:
 			text = B_TRANSLATE("The elevator is running again.");
+			break;
+		case kNewsFewCustomers:
+			text = B_TRANSLATE("%room% \xC2\xB7 %floor%: too few customers.");
 			break;
 		default:
 			return false;

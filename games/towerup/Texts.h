@@ -25,6 +25,7 @@ const char*	weather_name(Weather weather);
 const char*	room_name(RoomKind kind);
 // One line for the tool tip
 const char*	room_note(RoomKind kind);
+const char*	art_name(int look);
 const char*	lift_name(LiftKind kind);
 const char*	lift_note(LiftKind kind);
 const char*	household_name(Household household);

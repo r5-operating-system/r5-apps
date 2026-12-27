@@ -65,11 +65,10 @@ filled(const PictureRef& picture, int width, int height)
 
 
 BBitmap*
-room_bitmap(Shelf& shelf, RoomKind kind, int look, int season, int width,
-	int height, bool* _sharp)
+room_bitmap(Shelf& shelf, RoomKind kind, int look, bool fine, int season,
+	int width, int height, bool* _sharp)
 {
-	std::string name = std::string(room_type(kind).picture) + "-"
-		+ std::to_string(look);
+	std::string name = picture_name(kind, look, fine);
 	if (is_seasonal(kind))
 		name += "-" + std::to_string(season);
 	const int index = shelf.Find(name + "-day");

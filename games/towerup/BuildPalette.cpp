@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
  * SPDX-License-Identifier: MIT
  *
- * What can be built, in five groups of cards.
+ * What can be built, in groups of cards.
  */
 
 
@@ -31,6 +31,7 @@ using BAppearanceKit::BChoiceCard;
 
 
 static const int kLift = 1000;		// before the number of a LiftKind
+static const int kArt = 2000;		// before the number of a piece of art
 static const int kEnd = -1;
 static const float kPictureWidth = 110;
 static const float kPictureHeight = 40;
@@ -38,18 +39,20 @@ static const float kCardWidth = 124;
 
 static const struct {
 	const char*	name;
-	int			kinds[12];
+	int			kinds[14];
 } kGroups[] = {
 	{ B_TRANSLATE_MARK("Lobby & elevators"),
-		{ kLobby, kFloor, kLift + kNormalLift, kStairs, kEscalator,
+		{ kLobby, kFloor, kArt, kArt + 1, kArt + 2, kArt + 3,
+			kLift + kNormalLift, kStairs, kEscalator,
 			kLift + kServiceLift, kLift + kExpressLift, kEnd } },
 	{ B_TRANSLATE_MARK("Offices & condos"),
-		{ kOffice, kHomeSmall, kHomeMedium, kHomeLarge, kEnd } },
+		{ kOffice, kSharedOffice, kConference, kHomeSmall, kHomeMedium,
+			kHomeLarge, kEnd } },
 	{ B_TRANSLATE_MARK("Hotel"),
 		{ kHotelSingle, kHotelDouble, kHotelSuite, kHousekeeping, kEnd } },
 	{ B_TRANSLATE_MARK("Shops & food"),
-		{ kFastFood, kCoffeeBar, kPub, kRestaurant, kShop, kCinema,
-			kPartyHall, kEnd } },
+		{ kShop, kCinema, kPartyHall, kTheater, kDisco, kLibrary,
+			kArtGallery, kFastFood, kCoffeeBar, kPub, kRestaurant, kEnd } },
 	{ B_TRANSLATE_MARK("Services"),
 		{ kSecurity, kMedical, kRecycling, kRamp, kParking, kGarage,
 			kTramStop, kEnd } },
@@ -57,7 +60,8 @@ static const struct {
 		{ kMetro, kStationHall, kPassage, kMuseum, kAquarium, kSpa, kArchive,
 			kWineCellar, kStorage, kMachines, kEnd } },
 	{ B_TRANSLATE_MARK("Extras"),
-		{ kGallery, kBridge, kRoofGarden, kSolar, kCrown, kHelipad, kEnd } }
+		{ kGallery, kBridge, kRoofGarden, kSolar, kTurbine, kPanoramaBar,
+			kObservatory, kCrown, kHelipad, kEnd } }
 };
 static const int kGroupCount = sizeof(kGroups) / sizeof(kGroups[0]);
 
@@ -92,6 +96,7 @@ BuildPalette::BuildPalette()
 	BGroupView(B_VERTICAL, 0),
 	fRow(NULL),
 	fStars(0),
+	fRented(false),
 	fHasPictures(false),
 	fBack(NULL),
 	fForward(NULL)
@@ -100,13 +105,18 @@ BuildPalette::BuildPalette()
 		MarkGroup* const row = new MarkGroup(B_HORIZONTAL, 8);
 		for (int at = 0; kGroups[group].kinds[at] != kEnd; at++) {
 			Entry entry;
-			entry.lift = kGroups[group].kinds[at] >= kLift;
-			entry.kind = kGroups[group].kinds[at] % kLift;
+			const int which = kGroups[group].kinds[at];
+			const bool art = which >= kArt;
+			entry.lift = which >= kLift && !art;
+			entry.kind = art ? kLobbyArt : which % kLift;
+			entry.look = art ? which - kArt : -1;
 			BMessage* const message = new BMessage(kMsgChoose);
 			message->AddInt32("kind", entry.kind);
 			message->AddBool("lift", entry.lift);
+			message->AddInt32("look", entry.look);
 			entry.card = new BChoiceCard("card", entry.lift
 				? lift_name((LiftKind)entry.kind)
+				: art ? art_name(entry.look)
 				: room_name((RoomKind)entry.kind), " ", message);
 			entry.card->SetToolTip(entry.lift
 				? lift_note((LiftKind)entry.kind)
@@ -310,8 +320,8 @@ BuildPalette::SetPictures(Shelf& shelf, float scale)
 	for (const Entry& entry : fEntries) {
 		const std::unique_ptr<BBitmap> bitmap(entry.lift
 			? lift_bitmap(shelf, (LiftKind)entry.kind, width, height)
-			: room_bitmap(shelf, (RoomKind)entry.kind, 0, kSummer, width,
-				height));
+			: room_bitmap(shelf, (RoomKind)entry.kind,
+				std::max(0, entry.look), false, kSummer, width, height));
 		if (bitmap != NULL)
 			entry.card->SetPicture(bitmap.get());
 	}
@@ -325,14 +335,49 @@ BuildPalette::SetStars(int stars)
 	if (stars == fStars)
 		return;
 	fStars = stars;
+	_SetSummaries();
+}
+
+
+void
+BuildPalette::SetRented(bool rented)
+{
+	fRented = rented;
+	_SetSummaries();
+}
+
+
+bool
+BuildPalette::HasHomes(int group)
+{
+	if (group < 0 || group >= kGroupCount)
+		return false;
+	for (const int* kind = kGroups[group].kinds; *kind != kEnd; kind++) {
+		if (*kind < kLift && is_home((RoomKind)*kind))
+			return true;
+	}
+	return false;
+}
+
+
+void
+BuildPalette::_SetSummaries()
+{
 	for (const Entry& entry : fEntries) {
 		const int needs = entry.lift ? lift_type((LiftKind)entry.kind).stars
 			: room_type((RoomKind)entry.kind).stars;
-		entry.card->SetEnabled(needs <= stars);
-		if (needs <= stars) {
+		entry.card->SetEnabled(needs <= fStars);
+		if (needs <= fStars && fRented && !entry.lift
+			&& is_home((RoomKind)entry.kind)) {
+			BString text(B_TRANSLATE("%money% / season"));
+			text.ReplaceFirst("%money%",
+				money_text(World::HomeRent((RoomKind)entry.kind)));
+			entry.card->SetSummary(text);
+		} else if (needs <= fStars) {
 			entry.card->SetSummary(money_text(entry.lift
 				? lift_type((LiftKind)entry.kind).cost
 					+ lift_type((LiftKind)entry.kind).carCost
+				: entry.look >= 0 ? World::ArtCost(entry.look)
 				: room_type((RoomKind)entry.kind).cost));
 		} else {
 			BString text;

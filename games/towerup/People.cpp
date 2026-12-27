@@ -43,9 +43,9 @@ places_of(const Room& room)
 
 
 int
-staff_look(RoomKind kind, int place)
+staff_look(const Room& room, int place)
 {
-	switch (kind) {
+	switch (room.kind) {
 		case kFastFood:
 			return kCookLook;
 		case kRestaurant:
@@ -60,6 +60,16 @@ staff_look(RoomKind kind, int place)
 			return kGuardLook;
 		case kHousekeeping:
 			return kCleanerLook;
+		case kTheater:
+			// Actors; those who play in a concert wear black and white.
+			if (room.look == 1)
+				return kWaiterLook;
+			// fall through
+		case kDisco:
+		case kLibrary:
+		case kConference:
+		case kObservatory:
+			return (room.id * 3 + place * 7) % kCleanerLook;
 		default:
 			return kWaiterLook;
 	}

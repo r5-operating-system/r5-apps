@@ -26,7 +26,7 @@ class VulkanPainter;
 
 enum {
 	kMsgPicked = 'pick',		// "room", "lift" or "person", or none
-	kMsgBuilt = 'bilt',			// "result", "removed", "money"
+	kMsgBuilt = 'bilt',			// "result", "removed", "money", "moved"
 	kMsgCutOff = 'cuto',			// it would cut off "rooms": "lift" with
 								// "bottom" and "top", or without "floor"
 	kMsgHover = 'hovr',			// "text": what it costs, or why not
@@ -44,7 +44,8 @@ public:
 		kLook = 0,
 		kBuildRoom,
 		kBuildLift,
-		kRemove
+		kRemove,
+		kMoveRoom		// the kind is the number of the room
 	};
 
 								// The messages go to the window.
@@ -97,7 +98,9 @@ public:
 			void				SetSpeed(int speed);
 				// 0: the time stands still
 			int					Speed() const { return fSpeed; }
-			void				SetTool(Tool tool, int kind = 0);
+			// `look` of a room, or -1; `rented`: a home that is let
+			void				SetTool(Tool tool, int kind = 0, int look = -1,
+									bool rented = false);
 			Tool				CurrentTool() const { return fTool; }
 			int					ToolKind() const { return fToolKind; }
 			void				SetShows(Shows shows);
@@ -190,6 +193,8 @@ private:
 
 			Tool				fTool;
 			int					fToolKind;
+			int					fToolLook;
+			bool				fToolRented;
 			Hand				fHand;
 			int					fFollowed;
 			bool				fPressed;

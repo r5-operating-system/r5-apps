@@ -550,6 +550,10 @@ public:
 			int					DayPart() const;
 			Weather				TheWeather() const { return fWeather; }
 			bool				IsOpen(const Room& room) const;
+			// When it opens next, in minutes, or -1 when that is not today
+			int					OpensAt(const Room& room) const;
+			// Shops and places to eat, which need customers every day
+	static	bool				NeedsCustomers(RoomKind kind);
 			// Hotel rooms that wait for housekeeping
 			int					DirtyRooms() const;
 			// Parking spaces with a car
@@ -579,6 +583,9 @@ public:
 			// The medical center has room for so many; the others wait.
 	static	const int			kPatients = 4;
 			bool				WaitsForDoctor(const Person& person) const;
+			// Who is with the doctor
+			int					Patients(const Room& room) const
+									{ return _Patients(room); }
 			// A home near a library
 			bool				IsNearLibrary(const Room& room) const;
 			// The room is on a floor with a passage to the metro.

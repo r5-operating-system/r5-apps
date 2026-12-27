@@ -2751,6 +2751,14 @@ World::_Arrive(Person& person)
 	}
 	if (person.staff && !own)
 		minutes = 25;
+	else if (!own && is_venue(room->kind)) {
+		// Until it closes, and then everyone leaves at about the same time.
+		int from;
+		int to;
+		opening_hours(room->kind, IsWeekend(), Minute(), from, to);
+		minutes = std::min(minutes, std::max(5, to - Minute()
+			+ _Random(10)));
+	}
 	person.until = fTick + minutes * kDayTicks / 1440;
 }
 
@@ -3711,6 +3719,23 @@ World::IsOpen(const Room& room) const
 	return minute >= from && minute < to && room.fire == 0
 		&& !(room.kind == kRoofGarden && fWeather >= kRain)
 		&& !(room.kind == kObservatory && fWeather != kClear);
+}
+
+
+int
+World::OpensAt(const Room& room) const
+{
+	int from = 0;
+	int to = 0;
+	opening_hours(room.kind, IsWeekend(), Minute(), from, to);
+	return Minute() < from ? from : -1;
+}
+
+
+bool
+World::NeedsCustomers(RoomKind kind)
+{
+	return needs_customers(kind);
 }
 
 

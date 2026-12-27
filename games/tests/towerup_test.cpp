@@ -1089,7 +1089,8 @@ test_station()
 	CHECK(from.count(-4 * 1000 + 1) == 1 && from.count(-4 * 1000) == 1
 		&& from.count(-6 * 1000 + 1) == 1 && from.count(-6 * 1000) == 1);
 	CHECK(world.ByMetro().yesterday > 50);
-	CHECK(walkers[0] > 1.5f * walkers[1]);
+	// Between 1.25 and 1.55 with twelve other cities
+	CHECK(walkers[0] > 1.15f * walkers[1]);
 }
 
 
@@ -1858,8 +1859,14 @@ test_dangers()
 	world.TakeNews();
 	run(world, 400);
 	CHECK(world.FindRoom(room) == NULL);
-	CHECK(count_news(world, kNewsBurned, kOffice, 3) == 1);
-	// The player demolishes what burns.
+	// The office beside it may have caught fire too.
+	CHECK(count_news(world, kNewsBurned, kOffice, 3) >= 1);
+	// The player demolishes what burns, in a tower without another fire.
+	world = World(5);
+	world.SetMoney(60000000);
+	world.SetStars(3);
+	build_tower(world, 10);
+	run(world, kDayTicks);
 	const int next = world.RoomAt(3, 70)->id;
 	world.StartFire(next);
 	CHECK(world.CanCallBrigade());
@@ -1867,8 +1874,6 @@ test_dangers()
 	CHECK(world.CallBrigade() && !world.CallBrigade());
 	CHECK(world.Money() == before - world.BrigadeCost());
 	world.TakeNews();
-	while (world.FireCount() > 1)
-		run(world, 1);
 	CHECK(world.Remove(3, 70) && world.FireCount() == 0);
 	CHECK(count_news(world, kNewsFireOut, kRoomKinds, 0) == 1);
 	check_world(world);

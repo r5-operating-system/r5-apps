@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
  * SPDX-License-Identifier: MIT
  *
- * What can be built, in five groups of cards.
+ * What can be built, in groups of cards.
  */
 #ifndef BUILD_PALETTE_H
 #define BUILD_PALETTE_H
@@ -27,7 +27,8 @@ namespace BAppearanceKit {
 
 
 enum {
-	kMsgChoose = 'choo',		// "kind", and "lift" true for a lift
+	kMsgChoose = 'choo',		// "kind", and "lift" true for a lift; "look" of
+							// a piece of art
 	kMsgCardsBack = 'cbak',
 	kMsgCardsForward = 'cfwd'
 };
@@ -67,22 +68,30 @@ public:
 			void				ForgetPictures() { fHasPictures = false; }
 			// What can be had now
 			void				SetStars(int stars);
+			// Homes are let and not sold.
+			void				SetRented(bool rented);
+			bool				IsRented() const { return fRented; }
+			// Has homes on its cards
+	static	bool				HasHomes(int group);
 			void				ChooseNothing();
 
 private:
 	struct Entry {
 		int								kind;
 		bool							lift;
+		int								look;	// or -1
 		BAppearanceKit::BChoiceCard*	card;
 	};
 
 			void				_SetSizes();
 			void				_SetArrows();
+			void				_SetSummaries();
 
 			std::vector<MarkGroup*> fGroups;
 			MarkGroup*			fRow;		// that shows, or NULL
 			std::vector<Entry>	fEntries;
 			int					fStars;
+			bool				fRented;
 			bool				fHasPictures;
 			BControl*			fBack;
 			BControl*			fForward;
