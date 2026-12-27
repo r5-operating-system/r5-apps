@@ -39,11 +39,14 @@ struct View {
 enum Shows {
 	kShowAll = 0,
 	kShowMood,
-	kShowRent
+	kShowRent,
+	kShowWait		// of floors, not of rooms
 };
 
 // How a room looks with that shown, or 0 where there is nothing to show
 uint32_t	overlay_color(const World& world, const Room& room, Shows shows);
+// How long people wait for a lift on this floor: green, yellow or red
+uint32_t	wait_color(const World& world, int floor);
 
 // What the player is doing
 struct Hand {
@@ -163,6 +166,7 @@ private:
 			void				_AddStaff(const Room& room, float light);
 			void				_AddFires(const World& world);
 			void				_AddWeather(const World& world);
+			void				_AddWaits(const World& world);
 			void				_AddHand(const World& world,
 									const Hand& hand);
 			void				_AddTitle();

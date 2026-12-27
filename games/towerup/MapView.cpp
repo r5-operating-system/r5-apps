@@ -41,7 +41,13 @@ kind_color(RoomKind kind)
 			return 0xd3a63a;
 		case kCinema:
 		case kPartyHall:
+		case kMuseum:
+		case kAquarium:
+		case kSpa:
 			return 0xb8505a;
+		case kPassage:
+		case kStationHall:
+			return 0xe6d9bc;
 		case kRoofGarden:
 			return 0x74b04c;
 		case kStairs:
@@ -117,10 +123,13 @@ MapView::Refresh()
 			if (floor >= kLow && floor <= fTop && x >= 0 && x < kCells)
 				bits[(fTop - floor) * row + x] = color | 0xff000000;
 		};
+		const bool waits = shows == kShowWait;
 		for (int floor = kLow; floor <= fTop; floor++) {
+			const uint32_t wait = waits ? wait_color(world, floor) : 0;
 			for (int x = 0; x < kCells; x++) {
 				const RoomKind ground = world.GroundAt(floor, x);
-				fill(floor, x, ground == kLobby ? 0xe6d9bc
+				fill(floor, x, waits && ground != kRoomKinds ? wait
+					: ground == kLobby ? 0xe6d9bc
 					: ground != kRoomKinds ? 0xc4c8ce
 					: floor < 0 ? 0x7a614a : night ? 0x2b3a5c : 0xbcd6ec);
 			}
@@ -130,6 +139,8 @@ MapView::Refresh()
 			uint32_t color = kind_color(room.kind);
 			if (room.fire > 0)
 				color = 0xff3010;
+			else if (waits)
+				continue;
 			else if (shows != kShowAll) {
 				// The same colors as in the tower, all others gray
 				color = overlay_color(world, room, shows);

@@ -45,7 +45,9 @@ Shelf::Names()
 	};
 	// Those that art/rooms.py makes once, for day and evening
 	static const char* const kOneTime[] = { "housekeeping", "recycling",
-		"parking", "ramp", "metro", "cinema", "stairs" };
+		"parking", "ramp", "metro", "cinema", "stairs",
+		"passage", "museum", "aquarium", "spa", "archive", "wine-cellar",
+		"storage", "machine-room", "station-hall" };
 	static const struct {
 		const char*	name;
 		int			looks;
@@ -65,6 +67,8 @@ Shelf::Names()
 		{ "sleigh", 1, true, false }
 	};
 	for (int kind = 0; kind < kRoomKinds; kind++) {
+		if (kind == kPlatform || kind == kTrack)
+			continue;	// the picture of the station
 		const RoomType& type = room_type((RoomKind)kind);
 		bool evening = true;
 		for (const char* const name : kOneTime)
