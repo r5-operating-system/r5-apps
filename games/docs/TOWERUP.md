@@ -57,6 +57,7 @@ Most kinds have several interiors, up to 14 for a shop. A new room gets one of t
 - A shaft has up to eight cars. For each shaft you choose the floors where it stops, how many cars work in each part of the day, on workdays and in the weekend, and where a free car waits.
 - Drag the top or the bottom of a shaft to make it longer or shorter. Shorter gives no money back, and the floors stay. Who was in it or waited looks for another way.
 - When a stop goes or a shaft gets shorter, the game first counts the rooms that nobody could reach any more (`World::CutOff()`), and asks when there are any.
+- A room that cannot be reached has a sign, and its page says so. Housekeeping, security and recycling have no visitors, so the service elevator is enough for them. `World::IsReached()` decides this for the sign, the page and `CutOff()`; a new kind of room where only staff work goes into `World::OnlyStaff()`.
 - The page of a lift shows how many people are in each car; a click lists them, with the floor where they get out.
 - Stairs and escalators go one floor up. People take whatever is quickest: a long queue makes them look for something else.
 - Each end of a stair and each stop of a lift is a place of its own in the search for the way (`World::_MakeWays()`), with the walk between two of them. Without that people went up and down the same escalator for ever. Someone who is still not there after more than 40 parts of a trip gives up.

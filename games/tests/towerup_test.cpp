@@ -723,6 +723,58 @@ test_undo()
 }
 
 
+// Where only staff work, the service lift is the only way that is needed.
+static void
+test_staff()
+{
+	World world(8);
+	world.SetMoney(600000000);
+	world.SetStars(5);
+	build_tower(world, 6);
+	CHECK(world.BuildGround(kFloor, -2, 105, 30) == kBuilt);
+	CHECK(world.BuildGround(kFloor, -3, 105, 30) == kBuilt);
+	const Lift* const lift = world.LiftAt(-1, 105);
+	CHECK(lift != NULL && lift->kind == kServiceLift);
+	const int id = lift->id;
+	const int top = lift->top;
+	CHECK(world.StretchLift(id, -3, top) == kBuilt);
+	CHECK(world.Build(kRecycling, -3, 108) == kBuilt);
+	const int x = 108 + room_type(kRecycling).cells;
+	CHECK(world.Build(kMedical, -2, x) == kBuilt);
+	int staff = 0;
+	for (const auto& pair : world.Rooms()) {
+		const Room& room = pair.second;
+		if (room.floor >= 0 || !World::NeedsWay(room.kind))
+			continue;
+		// Patients cannot use the service lift.
+		CHECK(!world.CanReach(room.floor, room.x));
+		CHECK(world.IsReached(room) == (room.kind != kMedical));
+		staff += World::OnlyStaff(room.kind);
+	}
+	CHECK(staff == 4);
+	// Two housekeeping, security and recycling; then only recycling
+	CHECK(world.CutOff(id, 0, top) == 4);
+	CHECK(world.CutOff(id, -1, top) == 1);
+	CHECK(world.CutOff(id, -3, top, -1) == 3);
+	CHECK(world.CutOff(id, -3, top) == 0);
+	CHECK(world.StretchLift(id, 0, top) == kBuilt);
+	for (const auto& pair : world.Rooms()) {
+		CHECK(world.IsReached(pair.second) == (pair.second.floor >= 0
+			|| !World::NeedsWay(pair.second.kind)));
+	}
+	CHECK(world.Undo() && world.CutOff(id, 0, top) == 4);
+	// A lift for everyone is a way for staff and patients too.
+	for (int floor = -1; floor >= -3; floor--)
+		CHECK(world.BuildGround(kFloor, floor, 96, 9) == kBuilt);
+	CHECK(world.StretchLift(world.LiftAt(0, 96)->id, -3, top) == kBuilt);
+	for (const auto& pair : world.Rooms())
+		CHECK(world.IsReached(pair.second));
+	CHECK(world.CutOff(id, 0, top) == 0);
+	check_world(world);
+	printf("staff: %d rooms that only they reach\n", staff);
+}
+
+
 static void
 test_shorter()
 {
@@ -758,8 +810,7 @@ test_shorter()
 	CHECK(world.Save() == all);
 	int out = 0;
 	for (const auto& pair : world.Rooms()) {
-		out -= World::NeedsWay(pair.second.kind)
-			&& !world.CanReach(pair.second.floor, pair.second.x);
+		out -= !world.IsReached(pair.second);
 	}
 	int64_t cost = 1;
 	CHECK(world.StretchLift(id, bottom, 4, true, &cost) == kBuilt && cost == 0);
@@ -767,8 +818,7 @@ test_shorter()
 	CHECK(lift.top == 4 && world.LiftAt(5, lift.x) == NULL
 		&& world.HasGround(5, lift.x));
 	for (const auto& pair : world.Rooms()) {
-		out += World::NeedsWay(pair.second.kind)
-			&& !world.CanReach(pair.second.floor, pair.second.x);
+		out += !world.IsReached(pair.second);
 	}
 	CHECK(out == cut && cut > 20 && stop == 8);
 	check_world(world);
@@ -1065,6 +1115,8 @@ main(int argc, char** argv)
 		test_random();
 	if (only.empty() || only == "undo")
 		test_undo();
+	if (only.empty() || only == "staff")
+		test_staff();
 	if (only.empty() || only == "shorter")
 		test_shorter();
 	if (only.empty() || only == "names")

@@ -664,6 +664,8 @@ InfoPanel::InfoPanel(TowerView* tower, BStringView* title)
 	fDays(NULL),
 	fFollow(NULL),
 	fName(NULL),
+	fShowsName(false),
+	fTyping(false),
 	fPlan(NULL),
 	fFloors(NULL)
 {
@@ -713,6 +715,18 @@ void
 InfoPanel::_Begin(What what, int id)
 {
 	fFocus = -1;
+	fTyping = fName != NULL && fName->TextView()->IsFocus();
+	if (fTyping) {
+		// Without the message it would send now: the page it is for is gone
+		// by the time that comes.
+		fName->SetMessage(NULL);
+		fTyped = fName->Text();
+		fName->TextView()->GetSelection(&fSelected[0], &fSelected[1]);
+		if (what != fWhat || id != fId) {
+			_SetName(fTyped);
+			fTyping = false;
+		}
+	}
 	if (what != fWhat || id != fId)
 		fLook = -1;
 	else if (Window()->CurrentFocus() != NULL) {
@@ -756,7 +770,13 @@ InfoPanel::_End()
 {
 	GroupLayout()->AddItem(BSpaceLayoutItem::CreateGlue());
 	BAppearanceKit::set_chrome_glass(this);
-	if (fFocus >= 0) {
+	if (fTyping && fName != NULL) {
+		// Someone came or left while a name was typed.
+		fName->TextView()->SetText(fTyped);
+		fName->MakeFocus();
+		fName->TextView()->Select(fSelected[0], fSelected[1]);
+		fShowsName = true;
+	} else if (fFocus >= 0) {
 		std::vector<BView*> now;
 		find_navigable(this, now);
 		if (!now.empty())
@@ -968,6 +988,34 @@ InfoPanel::_AddName(const BString& name)
 	fName->SetTarget(this);
 	fName->TextView()->SetMaxBytes(40);
 	GroupLayout()->AddView(fName);
+}
+
+
+// For whom or what this page is
+void
+InfoPanel::_SetName(const BString& text)
+{
+	BString name(text);
+	name.Trim();
+	fTower->LockWorld();
+	World& world = fTower->TheWorld();
+	Person* const person = fWhat == kPerson ? world.FindPerson(fId) : NULL;
+	Room* const room = fWhat == kRoom ? world.FindRoom(fId) : NULL;
+	// The name it has already, or what it is, is no name of its own.
+	if (person != NULL && name != full_name(*person))
+		person->ownName = name.String();
+	else if (room != NULL && can_have_name(room->kind))
+		room->ownName = name == room_name(room->kind) ? "" : name.String();
+	fTower->UnlockWorld();
+}
+
+
+void
+InfoPanel::ShowName()
+{
+	if (fShowsName && fName != NULL)
+		scroll_into_view(fName);
+	fShowsName = false;
 }
 
 
@@ -1247,6 +1295,8 @@ InfoPanel::_RefreshRoom(const World& world, const Room& room)
 	BString state;
 	if (room.fire > 0)
 		state = B_TRANSLATE("On fire!");
+	else if (room.id >= 0 && !fTower->TheWorld().IsReached(room))
+		state = B_TRANSLATE("No way to walk here");
 	else if (room.state == kVermin)
 		state = B_TRANSLATE("Pests");
 	else if (room.state == kDirty)
@@ -1655,6 +1705,8 @@ InfoPanel::CheckPages()
 					fLook = look;
 					_RefreshRoom(world, room);
 					check(room_name(room.kind));
+					_SetLine(kLineState, B_TRANSLATE("No way to walk here"));
+					check(room_name(room.kind));
 				}
 			}
 		}
@@ -1951,17 +2003,9 @@ InfoPanel::MessageReceived(BMessage* message)
 			break;
 
 		case kMsgName:
-			if (person != NULL) {
-				BString name(fName->Text());
-				name.Trim();
-				person->ownName = name.String();
-				again = true;
-			} else if (room != NULL && can_have_name(room->kind)) {
-				BString name(fName->Text());
-				name.Trim();
-				// What it is, is no name of its own.
-				room->ownName = name == room_name(room->kind) ? ""
-					: name.String();
+			if (fName != NULL) {
+				_SetName(fName->Text());
+				fShowsName = true;
 				again = true;
 			}
 			break;

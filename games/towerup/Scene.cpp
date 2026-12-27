@@ -484,11 +484,8 @@ Scene::_AddRooms(World& world)
 		fChanges = world.Changes();
 		fUnreached.clear();
 		for (const auto& pair : world.Rooms()) {
-			const Room& room = pair.second;
-			if (World::NeedsWay(room.kind)
-				&& !world.CanReach(room.floor, room.x)) {
+			if (!world.IsReached(pair.second))
 				fUnreached.insert(pair.first);
-			}
 		}
 	}
 
@@ -1434,7 +1431,7 @@ Scene::_AddHand(const World& world, const Hand& hand)
 		}
 	}
 
-	// Rooms that nobody can reach
+	// Rooms that cannot be reached
 	for (const int id : fUnreached) {
 		const Room* const room = world.FindRoom(id);
 		if (room == NULL || !_Sees(room->x, room->floor, room->Cells(),

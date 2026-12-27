@@ -358,7 +358,7 @@ public:
 			BuildResult			AddCar(int lift);
 			void				RemoveCar(int lift);
 			void				SetStop(int lift, int floor, bool stop);
-			// How many rooms nobody could reach any more if this lift went
+			// How many rooms would no longer be reached if this lift went
 			// from bottom to top only, or without the stop at "closed"
 			int					CutOff(int lift, int bottom, int top,
 									int closed = kLowestFloor - 1);
@@ -457,6 +457,10 @@ public:
 			int					DirtyRooms() const;
 			// False for what needs no way to it, such as a parking space
 	static	bool				NeedsWay(RoomKind kind);
+			// Nobody else goes there, so the service lift is enough.
+	static	bool				OnlyStaff(RoomKind kind);
+			// Whoever belongs there can get there, or nobody has to
+			bool				IsReached(const Room& room);
 			// 0 to 1: how someone likes it there, and why not
 			float				Quality(const Room& room, float* noise,
 									float* access) const;
