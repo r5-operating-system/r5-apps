@@ -171,7 +171,7 @@ Nothing is drawn while the list of images is the same as the one on the screen, 
 
 ## The window
 
-The tower fills the window. Each panel is a window of its own without a border, so the compositor blurs the tower behind it. Without a compositor it is a plain panel. The bar at the bottom has the groups of things to build, each an icon with its name below it; a group shows its cards. The panel at the top has an icon beside each figure, and the one of the weather changes with it. The icons are in `GameIcons.rdef`, drawn on the axes of the Haiku icons.
+The tower fills the window. Each panel is a window of its own without a border, so the compositor blurs the tower behind it. Without a compositor it is a plain panel. One bar at the bottom, as wide as the window, has the figures at the left, the groups of things to build in the middle, then the views, the news and the menu, and the map at the right. A group shows its cards above the bar, with its name over them. Each figure has an icon and a second line, and the icon of the weather changes with it. The tab on the bar (`NameTab`) has the name of the tower. The speed is a button of its own at the top left, with a menu. The icons are in `GameIcons.rdef`, drawn on the axes of the Haiku icons.
 
 The page at the right, the statistics and "New tower" have the tab of the theme with their name in it. The player can move them, and the box in the tab closes them (`Panel` with a message to `close`). The statistics, "New tower", the settings and the celebration are there alone: `TowerWindow::_SetFront()` hides the other panels as long as they are open.
 
@@ -183,11 +183,11 @@ The panels follow the theme: their corners are those of the theme (`theme_corner
 
 The signs in the tower come from the same file: a wish, a room that nobody can reach, and someone who is angry. People who stand close together share one sign.
 
-The least size is 980 by 600 with a font of 12, and less on a screen without room for that. The cards of a group then scroll sideways, with an arrow at each end, the buttons of the bar get less room round their words, and the figures go below the first row.
+The least size is 980 by 600 with a font of 12, and less on a screen without room for that. The cards of a group then scroll sideways, with an arrow at each end, the parts of the bar come closer together, the map gets narrower, and then the icons beside the figures go (`TowerWindow::_FitFigures()`).
 
-A page begins below a message with buttons when the two would meet, and it gets wider for its scroll bar (`InfoPanel::SetBarRoom()`), so the bar never lies over a number. Another page begins at the top. The figures stand in the middle, or further to the left when the buttons need the room. A figure gets wider when its text needs that (`TowerWindow::_WidenFigure()`), so an amount of money is never cut off.
+A page begins below a message with buttons when the two would meet, and it gets wider for its scroll bar (`InfoPanel::SetBarRoom()`), so the bar never lies over a number. Another page begins at the top. A figure gets wider when its text needs that (`TowerWindow::_WidenFigure()`), so an amount of money is never cut off.
 
-`SpeedControl` says itself how wide it is, because `BSegmentedControl` does not look at explicit sizes.
+A `BScrollView` does not tell the layouts around it about a second explicit size: `BView::InvalidateLayout()` stops at a view that nobody measured since the first. `Panel::Renew()` makes the layouts of a panel measure again.
 
 `Panel::WantedSize()` counts the size of a panel itself. `BLayout::PreferredSize()` gives the sum of the smallest sizes as soon as there is more than one view in a group, because `SimpleLayouter::AddConstraints()` does not use the preferred ones. To see the sizes, start the game in Terminal with `TOWERUP_PANELS=1`: it writes a line for each panel when they change, with `CUT` when a panel got less than it wanted while there was room. At the start it also makes every kind of page with a font of 12 to 21 points and writes `TOO WIDE` for what needs more than the width of the panel and `CUT` for a value that does not fit on its line. This is for one language: start it again in another one.
 

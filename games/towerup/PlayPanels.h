@@ -27,6 +27,27 @@ enum {
 };
 
 
+// The name of the tower on the bar, in the color of the tab of a window
+class NameTab : public BView {
+public:
+								NameTab();
+
+			void				SetName(const char* name);
+			// Longer names are cut off.
+			void				SetMost(float width);
+
+	virtual	void				Draw(BRect updateRect);
+	virtual	BSize				MinSize();
+	virtual	BSize				MaxSize();
+	virtual	BSize				PreferredSize();
+	virtual	void				MessageReceived(BMessage* message);
+
+private:
+			BString				fName;
+			float				fMost;
+};
+
+
 // Keys, each with what it does
 class KeyBar : public BView {
 public:

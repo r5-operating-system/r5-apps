@@ -52,13 +52,15 @@ private:
 			typedef std::vector<BAppearanceKit::BChoiceCard*> Cards;
 
 			BGroupView*			_AddCards(const char* title);
-			void				_FitCards(const Cards& cards, float width);
+			void				_FitCards(const Cards& cards,
+									float wide, float gap);
 	static	int					_Chosen(const Cards& cards);
 
 			BAppearanceKit::BTextField* fName;
 			BGroupView*			fPage;		// scrolls
 			BView*				fScroll;
 			float				fWide;
+			float				fMost;		// that fits in the window
 			BGroupView*			fRows[2];
 			Cards				fSites;
 			Cards				fGames;

@@ -102,7 +102,7 @@ public:
 			// The words come from the caller, when WantsRow() asks for them.
 			int					WantsRow() const { return fWantedRow; }
 			void				SetRow(int count, const PictureRef& label);
-			void				ForgetRows() { fRows.clear(); }
+			void				ForgetRows() { fRows.clear(); fRowWide = 0; }
 
 			// What a room has just earned, over it. As with the rows the
 			// words come from the caller.
@@ -257,6 +257,7 @@ private:
 			PictureRef			fIdea;
 			std::map<int, PictureRef> fRows;	// by how many wait
 			int					fWantedRow = 0;
+			float				fRowWide = 0;	// the widest of them
 			struct Paid {
 				int64_t			earned;		// when it was looked at last
 				int64_t			shows;		// or 0

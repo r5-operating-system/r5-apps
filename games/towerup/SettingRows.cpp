@@ -336,9 +336,10 @@ MenuRow::MenuRow(const char* title, const BMessage& message)
 	fButton = new BButton("menu", "", new BMessage(kMsgShowMenu));
 	fButton->SetBehavior(BButton::B_POP_UP_BEHAVIOR);
 	fButton->SetPopUpMessage(new BMessage(kMsgShowMenu));
-	GroupLayout()->AddView(label);
-	GroupLayout()->AddItem(BSpaceLayoutItem::CreateGlue());
-	GroupLayout()->AddView(fButton);
+	// All the room beside the button: glue would take half of it.
+	label->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET));
+	GroupLayout()->AddView(label, 1);
+	GroupLayout()->AddView(fButton, 0);
 }
 
 

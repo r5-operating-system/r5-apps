@@ -1325,8 +1325,23 @@ Scene::_AddPeople(World& world, float part, float ticks)
 				* kCos) * fView.zoom;
 		_AddSign(fIdea, x, top - size / 2, size, color_of(238, 176, 32));
 	}
-	for (const Row& row : angry)
+	// One label for lifts beside each other, where two would overlap
+	std::sort(angry.begin(), angry.end(), [](const Row& a, const Row& b) {
+		return a.floor != b.floor ? a.floor < b.floor : a.x < b.x;
+	});
+	const float room = kFloorMeters * fView.zoom < 30 * fScale ? 6 * fScale
+		: std::max(fRowWide, 90 * fScale) + 6 * fScale;
+	for (size_t i = 0; i < angry.size();) {
+		Row row = angry[i];
+		const float first = row.x;
+		while (++i < angry.size() && angry[i].floor == row.floor
+			&& fView.Left(angry[i].x) - fView.Left(row.x) < room) {
+			row.count += angry[i].count;
+			// In the middle of all of them
+			row.x = (first + angry[i].x) / 2;
+		}
 		_AddRow(row.count, row.x, row.floor);
+	}
 	if (fImage % 600 == 0) {
 		for (auto shown = fShown.begin(); shown != fShown.end();) {
 			if (world.FindPerson(shown->first) == NULL)
@@ -1831,6 +1846,8 @@ Scene::SetRow(int count, const PictureRef& label)
 	if (fRows.size() > 200)
 		fRows.clear();
 	fRows[count] = label;
+	if (label != NULL)
+		fRowWide = std::max(fRowWide, (float)label->width);
 }
 
 

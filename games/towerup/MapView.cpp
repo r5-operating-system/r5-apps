@@ -22,7 +22,6 @@
 
 
 static const int kLow = kLowestFloor - 2;
-static const float kHeight = 59;
 
 
 static uint32_t
@@ -73,6 +72,7 @@ MapView::MapView(TowerView* tower)
 	fTower(tower),
 	fBitmap(NULL),
 	fSeen(),
+	fSize(149, 65),
 	fTop(30),
 	fPressed(false)
 {
@@ -87,24 +87,34 @@ MapView::~MapView()
 }
 
 
+void
+MapView::SetSize(BSize size)
+{
+	if (size == fSize)
+		return;
+	fSize = size;
+	InvalidateLayout();
+}
+
+
 BSize
 MapView::MinSize()
 {
-	return BSize(80, kHeight);
+	return fSize;
 }
 
 
 BSize
 MapView::MaxSize()
 {
-	return BSize(B_SIZE_UNLIMITED, kHeight);
+	return fSize;
 }
 
 
 BSize
 MapView::PreferredSize()
 {
-	return BSize(110, kHeight);
+	return fSize;
 }
 
 

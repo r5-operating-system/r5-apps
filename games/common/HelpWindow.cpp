@@ -10,9 +10,11 @@
 
 #include <Button.h>
 #include <Catalog.h>
+#include <ControlLook.h>
 #include <GroupView.h>
 #include <LayoutBuilder.h>
 #include <Screen.h>
+#include <ScrollBar.h>
 #include <StringView.h>
 #include <TextView.h>
 
@@ -57,10 +59,12 @@ HelpWindow::HelpWindow(BRect game, const HelpText* texts, size_t count,
 		new BMessage(B_QUIT_REQUESTED));
 	// The texts scroll when they are higher than the screen; the button stays.
 	BGroupView* const page = new BGroupView(B_VERTICAL);
+	fPage = page;
 	BLayoutBuilder::Group<> inside(page);
 	for (size_t i = 0; i < count; i++) {
 		BStringView* title = new BStringView("title", texts[i].title);
 		title->SetFont(be_bold_font);
+		fParts.push_back(title);
 		inside.AddGroup(B_VERTICAL, 0)
 			.Add(title)
 			.Add(make_text(texts[i].text, width))
@@ -68,14 +72,6 @@ HelpWindow::HelpWindow(BRect game, const HelpText* texts, size_t count,
 	}
 	BScrollView* const scroll = new BAppearanceKit::BOverlayScrollView("scroll",
 		page, 0, false, true, B_NO_BORDER);
-	BLayoutBuilder::Group<>(this, B_VERTICAL)
-		.SetInsets(B_USE_WINDOW_INSETS)
-		.Add(scroll)
-		.AddGroup(B_HORIZONTAL)
-			.AddGlue()
-			.Add(close)
-		.End();
-	SetDefaultButton(close);
 	// The height follows the wrapped text, which the smallest size of the
 	// layout does not know (as in BFirstStartWindow::FitHeight()).
 	BLayout* const layout = page->GetLayout();
@@ -85,19 +81,43 @@ HelpWindow::HelpWindow(BRect game, const HelpText* texts, size_t count,
 		float maximum;
 		layout->GetHeightForWidth(width, &minimum, &maximum, &height);
 	}
-	page->SetExplicitPreferredSize(BSize(width, height));
-	scroll->SetExplicitSize(BSize(width, 40));
-	const BSize around = GetLayout()->PreferredSize();
 	const BRect screen = BScreen(owner).Frame();
-	// With room for the tab and a part of what is behind it
-	const float most = screen.Height() - (around.height - 40) - 80;
+	// With room for the tab, the button and a part of what is behind it
+	const float around = close->PreferredSize().height
+		+ 4 * be_control_look->DefaultItemSpacing();
+	const float most = screen.Height() - around - 80;
 	const bool scrolls = height > most;
 	const float bar = scrolls ? roundf(be_plain_font->Size()) : 0;
 	page->GroupLayout()->SetInsets(0, 0, bar, 0);
 	page->SetExplicitPreferredSize(BSize(width + bar, height));
+	// Once, before the window measures it: a BScrollView does not tell the
+	// layout around it about a second size.
 	scroll->SetExplicitSize(BSize(width + bar, std::min(height, most)));
+	BLayoutBuilder::Group<>(this, B_VERTICAL)
+		.SetInsets(B_USE_WINDOW_INSETS)
+		.Add(scroll)
+		.AddGroup(B_HORIZONTAL)
+			.AddGlue()
+			.Add(close)
+		.End();
+	SetDefaultButton(close);
 	ResizeTo(GetLayout()->PreferredSize().width,
 		GetLayout()->PreferredSize().height);
 	CenterIn(game);
 	MoveOnScreen();
+}
+
+
+void
+HelpWindow::ShowPart(size_t part)
+{
+	if (part >= fParts.size())
+		return;
+	Layout(true);
+	BRect title = fParts[part]->Bounds();
+	fParts[part]->ConvertToScreen(&title);
+	fPage->ConvertFromScreen(&title);
+	BScrollBar* const bar = fPage->ScrollBar(B_VERTICAL);
+	if (bar != NULL)
+		bar->SetValue(title.top);
 }

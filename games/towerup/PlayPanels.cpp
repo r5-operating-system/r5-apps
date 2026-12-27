@@ -6,6 +6,7 @@
 
 #include "PlayPanels.h"
 
+#include <GradientLinear.h>
 #include <Button.h>
 #include <Catalog.h>
 #include <SpaceLayoutItem.h>
@@ -47,6 +48,118 @@ line_height(const BFont* font)
 
 
 // #pragma mark - KeyBar
+
+
+NameTab::NameTab()
+	:
+	BView("name", B_WILL_DRAW | B_FULL_UPDATE_ON_RESIZE),
+	fMost(400)
+{
+	SetViewColor(B_TRANSPARENT_COLOR);
+}
+
+
+void
+NameTab::SetName(const char* name)
+{
+	if (fName == name)
+		return;
+	fName = name;
+	InvalidateLayout();
+	Invalidate();
+}
+
+
+void
+NameTab::SetMost(float width)
+{
+	if (width == fMost)
+		return;
+	fMost = width;
+	InvalidateLayout();
+}
+
+
+BSize
+NameTab::MinSize()
+{
+	const float box = roundf(12 * unit());
+	return BSize(std::min(fMost, ceilf(be_bold_font->StringWidth(fName))
+		+ box + 3 * roundf(12 * unit())), roundf(30 * unit()) - 1);
+}
+
+
+BSize
+NameTab::MaxSize()
+{
+	return MinSize();
+}
+
+
+BSize
+NameTab::PreferredSize()
+{
+	return MinSize();
+}
+
+
+void
+NameTab::MessageReceived(BMessage* message)
+{
+	BView::MessageReceived(message);
+	if (message->what == B_FONTS_UPDATED)
+		InvalidateLayout();
+	if (message->what == B_FONTS_UPDATED
+		|| message->what == B_COLORS_UPDATED) {
+		Invalidate();
+	}
+}
+
+
+void
+NameTab::Draw(BRect updateRect)
+{
+	const bool plain = has_high_contrast();
+	const rgb_color face = plain ? make_color(0, 0, 0)
+		: ui_color(B_WINDOW_TAB_COLOR);
+	const rgb_color ink = plain ? panel_text_color()
+		: ui_color(B_WINDOW_TEXT_COLOR);
+	const rgb_color line = plain ? panel_text_color()
+		: tint_color(face, B_DARKEN_2_TINT);
+	const BRect bounds = Bounds();
+	const auto fill = [&](BRect frame) {
+		if (plain) {
+			SetHighColor(face);
+			FillRect(frame);
+			return;
+		}
+		BGradientLinear gradient(frame.LeftTop(), frame.LeftBottom());
+		gradient.AddColor(tint_color(face, 0.6f), 0);
+		gradient.AddColor(face, 255);
+		FillRect(frame, gradient);
+	};
+	fill(bounds);
+	SetHighColor(line);
+	StrokeRect(bounds);
+	const float edge = roundf(12 * unit());
+	const float side = roundf(12 * unit());
+	const float top = roundf((bounds.Height() + 1 - side) / 2);
+	const BRect box(edge, top, edge + side - 1, top + side - 1);
+	fill(box);
+	SetHighColor(line);
+	StrokeRect(box);
+	SetFont(be_bold_font);
+	font_height height;
+	GetFontHeight(&height);
+	BString name(fName);
+	const float left = box.right + 1 + edge;
+	TruncateString(&name, B_TRUNCATE_END, bounds.right - edge / 2 - left);
+	SetHighColor(ink);
+	SetDrawingMode(B_OP_OVER);
+	DrawString(name, BPoint(left, roundf((bounds.Height() + 1
+		+ height.ascent - height.descent) / 2)));
+	SetDrawingMode(B_OP_COPY);
+}
 
 
 KeyBar::KeyBar()

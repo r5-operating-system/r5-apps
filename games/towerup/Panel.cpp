@@ -603,9 +603,10 @@ Panel::WindowActivated(bool active)
 
 
 void
-Panel::SetPressMessage(uint32 what)
+Panel::SetPressMessage(uint32 what, BView* where)
 {
 	fPress = what;
+	fPressPlace = where;
 }
 
 
@@ -676,6 +677,24 @@ wanted_size(BView* view)
 }
 
 
+static void
+renew_layouts(BView* view)
+{
+	for (int32 i = 0; BView* const child = view->ChildAt(i); i++)
+		renew_layouts(child);
+	if (view->GetLayout() != NULL)
+		view->GetLayout()->InvalidateLayout();
+	view->InvalidateLayout();
+}
+
+
+void
+Panel::Renew()
+{
+	renew_layouts(fView);
+}
+
+
 BSize
 Panel::WantedSize(BSize most)
 {
@@ -724,7 +743,7 @@ Panel::Place(BPoint where, BSize size)
 	if (fClose != 0)
 		return;
 	// Square under R5, round under R5 Modern
-	float radius = theme_corner_radius(B_THEME_CORNER_PANEL);
+	float radius = fFlat ? 0 : theme_corner_radius(B_THEME_CORNER_PANEL);
 	if (fRound && radius > 0)
 		radius = std::min(64.0f, floorf((size.height + 1) / 2));
 	if (radius != fRadius) {
@@ -771,8 +790,13 @@ Panel::DispatchMessage(BMessage* message, BHandler* handler)
 		fOver.SendMessage(message);
 		return;
 	}
-	if (fPress != 0 && message->what == B_MOUSE_DOWN)
-		fOver.SendMessage(fPress);
+	if (fPress != 0 && message->what == B_MOUSE_DOWN) {
+		BView* view = dynamic_cast<BView*>(handler);
+		while (view != NULL && view != fPressPlace)
+			view = view->Parent();
+		if (fPressPlace == NULL || view != NULL)
+			fOver.SendMessage(fPress);
+	}
 	const int8 byte = message->GetInt8("byte", 0);
 	const bool ends = message->what == B_KEY_DOWN && !command
 		&& (byte == B_ESCAPE || (byte == B_ENTER && _Writes()));

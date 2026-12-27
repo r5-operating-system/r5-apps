@@ -817,6 +817,16 @@ bool
 World::CheckGuide()
 {
 	bool done = false;
+	if (fGuide > 1 && fGuide < kGuideSteps) {
+		// Without a lobby, after Undo for one, there is no place for the rest.
+		bool lobby = false;
+		for (int x = 0; x < kCells && !lobby; x++)
+			lobby = GroundAt(0, x) == kLobby;
+		if (!lobby) {
+			fGuide = 1;
+			return false;
+		}
+	}
 	switch (fGuide) {
 		case 1:
 			// A lobby that is wide enough for all that comes next

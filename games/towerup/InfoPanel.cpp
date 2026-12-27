@@ -2693,7 +2693,8 @@ InfoPanel::OpenChosen(bool first)
 uint32
 InfoPanel::_TasksMark(const World& world)
 {
-	uint32 mark = world.HasTasks() + 2 * world.FreeCars();
+	uint32 mark = world.HasTasks() + 2 * (world.GuideStep() > 0)
+		+ 4 * world.FreeCars();
 	for (const Task& task : world.Tasks())
 		mark = mark * 131 + task.kind * 17 + task.goal;
 	return mark;
@@ -2726,6 +2727,12 @@ InfoPanel::_BuildTasks(const World& world)
 		BString text;
 		format.Format(text, world.FreeCars());
 		_AddNote(text);
+	}
+	if (world.Tasks().empty()) {
+		_AddNote(world.GuideStep() > 0
+			? B_TRANSLATE("They start after the tour.")
+			: B_TRANSLATE("There are none right now."));
+		return;
 	}
 	_AddNote(B_TRANSLATE("Click an assignment to swap it, once a day."));
 	fSwap = _AddButton(B_TRANSLATE("Choose another"), kMsgSwapTask);

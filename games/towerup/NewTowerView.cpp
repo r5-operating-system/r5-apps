@@ -131,8 +131,10 @@ NewTowerView::_AddCards(const char* title)
 
 // All as high as the highest of them
 void
-NewTowerView::_FitCards(const Cards& cards, float width)
+NewTowerView::_FitCards(const Cards& cards, float wide, float gap)
 {
+	const int count = cards.size();
+	const float width = floorf((wide - (count - 1) * gap) / count);
 	float high = 0;
 	for (BChoiceCard* const card : cards) {
 		card->SetExplicitSize(BSize(B_SIZE_UNSET, B_SIZE_UNSET));
@@ -140,8 +142,12 @@ NewTowerView::_FitCards(const Cards& cards, float width)
 		card->GetHeightForWidth(width - 1, NULL, NULL, &wanted);
 		high = std::max(high, wanted);
 	}
-	for (BChoiceCard* const card : cards)
-		card->SetExplicitSize(BSize(width - 1, high));
+	// What is left goes to the first ones: together they fill the row.
+	int left = (int)(wide - (count - 1) * gap - count * width);
+	for (BChoiceCard* const card : cards) {
+		card->SetExplicitSize(BSize(width - (left > 0 ? 0 : 1), high));
+		left--;
+	}
 }
 
 
@@ -150,14 +156,14 @@ NewTowerView::SetSizes()
 {
 	const float unit = be_plain_font->Size() / 12;
 	const float gap = roundf(kBetween * unit);
-	const float card = floorf((roundf(kWidth * unit) - (kSites - 1) * gap)
-		/ kSites);
+	const float card = floorf((std::min(fMost, roundf(kWidth * unit))
+		- (kSites - 1) * gap) / kSites);
 	const float wide = card * kSites + (kSites - 1) * gap;
 	for (BGroupView* const row : fRows)
 		row->GroupLayout()->SetSpacing(gap);
-	_FitCards(fSites, card);
+	_FitCards(fSites, wide, gap);
 	// Fewer cards, over the same width
-	_FitCards(fGames, floorf((wide - (kGameKinds - 1) * gap) / kGameKinds));
+	_FitCards(fGames, wide, gap);
 	fName->SetExplicitMinSize(BSize(wide - 1, B_SIZE_UNSET));
 	fName->SetExplicitMaxSize(BSize(wide - 1, B_SIZE_UNSET));
 	fTasks->SetSizes(wide);
@@ -174,8 +180,14 @@ NewTowerView::SetSizes()
 void
 NewTowerView::SetRoom(BSize most)
 {
-	fPage->GroupLayout()->SetInsets(0, 0, 0, 0);
 	const float unit = be_plain_font->Size() / 12;
+	// With large text the cards are narrower than they would like to be.
+	const float wide = floorf(most.width) + 1 - roundf(12 * unit);
+	if (wide != fMost) {
+		fMost = wide;
+		SetSizes();
+	}
+	fPage->GroupLayout()->SetInsets(0, 0, 0, 0);
 	const float wanted = wanted_size(fPage).height;
 	const float rest = fCancel->PreferredSize().height + 1 + 12
 		+ GroupLayout()->Spacing() * 2;
