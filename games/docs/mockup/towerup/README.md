@@ -106,14 +106,20 @@ This is the whole of the second phase. Every room, picture and name is our own. 
 | N12 | Prices | the four steps of a rent | the same four steps for shops, food and going out | none | the price |
 | N13 | Undo, redo | one step, for one day | 50 steps back and forth, two buttons | 2 signs, drawn | nothing |
 | C10 | Medical center with patients | the room | stressed people go there, room for four | none | who is there |
-| C12 | Shops that do well or badly | customers per day | too few customers for three days: a warning; after six the shop leaves | a sign | days with too few |
+| C12 | Shops that do well or badly | customers per day | too few customers for three days: a warning | a sign | days with too few |
 | C19 | Homes for rent | condos, rent of an office | the same condos for a rent each season | none | sold or rented |
 | C20 | Picture of the tower | the drawing itself | save the tower as a picture, by day or in the evening | none | nothing |
 
 ## To settle in the code
 
 - One new number for the saved tower, `TowerUp4 `. Towers of 1.0, 1.1 and 1.2 keep opening. In those a condo is sold, a room is of the normal class and a price is normal. A test opens one of each version.
-- Shops of older towers get a full year before they can leave.
 - The new rooms go into the groups that are there, so the bar keeps its eight buttons.
 - Moving is one step for undo. A room on fire, a station and an elevator cannot be moved.
 - Size: ten kinds of rooms, the finer class and the art are about 45 pictures. The 23 of phase 1 made the package 2 MB larger, so 3 to 5 MB is an estimate: from 31 to about 35 MB.
+
+## Chosen for phase 2 (owner, 27 Dec 2026)
+
+- All nine rooms as in the pictures. The theater has a choice between a play and a concert on its page.
+- Selling or renting a condo is a switch above the cards, not three more cards.
+- A shop with too few customers only gets a warning. It stays and earns little. This replaces the line about leaving in the table and on the page of the shop.
+- The finer class, prices, moving a room, undo and redo, art in the lobby and the picture of the tower as in the pictures.
