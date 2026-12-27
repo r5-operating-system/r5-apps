@@ -31,6 +31,7 @@ The pictures are at real size. The tower in them is drawn by the game itself, th
 - Metro: one large station. The ground stays as deep as it is, down to -10.
 - Basement: all four rooms. An archive earns rent from offices, a wine cellar helps restaurants and pubs, storage units make residents happier, and a machine room lowers the cost of gas and power.
 - Statistics: five tabs, Overview, Money, People, Elevators and Rooms. The page of the tower stays short and gets a button that opens this screen. People and profit each have a chart of their own, because they have different scales.
+- The bar at the bottom keeps room at both ends and beside every name, in the smallest window too: 22 pixels from the edge to the first and last name. The game goes down to 13 pixels in a narrow window and then cuts the names off, so the code has to change with this.
 - The icons come from R5's icon set. The button for waiting shows the calendar here until its own icon is ready.
 
 A tower that was saved before has no figures of earlier seasons, so its charts start in the season in which it is opened.
