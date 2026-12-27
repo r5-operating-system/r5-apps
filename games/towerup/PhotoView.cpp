@@ -99,8 +99,11 @@ public:
 			BMessage made(kMsgMade);
 			made.AddInt32("number", number);
 			made.AddPointer("bitmap", bitmap.get());
-			if (target.SendMessage(&made) == B_OK)
+			if (target.SendMessage(&made) == B_OK) {
+				// The window that gets the message deletes it.
+				// cppcheck-suppress ignoredReturnValue
 				bitmap.release();
+			}
 			return;
 		}
 		BMessage done(kMsgPhotoSaved);
