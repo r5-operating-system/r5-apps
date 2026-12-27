@@ -67,7 +67,7 @@ make_demo_tower()
 
 	static const std::vector<RoomKind> kFloors[] = {
 		{ kRestaurant, kShop, kCoffeeBar },
-		{ kShop, kPub, kShop, kFastFood },
+		{ kShop, kPub, kDisco, kFastFood },
 		{ kOffice },
 		{ kHotelDouble, kHotelSingle },
 		{ kHomeLarge, kHomeMedium, kHomeSmall },
@@ -79,6 +79,9 @@ make_demo_tower()
 	};
 	world->Build(kCinema, 3, beside);
 	world->Build(kPartyHall, 6, left);
+	world->Build(kTheater, 8, beside);
+	world->Build(kLobbyArt, 0, left + 20, false, NULL, 1);
+	world->Build(kLobbyArt, 0, beside + 1, false, NULL, 3);
 	for (int floor = 1; floor <= kDemoTop; floor++) {
 		if (floor == 15)
 			continue;
@@ -86,14 +89,16 @@ make_demo_tower()
 		const std::vector<RoomKind>& kinds = kFloors[(floor - 1) % 10];
 		const bool hall = floor == 6 || floor == 7;
 		const bool cinema = floor == 3 || floor == 4;
+		const bool theater = floor == 8 || floor == 9;
 		fill(*world, floor, left + in + (hall ? 18 : 0), core, kinds);
-		fill(*world, floor, beside + (cinema ? 18 : 0), right - in, kinds);
+		fill(*world, floor, beside + (cinema ? 18 : theater ? 22 : 0),
+			right - in, kinds);
 	}
 	fill(*world, -1, left, core, { kMedical, kSecurity, kHousekeeping });
 	fill(*world, -1, beside, right, { kHousekeeping, kSecurity });
 	world->Build(kRecycling, -3, left);
 	world->Build(kRoofGarden, kDemoTop + 1, left + 14);
-	world->Build(kRoofGarden, kDemoTop + 1, beside + 4);
+	world->Build(kObservatory, kDemoTop + 1, beside + 3);
 	world->Build(kSolar, 19, left + 6 - 2);
 	world->Build(kTramStop, 0, 40);
 
@@ -112,6 +117,8 @@ make_demo_tower()
 		fill(*world, floor, second + 17, second + 32, kinds);
 	}
 	world->Build(kRoofGarden, 12, second + 3);
+	world->Build(kTurbine, 12, second + 19);
+	world->Build(kTurbine, 12, second + 25);
 	world->BuildGround(kBridge, 9, right, second - right);
 
 	// Some days, until people live there, and then until the lights go on

@@ -18,6 +18,7 @@
 #include <chrono>
 
 #include "../towerup/DemoTower.h"
+#include "../towerup/Photo.h"
 #include "../towerup/Scene.h"
 #ifdef WITH_VULKAN
 #	include "../towerup/VulkanPainter.h"
@@ -205,6 +206,60 @@ build_basement(World& world)
 }
 
 
+// What came with version 1.3: places to go out, the luxury class and art.
+// In the evening the theater, the disco and the observatory are open.
+static void
+build_rooms(World& world)
+{
+	world.SetMoney(900000000);
+	world.SetStars(5);
+	NEED(world.BuildGround(kLobby, 0, 60, 90) == kBuilt);
+	for (int floor = 1; floor <= 9; floor++)
+		NEED(world.BuildGround(kFloor, floor, 60, 90) == kBuilt);
+	NEED(world.BuildLift(kNormalLift, 0, 9, 84) == kBuilt);
+	NEED(world.BuildLift(kNormalLift, 0, 9, 87) == kBuilt);
+	NEED(world.BuildLift(kNormalLift, 0, 9, 122) == kBuilt);
+	for (const int x : { 84, 87, 122 }) {
+		for (int i = 0; i < 4; i++)
+			NEED(world.AddCar(world.LiftAt(0, x)->id) == kBuilt);
+	}
+	for (int look = 0; look < 4; look++) {
+		NEED(world.Build(kLobbyArt, 0, 62 + (look > 1 ? 14 : 0) + look * 12,
+			false, NULL, look) == kBuilt);
+	}
+	const struct {
+		RoomKind	kind;
+		int			floor;
+		int			x;
+	} kRooms[] = {
+		{ kTheater, 1, 60 }, { kDisco, 1, 91 }, { kPub, 1, 106 },
+		{ kLibrary, 2, 91 }, { kRestaurant, 2, 106 }, { kTheater, 3, 60 },
+		{ kArtGallery, 3, 91 }, { kMedical, 3, 106 }, { kConference, 4, 91 },
+		{ kSharedOffice, 5, 60 }, { kShop, 5, 91 }, { kShop, 5, 100 },
+		{ kObservatory, 10, 62 }, { kPanoramaBar, 10, 98 },
+		{ kTurbine, 10, 126 }, { kTurbine, 10, 134 }
+	};
+	for (const auto& room : kRooms)
+		NEED(world.Build(room.kind, room.floor, room.x) == kBuilt);
+	NEED(world.ShowPlay(world.RoomAt(3, 60)->id, true));
+	const RoomKind kinds[] = { kHomeSmall, kHomeMedium, kHomeLarge,
+		kHotelSuite, kHotelDouble, kHotelSingle, kOffice };
+	for (int floor = 5; floor <= 9; floor++) {
+		int next = floor;
+		for (int x = floor == 5 ? 126 : 60; x < 140; ) {
+			const RoomKind kind = kinds[next++ % 7];
+			if (world.Build(kind, floor, x) != kBuilt) {
+				x++;
+				continue;
+			}
+			if (floor > 6 && can_be_fine(kind))
+				NEED(world.SetFine(world.RoomAt(floor, x)->id, true));
+			x += room_type(kind).cells;
+		}
+	}
+}
+
+
 static void
 write_picture(const char* name, const std::vector<uint32_t>& pixels,
 	int width, int height)
@@ -227,7 +282,7 @@ main(int argc, char** argv)
 	if (argc < 7) {
 		printf("usage: %s folder out.ppm minute zoom x floor"
 			" [width height [fire|mood|build|summer|autumn|winter|high|title"
-			"|basement|wait|stopped]]\n", argv[0]);
+			"|basement|wait|stopped|rooms|move|photo]]\n", argv[0]);
 		return 1;
 	}
 	Canvas canvas;
@@ -248,8 +303,11 @@ main(int argc, char** argv)
 	World made(21);
 	const bool below = what == "basement" || what == "wait"
 		|| what == "stopped";
+	const bool rooms = what == "rooms" || what == "move" || what == "photo";
 	if (below)
 		build_basement(made);
+	else if (rooms)
+		build_rooms(made);
 	else if (what != "title")
 		build(made);
 	World* const demo = what == "title" ? make_demo_tower() : NULL;
@@ -281,7 +339,23 @@ main(int argc, char** argv)
 		hand.shows = kShowWait;
 	else if (what == "stopped")
 		world.StopLift(world.LiftAt(-1, 92)->id);
-	else if (what == "build") {
+	else if (what == "move") {
+		const Room* const room = world.RoomAt(5, 91);
+		hand.builds = true;
+		hand.moves = room->id;
+		hand.kind = room->kind;
+		hand.look = room->look;
+		hand.floor = hand.top = 5;
+		hand.x = 112;
+		hand.cells = room->Cells();
+	} else if (what == "photo") {
+		std::vector<uint32_t> photo;
+		draw_photo(world, shelf, photo_view(world, true, view, width, height,
+			width, height), kPhotoEvening, width, height, photo);
+		printf("a photo: %.0f ms\n", passed());
+		write_picture(argv[2], photo, width, height);
+		return 0;
+	} else if (what == "build") {
 		hand.builds = true;
 		hand.kind = kHomeLarge;
 		hand.floor = hand.top = 16;

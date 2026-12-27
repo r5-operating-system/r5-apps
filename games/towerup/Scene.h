@@ -48,6 +48,14 @@ uint32_t	overlay_color(const World& world, const Room& room, Shows shows);
 // How long people wait for a lift on this floor: green, yellow or red
 uint32_t	wait_color(const World& world, int floor);
 
+// The light on a picture that the player keeps
+enum PhotoLight {
+	kPhotoNow = 0,
+	kPhotoDay,
+	kPhotoEvening,
+	kNoPhoto
+};
+
 // What the player is doing
 struct Hand {
 	Shows		shows;
@@ -64,6 +72,8 @@ struct Hand {
 	int			cells;
 	bool		allowed;
 	bool		removes;	// a red frame instead
+	int			look;		// of a room, or -1
+	int			moves;		// the room that gets another place, or -1
 
 				Hand();
 };
@@ -83,6 +93,8 @@ public:
 			// The start screen: 0 not there, to 1. The name of the game
 			// stands at the left, and there are no signs.
 			void				SetTitle(float strength) { fTitle = strength; }
+			// A picture to keep: without signs, and in another light
+			void				SetPhoto(PhotoLight light) { fPhoto = light; }
 			// Of the screen: for what has a size in pixels of its own
 			void				SetScale(float scale) { fScale = scale; }
 	static	Frame				TitlePlace(int width, int height);
@@ -141,7 +153,6 @@ private:
 		bool			fixed;		// not walking there
 	};
 
-			int					_Picture(const std::string& name);
 			PictureRef			_Get(int index);
 			// In meters; `day` and `evening` are pictures of 432 pixels for
 			// a floor.
@@ -157,6 +168,7 @@ private:
 			void				_AddGround(const World& world);
 			void				_AddRooms(World& world);
 			void				_AddLifts(World& world, float part);
+			void				_AddBlades(const Room& room);
 			void				_AddHelicopter(const World& world, float part);
 			void				_AddTrains(const World& world, float part);
 			void				_AddPeople(World& world, float part,
@@ -184,7 +196,10 @@ private:
 				int	messy[2];
 				int	seasons[4][2];	// of what is outside
 			};
+			// Those of the finer class come after the usual ones.
 			std::vector<Pictures>	fRooms[kRoomKinds];
+			const Pictures&		_PicturesOf(const Room& room) const;
+			int					fBlades[6];
 			int					fEmpty[2];
 			int					fShafts[kLiftKinds];
 			int					fCabins[kLiftKinds];
@@ -213,6 +228,7 @@ private:
 			int					fName;		// the picture of it
 			float				fTitle;
 			float				fScale;
+			PhotoLight			fPhoto;
 			std::vector<std::pair<float, float>> fSigns;	// of this image
 
 			std::vector<Item>	fStill;

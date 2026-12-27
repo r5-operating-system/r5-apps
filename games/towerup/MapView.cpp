@@ -36,6 +36,8 @@ kind_color(RoomKind kind)
 		return 0xd8803c;
 	switch (kind) {
 		case kOffice:
+		case kSharedOffice:
+		case kConference:
 			return 0x4f86c0;
 		case kShop:
 			return 0xd3a63a;
@@ -44,6 +46,12 @@ kind_color(RoomKind kind)
 		case kMuseum:
 		case kAquarium:
 		case kSpa:
+		case kTheater:
+		case kDisco:
+		case kLibrary:
+		case kArtGallery:
+		case kPanoramaBar:
+		case kObservatory:
 			return 0xb8505a;
 		case kPassage:
 		case kStationHall:

@@ -33,6 +33,9 @@ public:
 
 // Has a picture for each season
 bool	is_seasonal(RoomKind kind);
+// Of a room: "home-small-fine-1"; what comes after it is the state of the
+// room, "-day" or "-evening"
+std::string	picture_name(RoomKind kind, int look, bool fine = false);
 
 
 class Shelf {

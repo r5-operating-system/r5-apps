@@ -85,6 +85,8 @@ TowerView::TowerView()
 	fDriftY(0),
 	fTool(kLook),
 	fToolKind(0),
+	fToolLook(-1),
+	fToolRented(false),
 	fFollowed(-1),
 	fPressed(false),
 	fPans(false),
@@ -858,11 +860,15 @@ TowerView::_Pixels(BPoint where) const
 
 
 void
-TowerView::SetTool(Tool tool, int kind)
+TowerView::SetTool(Tool tool, int kind, int look, bool rented)
 {
 	fLock.Lock();
 	fTool = tool;
 	fToolKind = kind;
+	fToolLook = look;
+	fToolRented = rented;
+	fHand.look = look;
+	fHand.moves = tool == kMoveRoom ? kind : -1;
 	fHand.builds = false;
 	fHand.removes = false;
 	fPressed = false;
@@ -915,6 +921,23 @@ TowerView::_Place(BPoint where)
 	hand.removes = false;
 	hand.builds = true;
 	hand.kind = fToolKind;
+	if (fTool == kMoveRoom) {
+		const Room* const room = fWorld->FindRoom(fToolKind);
+		if (room == NULL) {
+			// It burned down, or was demolished with Undo().
+			hand.builds = false;
+			BMessage done(kMsgToolDone);
+			_Tell(done);
+			return;
+		}
+		hand.kind = room->kind;
+		hand.buildsLift = false;
+		hand.cells = room->Cells();
+		hand.floor = floor;
+		hand.top = floor + room->Floors() - 1;
+		hand.x = (int)floorf(cell - hand.cells / 2.0f + 0.5f);
+		return;
+	}
 	hand.buildsLift = fTool == kBuildLift;
 	if (fTool == kBuildLift) {
 		hand.cells = lift_type((LiftKind)fToolKind).cells;
@@ -1018,6 +1041,8 @@ TowerView::_Try()
 			result = fWorld->BuildLift(kind, hand.floor, hand.top, hand.x,
 				true, &cost);
 		}
+	} else if (fTool == kMoveRoom) {
+		result = fWorld->Move(fToolKind, hand.floor, hand.x, true, &cost);
 	} else if (is_ground((RoomKind)hand.kind)) {
 		const RoomKind kind = (RoomKind)hand.kind;
 		result = fWorld->BuildGround(kind, hand.floor, hand.x, hand.cells,
@@ -1025,7 +1050,8 @@ TowerView::_Try()
 		cost = fWorld->GroundCost(kind, hand.floor, hand.x, hand.cells);
 	} else {
 		const RoomKind kind = (RoomKind)hand.kind;
-		result = fWorld->Build(kind, hand.floor, hand.x, true, &cost);
+		result = fWorld->Build(kind, hand.floor, hand.x, true, &cost,
+			fToolLook, fToolRented);
 	}
 	hand.allowed = result == kBuilt;
 	if (hand.builds) {
@@ -1062,7 +1088,10 @@ TowerView::_Do()
 		hand.removes = false;
 	} else if (hand.builds) {
 		BuildResult result;
-		if (hand.buildsLift) {
+		if (fTool == kMoveRoom) {
+			result = fWorld->Move(fToolKind, hand.floor, hand.x);
+			message.AddBool("moved", true);
+		} else if (hand.buildsLift) {
 			const Lift* const lift = fWorld->FindLift(fStretches);
 			if (lift != NULL && hand.floor == lift->bottom
 				&& hand.top == lift->top) {
@@ -1092,7 +1121,8 @@ TowerView::_Do()
 			result = fWorld->BuildGround((RoomKind)hand.kind, hand.floor,
 				hand.x, hand.cells);
 		} else {
-			result = fWorld->Build((RoomKind)hand.kind, hand.floor, hand.x);
+			result = fWorld->Build((RoomKind)hand.kind, hand.floor, hand.x,
+				false, NULL, fToolLook, fToolRented);
 		}
 		message.AddInt32("result", result);
 	} else
@@ -1145,7 +1175,7 @@ TowerView::MouseDown(BPoint where)
 		_Place(at);
 		_Try();
 		// A room is there at once, and more of them while dragging.
-		if (fTool == kRemove || (fTool == kBuildRoom
+		if (fTool == kRemove || fTool == kMoveRoom || (fTool == kBuildRoom
 				&& !is_ground((RoomKind)fToolKind))) {
 			_Do();
 		}

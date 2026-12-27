@@ -22,6 +22,8 @@
 
 class BButton;
 class BControl;
+class BFilePanel;
+class BGroupView;
 class BMenu;
 class BMessageRunner;
 class BStringView;
@@ -32,11 +34,13 @@ class InfoPanel;
 class MapView;
 class MarkGroup;
 class Panel;
+class PhotoView;
 class SpeedControl;
 class TowerView;
 
 namespace BAppearanceKit {
 	class BAccentButton;
+	class BSegmentedControl;
 	class BToolButton;
 }
 
@@ -80,6 +84,9 @@ private:
 		kMapPanel,
 		kTaskPanel,
 		kStartPanel,
+		kUndoPanel,
+		kMovePanel,
+		kPhotoPanel,
 		kPanels
 	};
 	enum Sound {
@@ -163,6 +170,15 @@ private:
 			void				_Pick(int room, int lift, int person);
 			void				_SetSpeed(int speed);
 			void				_PutToolAway();
+			void				_SetTool(int tool, int kind = 0,
+									int look = -1, bool rented = false);
+			void				_UseChosen();
+			void				_StartMove(int room);
+			void				_EndMove();
+			void				_ShowPhoto();
+			void				_ClosePhoto();
+			void				_AskWhere();
+			void				_Step(bool back);
 			void				_SetShows(int shows);
 			void				_GoTo(const BMessage& message);
 
@@ -178,6 +194,15 @@ private:
 			bool				fShows[kPanels];
 			BView*				fInfoScroll;
 			BView*				fCardsScroll;
+			BGroupView*			fHomesHead;	// above the cards with homes
+			BAppearanceKit::BSegmentedControl* fSells;
+			BMessage			fChosen;	// from the last card
+			BAppearanceKit::BToolButton* fUndo;
+			BAppearanceKit::BToolButton* fRedo;
+			BStringView*		fMoveText;
+			int					fMoving;	// room, or -1
+			PhotoView*			fPhoto;
+			BFilePanel*			fSavePanel;
 			BAppearanceKit::BToolButton* fCardsBack;
 			BAppearanceKit::BToolButton* fCardsForward;
 			SpeedControl*		fSpeeds;

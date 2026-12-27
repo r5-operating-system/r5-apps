@@ -11,6 +11,7 @@
 #include <GroupView.h>
 #include <String.h>
 
+#include <initializer_list>
 #include <vector>
 
 #include "World.h"
@@ -20,6 +21,7 @@ class BButton;
 class BStringView;
 class BTextView;
 class BarView;
+class DaysView;
 class FirstView;
 class BitmapView;
 class FloorGrid;
@@ -36,6 +38,7 @@ namespace BAppearanceKit {
 enum {
 	kMsgCloseInfo = 'clin',
 	kMsgUndo = 'undo',
+	kMsgMoveRoom = 'mvrm',		// "room": the player chooses where
 	kMsgShow = 'show'			// "room", "lift" or "person": go there
 };
 
@@ -100,11 +103,18 @@ private:
 			void				_AddName(const BString& name);
 			void				_ShowRiders(int car);
 			void				_AddPeople(const std::vector<int>& people);
+			void				_AddPatients(const Room& room);
+			// Of two or more, each as wide as the others
+			BAppearanceKit::BSegmentedControl* _AddChoice(
+									std::initializer_list<const char*> names,
+									uint32 what, int value);
 
 			void				_BuildTower(const World& world);
 			void				_BuildRoom(const World& world,
 									const Room& room);
 			void				_BuildStation();
+			void				_BuildVisitors(const World& world,
+									const Room& room);
 			void				_BuildLift(const Lift& lift);
 			void				_BuildCondition(const Lift& lift);
 			void				_BuildPerson(const World& world,
@@ -141,6 +151,11 @@ private:
 			int					fPictureMark; // of the shelf, or -1
 			BButton*			fUse;		// this interior
 			BButton*			fRent;
+			BButton*			fMove;		// to another place
+			BButton*			fPlay;		// a new one
+			BAppearanceKit::BSegmentedControl* fClass;
+			BAppearanceKit::BSegmentedControl* fProgram;
+			DaysView*			fCustomers;
 			BAppearanceKit::BSegmentedControl* fDays;
 			BAppearanceKit::BToolButton* fFollow;
 			BAppearanceKit::BTextField* fName;

@@ -1111,6 +1111,275 @@ static const Place kTramStop0[] = {
 	{ 9.4f, 3.0f, kStand, -1, 0.0f, false, 0.28f }
 };
 
+static const Place kTheater0[] = {
+	{ 3.6f, 1.8f, kTalk, 1, 0.0f, true, 0.88f },
+	{ 4.9f, 1.8f, kTalk, -1, 0.0f, true, 0.88f },
+	{ 10.28f, 0.85f, kSit, -1, 0.0f, false, 0.12f },
+	{ 10.28f, 1.65f, kSit, -1, 0.0f, false, 0.12f },
+	{ 11.73f, 0.85f, kSit, -1, 0.0f, false, 0.42f },
+	{ 11.73f, 1.65f, kSit, -1, 0.0f, false, 0.42f },
+	{ 13.18f, 0.85f, kSit, -1, 0.0f, false, 0.72f },
+	{ 13.18f, 1.65f, kSit, -1, 0.0f, false, 0.72f },
+	{ 14.63f, 0.85f, kSit, -1, 0.0f, false, 1.02f },
+	{ 14.63f, 1.65f, kSit, -1, 0.0f, false, 1.02f },
+	{ 16.08f, 0.85f, kSit, -1, 0.0f, false, 1.32f },
+	{ 16.08f, 1.65f, kSit, -1, 0.0f, false, 1.32f },
+	{ 17.53f, 0.85f, kSit, -1, 0.0f, false, 1.62f },
+	{ 17.53f, 1.65f, kSit, -1, 0.0f, false, 1.62f },
+	{ 18.98f, 0.85f, kSit, -1, 0.0f, false, 1.92f },
+	{ 18.98f, 1.65f, kSit, -1, 0.0f, false, 1.92f },
+	{ 20.43f, 0.85f, kSit, -1, 0.0f, false, 2.22f },
+	{ 20.43f, 1.65f, kSit, -1, 0.0f, false, 2.22f }
+};
+
+static const Place kTheater1[] = {
+	{ 2.2f, 2.2f, kSit, 1, 0.0f, true, 0.9f },
+	{ 5.9f, 1.3f, kSit, -1, 0.0f, true, 0.88f },
+	{ 6.9f, 1.3f, kSit, -1, 0.0f, true, 0.88f },
+	{ 5.9f, 2.6f, kSit, -1, 0.0f, true, 0.88f },
+	{ 6.9f, 2.6f, kSit, -1, 0.0f, true, 0.88f },
+	{ 10.28f, 0.85f, kSit, -1, 0.0f, false, 0.12f },
+	{ 10.28f, 1.65f, kSit, -1, 0.0f, false, 0.12f },
+	{ 11.73f, 0.85f, kSit, -1, 0.0f, false, 0.42f },
+	{ 11.73f, 1.65f, kSit, -1, 0.0f, false, 0.42f },
+	{ 13.18f, 0.85f, kSit, -1, 0.0f, false, 0.72f },
+	{ 13.18f, 1.65f, kSit, -1, 0.0f, false, 0.72f },
+	{ 14.63f, 0.85f, kSit, -1, 0.0f, false, 1.02f },
+	{ 14.63f, 1.65f, kSit, -1, 0.0f, false, 1.02f },
+	{ 16.08f, 0.85f, kSit, -1, 0.0f, false, 1.32f },
+	{ 16.08f, 1.65f, kSit, -1, 0.0f, false, 1.32f },
+	{ 17.53f, 0.85f, kSit, -1, 0.0f, false, 1.62f },
+	{ 17.53f, 1.65f, kSit, -1, 0.0f, false, 1.62f },
+	{ 18.98f, 0.85f, kSit, -1, 0.0f, false, 1.92f },
+	{ 18.98f, 1.65f, kSit, -1, 0.0f, false, 1.92f },
+	{ 20.43f, 0.85f, kSit, -1, 0.0f, false, 2.22f },
+	{ 20.43f, 1.65f, kSit, -1, 0.0f, false, 2.22f }
+};
+
+static const Place kDisco0[] = {
+	{ 1.8f, 3.6f, kHold, 0, 1.1f, true, 0.0f },
+	{ 12.8f, 3.3f, kStand, 0, 1.07f, true, 0.0f },
+	{ 4.6f, 1.3f, kTalk, 1, 0.0f, false, 0.0f },
+	{ 5.6f, 2.2f, kTalk, -1, 0.0f, false, 0.0f },
+	{ 6.6f, 1.1f, kTalk, 1, 0.0f, false, 0.0f },
+	{ 7.7f, 2.3f, kTalk, -1, 0.0f, false, 0.0f },
+	{ 8.7f, 1.3f, kTalk, -1, 0.0f, false, 0.0f },
+	{ 9.7f, 2.0f, kTalk, 1, 0.0f, false, 0.0f },
+	{ 11.6f, 1.7f, kHold, -1, 0.0f, false, 0.0f }
+};
+
+static const Place kDisco1[] = {
+	{ 1.8f, 3.6f, kHold, 0, 1.1f, true, 0.0f },
+	{ 12.8f, 3.3f, kStand, 0, 1.07f, true, 0.0f },
+	{ 4.6f, 1.3f, kTalk, 1, 0.0f, false, 0.0f },
+	{ 5.6f, 2.2f, kTalk, -1, 0.0f, false, 0.0f },
+	{ 6.6f, 1.1f, kTalk, 1, 0.0f, false, 0.0f },
+	{ 7.7f, 2.3f, kTalk, -1, 0.0f, false, 0.0f },
+	{ 8.7f, 1.3f, kTalk, -1, 0.0f, false, 0.0f },
+	{ 9.7f, 2.0f, kTalk, 1, 0.0f, false, 0.0f },
+	{ 11.6f, 1.7f, kHold, -1, 0.0f, false, 0.0f }
+};
+
+static const Place kLibrary0[] = {
+	{ 6.1f, 3.4f, kFront, 0, 0.0f, false, 0.08f },
+	{ 4.62f, 2.0f, kSit, 1, 0.0f, false, 0.0f },
+	{ 9.45f, 2.0f, kSit, -1, 0.0f, false, 0.0f },
+	{ 1.9f, 1.85f, kFront, 0, 0.0f, false, 0.02f },
+	{ 11.5f, 2.9f, kStand, 0, 1.07f, true, 0.0f },
+	{ 8.9f, 3.1f, kBack, 2, 0.0f, false, 0.0f }
+};
+
+static const Place kLibrary1[] = {
+	{ 6.1f, 3.4f, kFront, 0, 0.0f, false, 0.08f },
+	{ 4.62f, 2.0f, kSit, 1, 0.0f, false, 0.0f },
+	{ 9.45f, 2.0f, kSit, -1, 0.0f, false, 0.0f },
+	{ 1.9f, 1.85f, kFront, 0, 0.0f, false, 0.02f },
+	{ 11.5f, 2.9f, kStand, 0, 1.07f, true, 0.0f },
+	{ 8.9f, 3.1f, kBack, 2, 0.0f, false, 0.0f }
+};
+
+static const Place kArtGallery0[] = {
+	{ 4.6f, 1.75f, kBack, 2, 0.0f, false, 0.0f },
+	{ 1.6f, 2.2f, kBack, 2, 0.0f, false, 0.0f },
+	{ 8.7f, 2.2f, kStand, 0, 0.0f, false, 0.0f },
+	{ 10.4f, 2.0f, kTalk, 1, 0.0f, false, 0.0f },
+	{ 11.3f, 2.0f, kTalk, -1, 0.0f, false, 0.0f }
+};
+
+static const Place kArtGallery1[] = {
+	{ 4.6f, 1.75f, kBack, 2, 0.0f, false, 0.0f },
+	{ 1.6f, 2.2f, kBack, 2, 0.0f, false, 0.0f },
+	{ 8.7f, 2.2f, kStand, 0, 0.0f, false, 0.0f },
+	{ 10.4f, 2.0f, kTalk, 1, 0.0f, false, 0.0f },
+	{ 11.3f, 2.0f, kTalk, -1, 0.0f, false, 0.0f }
+};
+
+static const Place kConference0[] = {
+	{ 2.7f, 1.9f, kTalk, 1, 0.0f, true, 0.28f },
+	{ 4.7f, 0.9f, kSit, -1, 0.0f, false, 0.0f },
+	{ 5.68f, 0.9f, kSit, -1, 0.0f, false, 0.0f },
+	{ 5.68f, 1.8f, kSit, -1, 0.0f, false, 0.0f },
+	{ 6.66f, 0.9f, kSit, -1, 0.0f, false, 0.0f },
+	{ 7.64f, 0.9f, kSit, -1, 0.0f, false, 0.0f },
+	{ 7.64f, 1.8f, kSit, -1, 0.0f, false, 0.0f },
+	{ 8.62f, 0.9f, kSit, -1, 0.0f, false, 0.0f },
+	{ 9.6f, 0.9f, kSit, -1, 0.0f, false, 0.0f },
+	{ 9.6f, 1.8f, kSit, -1, 0.0f, false, 0.0f },
+	{ 12.2f, 2.95f, kFront, 0, 0.74f, false, 0.0f },
+	{ 14.3f, 2.95f, kFront, 0, 0.74f, false, 0.0f },
+	{ 11.25f, 1.95f, kSit, 1, 0.0f, false, 0.0f },
+	{ 16.6f, 1.95f, kSit, -1, 0.0f, false, 0.0f },
+	{ 18.7f, 2.3f, kHold, 1, 0.0f, false, 0.0f },
+	{ 19.5f, 2.1f, kHold, -1, 0.0f, false, 0.0f }
+};
+
+static const Place kConference1[] = {
+	{ 2.7f, 1.9f, kTalk, 1, 0.0f, true, 0.28f },
+	{ 4.7f, 0.9f, kSit, -1, 0.0f, false, 0.0f },
+	{ 5.68f, 0.9f, kSit, -1, 0.0f, false, 0.0f },
+	{ 5.68f, 1.8f, kSit, -1, 0.0f, false, 0.0f },
+	{ 6.66f, 0.9f, kSit, -1, 0.0f, false, 0.0f },
+	{ 7.64f, 0.9f, kSit, -1, 0.0f, false, 0.0f },
+	{ 7.64f, 1.8f, kSit, -1, 0.0f, false, 0.0f },
+	{ 8.62f, 0.9f, kSit, -1, 0.0f, false, 0.0f },
+	{ 9.6f, 0.9f, kSit, -1, 0.0f, false, 0.0f },
+	{ 9.6f, 1.8f, kSit, -1, 0.0f, false, 0.0f },
+	{ 12.2f, 2.95f, kFront, 0, 0.74f, false, 0.0f },
+	{ 14.3f, 2.95f, kFront, 0, 0.74f, false, 0.0f },
+	{ 11.25f, 1.95f, kSit, 1, 0.0f, false, 0.0f },
+	{ 16.6f, 1.95f, kSit, -1, 0.0f, false, 0.0f },
+	{ 18.7f, 2.3f, kHold, 1, 0.0f, false, 0.0f },
+	{ 19.5f, 2.1f, kHold, -1, 0.0f, false, 0.0f }
+};
+
+static const Place kSharedOffice0[] = {
+	{ 6.5f, 3.05f, kFront, 0, 0.74f, false, 0.0f },
+	{ 7.8f, 3.05f, kFront, 0, 0.74f, false, 0.0f },
+	{ 10.4f, 3.05f, kFront, 0, 0.74f, false, 0.0f },
+	{ 12.6f, 2.9f, kFront, 0, 0.0f, false, 0.02f },
+	{ 0.88f, 2.22f, kSit, 1, 0.0f, false, 0.0f },
+	{ 3.6f, 1.6f, kHold, 1, 0.0f, false, 0.0f }
+};
+
+static const Place kSharedOffice1[] = {
+	{ 6.5f, 3.05f, kFront, 0, 0.74f, false, 0.0f },
+	{ 7.8f, 3.05f, kFront, 0, 0.74f, false, 0.0f },
+	{ 10.4f, 3.05f, kFront, 0, 0.74f, false, 0.0f },
+	{ 12.6f, 2.9f, kFront, 0, 0.0f, false, 0.02f },
+	{ 0.88f, 2.22f, kSit, 1, 0.0f, false, 0.0f },
+	{ 3.6f, 1.6f, kHold, 1, 0.0f, false, 0.0f }
+};
+
+static const Place kPanoramaBar0[] = {
+	{ 5.2f, 1.58f, kSit, 1, 0.0f, false, 0.32f },
+	{ 7.0f, 1.58f, kSit, 1, 0.0f, false, 0.32f },
+	{ 8.8f, 1.58f, kSit, -1, 0.0f, false, 0.32f },
+	{ 0.78f, 2.15f, kSit, 1, 0.0f, false, 0.0f },
+	{ 2.22f, 2.15f, kSit, -1, 0.0f, false, 0.0f },
+	{ 11.68f, 2.15f, kSit, 1, 0.0f, false, 0.0f },
+	{ 13.12f, 2.15f, kSit, -1, 0.0f, false, 0.0f },
+	{ 7.0f, 3.1f, kStand, 0, 1.07f, true, 0.0f },
+	{ 10.6f, 1.5f, kHold, -1, 0.0f, false, 0.0f }
+};
+
+static const Place kObservatory0[] = {
+	{ 7.25f, 1.8f, kStand, -1, 0.0f, false, 0.0f },
+	{ 2.6f, 2.0f, kBack, 2, 0.0f, true, 0.0f },
+	{ 3.6f, 1.4f, kTalk, 1, 0.0f, false, 0.0f }
+};
+
+static const Place kLobbyArt3[] = {
+	{ 3.2f, 1.05f, kFront, 0, 0.0f, false, 0.02f }
+};
+
+static const Place kHomeSmallFine0[] = {
+	{ 3.2f, 1.85f, kSit, 1, 0.0f, false, 0.0f },
+	{ 5.9f, 2.6f, kBack, 2, 0.0f, false, 0.0f },
+	{ 2.5f, 1.5f, kStand, 1, 0.0f, false, 0.0f }
+};
+
+static const Place kHomeSmallFine1[] = {
+	{ 3.2f, 1.85f, kSit, 1, 0.0f, false, 0.0f },
+	{ 5.9f, 2.6f, kBack, 2, 0.0f, false, 0.0f },
+	{ 2.5f, 1.5f, kStand, 1, 0.0f, false, 0.0f }
+};
+
+static const Place kHomeMediumFine0[] = {
+	{ 1.5f, 2.9f, kFront, 0, 0.0f, false, 0.02f },
+	{ 3.75f, 1.85f, kSit, 1, 0.0f, false, 0.0f },
+	{ 5.45f, 1.85f, kSit, -1, 0.0f, false, 0.0f },
+	{ 7.6f, 2.6f, kBack, 2, 0.0f, false, 0.0f },
+	{ 3.0f, 1.2f, kStand, 1, 0.0f, false, 0.0f }
+};
+
+static const Place kHomeMediumFine1[] = {
+	{ 1.5f, 2.9f, kFront, 0, 0.0f, false, 0.02f },
+	{ 3.75f, 1.85f, kSit, 1, 0.0f, false, 0.0f },
+	{ 5.45f, 1.85f, kSit, -1, 0.0f, false, 0.0f },
+	{ 7.6f, 2.6f, kBack, 2, 0.0f, false, 0.0f },
+	{ 3.0f, 1.2f, kStand, 1, 0.0f, false, 0.0f }
+};
+
+static const Place kHomeLargeFine0[] = {
+	{ 1.6f, 2.9f, kFront, 0, 0.0f, false, 0.02f },
+	{ 2.5f, 2.9f, kFront, 0, 0.0f, false, 0.02f },
+	{ 3.6f, 2.7f, kSit, 1, 0.0f, false, 0.0f },
+	{ 7.45f, 1.85f, kSit, 1, 0.0f, false, 0.0f },
+	{ 9.15f, 1.85f, kSit, -1, 0.0f, false, 0.0f },
+	{ 11.2f, 2.6f, kBack, 2, 0.0f, false, 0.0f }
+};
+
+static const Place kHomeLargeFine1[] = {
+	{ 1.6f, 2.9f, kFront, 0, 0.0f, false, 0.02f },
+	{ 2.5f, 2.9f, kFront, 0, 0.0f, false, 0.02f },
+	{ 3.6f, 2.7f, kSit, 1, 0.0f, false, 0.0f },
+	{ 7.45f, 1.85f, kSit, 1, 0.0f, false, 0.0f },
+	{ 9.15f, 1.85f, kSit, -1, 0.0f, false, 0.0f },
+	{ 11.2f, 2.6f, kBack, 2, 0.0f, false, 0.0f }
+};
+
+static const Place kOfficeFine0[] = {
+	{ 0.68f, 2.32f, kSit, 1, 0.0f, false, 0.0f },
+	{ 5.22f, 2.32f, kSit, -1, 0.0f, false, 0.0f },
+	{ 6.3f, 1.8f, kStand, -1, 0.0f, false, 0.0f },
+	{ 3.0f, 1.2f, kHold, 1, 0.0f, false, 0.0f }
+};
+
+static const Place kOfficeFine1[] = {
+	{ 0.68f, 2.32f, kSit, 1, 0.0f, false, 0.0f },
+	{ 5.22f, 2.32f, kSit, -1, 0.0f, false, 0.0f },
+	{ 6.3f, 1.8f, kStand, -1, 0.0f, false, 0.0f },
+	{ 3.0f, 1.2f, kHold, 1, 0.0f, false, 0.0f }
+};
+
+static const Place kHotelSingleFine0[] = {
+	{ 2.4f, 1.6f, kStand, 0, 0.0f, false, 0.0f }
+};
+
+static const Place kHotelSingleFine1[] = {
+	{ 2.4f, 1.6f, kStand, 0, 0.0f, false, 0.0f }
+};
+
+static const Place kHotelDoubleFine0[] = {
+	{ 4.0f, 1.5f, kStand, 1, 0.0f, false, 0.0f },
+	{ 3.6f, 1.5f, kTalk, 1, 0.0f, false, 0.0f }
+};
+
+static const Place kHotelDoubleFine1[] = {
+	{ 4.0f, 1.5f, kStand, 1, 0.0f, false, 0.0f },
+	{ 3.6f, 1.5f, kTalk, 1, 0.0f, false, 0.0f }
+};
+
+static const Place kHotelSuiteFine0[] = {
+	{ 8.0f, 2.9f, kFront, 0, 0.0f, false, 0.02f },
+	{ 6.6f, 1.4f, kStand, -1, 0.0f, false, 0.0f }
+};
+
+static const Place kHotelSuiteFine1[] = {
+	{ 8.0f, 2.9f, kFront, 0, 0.0f, false, 0.02f },
+	{ 6.6f, 1.4f, kStand, -1, 0.0f, false, 0.0f }
+};
+
 
 static const struct {
 	const char*		picture;
@@ -1242,7 +1511,36 @@ static const struct {
 	{ "roof-garden", 1, kRoofGarden1, 5 },
 	{ "roof-garden", 2, kRoofGarden2, 5 },
 	{ "crown", 0, kCrown0, 4 },
-	{ "tram-stop", 0, kTramStop0, 3 }
+	{ "tram-stop", 0, kTramStop0, 3 },
+	{ "theater", 0, kTheater0, 18 },
+	{ "theater", 1, kTheater1, 21 },
+	{ "disco", 0, kDisco0, 9 },
+	{ "disco", 1, kDisco1, 9 },
+	{ "library", 0, kLibrary0, 6 },
+	{ "library", 1, kLibrary1, 6 },
+	{ "art-gallery", 0, kArtGallery0, 5 },
+	{ "art-gallery", 1, kArtGallery1, 5 },
+	{ "conference", 0, kConference0, 16 },
+	{ "conference", 1, kConference1, 16 },
+	{ "shared-office", 0, kSharedOffice0, 6 },
+	{ "shared-office", 1, kSharedOffice1, 6 },
+	{ "panorama-bar", 0, kPanoramaBar0, 9 },
+	{ "observatory", 0, kObservatory0, 3 },
+	{ "lobby-art", 3, kLobbyArt3, 1 },
+	{ "home-small-fine", 0, kHomeSmallFine0, 3 },
+	{ "home-small-fine", 1, kHomeSmallFine1, 3 },
+	{ "home-medium-fine", 0, kHomeMediumFine0, 5 },
+	{ "home-medium-fine", 1, kHomeMediumFine1, 5 },
+	{ "home-large-fine", 0, kHomeLargeFine0, 6 },
+	{ "home-large-fine", 1, kHomeLargeFine1, 6 },
+	{ "office-fine", 0, kOfficeFine0, 4 },
+	{ "office-fine", 1, kOfficeFine1, 4 },
+	{ "hotel-single-fine", 0, kHotelSingleFine0, 1 },
+	{ "hotel-single-fine", 1, kHotelSingleFine1, 1 },
+	{ "hotel-double-fine", 0, kHotelDoubleFine0, 2 },
+	{ "hotel-double-fine", 1, kHotelDoubleFine1, 2 },
+	{ "hotel-suite-fine", 0, kHotelSuiteFine0, 2 },
+	{ "hotel-suite-fine", 1, kHotelSuiteFine1, 2 }
 };
 
 
