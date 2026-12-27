@@ -57,7 +57,8 @@ enum IconName {
 	kIconPause = 240,
 	kIconSpeed1,
 	kIconSpeed2,
-	kIconSpeed3
+	kIconSpeed3,
+	kIconMetro
 };
 
 
