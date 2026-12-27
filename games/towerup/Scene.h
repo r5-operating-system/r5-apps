@@ -104,6 +104,16 @@ public:
 			void				SetRow(int count, const PictureRef& label);
 			void				ForgetRows() { fRows.clear(); }
 
+			// What a room has just earned, over it. As with the rows the
+			// words come from the caller.
+			int64_t				WantsAmount() const { return fWantedAmount; }
+			void				SetAmount(int64_t money,
+									const PictureRef& label);
+			void				ForgetAmounts() { fAmounts.clear(); }
+			// `calm`: what moves by itself stands still
+			void				SetShown(bool nights, bool weather,
+									bool lightning, bool amounts, bool calm);
+
 			// The start screen: 0 not there, to 1. The name of the game
 			// stands at the left, and there are no signs.
 			void				SetTitle(float strength) { fTitle = strength; }
@@ -200,6 +210,7 @@ private:
 			void				_AddNight(const World& world);
 			void				_AddFires(const World& world);
 			void				_AddWeather(const World& world);
+			void				_AddAmounts(const World& world);
 			void				_AddWaits(const World& world);
 			void				_AddSpot(const GuideSpot& spot);
 			void				_AddHand(const World& world,
@@ -246,6 +257,22 @@ private:
 			PictureRef			fIdea;
 			std::map<int, PictureRef> fRows;	// by how many wait
 			int					fWantedRow = 0;
+			struct Paid {
+				int64_t			earned;		// when it was looked at last
+				int64_t			shows;		// or 0
+				double			since;		// seconds
+				int				image;
+			};
+			std::map<int, Paid>	fPaid;		// by room
+			std::map<int64_t, PictureRef> fAmounts;
+			int64_t				fWantedAmount = 0;
+			bool				fNights = true;
+			bool				fWeather = true;
+			bool				fLightning = false;
+			bool				fShowsAmounts = false;
+			bool				fCalm = false;
+			float				fMoves = 0;	// fTime, or still
+			double				fFlashed = 0;	// seconds
 
 			View				fView;
 			int					fWidth;

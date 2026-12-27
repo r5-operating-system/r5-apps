@@ -75,6 +75,9 @@ public:
 	static	bool				HasHomes(int group);
 			void				ChooseNothing();
 
+			// The prices, when the currency is another
+			void				ShowPrices() { _SetSummaries(); }
+
 private:
 	struct Entry {
 		int								kind;

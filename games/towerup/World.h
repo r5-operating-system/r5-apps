@@ -696,6 +696,9 @@ public:
 									{ return Day() / kQuarterDays / 4 + 1; }
 			int					DayPart() const;
 			Weather				TheWeather() const { return fWeather; }
+			// Outside, in degrees Celsius: it goes with the place, the
+			// season, the hour and the weather.
+			int					Temperature() const;
 			bool				IsOpen(const Room& room) const;
 			// When it opens next, in minutes, or -1 when that is not today
 			int					OpensAt(const Room& room) const;

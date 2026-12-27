@@ -16,7 +16,7 @@
 
 
 // R5's segmented control has labels and the line icons of libr5icons; these
-// four are icons of the game. With high contrast they are shapes in one
+// are icons of the game. With high contrast they are shapes in one
 // color.
 class SpeedControl : public BAppearanceKit::BSegmentedControl {
 public:
@@ -32,7 +32,7 @@ public:
 									const BMessage* drag);
 	virtual	bool				GetToolTipAt(BPoint point, BToolTip** _tip);
 
-	static	const int32			kSpeeds = 4;	// pause and three speeds
+	static	const int32			kSpeeds = 6;	// pause and five speeds
 
 private:
 			float				_Width() const;

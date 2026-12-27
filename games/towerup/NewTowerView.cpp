@@ -21,13 +21,13 @@
 #include <AccentButton.h>
 #include <ChoiceCard.h>
 #include <OverlayScrollView.h>
-#include <R5UI.h>
 #include <TextField.h>
 #include <Themes.h>
 
 #include "Panel.h"
 #include "PictureLoader.h"
 #include "PlayTexts.h"
+#include "SettingRows.h"
 
 
 #undef B_TRANSLATION_CONTEXT
@@ -47,112 +47,6 @@ enum {
 
 static const float kWidth = 794;		// with a font of 12
 static const float kBetween = 11;
-
-
-// #pragma mark - SwitchRow
-
-
-SwitchRow::SwitchRow(const char* title, const char* note)
-	:
-	BControl("switch", title, NULL, B_WILL_DRAW | B_NAVIGABLE),
-	fTitle(title),
-	fNote(note)
-{
-}
-
-
-void
-SwitchRow::AttachedToWindow()
-{
-	BControl::AttachedToWindow();
-	SetViewUIColor(B_PANEL_BACKGROUND_COLOR);
-}
-
-
-void
-SwitchRow::SetSizes(float width)
-{
-	font_height height;
-	be_plain_font->GetHeight(&height);
-	SetExplicitSize(BSize(width - 1,
-		2 * ceilf(height.ascent + height.descent + height.leading) + 3));
-}
-
-
-void
-SwitchRow::Draw(BRect updateRect)
-{
-	const float unit = be_plain_font->Size() / 12;
-	const BRect bounds = Bounds();
-	font_height height;
-	be_plain_font->GetHeight(&height);
-	const float line = ceilf(height.ascent + height.descent + height.leading);
-	SetDrawingMode(B_OP_OVER);
-	SetFont(be_bold_font);
-	SetHighColor(panel_text_color());
-	DrawString(fTitle, BPoint(0, 2 + ceilf(height.ascent)));
-	SetFont(be_plain_font);
-	SetHighColor(quiet_text_color());
-	DrawString(fNote, BPoint(0, 2 + line + ceilf(height.ascent)));
-
-	// Round in every theme: the knob slides.
-	const float wide = roundf(34 * unit);
-	const float high = roundf(20 * unit);
-	BRect track(0, 0, wide - 1, high - 1);
-	track.OffsetTo(bounds.right - wide - 2,
-		floorf((bounds.Height() + 1 - high) / 2));
-	const bool on = Value() == B_CONTROL_ON;
-	SetDrawingMode(B_OP_ALPHA);
-	SetBlendingMode(B_PIXEL_ALPHA, B_ALPHA_COMPOSITE);
-	rgb_color ground = on ? panel_accent_color() : panel_text_color();
-	if (!on)
-		ground.alpha = 110;
-	SetHighColor(ground);
-	r5_fill_round_rect(this, track, high / 2, high / 2);
-	const float edge = roundf(2 * unit);
-	const float side = high - 2 * edge;
-	BRect knob(0, 0, side - 1, side - 1);
-	knob.OffsetTo(on ? track.right - edge - side + 1 : track.left + edge,
-		track.top + edge);
-	SetHighColor(on ? r5_label_color_on(panel_accent_color())
-		: make_color(255, 255, 255));
-	r5_fill_ellipse(this, knob);
-	SetDrawingMode(B_OP_COPY);
-	if (IsFocus())
-		draw_ring(this, track.InsetByCopy(-3, -3), high / 2 + 3);
-}
-
-
-void
-SwitchRow::MouseDown(BPoint where)
-{
-	_Turn();
-}
-
-
-void
-SwitchRow::KeyDown(const char* bytes, int32 count)
-{
-	if (bytes[0] == B_SPACE || bytes[0] == B_ENTER)
-		_Turn();
-	else
-		BControl::KeyDown(bytes, count);
-}
-
-
-void
-SwitchRow::MakeFocus(bool focus)
-{
-	BControl::MakeFocus(focus);
-	Invalidate();
-}
-
-
-void
-SwitchRow::_Turn()
-{
-	SetValue(Value() == B_CONTROL_ON ? B_CONTROL_OFF : B_CONTROL_ON);
-}
 
 
 // #pragma mark - NewTowerView

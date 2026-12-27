@@ -51,6 +51,35 @@ World::_SeasonOf(int day) const
 }
 
 
+int
+World::Temperature() const
+{
+	// By day, in spring, summer, autumn and winter
+	static const int kUsual[kSites][4] = {
+		{ 14, 24, 13, 4 },		// city
+		{ 14, 23, 14, 7 },		// by the sea
+		{ 8, 17, -2, -4 },		// mountains: autumn is winter there
+		{ 27, 31, 28, 25 },		// island
+		{ 25, 38, 26, 16 }		// desert
+	};
+	static const int kSwing[kSites] = { 5, 3, 5, 2, 10 };
+	const int part = Day() / kQuarterDays % 4;
+	// Warmest at three in the afternoon
+	const float hour = cosf((Minute() - 900) * 2 * (float)M_PI / 1440);
+	// One day is not the other.
+	const int other = Day() * 7 % 5 - 2;
+	int degrees = kUsual[fSite][part] + other
+		+ (int)roundf(kSwing[fSite] * (hour - 0.5f));
+	if (fWeather == kClear && hour > 0)
+		degrees += 2;
+	if (fWeather == kRain)
+		return std::max(2, degrees - 3);
+	if (fWeather == kSnow)
+		return std::min(0, degrees - 3);
+	return degrees;
+}
+
+
 World::Past
 World::SoFar() const
 {

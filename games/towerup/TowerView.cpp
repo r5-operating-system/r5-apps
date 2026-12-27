@@ -38,7 +38,6 @@
 
 static const float kTicksPerSecond = 10;		// at speed 1
 static const float kMostZoom = 256;				// pixels for a meter
-static const bigtime_t kCardImage = 16000;
 static const bigtime_t kStillImage = 33000;
 static const bigtime_t kStateTime = 250000;
 static const float kDragStart = 4;
@@ -73,6 +72,15 @@ TowerView::TowerView()
 	fFront(NULL),
 	fBack(NULL),
 	fShown(true),
+	fAway(false),
+	fImages(60),
+	fCalm(false),
+	fEdges(false),
+	fEdgeSpeed(900),
+	fZoomsAtMouse(true),
+	fPullsBack(false),
+	fAsksFirst(true),
+	fInside(false),
 	fTitle(false),
 	fTitlePart(0),
 	fTitleTime(0),
@@ -355,9 +363,8 @@ sign_picture(IconName icon, int side)
 
 // "24 waiting", round in every theme as all labels
 static PictureRef
-row_picture(int count, float scale)
+label_picture(const BString& text, rgb_color color, float scale)
 {
-	const BString text = row_text(count);
 	BFont font(be_bold_font);
 	font.SetSize(roundf(font.Size() * 0.92f * scale));
 	font_height height;
@@ -375,7 +382,7 @@ row_picture(int count, float scale)
 	bitmap.Lock();
 	view->SetDrawingMode(B_OP_ALPHA);
 	view->SetBlendingMode(B_PIXEL_ALPHA, B_ALPHA_COMPOSITE);
-	view->SetHighColor(make_color(210, 60, 44));
+	view->SetHighColor(color);
 	r5_fill_round_rect(view, frame, high / 2, high / 2);
 	view->SetFont(&font);
 	view->SetHighColor(255, 255, 255);
@@ -399,6 +406,7 @@ TowerView::_MakeSigns(float scale)
 	fScene->SetSigns(warning, idea);
 	fScene->SetScale(scale);
 	fScene->ForgetRows();
+	fScene->ForgetAmounts();
 	fLock.Unlock();
 }
 
@@ -437,6 +445,9 @@ TowerView::_Loop()
 		fDemo = saved;
 		fShelf = shelf;
 		fScene = scene;
+		const Preferences chosen = current_preferences();
+		fScene->SetShown(chosen.daylight != 0, chosen.weather != 0,
+			chosen.lightning != 0, chosen.amounts != 0, fCalm);
 		if (fTitle)
 			std::swap(fWorld, demo);
 		delete demo;
@@ -533,15 +544,25 @@ TowerView::_Loop()
 			fScene->Build(*fWorld, fView, width, height, part, passed,
 				fHand);
 		}
-		const bool moves = fGoes || fPans || fFollowed >= 0
+		const bool moves = fGoes || fPans || (fEdges && fInside) || fFollowed >= 0
 			|| fabsf(fDriftX) + fabsf(fDriftY) > 1;
 		const int row = draws ? fScene->WantsRow() : 0;
+		const int64_t paid = draws ? fScene->WantsAmount() : 0;
 		fLock.Unlock();
 		if (row > 0) {
 			// It is there in the next image.
-			const PictureRef label = row_picture(row, scale);
+			const PictureRef label = label_picture(row_text(row),
+				make_color(210, 60, 44), scale);
 			fLock.Lock();
 			fScene->SetRow(row, label);
+			fLock.Unlock();
+			_Wake();
+		}
+		if (paid > 0) {
+			const PictureRef label = label_picture(BString("+ ")
+				<< money_text(paid), make_color(27, 122, 53), scale);
+			fLock.Lock();
+			fScene->SetAmount(paid, label);
 			fLock.Unlock();
 			_Wake();
 		}
@@ -579,8 +600,9 @@ TowerView::_Loop()
 			acquire_sem_etc(fWakes, 1, B_RELATIVE_TIMEOUT, kIdleTime);
 			continue;
 		}
-		const bigtime_t wanted = painter != NULL || moves ? kCardImage
-			: kStillImage;
+		const bigtime_t least = 1000000 / fImages;
+		const bigtime_t wanted = painter != NULL || moves ? least
+			: std::max(least, kStillImage);
 		const bigtime_t used = system_time() - start;
 		snooze(std::max((bigtime_t)1000, wanted - used));
 	}
@@ -801,7 +823,7 @@ TowerView::_ZoomAt(float factor, BPoint where)
 	fGoal = fView;
 	fGoal.zoom = std::max(_LeastZoom(), std::min(kMostZoom,
 		before * factor));
-	fZoomPoint = where;
+	fZoomPoint = fZoomsAtMouse ? where : BPoint(fWidth / 2, fHeight / 2);
 	fZooms = true;
 	fGoes = true;
 	fDriftX = fDriftY = 0;
@@ -815,7 +837,8 @@ TowerView::_ZoomAt(float factor, BPoint where)
 void
 TowerView::_MoveTitle(float seconds)
 {
-	fTitleTime += seconds;
+	if (!fCalm)
+		fTitleTime += seconds;
 	fView.zoom = fHeight / (9.5f * kFloorMeters);
 	const float high = 0.5f - 0.5f * cosf(fTitleTime * 0.07f);
 	fView.floor = -1.4f + high * (kDemoTop - 3.5f);
@@ -850,10 +873,52 @@ TowerView::SetTitle(bool shows)
 }
 
 
+// While the pointer is at an edge of the window
+void
+TowerView::_MoveAtEdge(float seconds)
+{
+	if (!fEdges || !fInside || fAway || fPans || fHidden || fMouse.x < 0)
+		return;
+	const float edge = 14 * fScale;
+	const int across = fMouse.x < edge ? -1 : fMouse.x >= fWidth - edge;
+	const int upward = fMouse.y < edge ? 1 : fMouse.y >= fHeight - edge
+		? -1 : 0;
+	if (across == 0 && upward == 0)
+		return;
+	const float step = fEdgeSpeed * fScale * seconds / fView.zoom;
+	fView.x += across * step;
+	fView.floor += upward * step / kFloorMeters;
+	fGoes = fZooms = false;
+	fFollowed = -1;
+}
+
+
+void
+TowerView::SetPreferences(const Preferences& chosen)
+{
+	fLock.Lock();
+	fImages = chosen.images;
+	fCalm = chosen.calm != 0;
+	fEdges = chosen.edges != 0;
+	fEdgeSpeed = 200 + 14 * chosen.edgeSpeed;
+	fZoomsAtMouse = chosen.zoomsAtMouse != 0;
+	fPullsBack = chosen.pullsBack != 0;
+	fAsksFirst = chosen.asksFirst != 0;
+	if (fScene != NULL) {
+		fScene->SetShown(chosen.daylight != 0, chosen.weather != 0,
+			chosen.lightning != 0, chosen.amounts != 0, fCalm);
+		fScene->ForgetAmounts();
+	}
+	fLock.Unlock();
+	_Wake();
+}
+
+
 void
 TowerView::_MoveView(float seconds)
 {
-	const float near = 1 - expf(-seconds * 12);
+	_MoveAtEdge(seconds);
+	const float near = fCalm ? 1 : 1 - expf(-seconds * 12);
 	float x;
 	float floor;
 	if (fFollowed >= 0 && !fPans
@@ -1383,6 +1448,20 @@ TowerView::_Do()
 	if (fTool == kRemove) {
 		if (!hand.removes)
 			return;
+		const Room* const room = fWorld->RoomAt(hand.floor, hand.x);
+		const Lift* const lift = fWorld->LiftAt(hand.floor, hand.x);
+		if (fAsksFirst && (room != NULL || lift != NULL)) {
+			// The window asks first.
+			fPressed = false;
+			fWorld->JoinChanges(false);
+			BMessage asks(kMsgAskRemove);
+			asks.AddInt32("floor", hand.floor);
+			asks.AddInt32("cell", hand.x);
+			asks.AddInt32("room", room != NULL ? room->id : -1);
+			asks.AddInt32("lift", lift != NULL ? lift->id : -1);
+			_Tell(asks);
+			return;
+		}
 		// The part of the shaft or the room under the pointer will do.
 		const bool gone = fWorld->Remove(hand.floor, hand.x);
 		message.AddInt32("result", gone ? kBuilt : kInTheWay);
@@ -1519,6 +1598,9 @@ TowerView::MouseMoved(BPoint where, uint32 transit, const BMessage* drag)
 {
 	const BPoint at = _Pixels(where);
 	fLock.Lock();
+	fInside = transit != B_EXITED_VIEW && transit != B_OUTSIDE_VIEW;
+	if (fEdges)
+		fMouse = at;
 	// It also comes when something else moves, below a pointer that lies
 	// still.
 	if (fKeys && !fPans) {
@@ -1538,15 +1620,18 @@ TowerView::MouseMoved(BPoint where, uint32 transit, const BMessage* drag)
 		}
 		if (fMoved) {
 			fFollowed = -1;
-			const float dx = at.x - fLastPoint.x;
-			const float dy = at.y - fLastPoint.y;
+			const int way = fPullsBack ? -1 : 1;
+			const float dx = way * (at.x - fLastPoint.x);
+			const float dy = way * (at.y - fLastPoint.y);
 			fView.x -= dx / fView.zoom;
 			fView.floor += dy / fView.zoom / kFloorMeters;
 			_KeepInside(fView);
 			const float seconds = std::max(0.001f,
 				(now - fLastMove) / 1000000.0f);
-			fDriftX = fDriftX * 0.6f + dx / seconds * 0.4f;
-			fDriftY = fDriftY * 0.6f + dy / seconds * 0.4f;
+			if (!fCalm) {
+				fDriftX = fDriftX * 0.6f + dx / seconds * 0.4f;
+				fDriftY = fDriftY * 0.6f + dy / seconds * 0.4f;
+			}
 		}
 		fLastPoint = at;
 		fLastMove = now;

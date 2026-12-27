@@ -9,7 +9,6 @@
 #define NEW_TOWER_VIEW_H
 
 
-#include <Control.h>
 #include <GroupView.h>
 #include <String.h>
 
@@ -17,6 +16,7 @@
 
 
 class BButton;
+class SwitchRow;
 
 namespace BAppearanceKit {
 	class BAccentButton;
@@ -29,28 +29,6 @@ enum {
 	// "name", "site", "game", "tasks", "guide"
 	kMsgCreateTower = 'crtw',
 	kMsgNewTowerClose = 'nwcl'
-};
-
-
-// A title, a line below it, and a switch at the right
-class SwitchRow : public BControl {
-public:
-								SwitchRow(const char* title,
-									const char* note);
-
-			void				SetSizes(float width);
-
-	virtual	void				AttachedToWindow();
-	virtual	void				Draw(BRect updateRect);
-	virtual	void				MouseDown(BPoint where);
-	virtual	void				KeyDown(const char* bytes, int32 count);
-	virtual	void				MakeFocus(bool focus);
-
-private:
-			void				_Turn();
-
-			BString				fTitle;
-			BString				fNote;
 };
 
 

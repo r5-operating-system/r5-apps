@@ -83,6 +83,10 @@ Shelf::Names()
 		{ "skyline-alps", 3, true, true },
 		{ "street-sea", 3, true, true },
 		{ "street-alps", 2, true, true },
+		{ "skyline-isle", 2, true, true },
+		{ "street-isle", 2, true, true },
+		{ "skyline-desert", 2, true, true },
+		{ "street-desert", 2, true, true },
 		{ "feast", 4, true, true },
 		{ "blades", 6, true, false }
 	};

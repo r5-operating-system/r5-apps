@@ -15,7 +15,7 @@ A meter is 128 pixels, and a floor is 432 pixels high. A room is named `<kind>-<
 
 The coast and the mountains are other sites: `skyline-sea-*`, `street-sea-*`, `skyline-alps-*` and `street-alps-*` stand in the place of the city's own.
 
-`../pictures/places` has the three small pictures on the cards of a new tower. The game drew them itself: `tests/towerup_picture.cpp` with `city-card`, `coast-card` or `mountains-card` as its last argument.
+`../pictures/places` has the five small pictures on the cards of a new tower. The game drew them itself: `tests/towerup_picture.cpp` with `city-card`, `coast-card`, `mountains-card`, `island-card` or `desert-card` as its last argument.
 
 ## The shapes of the people
 

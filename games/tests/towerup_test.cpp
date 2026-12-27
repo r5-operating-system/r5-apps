@@ -20,6 +20,7 @@
 
 #include "../towerup/DemoTower.h"
 #include "../towerup/People.h"
+#include "../towerup/Preferences.h"
 #include "../towerup/World.h"
 
 
@@ -2552,6 +2553,122 @@ test_title()
 }
 
 
+static void
+test_settings()
+{
+	// Each currency has a sign and a rate, and an own one those of the player.
+	Preferences chosen;
+	CHECK(in_currency(40000, currency_type(chosen)) == 40000);
+	for (int i = 0; i < kCurrencies; i++) {
+		chosen.currency = i;
+		const CurrencyType type = currency_type(chosen);
+		CHECK((type.sign[0] == 0) == (i == kOwnCurrency));
+		CHECK(in_currency(1000, type) > 0);
+		CHECK(in_currency(-1000, type) == -in_currency(1000, type));
+	}
+	chosen.currency = kYen;
+	CHECK(in_currency(40000, currency_type(chosen)) == 6400000);
+	chosen.currency = kOwnCurrency;
+	chosen.ownRate = 2.5;
+	chosen.ownAfter = 1;
+	CHECK(in_currency(3, currency_type(chosen)) == 8);
+	CHECK(currency_type(chosen).after);
+	chosen.ownRate = 1000000;
+	CHECK(in_currency(INT64_MAX, currency_type(chosen))
+		== 9007199254740992LL);
+	CHECK(in_currency(INT64_MIN, currency_type(chosen))
+		== -9007199254740992LL);
+
+	double rate = 7;
+	CHECK(parse_rate("1,25", rate) && fabs(rate - 1.25) < 1e-9);
+	CHECK(parse_rate(" 160 ", rate) && rate == 160);
+	CHECK(parse_rate(".5", rate) && rate == 0.5);
+	CHECK(parse_rate("0.0001", rate));
+	rate = 7;
+	for (const char* const wrong : { "", " ", ",", "0", "0,0", "-1", "1.2.3",
+			"1,000.5", "1e5", "abc", "12 3", "99999999999999", "nan" }) {
+		CHECK(!parse_rate(wrong, rate));
+	}
+	CHECK(rate == 7);
+
+	CHECK(in_fahrenheit(0) == 32 && in_fahrenheit(100) == 212);
+	CHECK(in_fahrenheit(-40) == -40);
+	CHECK(in_feet(3.048) == 10);
+	CHECK(clock_text(965, false) == "16:05");
+	CHECK(clock_text(965, true) == "4:05 pm");
+	CHECK(clock_text(0, true) == "12:00 am");
+	CHECK(clock_text(720, true) == "12:00 pm");
+	CHECK(clock_text(-1, false) == "23:59");
+	CHECK(date_text(27, 12, 2026, kDayFirst) == "27-12-2026");
+	CHECK(date_text(27, 12, 2026, kMonthFirst) == "12/27/2026");
+	CHECK(date_text(7, 2, 2026, kYearFirst) == "2026-02-07");
+
+	// What a file says is never more than what there is to choose.
+	int count;
+	const PreferenceField* const fields = preference_fields(count);
+	Preferences first;
+	CHECK(Preferences(first).Mend());
+	for (int i = 0; i < count; i++) {
+		for (int j = 0; j < i; j++) {
+			CHECK(strcmp(fields[i].name, fields[j].name) != 0);
+			CHECK(fields[i].member != fields[j].member);
+		}
+		for (const int value : { fields[i].least - 1, fields[i].most + 1,
+				INT32_MIN, INT32_MAX }) {
+			Preferences broken;
+			broken.*fields[i].member = value;
+			CHECK(!broken.Mend());
+			CHECK(broken.*fields[i].member == first.*fields[i].member);
+		}
+		// Only that page goes back.
+		for (int page = 0; page < 4; page++) {
+			Preferences other;
+			const int value = other.*fields[i].member == fields[i].least
+				? fields[i].most : fields[i].least;
+			other.*fields[i].member = value;
+			reset_page(other, page);
+			CHECK(other.*fields[i].member == (page == fields[i].page
+				? first.*fields[i].member : value));
+		}
+	}
+	first.ownRate = NAN;
+	first.ownSign = "";
+	CHECK(!first.Mend() && first.ownRate == 1 && !first.ownSign.empty());
+	chosen = Preferences();
+	chosen.images = 144;
+	set_preferences(chosen);
+	CHECK(current_preferences().images == 144);
+	set_preferences(Preferences());
+
+	// Warmer by day than at night, and as the place and the season are
+	int warmest[kSites][4];
+	int coldest[kSites][4];
+	for (int site = 0; site < kSites; site++) {
+		for (int i = 0; i < 4; i++) {
+			warmest[site][i] = -100;
+			coldest[site][i] = 100;
+		}
+		World world(5, (Site)site);
+		while (world.Day() < 4 * kQuarterDays) {
+			const int season = world.Day() / kQuarterDays;
+			const int now = world.Temperature();
+			warmest[site][season] = std::max(warmest[site][season], now);
+			coldest[site][season] = std::min(coldest[site][season], now);
+			CHECK(world.TheWeather() != kSnow || now <= 0);
+			CHECK(world.TheWeather() != kRain || now > 0);
+			world.Tick();
+		}
+	}
+	for (int i = 0; i < 4; i++) {
+		CHECK(warmest[kDesertSite][i] - coldest[kDesertSite][i] >= 12);
+		CHECK(coldest[kIslandSite][i] >= 15);
+	}
+	CHECK(warmest[kDesertSite][1] > 38 && warmest[kDesertSite][1] < 52);
+	CHECK(coldest[kMountainSite][3] < -3);
+	CHECK(warmest[kCitySite][1] > warmest[kCitySite][3] + 10);
+}
+
+
 int
 main(int argc, char** argv)
 {
@@ -2611,6 +2728,8 @@ main(int argc, char** argv)
 		test_stories();
 	if (only.empty() || only == "title")
 		test_title();
+	if (only.empty() || only == "settings")
+		test_settings();
 	printf("towerup_test: ok\n");
 	return 0;
 }

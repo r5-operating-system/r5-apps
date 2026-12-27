@@ -13,6 +13,7 @@
 #include <string.h>
 
 #include <algorithm>
+#include <chrono>
 
 
 // The rooms are seen from 9 degrees above.
@@ -212,6 +213,14 @@ make_beam(float lean, uint32_t color)
 	}
 	return make_picture(&pixels[0], kBeamSize, kBeamSize, kBeamSize * 4,
 		true, 0, 0);
+}
+
+
+static double
+seconds_now()
+{
+	return std::chrono::duration<double>(
+		std::chrono::steady_clock::now().time_since_epoch()).count();
 }
 
 
@@ -468,7 +477,7 @@ Scene::_AddSky(const World& world)
 		const float size = 260 + 320 * chance_of(i, 5);
 		const float all = fWidth + size * 2;
 		const float speed = 0.04f + 0.05f * chance_of(i, 6);
-		const float x = roundf(fmodf(chance_of(i, 7) * all + fTime * speed
+		const float x = roundf(fmodf(chance_of(i, 7) * all + fMoves * speed
 			- fView.x * fView.zoom * 0.08f + all * 64, all) - size);
 		// Near the street above it, and higher up anywhere in the picture
 		const float band = std::max(300.0f, fHeight * 0.9f);
@@ -636,7 +645,7 @@ Scene::_PicturesOf(const Room& room) const
 void
 Scene::_AddBlades(const Room& room)
 {
-	const float turn = fTime / 3 + chance_of(room.id, 3) * 6;
+	const float turn = fMoves / 3 + chance_of(room.id, 3) * 6;
 	const int blades = fBlades[(int)turn % 6];
 	fMoving.push_back(_Tile(blades, blades, room.x, room.floor, room.Cells(),
 		room.Floors(), 0.35f + 0.65f * fDay));
@@ -1473,7 +1482,7 @@ Scene::_AddCelebration(const World& world)
 	const float base = fView.Bottom(top + 1, fHeight);
 	for (int i = 0; i < 4 && base > 0; i++) {
 		const float x = fView.Left(left + (right + 1 - left)
-			* (0.1f + 0.267f * i)) + sinf(fTime * 0.02f + i * 1.7f) * 0.02f
+			* (0.1f + 0.267f * i)) + sinf(fMoves * 0.02f + i * 1.7f) * 0.02f
 			* size;
 		Item beam;
 		beam.picture = fBeams[i];
@@ -1546,7 +1555,7 @@ Scene::_AddNight(const World& world)
 	Pose pose = Pose();
 	pose.x = x;
 	pose.y = 1.2f;
-	pose.z = 0.12f + 0.05f * sinf(fTime * 0.06f);
+	pose.z = 0.12f + 0.05f * sinf(fMoves * 0.06f);
 	pose.floor = floor;
 	pose.low = 0.001f;		// no shadow
 	pose.way = way;
@@ -1620,7 +1629,7 @@ Scene::_AddFires(const World& world)
 			bug.color = color_of(48, 30, 18);
 			for (int i = 0; i < 9; i++) {
 				const float at = room.x + 0.4f + (room.Cells() - 0.8f)
-					* (0.5f + 0.5f * sinf(fTime * (0.01f + 0.012f
+					* (0.5f + 0.5f * sinf(fMoves * (0.01f + 0.012f
 						* chance_of(i, room.id)) + i * 2.1f));
 				const float size = std::max(1.0f, 0.05f * unit);
 				const float x = fView.Left(at);
@@ -1644,10 +1653,10 @@ Scene::_AddFires(const World& world)
 		fMoving.push_back(glow);
 		const int flames = room.Cells() * 4;
 		for (int i = 0; i < flames; i++) {
-			const float life = fmodf(fTime * 0.045f * (1 + chance_of(i, 1))
+			const float life = fmodf(fMoves * 0.045f * (1 + chance_of(i, 1))
 				+ chance_of(i, 2), 1);
 			const float x = fView.Left(room.x + 0.3f + (room.Cells() - 0.6f)
-				* chance_of(i, 5)) + sinf(fTime * 0.1f + i) * 0.08f * unit;
+				* chance_of(i, 5)) + sinf(fMoves * 0.1f + i) * 0.08f * unit;
 			const float y = bottom - life * (0.7f + 1.5f * strength) * unit;
 			const float size = (1 - life * 0.7f) * (0.2f + 0.34f * strength)
 				* unit;
@@ -1677,7 +1686,7 @@ Scene::_AddFires(const World& world)
 				pose.picture = picture_of(kHold);
 				_AddPerson(fMoving, kGuardLook, pose, 1);
 				for (int j = 0; j < 26; j++) {
-					const float life = fmodf(fTime * 0.09f + j / 26.0f, 1);
+					const float life = fmodf(fMoves * 0.09f + j / 26.0f, 1);
 					const float x = fView.Left(pose.x + pose.way * (0.5f
 						+ life * room.Cells() * 0.5f));
 					const float y = bottom - (1.15f + life * 1.3f
@@ -1718,8 +1727,24 @@ Scene::_AddWeather(const World& world)
 			10, 1, 0.8f);
 		fMoving.push_back(sleigh);
 	}
-	if (weather < kRain || street <= 0)
+	if (weather < kRain || street <= 0 || !fWeather || fCalm)
 		return;
+	if (weather == kRain && fLightning && fPhoto == kNoPhoto) {
+		// One soft flash, and never two within four seconds
+		const double now = seconds_now();
+		if (now - fFlashed > 4
+			&& chance_of((int)(fTime / 40), 77) > 0.86f)
+			fFlashed = now;
+		const float left = 1 - (float)(now - fFlashed) / 0.35f;
+		if (left > 0) {
+			Item flash;
+			flash.kind = kDrawFill;
+			flash.color = flash.color2 = color_of(235, 240, 255,
+				(int)(90 * left));
+			flash.to = { 0, 0, (float)fWidth, street };
+			fMoving.push_back(flash);
+		}
+	}
 	Item drop;
 	drop.kind = weather == kRain ? kDrawFill : kDrawGlow;
 	drop.size = 3;
@@ -1915,6 +1940,89 @@ wait_color(const World& world, int floor)
 	return wait < 50 ? color_of(70, 176, 96, 120)
 		: wait < 150 ? color_of(236, 178, 48, 130)
 		: color_of(210, 60, 44, 140);
+}
+
+
+void
+Scene::SetShown(bool nights, bool weather, bool lightning, bool amounts,
+	bool calm)
+{
+	fNights = nights;
+	fWeather = weather;
+	fLightning = lightning;
+	fShowsAmounts = amounts;
+	fCalm = calm;
+	fPaid.clear();
+}
+
+
+void
+Scene::SetAmount(int64_t money, const PictureRef& label)
+{
+	// Not a picture for every amount of a year
+	if (fAmounts.size() >= 200)
+		fAmounts.clear();
+	fAmounts[money] = label;
+}
+
+
+void
+Scene::_AddAmounts(const World& world)
+{
+	fWantedAmount = 0;
+	if (!fShowsAmounts || fTitle > 0 || fPhoto != kNoPhoto
+		|| kFloorMeters * fView.zoom < 30 * fScale) {
+		fPaid.clear();
+		return;
+	}
+	static const double kLasts = 1.4;
+	const double now = seconds_now();
+	int shows = 0;
+	for (const auto& pair : world.Rooms()) {
+		const Room& room = pair.second;
+		if (!World::NeedsCustomers(room.kind)
+			|| !_Sees(room.x, room.floor, room.Cells(), room.Floors())) {
+			continue;
+		}
+		const auto found = fPaid.find(room.id);
+		if (found == fPaid.end() || found->second.image < fImage - 1
+			|| room.earned < found->second.earned) {
+			// It just came into view, or a season began.
+			fPaid[room.id] = { room.earned, 0, 0, fImage };
+			continue;
+		}
+		Paid& paid = found->second;
+		paid.image = fImage;
+		if (paid.shows > 0 && now - paid.since >= kLasts)
+			paid.shows = 0;
+		if (paid.shows == 0 && room.earned > paid.earned && shows < 12) {
+			paid.shows = room.earned - paid.earned;
+			paid.earned = room.earned;
+			paid.since = now;
+		}
+		if (paid.shows == 0)
+			continue;
+		shows++;
+		const auto label = fAmounts.find(paid.shows);
+		if (label == fAmounts.end()) {
+			fWantedAmount = paid.shows;
+			continue;
+		}
+		if (label->second == NULL)
+			continue;
+		const float part = (float)((now - paid.since) / kLasts);
+		Item item;
+		item.picture = label->second;
+		item.from = { 0, 0, item.picture->width, item.picture->height };
+		item.alpha = part < 0.7f ? 1 : (1 - part) / 0.3f;
+		item.to.left = roundf(fView.Left(room.x + room.Cells() / 2.0f)
+			- item.picture->width / 2);
+		item.to.top = roundf(fView.Bottom(room.floor + room.Floors(), fHeight)
+			+ (fCalm ? 4 : 16 * (1 - part)) * fScale);
+		item.to.right = item.to.left + item.picture->width;
+		item.to.bottom = item.to.top + item.picture->height;
+		fMoving.push_back(item);
+	}
 }
 
 
@@ -2183,8 +2291,9 @@ Scene::Build(World& world, const View& view, int width, int height,
 	fFinest = std::max(0, (int)floorf(log2f(kTilePixels / view.zoom)
 		+ 0.35f));
 	fDay = fPhoto == kPhotoDay ? 1 : fPhoto == kPhotoEvening ? 0.125f
-		: Daylight(world.Minute(), world.TheSeason());
+		: fNights ? Daylight(world.Minute(), world.TheSeason()) : 1;
 	fTime = world.Now() + part;
+	fMoves = fCalm ? 0 : fTime;
 	fImage++;
 	fShelf.Tidy();
 	fStill.clear();
@@ -2205,6 +2314,7 @@ Scene::Build(World& world, const View& view, int width, int height,
 	_AddNight(world);
 	_AddFires(world);
 	_AddWeather(world);
+	_AddAmounts(world);
 	if (fPhoto == kNoPhoto)
 		_AddHand(world, hand);
 	if (fTitle > 0)

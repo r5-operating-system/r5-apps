@@ -27,7 +27,7 @@
 
 
 // With a font of 12
-static const float kSegmentWidth = 38;
+static const float kSegmentWidth = 34;
 static const float kIconSide = 20;
 
 
@@ -103,7 +103,9 @@ SpeedControl::_MakePictures()
 		fScale = 1;
 	const float side = roundf(kIconSide * be_plain_font->Size() / 12);
 	for (int32 i = 0; i < kSpeeds; i++) {
-		fPictures[i].reset(icon_bitmap((IconName)(kIconPause + i),
+		static const IconName kIcons[kSpeeds] = { kIconPause, kIconSpeed1,
+			kIconSpeed2, kIconSpeed3, kIconSpeed5, kIconSpeed10 };
+		fPictures[i].reset(icon_bitmap(kIcons[i],
 			roundf(side * fScale)));
 	}
 	Invalidate();
@@ -169,10 +171,18 @@ SpeedControl::_DrawShapes()
 				middle + high - 1));
 			continue;
 		}
-		// One arrow, two or three
-		const float arrow = roundf((i == 1 ? 9 : 7.5f) * unit);
-		const float left = x - roundf(i * arrow / 2) + (i == 1 ? unit : 0);
-		for (int32 j = 0; j < i; j++) {
+		// One arrow, two or three; the fastest two have a line behind them.
+		const int arrows = i <= 3 ? i : i - 2;
+		const float line = i > 3 ? roundf(3 * unit) : 0;
+		const float arrow = roundf((i == 1 ? 9 : i <= 3 ? 7.5f : 6) * unit);
+		const float left = x - roundf((arrows * arrow + line) / 2)
+			+ (i == 1 ? unit : 0);
+		if (line > 0) {
+			const float at = left + arrows * arrow + 1;
+			FillRect(BRect(at, middle - high, at + line - 2,
+				middle + high - 1));
+		}
+		for (int32 j = 0; j < arrows; j++) {
 			FillTriangle(BPoint(left + j * arrow, middle - high),
 				BPoint(left + j * arrow, middle + high - 1),
 				BPoint(left + (j + 1) * arrow - 1, middle - 0.5f));
@@ -202,7 +212,9 @@ SpeedControl::GetToolTipAt(BPoint point, BToolTip** _tip)
 	static const char* const kTips[kSpeeds] = {
 		B_TRANSLATE_MARK("Pause (Space)"),
 		B_TRANSLATE_MARK("Normal speed"),
+		B_TRANSLATE_MARK("2 times as fast"),
 		B_TRANSLATE_MARK("3 times as fast"),
+		B_TRANSLATE_MARK("5 times as fast"),
 		B_TRANSLATE_MARK("10 times as fast")
 	};
 	const int32 at = (int32)(point.x * kSpeeds / (Bounds().Width() + 1));

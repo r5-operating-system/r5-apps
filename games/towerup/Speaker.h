@@ -15,6 +15,22 @@
 #include "Atmosphere.h"
 
 
+// In the order of the files
+enum OnceSound {
+	kSoundBuild = 0,
+	kSoundRemove,
+	kSoundNo,
+	kSoundMoney,
+	kSoundStar,
+	kSoundAlarm,
+	kSoundNews,
+	kSoundPick,
+	kSoundStopped,
+	kSoundFeast,
+	kSoundCount
+};
+
+
 class BSoundPlayer;
 class Mixer;
 
@@ -28,6 +44,12 @@ public:
 			void				Play(const Atmosphere& what, bool music,
 									bool sounds);
 			void				BeQuiet();
+			// Once, over the rest: one of the sounds of the game itself
+			void				PlayOnce(OnceSound sound, float loud);
+			// 0 to 1 each: the music, the tower, and what is outside, with
+			// the rain or without
+			void				SetLoud(float music, float tower,
+									float street, bool rain);
 
 private:
 								Speaker(const Speaker&);
@@ -36,6 +58,7 @@ private:
 	static	int32				_Prepare(void* data);
 			void				_ReadWaves();
 			void				_MakePlayer();
+			void				_StartWhenHeard();
 			void				_StopWhenSilent();
 
 			Mixer*				fMixer;
@@ -47,6 +70,10 @@ private:
 			bigtime_t			fNextTry;	// when there is no player
 			bool				fPlays;
 			bigtime_t			fLastLift;
+			float				fMusic;
+			float				fTower;
+			float				fStreet;
+			bool				fRain;
 };
 
 
