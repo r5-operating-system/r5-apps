@@ -70,7 +70,7 @@ TowerUp is a game about a city tower and the people in it, seen from the side. Y
 | Storage units | the people of 8 condos are happier |
 | Machine room | saves gas and power, and keeps 12 elevators in good condition |
 
-Homes and hotel rooms have a class (`Room::fine`): luxury costs money once, and needs three stars. Shops, places to eat and tickets have four prices (`has_price()`), and fewer people come when it is expensive.
+Homes, offices and hotel rooms have a class (`Room::fine`): luxury costs money once, and needs three stars. Shops, places to eat and tickets have four prices (`has_price()`), and fewer people come when it is expensive.
 
 A shop or a place to eat with few customers earns little and never leaves. The bars on its page and a message in the news say so.
 
