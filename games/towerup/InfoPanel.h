@@ -51,6 +51,8 @@ public:
 
 			// The same page, made again
 			void				ShowAgain();
+			void				SetBarRoom(float room);
+			float				BarRoom() const { return fBarRoom; }
 
 			void				ShowTower();
 			void				ShowRoom(int id);
@@ -126,6 +128,7 @@ private:
 
 			TowerView*			fTower;
 			BStringView*		fTitle;
+			float				fBarRoom;
 			bool				fNamed;		// the title has been set
 			What				fWhat;
 			int					fId;
