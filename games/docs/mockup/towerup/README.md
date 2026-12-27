@@ -185,3 +185,14 @@ The rules are small. Most of the work is the drawing: the views and the streets 
 - The new tower, statistics, celebration, special days, keyboard, high contrast and explanation as in the pictures.
 - The statistics are a real window with the yellow tab of R5, which holds the name of the tower.
 - The page at the right and the New tower screen get the yellow tab too, with their name in it. The box in the tab closes them, so there is no cross in the panel any more.
+
+## TowerUp 1.5: rooms in their own style, two places, settings
+
+Drafts at 60 % of the size. Nothing is chosen yet.
+
+- `p4-offices.webp`: ten offices, from a typing pool to a trading floor
+- `p4-fast-food.webp`: four chains of our own
+- `p4-restaurants.webp`, `p4-pubs.webp`, `p4-homes.webp`, `p4-hotel-rooms.webp`
+- `p4-places.webp`: an island with a volcano and a city in the desert
+- `p4-settings.webp`: the settings, light under R5 and dark under R5 Modern
+- `p4-currency.webp`: the list of currencies, and one of your own
