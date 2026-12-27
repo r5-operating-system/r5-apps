@@ -67,8 +67,8 @@ protected:
 
 	virtual void FillAbout(BAppearanceKit::BAboutPanel* about)
 	{
-		about->SetDescription(B_TRANSLATE("Build a tower in the city and "
-			"watch it come to life."));
+		about->SetDescription(B_TRANSLATE("Build a tower and keep it "
+			"running."));
 		about->AddInfo(B_TRANSLATE("Pictures"),
 			B_TRANSLATE("Made for TowerUp in Blender"));
 		about->AddInfo(B_TRANSLATE("People models"),

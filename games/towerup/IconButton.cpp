@@ -350,7 +350,41 @@ IconButton::Draw(BRect updateRect)
 				: roundf((bounds.Height() + 1 + height.ascent
 					- height.descent) / 2)));
 	}
+	if (fCount > 0) {
+		// Round in every theme, as all counts
+		BFont font(be_bold_font);
+		font.SetSize(roundf(font.Size() * 0.85f));
+		BString text;
+		if (fCount > 99)
+			text = "99+";
+		else
+			text << fCount;
+		font_height height;
+		font.GetHeight(&height);
+		const float side = roundf(15 * unit());
+		const float wide = std::max(side, ceilf(font.StringWidth(text))
+			+ roundf(8 * unit()));
+		const BRect dot(bounds.right - wide + 1, 0, bounds.right, side - 1);
+		SetHighColor(has_high_contrast() ? panel_accent_color()
+			: make_color(210, 60, 44));
+		r5_fill_round_rect(this, dot, side / 2, side / 2);
+		SetHighColor(r5_label_color_on(HighColor()));
+		SetFont(&font);
+		DrawString(text, BPoint(roundf(dot.left + (wide
+				- font.StringWidth(text)) / 2),
+			roundf(dot.top + (side + height.ascent - height.descent) / 2)));
+	}
 	PopState();
+}
+
+
+void
+IconButton::SetCount(int count)
+{
+	if (count == fCount)
+		return;
+	fCount = count;
+	Invalidate();
 }
 
 

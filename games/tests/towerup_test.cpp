@@ -897,7 +897,7 @@ test_names()
 	room->ownName = "Caf\xC3\xA9 7 end";
 	const int id = room->id;
 	const std::string data = world.Save();
-	CHECK(data.compare(0, 9, "TowerUp5 ") == 0);
+	CHECK(data.compare(0, 9, "TowerUp6 ") == 0);
 	World other(1);
 	bool mended = true;
 	CHECK(other.Load(data, &mended) && !mended);
@@ -917,7 +917,7 @@ test_names()
 	CHECK(named);
 	// A newer one is not opened, and not changed.
 	std::string newer(data);
-	newer[7] = '6';
+	newer[7] = '7';
 	CHECK(!other.Load(newer));
 	printf("names: ok\n");
 }
@@ -1296,7 +1296,8 @@ test_older()
 			"games/tests/data/1.0.1-checked-out.tower",
 			"games/tests/data/version-2-names.tower",
 			"games/tests/data/version-3.tower",
-			"games/tests/data/version-4.tower" }) {
+			"games/tests/data/version-4.tower",
+			"games/tests/data/version-5.tower" }) {
 		std::ifstream file(name, std::ios::binary);
 		std::stringstream data;
 		data << file.rdbuf();
@@ -1306,7 +1307,8 @@ test_older()
 		CHECK(world.Load(data.str(), &mended)
 			&& mended == (strstr(name, "1.0.1") != NULL));
 		// Nothing breaks down at once.
-		const bool isFour = strstr(name, "version-4") != NULL;
+		const bool isFive = strstr(name, "version-5") != NULL;
+		const bool isFour = isFive || strstr(name, "version-4") != NULL;
 		const bool isNew = isFour || strstr(name, "version-3") != NULL;
 		for (const auto& pair : world.Lifts())
 			CHECK(isNew || pair.second.served == world.Day());
@@ -1316,19 +1318,26 @@ test_older()
 			const Room& room = pair.second;
 			CHECK(isFour || (!room.fine && !room.rented && room.slow == 0));
 			CHECK(isFour || !has_price(room.kind) || room.rent == 1);
-			CHECK(room.rated == 0 && room.reviews.empty());
+			CHECK(isFive || (room.rated == 0 && room.reviews.empty()));
 			homes += is_home(room.kind) && room.paid > 0;
 		}
-		CHECK(homes > 0);
-		// Every older tower stands in the city, without tasks.
-		CHECK(world.TheSite() == kCitySite && world.Game() == kNormalGame
-			&& !world.HasTasks() && world.TheCharacter() == kNoCharacter
-			&& world.GuideStep() == 0 && world.History().empty());
+		CHECK(isFive || homes > 0);
+		// Every tower from before 1.4 stands in the city, without tasks.
+		if (isFive) {
+			CHECK(world.TheSite() == kCoastSite
+				&& world.Game() == kRelaxedGame && world.HasTasks()
+				&& world.TheCharacter() == kNightTower
+				&& world.History().size() == 1);
+		} else {
+			CHECK(world.TheSite() == kCitySite && world.Game() == kNormalGame
+				&& !world.HasTasks() && world.TheCharacter() == kNoCharacter
+				&& world.GuideStep() == 0 && world.History().empty());
+		}
 		check_world(world);
 		check_kept(world);
 		printf("%s: %d rooms, %d people\n", name, (int)world.Rooms().size(),
 			(int)world.People().size());
-		CHECK(world.Rooms().size() > 8 && world.People().size() > 10);
+		CHECK(world.Rooms().size() >= 6 && world.People().size() > 10);
 		run(world, 2 * kDayTicks);
 		check_world(world);
 	}
@@ -1997,6 +2006,75 @@ test_play()
 	run(alps, 3 * kDayTicks);
 	CHECK(alps.TheSeason() == kSpring && alps.Year() == 2);
 	CHECK(alps.History().size() == 4);
+
+	// The island is wet and has no metro; the desert has dry ground. Neither
+	// ever has snow, and each has assignments that are nowhere else.
+	int rainy[kSites] = { 0, 0, 0, 0, 0 };
+	for (const Site site : { kCitySite, kIslandSite, kDesertSite }) {
+		World warm(3, site, kFreeGame, true);
+		warm.SetStars(4);
+		build_tower(warm, 9);
+		CHECK(warm.TheSite() == site);
+		CHECK((warm.BuildGround(kFloor, -6, 90, 1, true) == kTooWet)
+			== (site == kIslandSite));
+		CHECK((warm.Build(kMetro, -5, 4, true) == kNotHere)
+			== (site == kIslandSite));
+		std::set<int> given;
+		for (int i = 0; i < 48; i++) {
+			run(warm, kDayTicks);
+			rainy[site] += warm.TheWeather() >= kRain;
+			CHECK(site == kCitySite || warm.TheWeather() != kSnow);
+			for (const Task& task : warm.Tasks())
+				given.insert(task.kind);
+			warm.SwapTask(i % 3);
+		}
+		CHECK((given.count(kTaskBeach) > 0) == (site == kIslandSite));
+		CHECK((given.count(kTaskOasis) > 0) == (site == kDesertSite));
+		CHECK(given.count(kTaskTerrace) == 0 || site == kIslandSite);
+		CHECK(given.count(kTaskCool) == 0 || site == kDesertSite);
+		check_kept(warm);
+		// Cooling costs more there, and heating less.
+		World city(3, kCitySite, kFreeGame);
+		city.SetStars(4);
+		build_tower(city, 9);
+		World same(3, site, kFreeGame);
+		same.SetStars(4);
+		build_tower(same, 9);
+		if (site == kIslandSite || site == kDesertSite) {
+			CHECK(same.EnergyOf(kSummer, kClear).power
+				> city.EnergyOf(kSummer, kClear).power
+				* (site == kDesertSite ? 1.1f : 1.02f));
+			CHECK(same.EnergyOf(kWinter, kClear).gas
+				< city.EnergyOf(kWinter, kClear).gas / 3);
+		}
+	}
+	CHECK(rainy[kDesertSite] < rainy[kCitySite]);
+
+	// Only a day of summer counts for staying cool.
+	World cool(3, kDesertSite, kFreeGame, true);
+	cool.SetStars(3);
+	CHECK(cool.BuildGround(kLobby, 0, 60, 60) == kBuilt);
+	CHECK(cool.BuildGround(kFloor, 1, 60, 60) == kBuilt);
+	CHECK(cool.Build(kSolar, 1, 60) == kBuilt);
+	run(cool, kDayTicks);
+	cool.SetTask(0, kTaskCool, 2);
+	while (cool.TheSeason() != kSummer) {
+		CHECK(!cool.Tasks()[0].done);
+		run(cool, kDayTicks);
+	}
+	run(cool, kDayTicks / 2);
+	CHECK(cool.Tasks()[0].kind == kTaskCool && !cool.Tasks()[0].done);
+	bool cooled = false;
+	cool.TakeNews();
+	for (int i = 0; i < 3 * kDayTicks; i++) {
+		cool.Tick();
+		// Another assignment takes its place on the same day.
+		for (const News& news : cool.TakeNews()) {
+			cooled = cooled || (news.kind == kNewsTaskDone
+				&& news.value == kTaskCool);
+		}
+	}
+	CHECK(cooled);
 
 	// Money that does not run out is still counted.
 	World rich(3, kCitySite, kFreeGame);

@@ -29,6 +29,8 @@ site_name(Site site)
 {
 	return site == kCoastSite ? B_TRANSLATE("By the sea")
 		: site == kMountainSite ? B_TRANSLATE("In the mountains")
+		: site == kIslandSite ? B_TRANSLATE("On an island")
+		: site == kDesertSite ? B_TRANSLATE("In the desert")
 		: B_TRANSLATE("In the city");
 }
 
@@ -38,6 +40,8 @@ site_note(Site site)
 {
 	return site == kCoastSite ? B_TRANSLATE("Busy summers")
 		: site == kMountainSite ? B_TRANSLATE("Long winters, no metro")
+		: site == kIslandSite ? B_TRANSLATE("Always warm, no metro")
+		: site == kDesertSite ? B_TRANSLATE("Hot, and lots of sun")
 		: B_TRANSLATE("Many travelers");
 }
 
@@ -149,6 +153,14 @@ task_name(TaskKind kind)
 			return B_TRANSLATE("New neighbors");
 		case kTaskOffices:
 			return B_TRANSLATE("Hard at work");
+		case kTaskBeach:
+			return B_TRANSLATE("Beach hotel");
+		case kTaskTerrace:
+			return B_TRANSLATE("Drinks at sunset");
+		case kTaskCool:
+			return B_TRANSLATE("Cool in summer");
+		case kTaskOasis:
+			return B_TRANSLATE("Oasis");
 		default:
 			return B_TRANSLATE("Something to look at");
 	}
@@ -168,6 +180,14 @@ with_number(const char* text, int number)
 
 
 BString
+row_text(int count)
+{
+	return with_number(B_TRANSLATE_COMMENT("{0, plural, one{# waiting} "
+		"other{# waiting}}", "people at an elevator"), count);
+}
+
+
+BString
 task_text(const Task& task)
 {
 	switch (task.kind) {
@@ -175,8 +195,7 @@ task_text(const Task& task)
 			return with_number(B_TRANSLATE("{0, plural, one{# hotel guest} "
 				"other{# hotel guests}} in one night"), task.goal);
 		case kTaskQuick:
-			return B_TRANSLATE("A whole day with elevator waits under 3 "
-				"minutes");
+			return B_TRANSLATE("Elevator waits under 3 minutes, all day");
 		case kTaskGreen:
 			return with_number(B_TRANSLATE("Make more power than you use, "
 				"{0, plural, one{# day} other{# days}} in a row"), task.goal);
@@ -208,6 +227,21 @@ task_text(const Task& task)
 		case kTaskOffices:
 			return with_number(B_TRANSLATE("{0, plural, one{# office} "
 				"other{# offices}} rented out"), task.goal);
+		case kTaskBeach:
+			return with_number(B_TRANSLATE("Have {0, plural, one{# hotel "
+				"room} other{# hotel rooms}} in the tower"), task.goal);
+		case kTaskTerrace:
+			return with_number(B_TRANSLATE("{0, plural, one{# guest} "
+				"other{# guests}} in your roof gardens in one day"),
+				task.goal);
+		case kTaskCool:
+			return with_number(B_TRANSLATE("All power from sun and wind, "
+				"{0, plural, one{# summer day} other{# summer days}} in a "
+				"row"), task.goal);
+		case kTaskOasis:
+			return with_number(B_TRANSLATE("Have {0, plural, one{# roof "
+				"garden, spa or aquarium} other{# roof gardens, spas or "
+				"aquariums}}"), task.goal);
 		default:
 			return with_number(B_TRANSLATE("{0, plural, one{# different "
 				"artwork} other{# different artworks}} in your lobbies"),
@@ -240,10 +274,12 @@ task_icon(TaskKind kind)
 	switch (kind) {
 		case kTaskGuests:
 		case kTaskClean:
+		case kTaskBeach:
 			return kIconHotel;
 		case kTaskQuick:
 			return kIconWait;
 		case kTaskGreen:
+		case kTaskCool:
 			return kIconEnergy;
 		case kTaskShops:
 			return kIconShops;
@@ -275,7 +311,7 @@ task_reward(const Task& task)
 BString
 task_done_text(TaskKind kind)
 {
-	BString text(B_TRANSLATE("Assignment done: %name%"));
+	BString text(B_TRANSLATE("Done: %name%"));
 	text.ReplaceFirst("%name%", task_name(kind));
 	return text;
 }
@@ -339,33 +375,39 @@ story_text(KnownGuest guest, int step, int done)
 {
 	// Each: as a wish, and once it came true
 	static const char* const kTexts[kKnownGuests][3][2] = {
-		{ { B_TRANSLATE_MARK("Ada is looking for a library to write in."),
-				B_TRANSLATE_MARK("Ada writes in your library every day.") },
-			{ B_TRANSLATE_MARK("Ada would like a condo without noise."),
-				B_TRANSLATE_MARK("Ada lives in your tower now.") },
-			{ B_TRANSLATE_MARK("Ada needs a few more days to write."),
-				B_TRANSLATE_MARK("It is about your tower, and it sells "
-					"well.") } },
-		{ { B_TRANSLATE_MARK("Bas is looking for a pub to play in."),
-				B_TRANSLATE_MARK("Bas plays in your pub.") },
-			{ B_TRANSLATE_MARK("Bas would like to play in a theater with "
-					"concerts."),
-				B_TRANSLATE_MARK("Bas is rehearsing in your theater.") },
-			{ B_TRANSLATE_MARK("Bas needs a few more days to rehearse."),
-				B_TRANSLATE_MARK("Every seat was taken.") } },
-		{ { B_TRANSLATE_MARK("Nora is looking for a roof garden to see the "
-					"stars."),
-				B_TRANSLATE_MARK("Nora comes to your roof garden.") },
-			{ B_TRANSLATE_MARK("Nora would like an observatory."),
-				B_TRANSLATE_MARK("Nora works in your observatory.") },
-			{ B_TRANSLATE_MARK("Nora needs a few more nights."),
-				B_TRANSLATE_MARK("Nora found one, and named it after your "
-					"tower.") } }
+		{ { B_TRANSLATE_MARK("Is there a library here? At home I don't write "
+			"a word."),
+				B_TRANSLATE_MARK("Third table, by the window. That's me, "
+					"every day.") },
+			{ B_TRANSLATE_MARK("I would live here. If it's quiet."),
+				B_TRANSLATE_MARK("Boxes unpacked. Not a sound. Good.") },
+			{ B_TRANSLATE_MARK("The last chapter is fighting back. Give me a "
+				"few days."),
+				B_TRANSLATE_MARK("It's about your tower. And people actually "
+					"buy it!") } },
+		{ { B_TRANSLATE_MARK("Got a pub I can play in? I'll do it for a "
+			"beer."),
+				B_TRANSLATE_MARK("Last night the whole pub sang along!") },
+			{ B_TRANSLATE_MARK("That pub is getting small. Now a theater, "
+				"with concerts!"),
+				B_TRANSLATE_MARK("Rehearsing all day. Sorry, neighbors.") },
+			{ B_TRANSLATE_MARK("Not ready yet! A few more days."),
+				B_TRANSLATE_MARK("Sold out! I'm still shaking.") } },
+		{ { B_TRANSLATE_MARK("Not one star to be seen down here. No roof "
+			"garden?"),
+				B_TRANSLATE_MARK("I sat in your roof garden all night. Worth "
+					"it.") },
+			{ B_TRANSLATE_MARK("Binoculars are fine. But an observatory..."),
+				B_TRANSLATE_MARK("I have the key to your observatory. You "
+					"won't get it back.") },
+			{ B_TRANSLATE_MARK("I see something. Don't tell anyone yet. A "
+				"few more nights."),
+				B_TRANSLATE_MARK("A new star! I named it after your tower.") } }
 	};
 	if (step < 0 || step > 2)
 		return "";
 	if (step > done)
-		return B_TRANSLATE("You will hear about this later.");
+		return B_TRANSLATE("You'll see.");
 	return B_TRANSLATE_NOCOLLECT(kTexts[guest][step][step < done]);
 }
 
@@ -390,25 +432,25 @@ review_text(RoomKind kind, int reason)
 		case kLikedIt:
 			return is_food(kind) || kind == kPub || kind == kPanoramaBar
 					? B_TRANSLATE("It tasted great.")
-				: is_hotel(kind) ? B_TRANSLATE("I slept well.")
-				: kind == kShop ? B_TRANSLATE("They have nice things.")
-				: kind == kCinema ? B_TRANSLATE("What a good movie!")
-				: kind == kTheater ? B_TRANSLATE("What a beautiful evening!")
-				: B_TRANSLATE("I'll come back here.");
+				: is_hotel(kind) ? B_TRANSLATE("Slept like a log.")
+				: kind == kShop ? B_TRANSLATE("Nice stuff.")
+				: kind == kCinema ? B_TRANSLATE("Great movie!")
+				: kind == kTheater ? B_TRANSLATE("What a night!")
+				: B_TRANSLATE("I'll be back.");
 		case kGoodPrice:
 			return B_TRANSLATE("Good, and not expensive.");
 		case kGoodView:
-			return B_TRANSLATE("You can see the whole city from here.");
+			return B_TRANSLATE("What a view!");
 		case kVeryFine:
-			return B_TRANSLATE("Everything looks beautiful.");
+			return B_TRANSLATE("Beautiful place.");
 		case kWaitedLong:
-			return B_TRANSLATE("I had to wait for the elevator too long.");
+			return B_TRANSLATE("Waited forever for the elevator.");
 		case kTooExpensive:
-			return B_TRANSLATE("Good, but expensive.");
+			return B_TRANSLATE("Good, but pricey.");
 		case kTooBusy:
-			return B_TRANSLATE("It was very crowded.");
+			return B_TRANSLATE("Way too crowded.");
 		case kTooLoud:
-			return B_TRANSLATE("The neighbors were loud.");
+			return B_TRANSLATE("Noisy neighbors.");
 		default:
 			return "";
 	}
@@ -446,11 +488,11 @@ guide_name(int step)
 		case 2:
 			return B_TRANSLATE("Build an office");
 		case 3:
-			return B_TRANSLATE("Make a way up");
+			return B_TRANSLATE("The way up");
 		case 4:
 			return B_TRANSLATE("Build a condo");
 		case 5:
-			return B_TRANSLATE("Give them something to eat");
+			return B_TRANSLATE("Lunchtime");
 		default:
 			return B_TRANSLATE("Now it's your tower");
 	}
@@ -462,23 +504,23 @@ guide_text(int step)
 {
 	switch (step) {
 		case 1:
-			return B_TRANSLATE("Click Lobby & elevators and pick Lobby. Drag "
-				"along the street until it is as wide as the frame.");
+			return B_TRANSLATE("Choose Lobby & elevators, then Lobby. Drag "
+				"along the street until the frame is full.");
 		case 2:
-			return B_TRANSLATE("Click Offices & condos, pick Office and "
-				"click above the lobby.");
+			return B_TRANSLATE("Choose Offices & condos, then Office. Click "
+				"above the lobby.");
 		case 3:
-			return B_TRANSLATE("Click Lobby & elevators. Pick Stairs, or "
-				"pick Elevator and drag it up from the lobby.");
+			return B_TRANSLATE("Choose Lobby & elevators. Put down stairs, "
+				"or drag an elevator up from the lobby.");
 		case 4:
-			return B_TRANSLATE("Click Offices & condos, pick Studio or Condo "
-				"and give it a place away from noise.");
+			return B_TRANSLATE("Choose Offices & condos, then Studio or "
+				"Condo. Residents hate noise.");
 		case 5:
-			return B_TRANSLATE("Click Shops & food and pick Fast food or "
-				"Coffee bar. People in the offices like to have lunch.");
+			return B_TRANSLATE("Choose Shops & food, then Fast food or "
+				"Coffee bar. The offices come here for lunch.");
 		default:
-			return B_TRANSLATE("Click the figures at the top to see what you "
-				"need for the next star.");
+			return B_TRANSLATE("Click the numbers at the top. They show what "
+				"the next star needs.");
 	}
 }
 
@@ -491,17 +533,15 @@ feast_text(Feast feast)
 {
 	switch (feast) {
 		case kSpringMarket:
-			return B_TRANSLATE("Spring market! There are stalls on the "
-				"street today.");
+			return B_TRANSLATE("Spring market! Stalls on the street today.");
 		case kSummerParty:
-			return B_TRANSLATE("Tonight is the summer party in the roof "
-				"garden.");
+			return B_TRANSLATE("Summer party in the roof garden tonight!");
 		case kHarvestDinner:
-			return B_TRANSLATE("Tonight everyone eats at one long table in "
-				"the lobby.");
+			return B_TRANSLATE("Harvest dinner! One long table in the lobby "
+				"tonight.");
 		case kEveningOfLights:
-			return B_TRANSLATE("Tonight the lights go on in the tree on the "
-				"street.");
+			return B_TRANSLATE("Evening of lights! The tree on the street "
+				"goes on tonight.");
 		default:
 			return "";
 	}
@@ -516,8 +556,7 @@ play_news_text(const World& world, const News& news, BString& text)
 			text = task_done_text((TaskKind)news.value);
 			return true;
 		case kNewsCharacter:
-			text = B_TRANSLATE("Three stars! Choose a character for your "
-				"tower.");
+			text = B_TRANSLATE("Three stars! What kind of tower will it be?");
 			return true;
 		case kNewsFeast:
 			text = feast_text((Feast)news.value);

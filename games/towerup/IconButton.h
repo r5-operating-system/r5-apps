@@ -99,6 +99,8 @@ public:
 			void				SetToggle(bool toggle);
 			// The explanation is about it: it looks as if it is on.
 			void				SetHinted(bool hinted);
+			// In a red dot at its corner; 0 shows none.
+			void				SetCount(int count);
 			// Less room beside a label, 1 to 0, when the bar would not fit;
 			// below 0 the label itself is cut off.
 			void				SetRoom(float room);
@@ -134,6 +136,7 @@ private:
 			float				fScale;
 			bool				fToggles;
 			bool				fHinted = false;
+			int					fCount = 0;
 			bool				fInside;
 			bool				fPressed;
 			bool				fNoTip;

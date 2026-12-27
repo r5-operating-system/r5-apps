@@ -9,6 +9,7 @@
 #define SCENE_H
 
 
+#include <map>
 #include <set>
 #include <unordered_map>
 
@@ -93,11 +94,15 @@ public:
 								Scene(Shelf& shelf);
 
 			// The signs over rooms and people: nobody can get there, someone
-			// has a wish, someone is angry. Without them there are colored
+			// has a wish. Without them there are colored
 			// dots.
 			void				SetSigns(const PictureRef& warning,
-									const PictureRef& idea,
-									const PictureRef& error);
+									const PictureRef& idea);
+			// Over a row at a lift with someone who is angry: how many wait.
+			// The words come from the caller, when WantsRow() asks for them.
+			int					WantsRow() const { return fWantedRow; }
+			void				SetRow(int count, const PictureRef& label);
+			void				ForgetRows() { fRows.clear(); }
 
 			// The start screen: 0 not there, to 1. The name of the game
 			// stands at the left, and there are no signs.
@@ -200,6 +205,7 @@ private:
 			void				_AddHand(const World& world,
 									const Hand& hand);
 			void				_AddTitle();
+			void				_AddRow(int count, float x, int floor);
 			void				_AddSign(const PictureRef& picture, float x,
 									float y, float size, uint32_t color);
 			bool				_IsLit(const World& world,
@@ -238,7 +244,8 @@ private:
 			PictureRef			fBeams[4];
 			PictureRef			fWarning;
 			PictureRef			fIdea;
-			PictureRef			fError;
+			std::map<int, PictureRef> fRows;	// by how many wait
+			int					fWantedRow = 0;
 
 			View				fView;
 			int					fWidth;

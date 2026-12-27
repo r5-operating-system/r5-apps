@@ -79,9 +79,7 @@ private:
 		kFigures
 	};
 	enum {
-		kSpeedPanel = 0,
-		kFiguresPanel,
-		kButtonsPanel,
+		kTopPanel = 0,	// the speeds, the figures and the buttons
 		kInfoPanel,
 		kCardsPanel,
 		kDockPanel,
@@ -89,7 +87,6 @@ private:
 		kMapPanel,
 		kTaskPanel,
 		kStartPanel,
-		kUndoPanel,
 		kMovePanel,
 		kPhotoPanel,
 		kStatsPanel,
@@ -194,6 +191,7 @@ private:
 			void				_Rename(const BString& name);
 			void				_ShowMore();
 			void				_ShowNews();
+			void				_CountNews();
 			void				_ShowHelp();
 			void				_TakeNews();
 			void				_Update();
@@ -258,6 +256,7 @@ private:
 			IconButton*			fWait;
 			BAppearanceKit::BToolButton* fMore;
 			IconButton*			fNewsButton;
+			BGroupView*			fTopButtons;
 			std::vector<IconButton*> fGroups;
 			IconButton*			fRemove;
 			IconView*			fFigureIcons[kFigures];
@@ -267,7 +266,7 @@ private:
 			IconView*			fTaskIcon;
 			int					fGroup;		// whose cards show, or -1
 			BStringView*		fValues[kFigures];
-			BStringView*		fNotes[kFigures];
+			BString				fTips[kFigures];
 			BStringView*		fLine;
 			BStringView*		fTaskText;
 			BStringView*		fTaskNote;
@@ -297,6 +296,8 @@ private:
 			std::deque<OldNews>	fNews;
 			BString				fHover;
 			bigtime_t			fHoverUntil;
+			bigtime_t			fNewsUntil;	// the last message shows
+			int					fUnread;	// since the list was open
 			bool				fUsesCard;
 			bool				fClosing;
 			bool				fStarted;

@@ -4088,7 +4088,8 @@ def render(folder, samples, part, names):
     for i, (file, name, make, w, floors, args, season) in enumerate(jobs()):
         path = os.path.join(folder, '%s-%s.png' % (
             file, 'evening' if parts.EVENING else 'day'))
-        if names and name not in names or i % of != which \
+        if names and name not in names and file not in names \
+                or i % of != which \
                 or parts.EVENING and name in ONE_TIME \
                 or not parts.EVENING and name == 'title' or os.path.exists(path):
             continue
@@ -4166,13 +4167,30 @@ def write_places(path):
         f.write(text)
 
 
-import offices  # noqa: E402
 import lands  # noqa: E402
+import more  # noqa: E402
+import offices  # noqa: E402
 import venues  # noqa: E402
-offices.room = venues.room = lands.room = sys.modules[__name__]
-ROOMS += [('office-new', offices.new_office, 8, 1, len(offices.NEW_OFFICES))]
-ROOMS += venues.rooms() + lands.ROOMS
-CUT += ('skyline-isle', 'skyline-desert', 'street-isle', 'street-desert')
+
+BOOKS = (offices, venues, more)
+for book in BOOKS + (lands,):
+    book.room = sys.modules[__name__]
+
+
+# The looks of rooms.py first, then the ones of the other files. A new look
+# goes to the end: towers that were saved keep the numbers they have.
+def with_new(name, make, w, floors, looks):
+    new = [f for book in BOOKS for f in book.NEW.get(name, ())]
+
+    def any_look(w, k, *rest):
+        if k < looks:
+            return make(w, k, *rest)
+        return new[k - looks](w, *rest)
+    return name, any_look, w, floors, looks + len(new)
+
+
+ROOMS = [with_new(*r) for r in ROOMS] + lands.ROOMS
+CUT += tuple(r[0] for r in lands.ROOMS)
 
 args = sys.argv[sys.argv.index('--') + 1:]
 if args[0] == '--places':

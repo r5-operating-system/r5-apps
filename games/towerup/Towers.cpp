@@ -235,7 +235,7 @@ install_tower_type()
 	type.SetFileExtensions(&endings);
 	// Before the one for any text, which has 0.25
 	type.SetSnifferRule("0.90 (\"TowerUp1 \" | \"TowerUp2 \" | "
-		"\"TowerUp3 \" | \"TowerUp4 \")");
+		"\"TowerUp3 \" | \"TowerUp4 \" | \"TowerUp5 \" | \"TowerUp6 \")");
 	size_t size;
 	const void* const icon = BApplication::AppResources()->LoadResource(
 		B_VECTOR_ICON_TYPE, "BEOS:ICON", &size);
@@ -277,7 +277,7 @@ failure_text(status_t status)
 		case B_BAD_DATA:
 			return B_TRANSLATE("The last good file was kept.");
 		case B_FILE_EXISTS:
-			return B_TRANSLATE("You already have a tower with this name.");
+			return B_TRANSLATE("You already used that name.");
 		default:
 		{
 			BString text(B_TRANSLATE("There is a problem with the disk "
