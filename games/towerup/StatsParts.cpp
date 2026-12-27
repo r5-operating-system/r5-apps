@@ -314,7 +314,7 @@ Chart::_Text(double value) const
 static double
 nice_step(double most, int steps)
 {
-	const double rough = std::max(most, 1e-9) / steps;
+	const double rough = std::max(most, 0.000000001) / steps;
 	const double power = pow(10, floor(log10(rough)));
 	for (const double factor : { 1.0, 2.0, 2.5, 5.0, 10.0 }) {
 		if (factor * power >= rough)

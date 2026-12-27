@@ -254,7 +254,7 @@ World::MostSaid(const Room& room)
 {
 	const int* const most = std::max_element(room.said,
 		room.said + kReviewReasons);
-	return *most == 0 ? -1 : most - room.said;
+	return most[0] == 0 ? -1 : most - room.said;
 }
 
 

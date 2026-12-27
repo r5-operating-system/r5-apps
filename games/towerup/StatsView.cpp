@@ -536,7 +536,7 @@ StatsView::_FillPeople(World& world)
 	set_change(fPeopleTiles[2], kIconFun,
 		B_TRANSLATE("Visitors this season"), number_text(now.visitors),
 		now.visitors, last.visitors, known, count_text);
-	set_change(fPeopleTiles[3], kIconUnderground, B_TRANSLATE("By metro"),
+	set_change(fPeopleTiles[3], kIconMetro, B_TRANSLATE("By metro"),
 		number_text(now.byMetro), now.byMetro, last.byMetro, known,
 		count_text);
 	set_change(fPeopleTiles[4], kIconExtras, B_TRANSLATE("By car"),
