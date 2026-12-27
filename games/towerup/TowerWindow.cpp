@@ -598,6 +598,8 @@ TowerWindow::_MakePanels()
 	panel = fPanels[kDockPanel] = new Panel(this, "bar", B_HORIZONTAL, 0,
 		false);
 	panel->SetFlat();
+	// Its shadow must not fall on the tab, which is shown after it.
+	panel->SetStaysBehind();
 	const auto add_rows = [this](std::vector<BView*> upper,
 			std::vector<BView*> lower) {
 		BGroupView* const column = new BGroupView(B_VERTICAL, 2);
@@ -680,6 +682,7 @@ TowerWindow::_MakePanels()
 	panel = fPanels[kNamePanel] = new Panel(this, "name", B_HORIZONTAL, 0,
 		false);
 	panel->SetFlat();
+	panel->SetNoShadow();
 	panel->SetPressMessage(kMsgTowerPage);
 	fNameTab = new NameTab();
 	panel->Content()->AddView(fNameTab);

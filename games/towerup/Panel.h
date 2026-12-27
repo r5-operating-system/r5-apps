@@ -188,6 +188,10 @@ public:
 			void				SetEnterGoesOn() { fEnterGoesOn = true; }
 			// Against the edge of the window: square in every theme
 			void				SetFlat() { fFlat = true; }
+			// For one that belongs to the panel it stands on
+			void				SetNoShadow();
+			// A click does not bring it before the others.
+			void				SetStaysBehind();
 			// The corners belong to the theme and the size.
 			void				Place(BPoint where, BSize size);
 			// How much the tab and the border add at the top
