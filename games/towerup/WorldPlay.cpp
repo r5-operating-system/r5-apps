@@ -319,6 +319,12 @@ World::TaskReward(const Task& task)
 		case kTaskHomes:
 		case kTaskOffices:
 			return 20000 + 2000 * (int64_t)task.goal;
+		case kTaskBeach:
+			return 5000 * (int64_t)task.goal;
+		case kTaskCool:
+			return 100000;
+		case kTaskOasis:
+			return 60000;
 		default:
 			return 30000;
 	}
@@ -364,6 +370,16 @@ World::_TaskNow(TaskKind kind) const
 				break;
 			case kTaskOffices:
 				number += room.kind == kOffice && room.state == kUsed;
+				break;
+			case kTaskBeach:
+				number += is_hotel(room.kind);
+				break;
+			case kTaskTerrace:
+				number += room.kind == kRoofGarden ? room.today : 0;
+				break;
+			case kTaskOasis:
+				number += room.kind == kRoofGarden || room.kind == kSpa
+					|| room.kind == kAquarium;
 				break;
 			default:
 				break;
@@ -446,6 +462,24 @@ World::_FreshTask(Task& task)
 				if (now < 3)
 					goal = now + 1;
 				break;
+			case kTaskBeach:
+				if (fSite == kIslandSite && fStars >= 2)
+					goal = now < 40 ? now + 10 - now % 10 : now + 10;
+				break;
+			case kTaskTerrace:
+				if (fSite == kIslandSite && _HasReached(kRoofGarden))
+					goal = 30;
+				break;
+			case kTaskCool:
+				if (fSite == kDesertSite && fStars >= 2
+					&& TheSeason() <= kSummer) {
+					goal = 2;
+				}
+				break;
+			case kTaskOasis:
+				if (fSite == kDesertSite && fStars >= 2)
+					goal = now + 2;
+				break;
 			default:
 				break;
 		}
@@ -454,7 +488,7 @@ World::_FreshTask(Task& task)
 		task.kind = kind;
 		task.goal = goal;
 		task.now = kind == kTaskGreen || kind == kTaskClean
-			|| kind == kTaskQuick ? 0 : now;
+			|| kind == kTaskQuick || kind == kTaskCool ? 0 : now;
 		task.done = false;
 		return true;
 	}
@@ -506,6 +540,13 @@ World::_CheckTasks(bool endOfDay)
 						fWeather);
 					task.now = energy.sun + energy.wind
 						>= energy.gas + energy.power ? task.now + 1 : 0;
+				}
+				break;
+			case kTaskCool:
+				if (endOfDay && _SeasonOf(Day() - 1) == kSummer) {
+					const Energy energy = EnergyOf(kSummer, fWeather);
+					task.now = energy.sun + energy.wind >= energy.power
+						? task.now + 1 : 0;
 				}
 				break;
 			case kTaskClean:

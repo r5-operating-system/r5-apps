@@ -22,7 +22,7 @@
 
 
 static const int kLow = kLowestFloor - 2;
-static const float kHeight = 118;
+static const float kHeight = 59;
 
 
 static uint32_t
@@ -90,7 +90,7 @@ MapView::~MapView()
 BSize
 MapView::MinSize()
 {
-	return BSize(160, kHeight);
+	return BSize(80, kHeight);
 }
 
 
@@ -104,7 +104,7 @@ MapView::MaxSize()
 BSize
 MapView::PreferredSize()
 {
-	return BSize(220, kHeight);
+	return BSize(110, kHeight);
 }
 
 

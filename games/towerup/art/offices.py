@@ -777,6 +777,4 @@ def agency(w):
 NEW_OFFICES = [campus, typing_pool, chambers, glass_box, cubicles,
                trading_floor, architects, greenhouse, game_studio, agency]
 
-
-def new_office(w, k):
-    NEW_OFFICES[k](w)
+NEW = {'office': NEW_OFFICES}

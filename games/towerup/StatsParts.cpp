@@ -797,11 +797,10 @@ LookList::Draw(BRect updateRect)
 	const BRect bounds = Bounds();
 	draw_card(this, bounds);
 	const float edge = roundf(kEdge * unit());
-	draw_text(this, be_bold_font, B_TRANSLATE("Worth a look"), edge, edge - 2,
+	draw_text(this, be_bold_font, B_TRANSLATE("Needs attention"), edge, edge - 2,
 		panel_text_color());
 	if (fRows.empty()) {
-		draw_text(this, be_plain_font, B_TRANSLATE("Everything is going "
-			"well."), edge, _Row(0).top + roundf(6 * unit()),
+		draw_text(this, be_plain_font, B_TRANSLATE("No complaints."), edge, _Row(0).top + roundf(6 * unit()),
 			quiet_text_color(), kAtLeft, bounds.Width() - 2 * edge);
 		return;
 	}

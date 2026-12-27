@@ -1452,17 +1452,15 @@ InfoPanel::_BuildTower(const World& world)
 	if (world.TopFloor() < 0 || world.Population() == 0) {
 		_AddTitle(B_TRANSLATE("Getting started"));
 		_AddNote(world.TopFloor() < 0
-			? B_TRANSLATE("Open Lobby & elevators and pick Lobby. Drag along "
-				"the street to build it.")
+			? B_TRANSLATE("Open Lobby & elevators, pick Lobby and drag along "
+				"the street.")
 			: world.Count(kOffice) + world.Count(kHomeSmall)
 					+ world.Count(kHomeMedium) == 0
-				? B_TRANSLATE("Now build an office or a condo right above the "
-					"lobby.")
+				? B_TRANSLATE("Now put an office or a condo above the lobby.")
 				: world.Lifts().empty() && world.Count(kStairs) == 0
-					? B_TRANSLATE("People need a way up. Build stairs, or "
-						"drag an elevator up from the lobby.")
-					: B_TRANSLATE("You're open! Let the clock run and keep "
-						"building."));
+					? B_TRANSLATE("People need a way up. Build stairs or an "
+						"elevator.")
+					: B_TRANSLATE("You're open! Let the clock run."));
 	}
 	_AddLine(kLineStars, stars >= 6 ? B_TRANSLATE("A true Tower")
 		: B_TRANSLATE("Stars"));
@@ -1651,7 +1649,7 @@ InfoPanel::_BuildRoom(const World& world, const Room& room)
 		_AddLine(kLineLoad, B_TRANSLATE_COMMENT("Inside", "people"));
 		fBar = _AddBar();
 		_AddLine(kLineWaiting, B_TRANSLATE("Waiting now"));
-		_AddNote(B_TRANSLATE("People with a lot of stress calm down here."));
+		_AddNote(B_TRANSLATE("People with stress calm down here."));
 		_AddPatients(room);
 	} else if (room_type(room.kind).visitors > 0)
 		_BuildVisitors(world, room);
@@ -1690,7 +1688,7 @@ InfoPanel::_BuildRoom(const World& world, const Room& room)
 		if (world.RecyclingLoad() > 0.8f) {
 			_AddNote(world.RecyclingLoad() > 1
 				? B_TRANSLATE("Too much. Build another one.")
-				: B_TRANSLATE("Almost full. Build another one in time."));
+				: B_TRANSLATE("Almost full. Build another one."));
 		}
 	} else if (World::ServedBy(room.kind) > 0) {
 		_AddLine(kLineLoad, room.kind == kArchive ? B_TRANSLATE("Offices")
@@ -1735,7 +1733,7 @@ InfoPanel::_BuildReviews(const Room& room)
 {
 	_AddTitle(B_TRANSLATE("What guests say"));
 	if (room.reviews.empty()) {
-		_AddNote(B_TRANSLATE("Nobody has said anything yet."));
+		_AddNote(B_TRANSLATE("No reviews yet."));
 		return;
 	}
 	_AddLine(kLineRating, B_TRANSLATE("Rating"));
@@ -1864,8 +1862,8 @@ InfoPanel::_RefreshStation()
 			button->SetEnabled(result == kBuilt);
 		if (result != kBuilt && why.IsEmpty()) {
 			why = result == kNoMoney ? result_text(result)
-				: track ? B_TRANSLATE("There is no room for a second track.")
-				: B_TRANSLATE("There is no room for a longer platform.");
+				: track ? B_TRANSLATE("No room for a second track.")
+				: B_TRANSLATE("No room for a longer platform.");
 		}
 	}
 	if (fNote != NULL) {
@@ -2190,8 +2188,7 @@ InfoPanel::_BuildCondition(const Lift& lift)
 	_AddTitle(B_TRANSLATE("Condition"));
 	_AddLine(kLineServed, B_TRANSLATE("Last maintenance"));
 	if (fTower->TheWorld().Count(kMachines) == 0) {
-		_AddNote(B_TRANSLATE("A machine room keeps elevators in good "
-			"condition."));
+		_AddNote(B_TRANSLATE("A machine room prevents breakdowns."));
 	}
 }
 
@@ -2368,7 +2365,7 @@ InfoPanel::_BuildCharacter(const World& world)
 			card->SetValue(B_CONTROL_ON);
 	}
 	GroupLayout()->AddView(fCharacters);
-	_AddNote(B_TRANSLATE("You choose this once."));
+	_AddNote(B_TRANSLATE("You can't change this later."));
 	fChoose = _AddButton(character_choice((Character)fCharacter),
 		kMsgChooseCharacter, true);
 	fChoose->SetEnabled(fCharacter != 0);
@@ -2577,9 +2574,8 @@ InfoPanel::_RefreshPeople(const World& world, bool always)
 				"other{# more. Type more of the name.}}"));
 			format.Format(note, (int64)more);
 		} else if (entries.empty()) {
-			note = wanted.IsEmpty() ? B_TRANSLATE("Type the name of someone "
-				"who lives, works or stays here.")
-				: B_TRANSLATE("Nobody with this name is in the tower.");
+			note = wanted.IsEmpty() ? B_TRANSLATE("Type a name.")
+				: B_TRANSLATE("Nobody here by that name.");
 		}
 		if (!note.IsEmpty()) {
 			fMore = new GlassLabel(wrapped_text(note), true);
@@ -2679,7 +2675,7 @@ InfoPanel::_BuildTasks(const World& world)
 	_SetTitle(B_TRANSLATE("Assignments"));
 	fMark = _TasksMark(world);
 	if (!world.HasTasks()) {
-		_AddNote(B_TRANSLATE("Small goals with a reward, three at a time."));
+		_AddNote(B_TRANSLATE("Three at a time. All of them pay."));
 		_AddButton(B_TRANSLATE("Start with assignments"), kMsgTasksOn, true);
 		return;
 	}
@@ -2700,8 +2696,7 @@ InfoPanel::_BuildTasks(const World& world)
 		format.Format(text, world.FreeCars());
 		_AddNote(text);
 	}
-	_AddNote(B_TRANSLATE("Click an assignment to choose another one in its "
-		"place, once a day."));
+	_AddNote(B_TRANSLATE("Click an assignment to swap it, once a day."));
 	fSwap = _AddButton(B_TRANSLATE("Choose another"), kMsgSwapTask);
 }
 

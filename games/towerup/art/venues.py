@@ -1427,13 +1427,10 @@ def capsules(w, messy=False):
     fill(w / 2, 0, w, 20, 'e0e8ff')
 
 
-SETS = [('fast-new', [big_bun, clucky, square_deal, starlite], 14),
-        ('home-new', [tatami, memphis, grandmother, student], 9),
-        ('restaurant-new', [sushi_belt, brasserie, jungle], 15),
-        ('pub-new', [tiki, saloon, space_bar], 12),
-        ('hotel-new', [chalet, safari, capsules], 6)]
-
-
-def rooms():
-    return [(name, lambda w, k, makes=makes: makes[k](w), w, 1, len(makes))
-            for name, makes, w in SETS]
+NEW = {
+    'fast-food': [big_bun, clucky, square_deal, starlite],
+    'home-medium': [tatami, memphis, grandmother, student],
+    'restaurant': [sushi_belt, brasserie, jungle],
+    'pub': [tiki, saloon, space_bar],
+    'hotel-double': [chalet, safari, capsules],
+}

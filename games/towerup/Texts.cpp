@@ -39,12 +39,11 @@ static const KindTexts kRooms[kRoomKinds] = {
 	{ B_TRANSLATE_MARK("Escalator"),
 		B_TRANSLATE_MARK("Connects two floors, even when it's busy") },
 	{ B_TRANSLATE_MARK("Studio"),
-		B_TRANSLATE_MARK("For one or two people. You sell it once") },
+		B_TRANSLATE_MARK("One or two people. You sell it once") },
 	{ B_TRANSLATE_MARK("Condo"),
-		B_TRANSLATE_MARK("For couples, families and roommates. You sell it "
-			"once") },
+		B_TRANSLATE_MARK("Couples, families, roommates. You sell it once") },
 	{ B_TRANSLATE_MARK("Family condo"),
-		B_TRANSLATE_MARK("For large families. You sell it once") },
+		B_TRANSLATE_MARK("Large families. You sell it once") },
 	{ B_TRANSLATE_MARK("Office"),
 		B_TRANSLATE_MARK("Pays rent every season") },
 	{ B_TRANSLATE_MARK("Single room"),
@@ -52,7 +51,7 @@ static const KindTexts kRooms[kRoomKinds] = {
 	{ B_TRANSLATE_MARK("Twin room"),
 		B_TRANSLATE_MARK("Guests pay per night") },
 	{ B_TRANSLATE_MARK("Hotel suite"),
-		B_TRANSLATE_MARK("The best room in the hotel. VIPs stay here") },
+		B_TRANSLATE_MARK("The best room. VIPs sleep here") },
 	{ B_TRANSLATE_MARK("Fast food"),
 		B_TRANSLATE_MARK("Busiest at lunch") },
 	{ B_TRANSLATE_MARK("Coffee bar"),
@@ -60,43 +59,41 @@ static const KindTexts kRooms[kRoomKinds] = {
 	{ B_TRANSLATE_MARK("Restaurant"),
 		B_TRANSLATE_MARK("Busiest in the evening") },
 	{ B_TRANSLATE_MARK("Shop"),
-		B_TRANSLATE_MARK("Attracts shoppers from the city") },
+		B_TRANSLATE_MARK("Brings in shoppers from the city") },
 	{ B_TRANSLATE_MARK("Movie theater"),
 		B_TRANSLATE_MARK("Needs a new movie now and then") },
 	{ B_TRANSLATE_MARK("Party hall"),
-		B_TRANSLATE_MARK("Two parties a day. Loud for the neighbors") },
+		B_TRANSLATE_MARK("Two parties a day. Noisy") },
 	{ B_TRANSLATE_MARK("Housekeeping"),
 		B_TRANSLATE_MARK("Cleans the hotel rooms") },
 	{ B_TRANSLATE_MARK("Security"),
 		B_TRANSLATE_MARK("Puts out fires and finds bombs") },
 	{ B_TRANSLATE_MARK("Medical center"),
-		B_TRANSLATE_MARK("Calms people who had a hard day. Office workers "
-			"want one") },
+		B_TRANSLATE_MARK("For people with stress. Offices ask for it") },
 	{ B_TRANSLATE_MARK("Recycling center"),
-		B_TRANSLATE_MARK("Handles the trash of a large tower") },
+		B_TRANSLATE_MARK("For the trash of a big tower") },
 	{ B_TRANSLATE_MARK("Parking space"),
 		B_TRANSLATE_MARK("Needs a parking ramp on the same floor") },
 	{ B_TRANSLATE_MARK("Parking ramp"),
 		B_TRANSLATE_MARK("Lets cars in. Start in basement 1") },
 	{ B_TRANSLATE_MARK("Metro station"),
-		B_TRANSLATE_MARK("Deep underground. Brings lots of visitors") },
+		B_TRANSLATE_MARK("Deep underground. Lots of visitors") },
 	{ B_TRANSLATE_MARK("Roof garden"),
 		B_TRANSLATE_MARK("On a roof. Residents love it") },
 	{ B_TRANSLATE_MARK("Tram stop"),
 		B_TRANSLATE_MARK("On the street next to the tower") },
 	{ B_TRANSLATE_MARK("Crown"),
-		B_TRANSLATE_MARK("Finishes the top of the tower, from floor 60") },
+		B_TRANSLATE_MARK("Goes on the very top, from floor 60") },
 	{ B_TRANSLATE_MARK("Grand lobby"),
 		B_TRANSLATE_MARK("On top of a lobby, up to three floors high") },
 	{ B_TRANSLATE_MARK("Pub"),
-		B_TRANSLATE_MARK("Open until midnight. Loud for the neighbors") },
+		B_TRANSLATE_MARK("Open until midnight. Noisy") },
 	{ B_TRANSLATE_MARK("Solar panels"),
-		B_TRANSLATE_MARK("On a roof. Makes the most power in summer") },
+		B_TRANSLATE_MARK("On a roof. Most power in summer") },
 	{ B_TRANSLATE_MARK("Helipad"),
-		B_TRANSLATE_MARK("For wealthy visitors. On a roof from floor 100") },
+		B_TRANSLATE_MARK("For the rich. On a roof from floor 100") },
 	{ B_TRANSLATE_MARK("Shopping passage"),
-		B_TRANSLATE_MARK("Leads travelers from the station past the shops on "
-			"the same floor") },
+		B_TRANSLATE_MARK("Takes travelers past the shops on this floor") },
 	{ B_TRANSLATE_MARK("Museum"),
 		B_TRANSLATE_MARK("Sells tickets. Below the street, two floors high") },
 	{ B_TRANSLATE_MARK("Aquarium"),
@@ -104,51 +101,42 @@ static const KindTexts kRooms[kRoomKinds] = {
 	{ B_TRANSLATE_MARK("Spa"),
 		B_TRANSLATE_MARK("For residents, hotel guests and visitors") },
 	{ B_TRANSLATE_MARK("Archive"),
-		B_TRANSLATE_MARK("Offices pay to keep their files here. One is "
-			"enough for 6 offices") },
+		B_TRANSLATE_MARK("Files of 6 offices. They pay for it") },
 	{ B_TRANSLATE_MARK("Wine cellar"),
-		B_TRANSLATE_MARK("Restaurants and pubs earn more. One is enough for "
-			"4 of them") },
+		B_TRANSLATE_MARK("Restaurants and pubs earn more. One for every 4") },
 	{ B_TRANSLATE_MARK("Storage units"),
-		B_TRANSLATE_MARK("Residents are happier. One is enough for 8 "
-			"condos") },
+		B_TRANSLATE_MARK("Happier residents. One for every 8 condos") },
 	{ B_TRANSLATE_MARK("Machine room"),
-		B_TRANSLATE_MARK("Saves gas and power, and keeps elevators "
-			"running") },
+		B_TRANSLATE_MARK("Saves energy and keeps the elevators running") },
 	{ B_TRANSLATE_MARK("Station hall"),
-		B_TRANSLATE_MARK("Goes on top of the metro station. Brings more "
-			"travelers") },
+		B_TRANSLATE_MARK("On top of the metro station. More travelers") },
 	{ B_TRANSLATE_MARK("Metro platform"),
 		B_TRANSLATE_MARK("Makes the metro station longer") },
 	{ B_TRANSLATE_MARK("Second track"),
-		B_TRANSLATE_MARK("Brings more travelers to the metro station") },
+		B_TRANSLATE_MARK("More travelers at the metro station") },
 	{ B_TRANSLATE_MARK("Parking garage"),
 		B_TRANSLATE_MARK("On floors 1 to 9. Needs a parking ramp on the same "
 			"floor") },
 	{ B_TRANSLATE_MARK("Theater"),
-		B_TRANSLATE_MARK("Open in the evening. You choose a play or a "
-			"concert") },
+		B_TRANSLATE_MARK("Evenings only. Plays or concerts, you choose") },
 	{ B_TRANSLATE_MARK("Disco"),
-		B_TRANSLATE_MARK("Opens at night. Very loud for the neighbors") },
+		B_TRANSLATE_MARK("Open at night. Very noisy") },
 	{ B_TRANSLATE_MARK("Library"),
-		B_TRANSLATE_MARK("Free for everyone. Residents up to 10 floors away "
-			"are happier") },
+		B_TRANSLATE_MARK("Free. Residents within 10 floors are happier") },
 	{ B_TRANSLATE_MARK("Art gallery"),
-		B_TRANSLATE_MARK("Sells tickets. Quiet for the neighbors") },
+		B_TRANSLATE_MARK("Sells tickets. No noise") },
 	{ B_TRANSLATE_MARK("Conference center"),
-		B_TRANSLATE_MARK("Busy on workdays. Some visitors stay in your "
-			"hotel") },
+		B_TRANSLATE_MARK("Busy on workdays. Some visitors book a hotel room") },
 	{ B_TRANSLATE_MARK("Shared office"),
-		B_TRANSLATE_MARK("People pay per day. Closed at the weekend") },
+		B_TRANSLATE_MARK("Paid per day. Closed at weekends") },
 	{ B_TRANSLATE_MARK("Panorama bar"),
-		B_TRANSLATE_MARK("On a roof. The higher it is, the more it earns") },
+		B_TRANSLATE_MARK("On a roof. The higher, the better it earns") },
 	{ B_TRANSLATE_MARK("Observatory"),
-		B_TRANSLATE_MARK("On a roof. Opens in the evening when the sky is "
-			"clear") },
+		B_TRANSLATE_MARK("On a roof. Open on clear evenings") },
 	{ B_TRANSLATE_MARK("Wind turbine"),
-		B_TRANSLATE_MARK("On a roof. Makes power in every season") },
+		B_TRANSLATE_MARK("On a roof. Power all year round") },
 	{ B_TRANSLATE_MARK("Art"),
-		B_TRANSLATE_MARK("In a lobby. Everyone in the tower likes it") }
+		B_TRANSLATE_MARK("For in a lobby. Makes people happier") }
 };
 
 // In the order of the looks
@@ -396,37 +384,35 @@ result_text(BuildResult result)
 {
 	switch (result) {
 		case kNoMoney:
-			return B_TRANSLATE("You can't afford this.");
+			return B_TRANSLATE("Not enough money.");
 		case kNoStar:
-			return B_TRANSLATE("You need more stars to build this.");
+			return B_TRANSLATE("Not enough stars.");
 		case kInTheWay:
-			return B_TRANSLATE("This space is taken.");
+			return B_TRANSLATE("Something is already here.");
 		case kNoSupport:
-			return B_TRANSLATE("Build a floor here first.");
+			return B_TRANSLATE("Build a floor first.");
 		case kWrongFloor:
-			return B_TRANSLATE("You can't build this on this floor.");
+			return B_TRANSLATE("Not on this floor.");
 		case kTooFar:
 			return B_TRANSLATE("It can't reach that far.");
 		case kOnlyOne:
-			return B_TRANSLATE("You can only have one.");
+			return B_TRANSLATE("One is the maximum.");
 		case kNeedsRamp:
-			return B_TRANSLATE("Build a parking ramp on this floor first.");
+			return B_TRANSLATE("Needs a parking ramp on this floor.");
 		case kTooWide:
-			return B_TRANSLATE("The tower has to be narrower at this height.");
+			return B_TRANSLATE("Too wide for this height.");
 		case kNeedsAbove:
 			return B_TRANSLATE("Build the floor above this first.");
 		case kNeedsTowers:
-			return B_TRANSLATE("A sky bridge needs a tower at both ends.");
+			return B_TRANSLATE("Needs a tower at both ends.");
 		case kNeedsRampAbove:
-			return B_TRANSLATE("Build a parking ramp on the floor above "
-				"first.");
+			return B_TRANSLATE("Needs a parking ramp on the floor above.");
 		case kNeedsRampBelow:
-			return B_TRANSLATE("Build a parking ramp on the floor below "
-				"first.");
+			return B_TRANSLATE("Needs a parking ramp on the floor below.");
 		case kNeedsStation:
-			return B_TRANSLATE("This goes on top of the metro station.");
+			return B_TRANSLATE("Goes on top of the metro station.");
 		case kNeedsLobby:
-			return B_TRANSLATE("This only goes in a lobby.");
+			return B_TRANSLATE("Only in a lobby.");
 		default:
 			return "";
 	}
@@ -557,32 +543,30 @@ news_text(const World& world, const News& news, BString& text)
 {
 	switch (news.kind) {
 		case kNewsStar:
-			text = B_TRANSLATE("Your tower earned a star! You can build new "
-				"things.");
+			text = B_TRANSLATE("New star! There is more to build now.");
 			break;
 		case kNewsMovedIn:
 			text = is_home(news.what)
-				? B_TRANSLATE("%room% \xC2\xB7 %floor%: new residents moved in.")
-				: B_TRANSLATE("%room% \xC2\xB7 %floor%: new tenants moved in.");
+				? B_TRANSLATE("New residents: %room% \xC2\xB7 %floor%")
+				: B_TRANSLATE("Rented: %room% \xC2\xB7 %floor%");
 			break;
 		case kNewsMovedOut:
 			text = is_home(news.what)
-				? B_TRANSLATE("%room% \xC2\xB7 %floor%: the residents moved "
-					"out.")
-				: B_TRANSLATE("%room% \xC2\xB7 %floor%: the tenants moved out.");
+				? B_TRANSLATE("Residents left: %room% \xC2\xB7 %floor%")
+				: B_TRANSLATE("Tenants left: %room% \xC2\xB7 %floor%");
 			break;
 		case kNewsGrew:
 		{
 			const Person* const person = world.FindPerson(news.person);
 			text = person != NULL && person->kind == kChild
-				? B_TRANSLATE("%person% was born %place%.")
-				: B_TRANSLATE("%person% moved in with someone %place%.");
+				? B_TRANSLATE("Baby %place%: %person%!")
+				: B_TRANSLATE("%person% moved in with a partner %place%.");
 			break;
 		}
 		case kNewsQuarter:
 			text = news.money >= 0
-				? B_TRANSLATE("Your tower earned %money% this season.")
-				: B_TRANSLATE("Your tower lost %money% this season.");
+				? B_TRANSLATE("Earned this season: %money%")
+				: B_TRANSLATE("Lost this season: %money%");
 			break;
 		case kNewsFire:
 			text = B_TRANSLATE("Fire %place%!");
@@ -591,56 +575,50 @@ news_text(const World& world, const News& news, BString& text)
 			text = B_TRANSLATE("The fire is out.");
 			break;
 		case kNewsBurned:
-			text = B_TRANSLATE("%room% \xC2\xB7 %floor%: destroyed by fire.");
+			text = B_TRANSLATE("Burned down: %room% \xC2\xB7 %floor%");
 			break;
 		case kNewsThreat:
-			text = B_TRANSLATE("Bomb threat! The caller wants %money%.");
+			text = B_TRANSLATE("Bomb threat! They want %money%.");
 			break;
 		case kNewsThreatFound:
-			text = B_TRANSLATE("Security found the bomb in time.");
+			text = B_TRANSLATE("Bomb found! Good work, security.");
 			break;
 		case kNewsThreatDone:
-			text = B_TRANSLATE("%room% \xC2\xB7 %floor%: destroyed by the "
-				"bomb.");
+			text = B_TRANSLATE("Blown up: %room% \xC2\xB7 %floor%");
 			break;
 		case kNewsTreasure:
-			text = B_TRANSLATE("Your workers dug up a treasure worth "
-				"%money%!");
+			text = B_TRANSLATE("Treasure! Your builders dug up %money%.");
 			break;
 		case kNewsVermin:
-			text = B_TRANSLATE("%room% \xC2\xB7 %floor%: pests! Nobody "
-				"cleaned here.");
+			text = B_TRANSLATE("Pests! Nobody cleaned: %room% \xC2\xB7 "
+				"%floor%");
 			break;
 		case kNewsJudgeComes:
-			text = B_TRANSLATE("A VIP is staying in a suite tonight.");
+			text = B_TRANSLATE("VIP in the hotel tonight!");
 			break;
 		case kNewsJudgeHappy:
-			text = B_TRANSLATE("The VIP loved your tower.");
+			text = B_TRANSLATE("The VIP loved it!");
 			break;
 		case kNewsJudgeUnhappy:
 			text = news.value == kJudgeNoRestaurant
-				? B_TRANSLATE("The VIP found no restaurant, but will be back.")
+				? B_TRANSLATE("No restaurant! The VIP will be back later.")
 				: news.value == kJudgeWaited
-				? B_TRANSLATE("The VIP had to wait too long, but will be back.")
+				? B_TRANSLATE("The VIP waited too long, but will be back.")
 				: news.value == kJudgeNoSuite
-				? B_TRANSLATE("The VIP's suite is gone, but the VIP will be "
-					"back.")
-				: B_TRANSLATE("The VIP did not like the suite, but will be "
-					"back.");
+				? B_TRANSLATE("The VIP's suite is gone. Next time, then.")
+				: B_TRANSLATE("The VIP hated the suite, but will be back.");
 			break;
 		case kNewsWish:
-			text = B_TRANSLATE("%person% is asking for: %wish%.");
+			text = B_TRANSLATE("%person% wants: %wish%");
 			break;
 		case kNewsWishDone:
-			text = B_TRANSLATE("A wish came true! You earned %money%.");
+			text = B_TRANSLATE("Wish granted! You get %money%.");
 			break;
 		case kNewsNoMoney:
-			text = B_TRANSLATE("You're out of money. Wait for new income "
-				"before you build.");
+			text = B_TRANSLATE("Out of money. Wait for income.");
 			break;
 		case kNewsTower:
-			text = B_TRANSLATE("You did it! Your building is now a true "
-				"Tower.");
+			text = B_TRANSLATE("You did it! This is a true Tower now.");
 			break;
 		case kNewsSanta:
 			text = B_TRANSLATE("Did something just fly over the roof?");
@@ -650,19 +628,19 @@ news_text(const World& world, const News& news, BString& text)
 			break;
 		case kNewsTrash:
 			text = news.value == 1
-				? B_TRANSLATE("The recycling center is almost full. Build "
-					"another one in time.")
-				: B_TRANSLATE("There is more trash than the recycling center "
-					"can handle.");
+				? B_TRANSLATE("Recycling center almost full. Build another "
+					"one.")
+				: B_TRANSLATE("Too much trash! Build another recycling "
+					"center.");
 			break;
 		case kNewsLiftStopped:
-			text = B_TRANSLATE("An elevator has stopped.");
+			text = B_TRANSLATE("Elevator out of order!");
 			break;
 		case kNewsLiftRuns:
 			text = B_TRANSLATE("The elevator is running again.");
 			break;
 		case kNewsFewCustomers:
-			text = B_TRANSLATE("%room% \xC2\xB7 %floor%: too few customers.");
+			text = B_TRANSLATE("Too few customers: %room% \xC2\xB7 %floor%");
 			break;
 		default:
 			return false;

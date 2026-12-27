@@ -322,8 +322,13 @@ enum Site {
 	kCitySite = 0,
 	kCoastSite,			// busy summers, and wet ground
 	kMountainSite,		// long winters, and no metro
+	kIslandSite,		// warm all year, wet ground, and no metro
+	kDesertSite,		// hot summers, and much sun
 	kSites
 };
+
+bool						is_wet(Site site);
+bool						has_metro(Site site);
 
 enum GameKind {
 	kNormalGame = 0,
@@ -364,6 +369,10 @@ enum TaskKind {
 	kTaskHomes,			// with people in them
 	kTaskOffices,		// that are let
 	kTaskArt,			// different pieces
+	kTaskBeach,			// hotel rooms, on the island
+	kTaskTerrace,		// guests of the roof gardens in a day, on the island
+	kTaskCool,			// summer days with enough power, in the desert
+	kTaskOasis,			// places with water or plants, in the desert
 	kTaskKinds
 };
 

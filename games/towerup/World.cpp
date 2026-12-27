@@ -37,6 +37,8 @@ static const int kMostTicks = 1000000000;
 static const int kWetBelow = -5;
 // The minute at which the party of a new title begins
 static const int kPartyFrom = 1140;
+// How well hotel rooms fill, against the city
+static const float kSiteGuests[kSites] = { 1, 1, 1.2f, 1.25f, 1.1f };
 static const float kGoodEnough = 0.45f;
 static const float kTooBad = 0.32f;
 
@@ -49,17 +51,17 @@ static const RoomType kRoomTypes[kRoomKinds] = {
 	{ "bridge", 1, 1, 3, 3000, 1, 0, 0, 0, 0, 1, 163, 0 },
 	{ "stairs", 4, 1, 1, 5000, 1, 0, 0, 0, 0, kLowestFloor, 162, 0 },
 	{ "escalator", 7, 1, 2, 20000, 1, 0, 0, 0, 1500, kLowestFloor, 162, 0 },
-	{ "home-small", 7, 1, 1, 60000, 6, 1, 95000, 0, 0, 1, 163, 0 },
-	{ "home-medium", 9, 1, 1, 90000, 6, 3, 145000, 0, 0, 1, 163, 0 },
-	{ "home-large", 13, 1, 2, 140000, 6, 4, 235000, 0, 0, 1, 163, 0 },
-	{ "office", 8, 1, 1, 40000, 8, 4, 10000, 0, 0, 1, 163, 0 },
-	{ "hotel-single", 4, 1, 2, 20000, 6, 1, 2000, 0, 0, 1, 163, 0 },
-	{ "hotel-double", 6, 1, 2, 45000, 6, 2, 3500, 0, 0, 1, 163, 0 },
-	{ "hotel-suite", 10, 1, 3, 100000, 4, 2, 8000, 0, 0, 1, 163, 0 },
-	{ "fast-food", 14, 1, 1, 90000, 8, 0, 65, 60, 0, kLowestFloor, 163, 7 },
-	{ "coffee-bar", 9, 1, 1, 50000, 6, 0, 55, 40, 0, kLowestFloor, 163, 4 },
-	{ "restaurant", 15, 1, 2, 150000, 8, 0, 140, 50, 0, kLowestFloor, 163, 6 },
-	{ "shop", 8, 1, 2, 70000, 14, 0, 110, 30, 0, kLowestFloor, 163, 3 },
+	{ "home-small", 7, 1, 1, 60000, 10, 1, 95000, 0, 0, 1, 163, 0 },
+	{ "home-medium", 9, 1, 1, 90000, 10, 3, 145000, 0, 0, 1, 163, 0 },
+	{ "home-large", 13, 1, 2, 140000, 10, 4, 235000, 0, 0, 1, 163, 0 },
+	{ "office", 8, 1, 1, 40000, 18, 4, 10000, 0, 0, 1, 163, 0 },
+	{ "hotel-single", 4, 1, 2, 20000, 9, 1, 2000, 0, 0, 1, 163, 0 },
+	{ "hotel-double", 6, 1, 2, 45000, 9, 2, 3500, 0, 0, 1, 163, 0 },
+	{ "hotel-suite", 10, 1, 3, 100000, 7, 2, 8000, 0, 0, 1, 163, 0 },
+	{ "fast-food", 14, 1, 1, 90000, 14, 0, 65, 60, 0, kLowestFloor, 163, 7 },
+	{ "coffee-bar", 9, 1, 1, 50000, 10, 0, 55, 40, 0, kLowestFloor, 163, 4 },
+	{ "restaurant", 15, 1, 2, 150000, 13, 0, 140, 50, 0, kLowestFloor, 163, 6 },
+	{ "shop", 8, 1, 2, 70000, 20, 0, 110, 30, 0, kLowestFloor, 163, 3 },
 	{ "cinema", 18, 2, 3, 400000, 3, 0, 130, 120, 0, kLowestFloor, 162, 10 },
 	{ "party-hall", 18, 2, 3, 300000, 3, 0, 160, 80, 0, kLowestFloor, 162, 14 },
 	{ "housekeeping", 8, 1, 2, 50000, 1, 3, 0, 0, 5000, kLowestFloor, 163, 0 },
@@ -73,7 +75,7 @@ static const RoomType kRoomTypes[kRoomKinds] = {
 	{ "tram-stop", 14, 1, 3, 250000, 1, 0, 0, 0, 6000, 0, 0, 0 },
 	{ "crown", 14, 2, 5, 3000000, 1, 0, 200, 80, 0, 60, 162, 0 },
 	{ "gallery", 8, 1, 1, 15000, 1, 0, 0, 0, 0, 1, 152, 0 },
-	{ "pub", 12, 1, 1, 80000, 6, 0, 90, 60, 0, kLowestFloor, 163, 9 },
+	{ "pub", 12, 1, 1, 80000, 10, 0, 90, 60, 0, kLowestFloor, 163, 9 },
 	{ "solar", 8, 1, 2, 40000, 1, 0, 0, 0, 300, 1, 163, 0 },
 	{ "helipad", 12, 1, 5, 5000000, 1, 0, 0, 0, 20000, 100, 163, 0 },
 	{ "passage", 8, 1, 3, 16000, 3, 0, 0, 0, 500, kLowestFloor, -1, 0 },
@@ -113,6 +115,21 @@ const RoomType&
 room_type(RoomKind kind)
 {
 	return kRoomTypes[kind];
+}
+
+
+// Where water is near below the ground
+bool
+is_wet(Site site)
+{
+	return site == kCoastSite || site == kIslandSite;
+}
+
+
+bool
+has_metro(Site site)
+{
+	return site != kMountainSite && site != kIslandSite;
 }
 
 
@@ -682,7 +699,7 @@ World::BuildGround(RoomKind kind, int floor, int x, int cells, bool tryOnly,
 		return kTooFar;
 	if (floor < kLowestFloor || floor > kHighestFloor)
 		return kWrongFloor;
-	if (fSite == kCoastSite && floor < kWetBelow)
+	if (is_wet(fSite) && floor < kWetBelow)
 		return kTooWet;
 	if (room_type(kind).stars > fStars)
 		return kNoStar;
@@ -776,9 +793,9 @@ World::_Check(RoomKind kind, int floor, int x, int64_t& cost) const
 		|| floor > type.highest || (floor < 0 && floor + type.floors > 0)) {
 		return kWrongFloor;
 	}
-	if (fSite == kCoastSite && floor < kWetBelow)
+	if (is_wet(fSite) && floor < kWetBelow)
 		return kTooWet;
-	if (fSite == kMountainSite && (is_station(kind) || kind == kStationHall))
+	if (!has_metro(fSite) && (is_station(kind) || kind == kStationHall))
 		return kNotHere;
 	if (kind == kMetro || kind == kTramStop || kind == kCrown
 		|| kind == kHelipad) {
@@ -1102,7 +1119,7 @@ World::BuildLift(LiftKind kind, int bottom, int top, int x, bool tryOnly,
 		return kTooFar;
 	if (bottom < kLowestFloor || top > kHighestFloor || top < bottom)
 		return kWrongFloor;
-	if (fSite == kCoastSite && bottom < kWetBelow)
+	if (is_wet(fSite) && bottom < kWetBelow)
 		return kTooWet;
 	if (top - bottom + 1 > type.most)
 		return kTooFar;
@@ -1245,7 +1262,7 @@ World::StretchLift(int id, int bottom, int top, bool tryOnly, int64_t* _cost)
 	const LiftType& type = lift_type(lift->kind);
 	if (bottom < kLowestFloor || top > kHighestFloor)
 		return kWrongFloor;
-	if (fSite == kCoastSite && bottom < kWetBelow)
+	if (is_wet(fSite) && bottom < kWetBelow)
 		return kTooWet;
 	// One floor is no lift, and it stays where it is.
 	if ((top <= bottom && lift->top > lift->bottom) || top < lift->bottom
@@ -3942,7 +3959,7 @@ World::Missing() const
 				missing.push_back(kRoomKinds);
 			break;
 		case 4:
-			need(fSite == kMountainSite ? kTramStop : kMetro);
+			need(has_metro(fSite) ? kMetro : kTramStop);
 			need(kRoofGarden);
 			break;
 		case 5:
@@ -4148,7 +4165,7 @@ World::_LetRooms()
 		const float flight = judge && _ComesByAir() ? HelicopterAt(fTick) : -1;
 		const bool lands = flight >= 0.4f && flight < 0.7f;
 		const float guests = (fCharacter == kHotelTower ? 1.2f : 1)
-			* (fSite == kMountainSite ? 1.2f : 1);
+			* kSiteGuests[fSite];
 		if (!lands && _Random() > (hotel ? 0.16f * guests : 0.12f) * quality)
 			continue;
 		if (judge && !lands && _ComesByAir())
@@ -4171,21 +4188,26 @@ World::_LetRooms()
 
 // Ice cream and gardens are for summer, warm rooms for winter.
 static float
-season_pull(const Room& room, Season season)
+season_pull(const Room& room, Season season, Site site)
 {
-	static const float kOutside[] = { 1.1f, 1.4f, 0.8f, 0.3f };
+	// It is never cold on the island, and in the desert nobody sits outside
+	// in summer.
+	static const float kOutside[kSites][4] = { { 1.1f, 1.4f, 0.8f, 0.3f },
+		{ 1.1f, 1.4f, 0.8f, 0.3f }, { 1.1f, 1.4f, 0.8f, 0.3f },
+		{ 1.3f, 1.4f, 1.2f, 1.1f }, { 1.3f, 0.5f, 1.2f, 1.2f } };
 	static const float kWarm[] = { 1, 0.9f, 1.1f, 1.25f };
 	static const int kIceCream = 4;
 	if (room.kind == kRoofGarden
 		|| (room.kind == kFastFood && room.look == kIceCream)) {
-		return kOutside[season];
+		return kOutside[site][season];
 	}
 	return room.kind == kCoffeeBar || room.kind == kPub
 		|| room.kind == kCinema || room.kind == kMuseum
 		|| room.kind == kAquarium || room.kind == kSpa
 		|| room.kind == kTheater || room.kind == kDisco
 		|| room.kind == kLibrary || room.kind == kArtGallery
-			? kWarm[season] : 1;
+			? site == kIslandSite || site == kDesertSite ? 1 : kWarm[season]
+			: 1;
 }
 
 
@@ -4198,6 +4220,12 @@ World::EnergyOf(Season season, Weather weather) const
 	static const float kSun[] = { 1000, 1700, 700, 300 };
 	static const float kLight[] = { 1, 0.55f, 0.3f, 0.1f };
 	static const int kCarPower = 60;
+	// Hardly any heating where it is warm, and much cooling in summer. The
+	// sun is strong in the desert.
+	static const float kSiteHeat[kSites] = { 1, 1, 1.2f, 0.15f, 0.25f };
+	static const float kSiteCool[kSites] = { 1, 1, 1, 1.2f, 1.6f };
+	static const float kSiteSun[kSites] = { 1, 1, 1, 1.2f, 1.5f };
+	const float cool = season == kSummer ? kSiteCool[fSite] : 1;
 	// For a wind turbine: there is more wind higher up.
 	static const float kWind[] = { 1100, 800, 1400, 1500 };
 	static const float kBlows[] = { 0.7f, 1, 1.3f, 1.1f };
@@ -4230,9 +4258,11 @@ World::EnergyOf(Season season, Weather weather) const
 	const float saved = 1 - 0.08f * (machines == fServing.end() ? 0
 		: std::min(3, machines->second));
 	Energy energy;
-	energy.gas = heated * kHeat[season] * saved;
-	energy.power = (used * kPower[season] + cars * kCarPower) * saved;
-	const float sun = Count(kSolar) * kSun[season] * kLight[weather];
+	energy.gas = heated * kHeat[season] * kSiteHeat[fSite] * saved;
+	energy.power = (used * kPower[season] * cool + cars * kCarPower)
+		* saved;
+	const float sun = Count(kSolar) * kSun[season] * kLight[weather]
+		* kSiteSun[fSite];
 	const float made = sun + wind;
 	// What is left over brings half of what power costs.
 	const float worth = made <= energy.power ? 1
@@ -4265,7 +4295,8 @@ World::_StationPull()
 
 // How many come in each season, against the city
 static const float kSiteVisitors[kSites][4] = {
-	{ 1, 1, 1, 1 }, { 1, 1.5f, 0.9f, 0.6f }, { 0.9f, 1, 0.9f, 1.2f }
+	{ 1, 1, 1, 1 }, { 1, 1.5f, 0.9f, 0.6f }, { 0.9f, 1, 0.9f, 1.2f },
+	{ 1.1f, 1.3f, 1, 1.1f }, { 1.2f, 0.6f, 1.1f, 1.3f }
 };
 
 
@@ -4276,7 +4307,7 @@ World::_SendVisitors()
 		* (Count(kTramStop) > 0 ? 1.2f : 1) * (IsWeekend() ? 1.4f : 1)
 		* (fWeather >= kRain ? 0.8f : 1)
 		* kSiteVisitors[fSite][TheSeason()]
-		* (fSite == kMountainSite && Count(kTramStop) > 0 ? 1.4f : 1)
+		* (!has_metro(fSite) && Count(kTramStop) > 0 ? 1.4f : 1)
 		* (fFeast != kNoFeast ? 1.3f : 1)
 		* (fCharacter == kNightTower && Minute() >= 1080 ? 1.2f : 1);
 	std::vector<int> ids;
@@ -4306,7 +4337,7 @@ World::_SendVisitors()
 			: 1 / (1 + abs(room.floor) * 0.03f);
 		const float chance = room_type(room.kind).visitors * gates * far
 			* travelers
-			* FilmPull(room) * season_pull(room, TheSeason())
+			* FilmPull(room) * season_pull(room, TheSeason(), fSite)
 			* (room.rated == 0 ? 1 : 0.85f + 0.05f * room.rating)
 			* (has_price(room.kind) ? kDrawn[room.rent] : 1)
 			* 0.8f / (open * kDayTicks / 1440 / 10.0f);
@@ -4569,9 +4600,12 @@ World::_NewDay()
 
 	const float rain = _Random();
 	static const float kDry[] = { 0.75f, 0.88f, 0.65f, 0.7f };
-	const float dry = kDry[TheSeason()];
+	// Warm showers on the island, and hardly a cloud in the desert
+	const float dry = fSite == kIslandSite ? 0.8f
+		: fSite == kDesertSite ? 0.97f : kDry[TheSeason()];
 	fWeather = rain < dry * 0.66f ? kClear : rain < dry ? kCloudy
-		: TheSeason() == kWinter ? kSnow : kRain;
+		: TheSeason() == kWinter && fSite != kIslandSite
+			&& fSite != kDesertSite ? kSnow : kRain;
 	if (Day() % kQuarterDays == 0) {
 		_NewQuarter();
 		if (TheSeason() != _SeasonOf(Day() - 1))
@@ -5237,8 +5271,10 @@ World::_Stream(Stream& s)
 // by metro and by car. Version 4, of 1.3, has the class of rooms, homes that
 // are let and the customers of a week. Version 5, of 1.4, has the place and the
 // kind of game, tasks, stories, reviews and the figures of each season.
+// Version 6, of 1.5, has the same fields: it says that there may be rooms,
+// places and tasks in it that 1.4 does not know.
 static const char* const kMagics[] = { "TowerUp1 ", "TowerUp2 ",
-	"TowerUp3 ", "TowerUp4 ", "TowerUp5 " };
+	"TowerUp3 ", "TowerUp4 ", "TowerUp5 ", "TowerUp6 " };
 static const int kVersion = sizeof(kMagics) / sizeof(kMagics[0]);
 
 

@@ -17,6 +17,7 @@
 #include <algorithm>
 #include <math.h>
 #include <memory>
+#include <string.h>
 #include <new>
 #include <thread>
 
@@ -26,6 +27,7 @@
 #include "GlassTiles.h"
 #include "IconButton.h"
 #include "PictureLoader.h"
+#include "PlayTexts.h"
 #include "Texts.h"
 #include "VulkanPainter.h"
 
@@ -351,6 +353,41 @@ sign_picture(IconName icon, int side)
 }
 
 
+// "24 waiting", round in every theme as all labels
+static PictureRef
+row_picture(int count, float scale)
+{
+	const BString text = row_text(count);
+	BFont font(be_bold_font);
+	font.SetSize(roundf(font.Size() * 0.92f * scale));
+	font_height height;
+	font.GetHeight(&height);
+	const float unit = be_plain_font->Size() / 12 * scale;
+	const float high = roundf(18 * unit);
+	const float wide = ceilf(font.StringWidth(text)) + roundf(14 * unit);
+	const BRect frame(0, 0, wide - 1, high - 1);
+	BBitmap bitmap(frame, B_BITMAP_ACCEPTS_VIEWS, B_RGBA32);
+	if (bitmap.InitCheck() != B_OK)
+		return PictureRef();
+	memset(bitmap.Bits(), 0, bitmap.BitsLength());
+	BView* const view = new BView(frame, "row", B_FOLLOW_NONE, 0);
+	bitmap.AddChild(view);
+	bitmap.Lock();
+	view->SetDrawingMode(B_OP_ALPHA);
+	view->SetBlendingMode(B_PIXEL_ALPHA, B_ALPHA_COMPOSITE);
+	view->SetHighColor(make_color(210, 60, 44));
+	r5_fill_round_rect(view, frame, high / 2, high / 2);
+	view->SetFont(&font);
+	view->SetHighColor(255, 255, 255);
+	view->DrawString(text, BPoint(roundf(7 * unit),
+		roundf((high + height.ascent - height.descent) / 2)));
+	view->Sync();
+	bitmap.Unlock();
+	return make_picture((const uint32_t*)bitmap.Bits(), (int)wide, (int)high,
+		bitmap.BytesPerRow(), true, 0, 0);
+}
+
+
 // Again for every scale, so that they are sharp
 void
 TowerView::_MakeSigns(float scale)
@@ -358,10 +395,10 @@ TowerView::_MakeSigns(float scale)
 	const int side = (int)roundf(48 * scale);
 	const PictureRef warning = sign_picture(kIconUnreachable, side);
 	const PictureRef idea = sign_picture(kIconWish, side);
-	const PictureRef error = sign_picture(kIconAngry, side);
 	fLock.Lock();
-	fScene->SetSigns(warning, idea, error);
+	fScene->SetSigns(warning, idea);
 	fScene->SetScale(scale);
+	fScene->ForgetRows();
 	fLock.Unlock();
 }
 
@@ -498,7 +535,16 @@ TowerView::_Loop()
 		}
 		const bool moves = fGoes || fPans || fFollowed >= 0
 			|| fabsf(fDriftX) + fabsf(fDriftY) > 1;
+		const int row = draws ? fScene->WantsRow() : 0;
 		fLock.Unlock();
+		if (row > 0) {
+			// It is there in the next image.
+			const PictureRef label = row_picture(row, scale);
+			fLock.Lock();
+			fScene->SetRow(row, label);
+			fLock.Unlock();
+			_Wake();
+		}
 		// Until something is another picture or in another place
 		const bool same = draws && fDrawn && fScene->Still() == fDrawnStill
 			&& fScene->Moving() == fDrawnMoving;
@@ -1085,7 +1131,7 @@ TowerView::_AddKeys(BMessage& message, BuildResult result, int64_t cost)
 	BString line;
 	if (fTool == kRemove) {
 		line = hand.removes ? B_TRANSLATE("Enter takes this away.")
-			: B_TRANSLATE("There is nothing here.");
+			: B_TRANSLATE("Nothing here.");
 	} else if (result == kBuilt) {
 		line = B_TRANSLATE("%money%. It can go here.");
 		line.ReplaceFirst("%money%", money_text(cost));
@@ -1283,7 +1329,7 @@ TowerView::_Try()
 			if (!fPressed || (hand.floor == lift->bottom
 					&& hand.top == lift->top)) {
 				message.AddString("text", B_TRANSLATE("Drag the top or the "
-					"bottom to make this elevator longer or shorter"));
+					"bottom"));
 				hand.allowed = true;
 				_AddKeys(message, kBuilt, 0);
 				_Tell(message);
@@ -1315,7 +1361,7 @@ TowerView::_Try()
 			text << " \xE2\x80\x93 " << floor_text(hand.top);
 		text << "  \xC2\xB7  ";
 		if (result == kBuilt && shorter)
-			text << B_TRANSLATE("Shorter, without a refund");
+			text << B_TRANSLATE("Shorter, no refund");
 		else if (result == kBuilt)
 			text << money_text(cost);
 		else

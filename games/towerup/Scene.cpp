@@ -17,6 +17,8 @@
 
 // The rooms are seen from 9 degrees above.
 static const float kClimbs = 1.8f;	// meters before a high seat
+// Who waits longer than that is angry; see Person::stress.
+static const float kAngry = 0.55f;
 static const float kCos = 0.98769f;
 static const float kSin = 0.15643f;
 static const float kSlab = 0.32f;
@@ -275,6 +277,8 @@ Scene::Scene(Shelf& shelf)
 	// Which picture each season has: at the coast the beach chairs go away in
 	// autumn, and in the mountains snow lies on everything in winter.
 	static const int kCoast[] = { 0, 0, 1, 2 };
+	// Flowers on the island and people at the well, but not in summer
+	static const int kWarm[] = { 1, 0, 1, 1 };
 	for (int i = 0; i < 4; i++) {
 		const bool white = i == kWinter;
 		find("street-" + std::to_string(i), fStreet[kCitySite][i]);
@@ -289,6 +293,14 @@ Scene::Scene(Shelf& shelf)
 		find(white ? "skyline-alps-2" : "skyline-alps-0",
 			fSkyline[kMountainSite][i][0]);
 		find("skyline-alps-1", fSkyline[kMountainSite][i][1]);
+		const std::string warm = std::to_string(kWarm[i]);
+		find("street-isle-" + warm, fStreet[kIslandSite][i]);
+		find("street-desert-" + warm, fStreet[kDesertSite][i]);
+		for (int far = 0; far < 2; far++) {
+			const std::string which = std::to_string(far);
+			find("skyline-isle-" + which, fSkyline[kIslandSite][i][far]);
+			find("skyline-desert-" + which, fSkyline[kDesertSite][i][far]);
+		}
 		find("feast-" + std::to_string(i), fFeasts[i]);
 	}
 	fSoil = shelf.Find("soil-0-day");
@@ -1061,6 +1073,17 @@ Scene::_AddPeople(World& world, float part, float ticks)
 
 	// Where they are in the rows for the lifts
 	std::unordered_map<int, int> rows;
+	const auto is_angry = [&world](int id) {
+		const Person* const person = world.FindPerson(id);
+		return person != NULL && person->stress > kAngry;
+	};
+	struct Row {
+		int		count;
+		float	x;
+		int		floor;
+	};
+	std::vector<Row> angry;
+	fWantedRow = 0;
 	for (const auto& pair : world.Lifts()) {
 		const Lift& lift = pair.second;
 		for (size_t floor = 0; floor < lift.up.size(); floor++) {
@@ -1069,6 +1092,18 @@ Scene::_AddPeople(World& world, float part, float ticks)
 				rows[id] = number++;
 			for (const int id : lift.down[floor])
 				rows[id] = number++;
+			if (number > 1 && (std::any_of(lift.up[floor].begin(),
+						lift.up[floor].end(), is_angry)
+					|| std::any_of(lift.down[floor].begin(),
+						lift.down[floor].end(), is_angry))) {
+				// Above the middle of them, as they stand below
+				const float away = 1.1f + std::min(number, 24) / 4 * 0.42f;
+				const int at = lift.bottom + (int)floor;
+				const int cells = lift_type(lift.kind).cells;
+				const Row row = { number, world.HasGround(at, lift.x - 2)
+					? lift.x - away : lift.x + cells + away, at };
+				angry.push_back(row);
+			}
 		}
 	}
 
@@ -1270,8 +1305,7 @@ Scene::_AddPeople(World& world, float part, float ticks)
 			continue;
 		const Spot spot = { drawn.person->id, fMoving.back().to };
 		fSpots.push_back(spot);
-		const bool angry = drawn.person->stress > 0.55f;
-		if (!angry && wishing.count(drawn.person->id) == 0)
+		if (wishing.count(drawn.person->id) == 0)
 			continue;
 		// A sign above the head
 		const float size = within(0.2f * fView.zoom, 5 * fScale,
@@ -1280,9 +1314,10 @@ Scene::_AddPeople(World& world, float part, float ticks)
 		const float top = fView.Bottom(drawn.pose.floor, fHeight)
 			- (kSlab * kCos + drawn.pose.y * kSin + (drawn.pose.z + 1.98f)
 				* kCos) * fView.zoom;
-		_AddSign(angry ? fError : fIdea, x, top - size / 2, size, angry
-			? color_of(214, 56, 44) : color_of(238, 176, 32));
+		_AddSign(fIdea, x, top - size / 2, size, color_of(238, 176, 32));
 	}
+	for (const Row& row : angry)
+		_AddRow(row.count, row.x, row.floor);
 	if (fImage % 600 == 0) {
 		for (auto shown = fShown.begin(); shown != fShown.end();) {
 			if (world.FindPerson(shown->first) == NULL)
@@ -1715,12 +1750,10 @@ Scene::_AddWeather(const World& world)
 
 
 void
-Scene::SetSigns(const PictureRef& warning, const PictureRef& idea,
-	const PictureRef& error)
+Scene::SetSigns(const PictureRef& warning, const PictureRef& idea)
 {
 	fWarning = warning;
 	fIdea = idea;
-	fError = error;
 }
 
 
@@ -1763,6 +1796,49 @@ Scene::TitlePlace(int width, int height)
 	place.top = roundf(0.13f * height);
 	place.bottom = place.top + roundf(wide * 480 / 1344);
 	return place;
+}
+
+
+void
+Scene::SetRow(int count, const PictureRef& label)
+{
+	// A picture for each number that there was
+	if (fRows.size() > 200)
+		fRows.clear();
+	fRows[count] = label;
+}
+
+
+void
+Scene::_AddRow(int count, float x, int floor)
+{
+	if (!_Sees(x - 6, floor, 12, 1) || fTitle > 0 || fPhoto != kNoPhoto)
+		return;
+	const float middle = fView.Left(x);
+	const float top = fView.Bottom(floor, fHeight)
+		- (kSlab * kCos + 0.4f * kSin + 1.98f * kCos) * fView.zoom;
+	// From far away the words would hide the floor.
+	if (kFloorMeters * fView.zoom < 30 * fScale) {
+		const float size = 5 * fScale;
+		_AddSign(PictureRef(), middle, top - size, size,
+			color_of(214, 56, 44));
+		return;
+	}
+	const auto found = fRows.find(count);
+	if (found == fRows.end()) {
+		fWantedRow = count;
+		return;
+	}
+	if (found->second == NULL)
+		return;
+	Item label;
+	label.picture = found->second;
+	label.from = { 0, 0, label.picture->width, label.picture->height };
+	label.to.left = roundf(middle - label.picture->width / 2);
+	label.to.top = roundf(top - label.picture->height - 2 * fScale);
+	label.to.right = label.to.left + label.picture->width;
+	label.to.bottom = label.to.top + label.picture->height;
+	fMoving.push_back(label);
 }
 
 

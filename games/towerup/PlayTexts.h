@@ -34,6 +34,9 @@ BString		task_reward(const Task& task);
 // "5 shops are open."
 BString		task_done_text(TaskKind kind);
 
+// "24 waiting"
+BString		row_text(int count);
+
 const char*	known_name(KnownGuest guest);
 const char*	known_work(KnownGuest guest);
 int			known_look(KnownGuest guest);

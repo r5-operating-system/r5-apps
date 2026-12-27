@@ -326,8 +326,7 @@ main(int argc, char** argv)
 	scene.SetTitle(what == "title" ? 1 : 0);
 	RawReader signs(argv[1]);
 	scene.SetSigns(signs.Read("small/sign-warning", true, 0, 0),
-		signs.Read("small/sign-idea", true, 0, 0),
-		signs.Read("small/sign-error", true, 0, 0));
+		signs.Read("small/sign-idea", true, 0, 0));
 	if (what == "high")
 		build_high(world);
 	const int day = what == "summer" ? 4 : what == "autumn" ? 7

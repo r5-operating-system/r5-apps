@@ -43,7 +43,7 @@ enum {
 	kMsgBegin = 'begn'
 };
 
-static const float kWidth = 584;		// with a font of 12
+static const float kWidth = 794;		// with a font of 12
 static const float kBetween = 11;
 
 
@@ -168,7 +168,8 @@ NewTowerView::NewTowerView()
 	GroupLayout()->AddView(fName);
 
 	static const char* const kPictures[kSites] = { "places/city",
-		"places/coast", "places/mountains" };
+		"places/coast", "places/mountains", "places/island",
+		"places/desert" };
 	fRows[0] = _AddCards(B_TRANSLATE("Place"));
 	PictureLoader loader;
 	for (int i = 0; i < kSites; i++) {
@@ -249,12 +250,14 @@ NewTowerView::SetSizes()
 {
 	const float unit = be_plain_font->Size() / 12;
 	const float gap = roundf(kBetween * unit);
-	const float card = floorf((roundf(kWidth * unit) - 2 * gap) / kSites);
-	const float wide = card * kSites + 2 * gap;
+	const float card = floorf((roundf(kWidth * unit) - (kSites - 1) * gap)
+		/ kSites);
+	const float wide = card * kSites + (kSites - 1) * gap;
 	for (BGroupView* const row : fRows)
 		row->GroupLayout()->SetSpacing(gap);
 	_FitCards(fSites, card);
-	_FitCards(fGames, card);
+	// Fewer cards, over the same width
+	_FitCards(fGames, floorf((wide - (kGameKinds - 1) * gap) / kGameKinds));
 	fName->SetExplicitMinSize(BSize(wide - 1, B_SIZE_UNSET));
 	fName->SetExplicitMaxSize(BSize(wide - 1, B_SIZE_UNSET));
 	fTasks->SetSizes(wide);

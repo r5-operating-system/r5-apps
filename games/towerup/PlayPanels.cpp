@@ -343,8 +343,7 @@ FeastView::Set(const BString& tower, int people)
 	BString text(B_TRANSLATE("%tower% is a true Tower"));
 	text.ReplaceFirst("%tower%", tower);
 	fTitle->SetText(text);
-	text = B_TRANSLATE("%number% people live, work and stay here. Tonight "
-		"there is a party.");
+	text = B_TRANSLATE("%number% people in the tower. Party tonight!");
 	text.ReplaceFirst("%number%", number_text(people));
 	fText->SetText(wrapped_text(text, 434 * unit()));
 }
