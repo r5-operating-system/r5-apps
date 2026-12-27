@@ -64,7 +64,8 @@ read_wave(const std::vector<uint8_t>& file, Wave& wave)
 
 Mixer::Mixer(int rate)
 	:
-	fRate(rate)
+	fRate(rate),
+	fHeard(false)
 {
 }
 
@@ -184,6 +185,10 @@ Mixer::Fill(float* out, int frames)
 		else
 			fShots.erase(fShots.begin() + s);
 	}
+	bool heard = !fShots.empty();
+	for (const Track& track : fTracks)
+		heard = heard || track.goal > 0 || track.loud > 0;
+	fHeard = heard;
 	// Never beyond the edge, and without a sharp corner before it
 	for (int i = 0; i < 2 * frames; i++) {
 		const float value = fabsf(out[i]);
@@ -198,6 +203,6 @@ bool
 Mixer::IsSilent()
 {
 	std::lock_guard<std::mutex> lock(fLock);
-	return fNew.empty() && std::all_of(fGoals.begin(), fGoals.end(),
+	return !fHeard && fNew.empty() && std::all_of(fGoals.begin(), fGoals.end(),
 		[](float goal) { return goal == 0; });
 }

@@ -36,12 +36,16 @@ IconButton::IconButton(IconName icon, float side, const char* label,
 	:
 	BControl("icon", label, message, B_WILL_DRAW),
 	fIcon(icon),
-	fSide(roundf(side * unit())),
+	fGivenSide(side),
+	fSide(0),
+	fRoom(1),
 	fScale(1),
 	fToggles(false),
 	fInside(false),
-	fPressed(false)
+	fPressed(false),
+	fNoTip(false)
 {
+	_SetSizes();
 }
 
 
@@ -54,6 +58,34 @@ void
 IconButton::SetToggle(bool toggle)
 {
 	fToggles = toggle;
+}
+
+
+void
+IconButton::SetRoom(float room)
+{
+	if (room == fRoom)
+		return;
+	fRoom = room;
+	InvalidateLayout();
+	Invalidate();
+}
+
+
+void
+IconButton::_SetSizes()
+{
+	fSide = roundf(fGivenSide * unit());
+}
+
+
+float
+IconButton::LabelWidth()
+{
+	BFont bold;
+	GetFont(&bold);
+	bold.SetFace(B_BOLD_FACE);
+	return ceilf(bold.StringWidth(Label()));
 }
 
 
@@ -78,6 +110,11 @@ IconButton::_MakePicture()
 		'VICN', fIcon, &size);
 	fPicture.reset(data == NULL ? NULL : r5_vector_icon_bitmap(
 		(const uint8*)data, size, roundf(fSide * fScale)));
+	if (fPicture != NULL && !IsEnabled()) {
+		uint8* const bits = (uint8*)fPicture->Bits();
+		for (int32 i = 3; i < (int32)fPicture->BitsLength(); i += 4)
+			bits[i] = bits[i] * 90 / 255;
+	}
 	Invalidate();
 }
 
@@ -87,8 +124,30 @@ IconButton::MessageReceived(BMessage* message)
 {
 	if (message->what == B_SCREEN_CHANGED)
 		_MakePicture();
-	else
-		BControl::MessageReceived(message);
+	else if (message->what == B_FONTS_UPDATED) {
+		_SetSizes();
+		_MakePicture();
+		InvalidateLayout();
+	}
+	BControl::MessageReceived(message);
+}
+
+
+void
+IconButton::SetEnabled(bool enabled)
+{
+	if (enabled == IsEnabled())
+		return;
+	BControl::SetEnabled(enabled);
+	if (Window() != NULL)
+		_MakePicture();
+}
+
+
+float
+IconButton::FullWidth()
+{
+	return roundf(LabelWidth() + 26 * unit());
 }
 
 
@@ -103,7 +162,10 @@ IconButton::MinSize()
 		bold.SetFace(B_BOLD_FACE);
 		font_height height;
 		bold.GetHeight(&height);
-		size.width = ceilf(bold.StringWidth(Label())) + roundf(26 * unit()) - 1;
+		const float label = LabelWidth();
+		size.width = roundf(fRoom >= 0
+			? label + (10 + 16 * fRoom) * unit()
+			: label * (1 + fRoom) + 10 * unit()) - 1;
 		size.height = ceilf(height.ascent + height.descent)
 			+ roundf(14 * unit()) - 1;
 	}
@@ -132,7 +194,7 @@ IconButton::Draw(BRect updateRect)
 	const bool on = Value() == B_CONTROL_ON;
 	const rgb_color accent = ui_color(B_CONTROL_HIGHLIGHT_COLOR);
 	const rgb_color ink = ui_color(B_PANEL_TEXT_COLOR);
-	if (on || fInside) {
+	if (on || (fInside && IsEnabled())) {
 		rgb_color face = on ? accent : ink;
 		// An icon keeps its own colors, so only a tint lies behind it.
 		face.alpha = on ? (fIcon == kNoIcon ? 255 : 90) : fPressed ? 50 : 24;
@@ -158,9 +220,15 @@ IconButton::Draw(BRect updateRect)
 		SetFont(&font);
 		font_height height;
 		font.GetHeight(&height);
-		SetHighColor(on ? r5_label_color_on(accent) : ink);
-		DrawString(Label(), BPoint(roundf((bounds.Width() + 1
-				- font.StringWidth(Label())) / 2),
+		SetHighColor(on ? r5_label_color_on(accent) : IsEnabled() ? ink
+			: mix_color(ui_color(B_PANEL_BACKGROUND_COLOR), ink, 90));
+		BString label(Label());
+		if (fRoom < 0) {
+			font.TruncateString(&label, B_TRUNCATE_END,
+				bounds.Width() - 6 * unit());
+		}
+		DrawString(label, BPoint(roundf((bounds.Width() + 1
+				- font.StringWidth(label)) / 2),
 			roundf((bounds.Height() + 1 + height.ascent
 				- height.descent) / 2)));
 	}
@@ -171,8 +239,12 @@ IconButton::Draw(BRect updateRect)
 void
 IconButton::MouseDown(BPoint where)
 {
-	if (!IsEnabled())
+	if (!IsEnabled() || (Window()->CurrentMessage()->GetInt32("buttons",
+			B_PRIMARY_MOUSE_BUTTON) & B_PRIMARY_MOUSE_BUTTON) == 0) {
 		return;
+	}
+	fNoTip = true;
+	HideToolTip();
 	fPressed = fInside = true;
 	SetMouseEventMask(B_POINTER_EVENTS, B_LOCK_WINDOW_FOCUS);
 	Invalidate();
@@ -182,12 +254,21 @@ IconButton::MouseDown(BPoint where)
 void
 IconButton::MouseMoved(BPoint where, uint32 transit, const BMessage* drag)
 {
+	if (transit == B_EXITED_VIEW)
+		fNoTip = false;
 	const bool inside = Bounds().Contains(where) && drag == NULL;
 	if (inside != fInside) {
 		fInside = inside;
 		Invalidate();
 	}
 	BControl::MouseMoved(where, transit, drag);
+}
+
+
+bool
+IconButton::GetToolTipAt(BPoint point, BToolTip** _tip)
+{
+	return !fNoTip && BControl::GetToolTipAt(point, _tip);
 }
 
 

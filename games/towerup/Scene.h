@@ -77,6 +77,8 @@ public:
 			// The start screen: 0 not there, to 1. The name of the game
 			// stands at the left, and there are no signs.
 			void				SetTitle(float strength) { fTitle = strength; }
+			// Of the screen: for what has a size in pixels of its own
+			void				SetScale(float scale) { fScale = scale; }
 	static	Frame				TitlePlace(int width, int height);
 
 			// Before each Tick(), so that everyone moves evenly
@@ -203,6 +205,7 @@ private:
 			int					fImage;
 			int					fName;		// the picture of it
 			float				fTitle;
+			float				fScale;
 			std::vector<std::pair<float, float>> fSigns;	// of this image
 
 			std::vector<Item>	fStill;

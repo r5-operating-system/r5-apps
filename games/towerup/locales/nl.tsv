@@ -1,19 +1,22 @@
 # SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
 # SPDX-License-Identifier: MIT
 %minutes% min	%minutes% min
-%number% people	%number% mensen
 %person% is asking for: %wish%.	%person% vraagt om: %wish%.
-%person% moved in with someone on %floor%.	%person% is bij iemand ingetrokken op %floor%.
-%person% was born on %floor%.	%person% is geboren op %floor%.
-%room%, %floor%: damaged by the bomb.	%room%, %floor%: beschadigd door de bom.
-%room%, %floor%: destroyed by fire.	%room%, %floor%: verwoest door brand.
-%room%, %floor%: new tenants moved in.	%room%, %floor%: er zijn nieuwe huurders.
-%room%, %floor%: pests! Nobody cleaned here.	%room%, %floor%: ongedierte! Hier is niet schoongemaakt.
-%room%, %floor%: the tenants moved out.	%room%, %floor%: de huurders zijn vertrokken.
+%person% moved in with someone %place%.	%person% is bij iemand ingetrokken %place%.
+%person% was born %place%.	%person% is geboren %place%.
+%room% · %floor%: destroyed by fire.	%room% · %floor%: verwoest door brand.
+%room% · %floor%: destroyed by the bomb.	%room% · %floor%: verwoest door de bom.
+%room% · %floor%: new residents moved in.	%room% · %floor%: er zijn nieuwe bewoners.
+%room% · %floor%: new tenants moved in.	%room% · %floor%: er zijn nieuwe huurders.
+%room% · %floor%: pests! Nobody cleaned here.	%room% · %floor%: ongedierte! Hier is niet schoongemaakt.
+%room% · %floor%: the residents moved out.	%room% · %floor%: de bewoners zijn vertrokken.
+%room% · %floor%: the tenants moved out.	%room% · %floor%: de huurders zijn vertrokken.
 %season%, year %year%	%season%, jaar %year%
+1 to 6 open a group. The arrow keys pick a card and Enter takes it; then click where you want it. Delete demolishes and Esc puts the tool away. Space is pause, comma slower and period faster. N shows the news, S satisfaction, R rents and F10 the menu. Tab goes to the panel on the right.	Met 1 tot en met 6 open je een groep. Met de pijltjes kies je een kaart en Enter pakt hem; klik dan waar je hem wilt. Delete is slopen en Esc bergt het gereedschap op. Spatie is pauze, komma langzamer en punt sneller. N toont het nieuws, S de tevredenheid, R de huren en F10 het menu. Tab gaat naar het paneel rechts.
 A VIP is staying in a suite tonight.	Vannacht logeert er een VIP in een suite.
 A couple	Een stel
 A family	Een gezin
+A sky bridge needs a tower at both ends.	Een luchtbrug heeft aan beide kanten een toren nodig.
 A true Tower	Een echte Toren
 A wish came true! You earned %money%.	Er kwam een wens uit! Dat levert %money% op.
 About TowerUp…	Over TowerUp…
@@ -34,8 +37,10 @@ Blue: low. Green: normal. Yellow: high. Red: very high.	Blauw: laag. Groen: norm
 Bomb threat!	Bommelding!
 Bomb threat! The caller wants %money%.	Bommelding! De beller eist %money%.
 Build a floor here first.	Bouw hier eerst een vloer.
+Build a parking ramp on the floor above first.	Bouw eerst een parkeerinrit op de verdieping erboven.
 Build a parking ramp on this floor first.	Bouw hier eerst een parkeerinrit.
 Build a tower in the city and watch it come to life.	Bouw een toren in de stad en zie hem tot leven komen.
+Build the floor above this first.	Bouw eerst de verdieping erboven.
 Busiest at lunch	Het drukst rond lunchtijd
 Busiest in the evening	Het drukst in de avond
 Busiest in the morning	Het drukst in de ochtend
@@ -61,6 +66,7 @@ Construction	Bouwen
 Continue with %name%	Verder met %name%
 Crown	Kroon
 Deep underground. Brings lots of visitors	Diep onder de grond. Brengt veel bezoekers
+Delete	Delete
 Demolish	Slopen
 Did something just fly over the roof?	Vloog daar iets over het dak?
 Drag to extend this elevator	Sleep om deze lift te verlengen
@@ -83,8 +89,8 @@ Family condo	Gezinswoning
 Fast food	Snackbar
 Fast. Stops only at lobbies and basements	Snel. Stopt alleen bij lobby's en kelders
 Finishes the top of the tower, from floor 60	Maakt de top van de toren af, vanaf verdieping 60
+Fire %place%!	Brand %place%!
 Fire in the tower!	Brand in de toren!
-Fire on %floor%!	Brand op %floor%!
 Floor	Vloer
 Floor %number%	Verdieping %number%
 Follow	Volgen
@@ -101,6 +107,7 @@ Game speed	Snelheid
 Gas	Gas
 Getting smaller	Wordt minder
 Getting started	Aan de slag
+Go on without saving	Doorgaan zonder bewaren
 Going home	Gaat naar huis
 Going to: %room%	Op weg naar: %room%
 Good	Goed
@@ -113,9 +120,10 @@ Handles the trash of a large tower	Verwerkt het afval van een grote toren
 Happy	Blij
 Helipad	Helikopterdek
 Help	Hulp
+Help is on the way.	Er is hulp onderweg.
 High	Hoog
 Hotel	Hotel
-Hotel guest, %floor%	Hotelgast, %floor%
+Hotel guest %place%	Hotelgast %place%
 Hotel suite	Hotelsuite
 Housekeeping	Schoonmaak
 Idle cars wait on	Lege cabines wachten op
@@ -124,12 +132,13 @@ In use	In gebruik
 It can't reach that far.	Zo ver reikt het niet.
 Keep everyone happy	Houd iedereen tevreden
 Keep playing	Verder spelen
+Keyboard	Toetsen
 Last season	Vorig seizoen
 Leaving the tower	Verlaat de toren
 Lets cars in. Start in basement 1	Laat auto's binnen. Begin in kelder 1
 License	Licentie
+Lives %place%	Woont %place%
 Lives alone	Woont alleen
-Lives on %floor%	Woont op %floor%
 Lobby	Lobby
 Lobby & elevators	Lobby en liften
 Long waits	Te lang wachten
@@ -169,7 +178,7 @@ Office workers in a large tower want one	Kantoorpersoneel in een grote toren wil
 Offices	Kantoren
 Offices & condos	Kantoren en woningen
 On a roof. Makes the most power in summer	Op een dak. Levert de meeste stroom in de zomer
-On a roof. Residents love having one nearby	Op een dak. Bewoners hebben er graag een in de buurt
+On a roof. Residents love it	Op een dak. Bewoners zijn er dol op
 On fire!	Brand!
 On the ground floor and every 15th floor	Op de begane grond en elke 15e verdieping
 On the stairs	Op de trap
@@ -220,6 +229,7 @@ Security found the bomb in time.	De beveiliging vond de bom op tijd.
 Seniors	Senioren
 Service elevator	Dienstlift
 Services	Voorzieningen
+Shift Enter	Shift Enter
 Shop	Winkel
 Shops	Winkels
 Shops & food	Winkels en horeca
@@ -230,7 +240,7 @@ Show rents	Toon huren
 Show room	Toon kamer
 Show satisfaction	Toon tevredenheid
 Single parent	Alleenstaande ouder
-Single room	Eenpersoons
+Single room	1-persoonskamer
 Sky bridge	Luchtbrug
 Snow	Sneeuw
 Solar panels	Zonnepanelen
@@ -247,17 +257,30 @@ Stressed	Gestrest
 Studio	Studio
 Style %number%	Stijl %number%
 Summer	Zomer
+The VIP did not like the suite, but will be back.	De VIP vond de suite niet goed, maar komt terug.
+The VIP found no restaurant, but will be back.	De VIP vond geen restaurant, maar komt terug.
+The VIP had to wait too long, but will be back.	De VIP moest te lang wachten, maar komt terug.
 The VIP loved your tower.	De VIP vond je toren geweldig.
-The VIP was not impressed, but will be back.	De VIP was niet onder de indruk, maar komt terug.
+The VIP's suite is gone, but the VIP will be back.	De suite van de VIP is weg, maar de VIP komt terug.
 The best room in the hotel. VIPs stay here	De beste kamer van het hotel. Hier logeren VIP's
+The disk is full.	De schijf is vol.
+The disk is read-only.	Op deze schijf kan niet worden geschreven.
 The fire is being put out.	De brand wordt geblust.
 The fire is out.	De brand is uit.
+The folder could not be opened.	De map kon niet worden geopend.
+The last good file was kept.	Het laatste goede bestand is er nog.
+The name is too long.	De naam is te lang.
 The settings of TowerUp could not be saved.	De instellingen van TowerUp konden niet worden bewaard.
 The tower %name% can't be opened. Its file was not changed.	De toren %name% kan niet worden geopend. Het bestand is niet veranderd.
+The tower %name% was damaged and has been repaired. A copy of the old file is in %folder%.	De toren %name% was beschadigd en is hersteld. Een kopie van het oude bestand staat in %folder%.
+The tower %name% was damaged and has been repaired. The old file stays as it is. The repaired tower is called %new%.	De toren %name% was beschadigd en is hersteld. Het oude bestand blijft zoals het is. De herstelde toren heet %new%.
+The tower could not be renamed.	De toren kon geen andere naam krijgen.
 The tower could not be saved.	De toren kon niet worden bewaard.
 The tower could not be saved. If you quit now, you lose everything since the last save.	De toren kon niet worden bewaard. Als je nu stopt, ben je alles sinds de vorige keer kwijt.
 The tower has to be narrower at this height.	Op deze hoogte moet de toren smaller zijn.
 The version for R5	De versie voor R5
+There is a problem with the disk (%error%).	Er is iets mis met de schijf (%error%).
+There is not enough memory.	Er is te weinig geheugen.
 This season	Dit seizoen
 This season %money%	Seizoen %money%
 This space is taken.	Deze plek is bezet.
@@ -266,8 +289,9 @@ Today	Vandaag
 Too expensive	Te duur
 Too noisy	Te veel lawaai
 Total	Totaal
+TowerUp tower	TowerUp-toren
 Tram stop	Tramhalte
-Twin room	Tweepersoons
+Twin room	2-persoonskamer
 Two parties a day. Loud for the neighbors	Twee feesten per dag. Lawaaiig voor de buren
 Up to 30 floors. Drag up from the lobby	Tot 30 verdiepingen. Sleep vanaf de lobby omhoog
 Use graphics card	Videokaart gebruiken
@@ -284,14 +308,15 @@ Winter	Winter
 Wishes	Wensen
 Workday	Werkdag
 Workdays	Werkdagen
-Works on %floor%	Werkt op %floor%
+Works %place%	Werkt %place%
 Yesterday	Gisteren
 You already have a tower with this name.	Je hebt al een toren met deze naam.
 You can only have one.	Je kunt er maar één hebben.
 You can't afford this.	Daar heb je geen geld voor.
 You can't build this on this floor.	Dit kan niet op deze verdieping.
-You can't demolish this. Another floor depends on it.	Dit kan niet weg. Een andere verdieping rust erop.
+You can't demolish this. Something else depends on it.	Dit kan niet weg. Iets anders heeft het nodig.
 You did it! Your building is now a true Tower.	Het is je gelukt! Je gebouw is nu een echte Toren.
+You don't have permission to change files there.	Je mag daar geen bestanden veranderen.
 You need more stars to build this.	Hiervoor heb je meer sterren nodig.
 You pay more for gas in winter and more for power in summer. Solar panels make the most power in summer, and you sell what you don't use.	In de winter betaal je meer voor gas en in de zomer meer voor stroom. Zonnepanelen leveren in de zomer het meest op, en wat je niet gebruikt verkoop je.
 You're open! Let the clock run and keep building.	Je bent open! Laat de tijd lopen en bouw verder.
@@ -303,7 +328,8 @@ Your workers dug up a treasure worth %money%!	Je bouwvakkers vonden een schat va
 Zoom in	Inzoomen
 Zoom out	Uitzoomen
 an impressed VIP	een tevreden VIP
-basement %number%	kelder %number%
-floor %number%	verdieping %number%
-the ground floor	de begane grond
+in basement %number%	in kelder %number%
+on floor %number%	op verdieping %number%
+on the ground floor	op de begane grond
+{0, plural, one{# person} other{# people}}	{0, plural, one{# mens} other{# mensen}}
 € %amount%	€ %amount%

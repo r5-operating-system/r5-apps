@@ -54,6 +54,8 @@ public:
 			// `finest`: the size that is wanted, 0 for full. A smaller one
 			// comes back until that has been read.
 			PictureRef			Get(int index, int finest);
+			// Get() gives the size that is wanted.
+			bool				HasRead(int index, int finest);
 			// Once for every image: lets go of what was not used for long.
 			void				Tidy();
 			// Goes up when a large picture was read.

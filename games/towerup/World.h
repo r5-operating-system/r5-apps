@@ -205,6 +205,7 @@ struct Person {
 	float		mood;
 	int			errand;		// what a resident did today, in bits
 	bool		staff;		// may use the service lift
+	int			legs;		// that are left before giving up; not kept
 };
 
 
@@ -260,21 +261,28 @@ enum NewsKind {
 	kNewsQuarter,		// money: what it brought
 	kNewsFire,			// room; choose
 	kNewsFireOut,
-	kNewsBurned,
+	kNewsBurned,		// what, floor
 	kNewsThreat,		// money: what is asked; choose
 	kNewsThreatFound,
-	kNewsThreatDone,	// room that was damaged
+	kNewsThreatDone,	// what, floor: destroyed
 	kNewsTreasure,		// money
 	kNewsVermin,		// room
 	kNewsJudgeComes,
 	kNewsJudgeHappy,
-	kNewsJudgeUnhappy,
+	kNewsJudgeUnhappy,	// value: a JudgeReason
 	kNewsWish,			// person, value: the RoomKind
 	kNewsWishDone,		// person, money
 	kNewsNoMoney,
 	kNewsTower,
 	kNewsSanta,
 	kNewsSeason			// value: which
+};
+
+enum JudgeReason {
+	kJudgeWaited = 0,
+	kJudgeNoRestaurant,
+	kJudgeBadSuite,
+	kJudgeNoSuite		// it was demolished, or burned down
 };
 
 struct News {
@@ -284,6 +292,9 @@ struct News {
 	int			person;
 	int			value;
 	int64_t		money;
+	// Of the room: it may be gone when someone reads this
+	RoomKind	what;		// or kRoomKinds
+	int			floor;
 };
 
 struct Wish {
@@ -310,7 +321,10 @@ enum BuildResult {
 	kTooFar,		// out of the ground, or a shaft that is too long
 	kOnlyOne,
 	kNeedsRamp,
-	kTooWide		// above floor 40 a tower gets narrower
+	kTooWide,		// above floor 40 a tower gets narrower
+	kNeedsAbove,	// under the street: the floor above it is missing
+	kNeedsTowers,	// a bridge, at both of its ends
+	kNeedsRampAbove
 };
 
 
@@ -321,24 +335,29 @@ public:
 			void				Tick();
 
 			// #pragma mark - building
-			// With "try" nothing changes.
+			// With "try" nothing changes. "_cost" is all of it, also the
+			// floors that are built with it, once it is known.
 			BuildResult			Build(RoomKind kind, int floor, int x,
-									bool tryOnly = false);
+									bool tryOnly = false,
+									int64_t* _cost = NULL);
 			// Floors, a lobby or a bridge from x to x + cells
 			BuildResult			BuildGround(RoomKind kind, int floor, int x,
 									int cells, bool tryOnly = false);
 			int64_t				GroundCost(RoomKind kind, int floor, int x,
 									int cells) const;
 			BuildResult			BuildLift(LiftKind kind, int bottom, int top,
-									int x, bool tryOnly = false);
+									int x, bool tryOnly = false,
+									int64_t* _cost = NULL);
 			BuildResult			StretchLift(int lift, int bottom, int top,
-									bool tryOnly = false);
+									bool tryOnly = false,
+									int64_t* _cost = NULL);
 			BuildResult			AddCar(int lift);
 			void				RemoveCar(int lift);
 			void				SetStop(int lift, int floor, bool stop);
-			// Takes away what is there. False when it holds something up.
+			// Takes away what is there. False when something needs it.
 			bool				Remove(int floor, int x);
-			void				SetRent(int room, int rent);
+			// Not for a home that is sold: its price was paid.
+			bool				SetRent(int room, int rent);
 			// A new film for a cinema; a grand one draws more people.
 	static	int64_t				FilmCost(bool grand)
 									{ return grand ? 90000 : 30000; }
@@ -449,6 +468,8 @@ public:
 			std::vector<News>	TakeNews();
 			// The choices: money for the fire brigade or for the threat
 			int64_t				BrigadeCost() const;
+			// Not twice, and not when it would not be here any sooner
+			bool				CanCallBrigade() const;
 			bool				CallBrigade();
 			int					FireCount() const { return fFires; }
 			bool				IsFighting() const
@@ -465,7 +486,11 @@ public:
 
 			// #pragma mark - keeping it
 			std::string			Save() const;
-			bool				Load(const std::string& data);
+			// Fails for a file with numbers that cannot be, and mends one
+			// in which people are in rooms or lifts that are not there.
+			// "_mended" tells whether the file was not as it should be.
+			bool				Load(const std::string& data,
+									bool* _mended = NULL);
 
 			// For the tests
 			void				SetMoney(int64_t money) { fMoney = money; }
@@ -481,6 +506,7 @@ private:
 		int				to;			// the node, or that in the lift
 		float			x;
 		float			cost;
+		int				port;		// where it begins
 	};
 	struct Edge {
 		int				to;
@@ -497,7 +523,9 @@ private:
 			int					_Random(int below);
 			void				_Tell(NewsKind kind, int room = -1,
 									int person = -1, int value = 0,
-									int64_t money = 0);
+									int64_t money = 0,
+									RoomKind what = kRoomKinds,
+									int floor = 0);
 			Person&				_AddToHome(Room& room, PersonKind kind,
 									bool old = false);
 			void				_ChooseHousehold(Room& room);
@@ -510,6 +538,7 @@ private:
 			bool				_IsFree(int floor, int x, int cells) const;
 			void				_Mark(const Room& room, int id);
 			void				_RemoveRoom(int id);
+			bool				_IsNeeded(const Room& room) const;
 			void				_Changed();
 
 			// ways
@@ -517,6 +546,7 @@ private:
 			int					_NodeAt(int floor, int x) const;
 			const std::vector<float>& _Distances(int node, bool staff);
 			void				_NextLeg(Person& person);
+			void				_GiveUp(Person& person);
 			void				_Go(Person& person, int room);
 				// or -1: outside
 			void				_Arrive(Person& person);
@@ -557,6 +587,11 @@ private:
 			void				_CheckStars();
 			void				_CheckWishes();
 			void				_Burn();
+			void				_EndFire();
+			void				_Mend();
+			void				_MendRooms();
+			void				_MendPeople();
+			bool				_IsSound() const;
 			void				_ThreatTick();
 			float				_StressOf(const Room& room) const;
 
@@ -593,6 +628,7 @@ private:
 			std::vector<int>	fNodeAt;	// for each cell
 			std::vector<std::vector<Edge>> fEdges[2];	// for staff: [1]
 			std::map<int, int>	fLiftNodes;	// the lift's lowest floor
+			std::map<std::pair<int, int>, int> fPorts; // of a lift, floor
 			std::vector<std::vector<Link>> fLinks;		// of each node
 			std::vector<std::vector<float>> fDistances[2];
 			std::vector<int>	fGone;

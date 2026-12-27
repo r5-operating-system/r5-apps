@@ -13,9 +13,11 @@
 
 #include <vector>
 
+#include "Panel.h"
 #include "World.h"
 
 
+class BControl;
 class Shelf;
 
 namespace BAppearanceKit {
@@ -24,7 +26,9 @@ namespace BAppearanceKit {
 
 
 enum {
-	kMsgChoose = 'choo'			// "kind", and "lift" true for a lift
+	kMsgChoose = 'choo',		// "kind", and "lift" true for a lift
+	kMsgCardsBack = 'cbak',
+	kMsgCardsForward = 'cfwd'
 };
 
 
@@ -33,12 +37,32 @@ public:
 								BuildPalette();
 
 	virtual	void				AttachedToWindow();
+	virtual	void				MessageReceived(BMessage* message);
+	virtual	void				ScrollTo(BPoint where);
+	virtual	void				DoLayout();
+
+			// The buttons beside the cards, for when they do not all fit
+			void				SetArrows(BControl* back,
+									BControl* forward);
 
 	static	int					CountGroups();
 	static	const char*			GroupName(int group);
 			void				ShowGroup(int group);
 
+			// For the keyboard: a ring round one of the cards
+			void				MoveMark(int step);
+				// 0: the first
+			bool				HasMark() const
+									{ return fRow != NULL
+										&& fRow->Marked() != NULL; }
+			void				ClearMark();
+			// False for one that cannot be had yet
+			bool				ChooseMarked();
+
 			void				SetPictures(Shelf& shelf, float scale);
+			// False after another font too
+			bool				HasPictures() const { return fHasPictures; }
+			void				ForgetPictures() { fHasPictures = false; }
 			// What can be had now
 			void				SetStars(int stars);
 			void				ChooseNothing();
@@ -50,9 +74,16 @@ private:
 		BAppearanceKit::BChoiceCard*	card;
 	};
 
-			std::vector<BView*>	fGroups;
+			void				_SetSizes();
+			void				_SetArrows();
+
+			std::vector<MarkGroup*> fGroups;
+			MarkGroup*			fRow;		// that shows, or NULL
 			std::vector<Entry>	fEntries;
 			int					fStars;
+			bool				fHasPictures;
+			BControl*			fBack;
+			BControl*			fForward;
 };
 
 

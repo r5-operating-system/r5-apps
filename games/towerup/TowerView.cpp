@@ -41,6 +41,8 @@ static const bigtime_t kStateTime = 250000;
 static const float kDragStart = 4;
 static const float kWheelZoom = 1.18f;
 static const uint32 kMsgImage = 'imag';			// from the thread
+static const bigtime_t kIdleTime = 100000;		// nothing to draw
+static const bigtime_t kLooksTime = 30000;
 static const int kMostTicks = 40;				// for one image
 
 
@@ -53,9 +55,13 @@ TowerView::TowerView()
 	fScene(NULL),
 	fThread(-1),
 	fStop(false),
-	fMinimized(false),
+	fHidden(false),
+	fWakes(create_sem(0, "tower wakes")),
 	fUseCard(true),
+	fTriesCard(true),
+	fHadCard(false),
 	fCardDraws(false),
+	fResized(0),
 	fWidth(0),
 	fHeight(0),
 	fSpeed(1),
@@ -67,6 +73,9 @@ TowerView::TowerView()
 	fTitle(false),
 	fTitlePart(0),
 	fTitleTime(0),
+	fDrawn(false),
+	fToldLooks(),
+	fToldTime(0),
 	fView(),
 	fGoal(),
 	fGoes(false),
@@ -84,9 +93,7 @@ TowerView::TowerView()
 	fPressCell(0),
 	fStretches(-1)
 {
-	fView.zoom = 22;
-	fView.x = 88;
-	fView.floor = -2.2f;
+	fView = { 22, 88, -2.2f };
 	fGoal = fView;
 }
 
@@ -95,6 +102,7 @@ TowerView::~TowerView()
 {
 	Stop();
 	Join();
+	delete_sem(fWakes);
 	delete fScene;
 	delete fShelf;
 	delete fWorld;
@@ -109,17 +117,44 @@ TowerView::AttachedToWindow()
 	BView::AttachedToWindow();
 	// The images cover all of it.
 	SetViewColor(B_TRANSPARENT_COLOR);
-	FrameResized(Bounds().Width(), Bounds().Height());
+	_SizeChanged();
 }
 
 
 void
 TowerView::FrameResized(float width, float height)
 {
-	if (r5_window_scale(Window(), &fScale) != B_OK || fScale <= 0)
-		fScale = 1;
-	fWidth = std::max(16, (int)floorf((width + 1) * fScale));
-	fHeight = std::max(16, (int)floorf((height + 1) * fScale));
+	_SizeChanged();
+}
+
+
+// Another size or another scale of the screen. A window keeps its size when
+// only the scale changes, so FrameResized() does not come then.
+void
+TowerView::_SizeChanged()
+{
+	float scale = 1;
+	if (r5_window_scale(Window(), &scale) != B_OK || scale <= 0)
+		scale = 1;
+	const BRect bounds = Bounds();
+	fLock.Lock();
+	if (scale != fScale) {
+		// The tower stays as large as it was.
+		const float more = scale / fScale;
+		fView.zoom *= more;
+		fGoal.zoom *= more;
+		fDriftX *= more;
+		fDriftY *= more;
+		fGoes = fZooms = false;
+		fScale = scale;
+	}
+	fWidth = std::max(16, (int)floorf((bounds.Width() + 1) * scale));
+	fHeight = std::max(16, (int)floorf((bounds.Height() + 1) * scale));
+	fLock.Unlock();
+	// The painter asks app_server for the pixels: that rounds both edges of
+	// the view, so its size may differ by one from this.
+	fResized++;
+	_Wake();
 }
 
 
@@ -162,6 +197,12 @@ TowerView::MessageReceived(BMessage* message)
 			Draw(Bounds());
 			Sync();
 			fShown = true;
+			_Wake();
+			break;
+
+		case B_SCREEN_CHANGED:
+			_SizeChanged();
+			BView::MessageReceived(message);
 			break;
 
 		case B_MOUSE_WHEEL_CHANGED:
@@ -190,6 +231,7 @@ TowerView::MessageReceived(BMessage* message)
 			fFollowed = -1;
 			_KeepInside(fView);
 			fLock.Unlock();
+			_Wake();
 			break;
 		}
 
@@ -219,6 +261,15 @@ void
 TowerView::Stop()
 {
 	fStop = true;
+	_Wake();
+}
+
+
+// Something may look different now.
+void
+TowerView::_Wake()
+{
+	release_sem(fWakes);
 }
 
 
@@ -234,9 +285,10 @@ TowerView::Join()
 
 
 void
-TowerView::SetMinimized(bool minimized)
+TowerView::SetHidden(bool hidden)
 {
-	fMinimized = minimized;
+	if (fHidden.exchange(hidden) != hidden)
+		_Wake();
 }
 
 
@@ -244,6 +296,9 @@ void
 TowerView::SetUseCard(bool use)
 {
 	fUseCard = use;
+	// Also again after it stopped
+	fTriesCard = use;
+	_Wake();
 }
 
 
@@ -292,6 +347,39 @@ system_icon(const char* name, int side)
 }
 
 
+// Again for every scale, so that they are sharp
+void
+TowerView::_MakeSigns(float scale)
+{
+	const int side = (int)roundf(48 * scale);
+	const PictureRef warning = system_icon("dialog-warning", side);
+	const PictureRef idea = system_icon("dialog-idea", side);
+	const PictureRef error = system_icon("dialog-error", side);
+	fLock.Lock();
+	fScene->SetSigns(warning, idea, error);
+	fScene->SetScale(scale);
+	fLock.Unlock();
+}
+
+
+// For the map: at once, but not for every image
+void
+TowerView::_TellLooks(bigtime_t now)
+{
+	if (now - fToldTime < kLooksTime)
+		return;
+	const View view = Looks();
+	if (view.x == fToldLooks.x && view.floor == fToldLooks.floor
+		&& view.zoom == fToldLooks.zoom) {
+		return;
+	}
+	fToldLooks = view;
+	fToldTime = now;
+	BMessage message(kMsgLooks);
+	_Tell(message);
+}
+
+
 void
 TowerView::_Loop()
 {
@@ -302,10 +390,6 @@ TowerView::_Loop()
 		Shelf* const shelf = new Shelf(new PictureLoader());
 		shelf->ReadSmall(fCanvas);
 		Scene* const scene = new Scene(*shelf);
-		const int side = (int)roundf(48 * fScale);
-		scene->SetSigns(system_icon("dialog-warning", side),
-			system_icon("dialog-idea", side),
-			system_icon("dialog-error", side));
 		maker.join();
 		const std::string saved = demo->Save();
 		fLock.Lock();
@@ -319,22 +403,32 @@ TowerView::_Loop()
 	}
 
 	VulkanPainter* painter = NULL;
-	bool triedCard = false;
+	int sizeSeen = fResized;
+	float signScale = 0;
 	bigtime_t last = system_time();
 	bigtime_t lastState = 0;
 	float part = 0;
 	while (!fStop) {
 		const bigtime_t start = system_time();
-		const float seconds = std::min(0.1f, (start - last) / 1000000.0f);
+		const bool hidden = fHidden;
+		// What woke this up is dealt with below.
+		int32 woken = 0;
+		if (get_sem_count(fWakes, &woken) == B_OK && woken > 0)
+			acquire_sem_etc(fWakes, woken, B_RELATIVE_TIMEOUT, 0);
+		// Out of sight it does fewer and longer steps.
+		const float seconds = std::min(hidden ? 0.25f : 0.1f,
+			(start - last) / 1000000.0f);
 		last = start;
-		if (fMinimized) {
-			// The time goes on, slowly enough to use nearly nothing.
-			snooze(100000);
+		const float scale = fScale;
+		if (scale != signScale) {
+			signScale = scale;
+			_MakeSigns(scale);
 		}
 
 		// A card, when the window can show what it draws
-		if (fUseCard && !triedCard && painter == NULL) {
-			triedCard = true;
+		if (fUseCard && painter == NULL && fTriesCard.exchange(false)) {
+			sizeSeen = fResized;
+			fDrawn = false;
 			painter = new VulkanPainter();
 			if (!painter->Init(this, 0, 0)) {
 				delete painter;
@@ -343,18 +437,27 @@ TowerView::_Loop()
 			fLock.Lock();
 			fCard = painter != NULL ? painter->DeviceName() : "";
 			fLock.Unlock();
-		} else if (!fUseCard) {
+			if (painter != NULL)
+				fHadCard = true;
+		} else if (!fUseCard && painter != NULL) {
 			delete painter;
 			painter = NULL;
-			triedCard = false;
+			fDrawn = false;
 			fLock.Lock();
 			fCard = "";
 			fLock.Unlock();
 		}
-		if (painter != NULL && (painter->Width() != fWidth
-				|| painter->Height() != fHeight) && !painter->Resize()) {
-			delete painter;
-			painter = NULL;
+		const int resized = fResized;
+		if (resized != sizeSeen) {
+			sizeSeen = resized;
+			fDrawn = false;
+			if (painter != NULL && !painter->Resize()) {
+				delete painter;
+				painter = NULL;
+				fLock.Lock();
+				fCard = "";
+				fLock.Unlock();
+			}
 		}
 
 		fLock.Lock();
@@ -382,7 +485,9 @@ TowerView::_Loop()
 			width = painter->Width();
 			height = painter->Height();
 		}
-		const bool draws = !fMinimized && (painter != NULL || fShown);
+		if (hidden)
+			fDrawn = false;
+		const bool draws = !hidden && (painter != NULL || fShown);
 		if (draws) {
 			fScene->Build(*fWorld, fView, width, height, part, passed,
 				fHand);
@@ -390,6 +495,9 @@ TowerView::_Loop()
 		const bool moves = fGoes || fPans || fFollowed >= 0
 			|| fabsf(fDriftX) + fabsf(fDriftY) > 1;
 		fLock.Unlock();
+		// Until something is another picture or in another place
+		const bool same = draws && fDrawn && fScene->Still() == fDrawnStill
+			&& fScene->Moving() == fDrawnMoving;
 
 		if (!news.empty()) {
 			BMessage message(kMsgNews);
@@ -400,16 +508,26 @@ TowerView::_Loop()
 			BMessage message(kMsgState);
 			_Tell(message);
 		}
+		_TellLooks(start);
 		fCardDraws = painter != NULL;
-		if (draws) {
+		if (draws && !same) {
 			if (painter != NULL) {
-				if (!_PaintCard(painter)) {
+				fDrawn = _PaintCard(painter);
+				if (painter == NULL) {
 					fLock.Lock();
 					fCard = "";
 					fLock.Unlock();
 				}
 			} else
-				_PaintBitmap();
+				fDrawn = _PaintBitmap();
+			if (fDrawn) {
+				fDrawnStill = fScene->Still();
+				fDrawnMoving = fScene->Moving();
+			}
+		}
+		if (hidden || (same && !moves && fSpeed == 0)) {
+			acquire_sem_etc(fWakes, 1, B_RELATIVE_TIMEOUT, kIdleTime);
+			continue;
 		}
 		const bigtime_t wanted = painter != NULL || moves ? kCardImage
 			: kStillImage;
@@ -420,24 +538,28 @@ TowerView::_Loop()
 }
 
 
-// Deletes the painter when it cannot go on.
+// Whether the image is on the screen. Deletes the painter when it cannot go
+// on.
 bool
 TowerView::_PaintCard(VulkanPainter*& painter)
 {
-	if (painter->Draw(fScene->Still(), fScene->Moving())
-			!= VulkanPainter::kFailed) {
-		return true;
+	const VulkanPainter::Result result = painter->Draw(fScene->Still(),
+		fScene->Moving());
+	if (result == VulkanPainter::kFailed) {
+		delete painter;
+		painter = NULL;
 	}
-	delete painter;
-	painter = NULL;
-	return false;
+	return result == VulkanPainter::kDrawn;
 }
 
 
 bool
 TowerView::_PaintBitmap()
 {
-	const BRect bounds(0, 0, fWidth - 1, fHeight - 1);
+	// Once: the window may change them meanwhile.
+	const int width = fWidth;
+	const int height = fHeight;
+	const BRect bounds(0, 0, width - 1, height - 1);
 	if (fBack == NULL || fBack->Bounds() != bounds) {
 		delete fBack;
 		fBack = new(std::nothrow) BBitmap(bounds, 0, B_RGB32);
@@ -448,7 +570,7 @@ TowerView::_PaintBitmap()
 		}
 	}
 	// The scene was built for the size of a moment ago.
-	if (!fScene->HasSize(fWidth, fHeight))
+	if (!fScene->HasSize(width, height))
 		return false;
 	fScene->Draw(fCanvas, (uint32_t*)fBack->Bits(),
 		fBack->BytesPerRow() / 4);
@@ -477,6 +599,7 @@ TowerView::SetWorld(World* world)
 	if (fScene != NULL)
 		fScene->Forget();
 	fLock.Unlock();
+	_Wake();
 }
 
 
@@ -495,6 +618,7 @@ void
 TowerView::SetSpeed(int speed)
 {
 	fSpeed = speed;
+	_Wake();
 }
 
 
@@ -504,6 +628,7 @@ TowerView::SetShows(Shows shows)
 	fLock.Lock();
 	fHand.shows = shows;
 	fLock.Unlock();
+	_Wake();
 }
 
 
@@ -517,6 +642,7 @@ TowerView::Pick(int room, int lift, int person)
 	if (fFollowed != person)
 		fFollowed = -1;
 	fLock.Unlock();
+	_Wake();
 }
 
 
@@ -525,11 +651,12 @@ TowerView::Follow(int person)
 {
 	fLock.Lock();
 	fFollowed = person;
-	if (person >= 0 && fView.zoom < 40) {
+	if (person >= 0 && fView.zoom < 40 * fScale) {
 		fGoal = fView;
-		fGoal.zoom = 60;
+		fGoal.zoom = 60 * fScale;
 	}
 	fLock.Unlock();
+	_Wake();
 }
 
 
@@ -555,6 +682,7 @@ TowerView::LookAt(float cell, float floor)
 	fZooms = false;
 	fFollowed = -1;
 	fLock.Unlock();
+	_Wake();
 }
 
 
@@ -567,6 +695,7 @@ TowerView::Jump(const View& view)
 	_KeepInside(fView);
 	fGoes = false;
 	fLock.Unlock();
+	_Wake();
 }
 
 
@@ -588,8 +717,8 @@ float
 TowerView::_LeastZoom() const
 {
 	// So that the whole ground, or the whole height, just fits
-	return std::max(fWidth / (float)kCells * 0.8f, 3.0f) < 5
-		? 3 : fWidth / (float)kCells * 0.8f;
+	const float whole = fWidth / (float)kCells * 0.8f;
+	return whole < 5 * fScale ? 3 * fScale : whole;
 }
 
 
@@ -624,6 +753,7 @@ TowerView::_ZoomAt(float factor, BPoint where)
 	fGoes = true;
 	fDriftX = fDriftY = 0;
 	fLock.Unlock();
+	_Wake();
 }
 
 
@@ -663,6 +793,7 @@ TowerView::SetTitle(bool shows)
 	if (shows)
 		fTitleTime = 0;
 	fLock.Unlock();
+	_Wake();
 }
 
 
@@ -674,7 +805,8 @@ TowerView::_MoveView(float seconds)
 	float floor;
 	if (fFollowed >= 0 && !fPans
 		&& fScene->PlaceOf(fFollowed, x, floor)) {
-		if (fGoal.zoom != fView.zoom && fGoal.zoom >= 40 && !fZooms)
+		if (fGoal.zoom != fView.zoom && fGoal.zoom >= 40 * fScale
+			&& !fZooms)
 			fView.zoom += (fGoal.zoom - fView.zoom) * near;
 		const float goalX = x - fWidth / 2 / fView.zoom;
 		const float goalFloor = floor + 0.4f
@@ -737,6 +869,7 @@ TowerView::SetTool(Tool tool, int kind)
 	fPressed = false;
 	fStretches = -1;
 	fLock.Unlock();
+	_Wake();
 	BMessage none(kMsgHover);
 	none.AddString("text", "");
 	_Tell(none);
@@ -860,11 +993,10 @@ TowerView::_Try()
 				return;
 			}
 			result = fWorld->StretchLift(lift->id, hand.floor, hand.top,
-				true);
+				true, &cost);
 		} else {
 			result = fWorld->BuildLift(kind, hand.floor, hand.top, hand.x,
-				true);
-			cost = lift_type(kind).cost + lift_type(kind).carCost;
+				true, &cost);
 		}
 	} else if (is_ground((RoomKind)hand.kind)) {
 		const RoomKind kind = (RoomKind)hand.kind;
@@ -873,8 +1005,7 @@ TowerView::_Try()
 		cost = fWorld->GroundCost(kind, hand.floor, hand.x, hand.cells);
 	} else {
 		const RoomKind kind = (RoomKind)hand.kind;
-		result = fWorld->Build(kind, hand.floor, hand.x, true);
-		cost = World::RoomCost(kind, hand.floor);
+		result = fWorld->Build(kind, hand.floor, hand.x, true, &cost);
 	}
 	hand.allowed = result == kBuilt;
 	if (hand.builds) {
@@ -969,6 +1100,7 @@ TowerView::MouseDown(BPoint where)
 		}
 	}
 	fLock.Unlock();
+	_Wake();
 }
 
 
@@ -1014,6 +1146,8 @@ TowerView::MouseMoved(BPoint where, uint32 transit, const BMessage* drag)
 		}
 	}
 	fLock.Unlock();
+	if (fPans || fTool != kLook)
+		_Wake();
 }
 
 
@@ -1048,6 +1182,7 @@ TowerView::MouseUp(BPoint where)
 		_Try();
 	}
 	fLock.Unlock();
+	_Wake();
 }
 
 
@@ -1062,7 +1197,7 @@ TowerView::_ReleaseMouse(BPoint where)
 	const int cell = (int)floorf(fView.MetersAt(where.x));
 	const Lift* const lift = fWorld->LiftAt(floor, cell);
 	const Room* const room = fWorld->RoomAt(floor, cell);
-	if (person >= 0 && fView.zoom >= 14)
+	if (person >= 0 && fView.zoom >= 14 * fScale)
 		picked.AddInt32("person", person);
 	else if (lift != NULL)
 		picked.AddInt32("lift", lift->id);
@@ -1126,4 +1261,5 @@ TowerView::KeyDown(const char* bytes, int32 numBytes)
 	fZooms = false;
 	fFollowed = -1;
 	fLock.Unlock();
+	_Wake();
 }

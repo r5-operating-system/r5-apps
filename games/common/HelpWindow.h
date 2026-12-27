@@ -20,9 +20,12 @@ struct HelpText {
 class HelpWindow : public BWindow {
 public:
 								// In the middle of `game`, the frame of the
-								// game's window.
+								// game's window. With `owner`, the game's
+								// window, it floats over that one: a game
+								// whose controls are floating windows keeps
+								// them then.
 								HelpWindow(BRect game, const HelpText* texts,
-									size_t count);
+									size_t count, BWindow* owner = NULL);
 };
 
 

@@ -42,7 +42,7 @@ TowerUp is a game about a city tower and the people in it, seen from the side. Y
 | Fast food, coffee bar, restaurant, pub | money from the visitors of that day |
 | Shops | rent, and visitors from the city |
 | Cinema | many visitors at once. You choose a new film or a grand film |
-| Party hall | two parties a day |
+| Party hall | two parties a day, from 13:00 to 17:00 and from 19:00 |
 | Housekeeping | cleans the hotel rooms, by service lift. Without it there is vermin |
 | Security, medical center, recycling | a larger tower needs them |
 | Parking and ramp | below the street |
@@ -54,7 +54,8 @@ Most kinds have several interiors, up to 14 for a shop. A new room gets one of t
 
 - A lift goes up to 30 floors. An express lift stops at lobbies and below the street. A service lift is for the people who clean and guard.
 - A shaft has up to eight cars. For each shaft you choose the floors where it stops, how many cars work in each part of the day, on workdays and in the weekend, and where a free car waits.
-- Stairs and escalators go one floor up. People take a few of them, and then want a lift.
+- Stairs and escalators go one floor up. People take whatever is quickest: a long queue makes them look for something else.
+- Each end of a stair and each stop of a lift is a place of its own in the search for the way (`World::_MakeWays()`), with the walk between two of them. Without that people went up and down the same escalator for ever. Someone who is still not there after more than 40 parts of a trip gives up.
 
 ## People
 
@@ -64,20 +65,22 @@ Everyone has a name, a home or a job, a day and a mood. You can click someone, g
 
 - A day has a morning, lunch, afternoon, evening and night. Two workdays and a weekend day are a season, and four seasons a year.
 - Rent has four steps for each room. The page of the tower has the balance of this season and the one before.
-- Energy is paid every season. Winter costs more gas, summer more power. Solar panels give most in summer, and what is left is sold.
+- Energy is paid every day. Winter costs more gas, summer more power. Solar panels give most in summer, and what is left is sold.
 - Trees, streets and the weather follow the season.
 
 ## Goals and events
 
-- Stars at 80, 250, 700, 1500 and 2400 people, each with something the tower needs. A judge sleeps in a suite before the fourth star. The last title is a real Tower.
+- Stars at 80, 250, 700, 1500 and 2400 people, each with something the tower needs. A VIP sleeps in a suite before the fourth star, and wants a restaurant, short waits and a good room. The message says what was wrong. The last title is a real Tower.
 - People who live in the tower sometimes have a wish. A wish that comes true brings money.
-- A fire asks for the fire brigade or your patience, a threat for money or security. There can be something old in the ground.
+- A fire asks for the fire brigade, once, or your patience, a threat for money or security. There can be something old in the ground.
 
 ## Drawing
 
 Every picture was made beforehand in Blender (`towerup/art`), by day and in the evening, in two sizes. The game mixes the two by the hour, and reads the large size when you come close.
 
-With Vulkan and a real graphics card the card draws. Without one the processor draws the same list; that is also what happens when Vulkan stops working. "Draw with the graphics card" in the menu More turns the card off. `tests/towerup_picture.cpp` compares the two.
+With Vulkan and a real graphics card the card draws. Without one the processor draws the same list; that is also what happens when Vulkan stops working. "Use graphics card" in the menu More turns the card off, and tries again a card that stopped. `tests/towerup_picture.cpp` compares the two.
+
+Nothing is drawn while the list of images is the same as the one on the screen, or while the window is minimized or on another workspace. The time goes on there. Sizes in pixels follow the scale of the screen (`Scene::SetScale()`), and the view is saved as it is at a scale of 1. The painter makes its images again when the window or the scale changed, never because a size that it was given differs by a pixel.
 
 ## The window
 
@@ -86,6 +89,10 @@ The tower fills the window. Each panel is a window of its own without a border, 
 The panels follow the theme: their corners are those of the theme (`theme_corner_radius()`), so square under R5 and round under R5 Modern, and their colors are light or dark with it.
 
 The signs in the tower are the icons of the system: `dialog-idea` for a wish, `dialog-warning` for a room that nobody can reach, `dialog-error` for angry people, a fire or a threat. People who stand close together share one sign.
+
+The least size is 980 by 600 with a font of 12, and less on a screen without room for that. The cards of a group then scroll sideways, with an arrow at each end, the buttons of the bar get less room round their words, and the figures go below the first row.
+
+`Panel::WantedSize()` counts the size of a panel itself. `BLayout::PreferredSize()` gives the sum of the smallest sizes as soon as there is more than one view in a group, because `SimpleLayouter::AddConstraints()` does not use the preferred ones. To see the sizes, start the game in Terminal with `TOWERUP_PANELS=1`: it writes a line for each panel when they change, with `CUT` when a panel got less than it wanted while there was room. At the start it also makes every kind of page with a font of 12 to 21 points and writes `TOO WIDE` for what needs more than the width of the panel and `CUT` for a value that does not fit on its line. This is for one language: start it again in another one.
 
 ## The start screen
 
@@ -101,16 +108,34 @@ Nothing is recorded: `make-sounds.py` calculates every sound while the package i
 - The city by day, crickets on warm nights, rain, wind high up, people talking, the metro and the helicopter. They go round, and `listen()` decides four times a second how loud each is: from far away you hear the city, from near the people.
 - A lift that opens its doors in view gives a soft bell. Building, removing, money, news, a star and an alarm have a short sound (`GameSounds`, shared with R5's other games).
 
-Music and Sound are two items in the menu More. A window that is minimized is silent, and a tower that is paused only has music. `Mixer` exists because `BFileGameSound` ignores the volume of a sound with one channel.
+Music and Sound are two items in the menu More. The files are read and the player is made in a thread of its own; without a media server it tries again every ten seconds, and the player stops when there is nothing to hear. A window that is minimized is silent, and a tower that is paused only has music. `Mixer` exists because `BFileGameSound` ignores the volume of a sound with one channel.
 
-Keys: arrows move, + and - zoom, space pauses, Esc puts away the tool, then the cards, then the page.
+| Key | What it does |
+|---|---|
+| arrows, Page Up, Page Down | move the view; with a marked card, left and right mark another |
+| + and - | zoom |
+| 1 to 6 | open a group and mark its first card; again closes it |
+| Enter | take the marked card; without one the blue button of an event, and with Shift the other |
+| Delete | demolish |
+| Space, comma, period | pause, slower, faster |
+| N, S, R, F10 | news, satisfaction, rents, the menu More |
+| Tab | to the page at the right, and along it; Esc goes back |
+| Esc | put away the tool, then the cards, then the page |
+
+On the start screen up, down and Enter choose a button. To place a room or an elevator you need the mouse. Only the panel with the page can have the keyboard: the others avoid the focus, and `TowerWindow::_TakeKey()` gives them their keys.
 
 ## Saving
 
 A tower saves itself, in the settings folder of the person. Several towers can exist beside each other. The file starts with `TowerUp1 `. New versions must keep reading it:
 
-- add a new `RoomKind` only at the end of the list;
+- add a new `RoomKind` only at the end of the list, and raise the number: an older version does not open a kind that it does not know;
 - never give a picture another number;
 - raise the number in the first word when the fields change, and keep the code that reads the older ones.
 
-A file that cannot be read stays as it is.
+A file that cannot be read stays as it is. `Load()` refuses numbers that cannot be: an unknown kind, two rooms in one place, the same id twice, or more or less than the whole file. It mends people who point at something that is gone. A guest or a VIP without a room goes outside; a resident or a worker without one is left out; and everyone is in one room, queue or car at most. Versions 1.0 and 1.0.1 could write such files, when a room was demolished while the game was paused or after its guest had checked out.
+
+When `Load()` had to mend something, the window first keeps the file as it was in `TowerUp/repaired`, beside the folder `towers`, and says so. When that copy cannot be made, the repaired tower gets another name, so the old file is never overwritten.
+
+`Save()` leaves out who is about to go, and the window reads what it is about to write before it replaces the last file.
+
+A tower has the type `application/x-vnd.r5-towerup-tower`, so Tracker opens it with the game. One from another folder is copied to the folder of the towers first. When saving or renaming fails the game says why, and another tower opens only after the player chose to go on without saving.

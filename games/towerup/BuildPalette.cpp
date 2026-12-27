@@ -10,10 +10,11 @@
 
 #include <Bitmap.h>
 #include <Catalog.h>
+#include <ScrollBar.h>
 #include <Window.h>
 
+#include <algorithm>
 #include <math.h>
-
 #include <memory>
 
 #include <ChoiceCard.h>
@@ -75,16 +76,14 @@ BuildPalette::GroupName(int group)
 BuildPalette::BuildPalette()
 	:
 	BGroupView(B_VERTICAL, 0),
-	fStars(0)
+	fRow(NULL),
+	fStars(0),
+	fHasPictures(false),
+	fBack(NULL),
+	fForward(NULL)
 {
-	// The cards have their final size from the start.
-	const float unit = be_plain_font->Size() / 12;
-	const int width = (int)roundf(kPictureWidth * unit);
-	BBitmap blank(BRect(0, 0, width - 1, roundf(kPictureHeight * unit) - 1), 0,
-		B_RGB32);
-	memset(blank.Bits(), 0xd8, blank.BitsLength());
 	for (int group = 0; group < kGroupCount; group++) {
-		BGroupView* const row = new BGroupView(B_HORIZONTAL, 8);
+		MarkGroup* const row = new MarkGroup(B_HORIZONTAL, 8);
 		for (int at = 0; kGroups[group].kinds[at] != kEnd; at++) {
 			Entry entry;
 			entry.lift = kGroups[group].kinds[at] >= kLift;
@@ -95,14 +94,9 @@ BuildPalette::BuildPalette()
 			entry.card = new BChoiceCard("card", entry.lift
 				? lift_name((LiftKind)entry.kind)
 				: room_name((RoomKind)entry.kind), " ", message);
-			entry.card->SetPicture(&blank);
 			entry.card->SetToolTip(entry.lift
 				? lift_note((LiftKind)entry.kind)
 				: room_note((RoomKind)entry.kind));
-			const float wide = roundf(kCardWidth * unit) - 1;
-			float high = 0;
-			entry.card->GetHeightForWidth(wide, NULL, NULL, &high);
-			entry.card->SetExplicitSize(BSize(wide, high));
 			row->GroupLayout()->AddView(entry.card);
 			fEntries.push_back(entry);
 		}
@@ -110,6 +104,156 @@ BuildPalette::BuildPalette()
 		fGroups.push_back(row);
 		row->Hide();
 	}
+	_SetSizes();
+}
+
+
+// The cards have their final size before the pictures are read.
+void
+BuildPalette::_SetSizes()
+{
+	const float unit = be_plain_font->Size() / 12;
+	const int width = (int)roundf(kPictureWidth * unit);
+	BBitmap blank(BRect(0, 0, width - 1, roundf(kPictureHeight * unit) - 1), 0,
+		B_RGB32);
+	memset(blank.Bits(), 0xd8, blank.BitsLength());
+	const float wide = roundf(kCardWidth * unit) - 1;
+	for (const Entry& entry : fEntries) {
+		entry.card->SetPicture(&blank);
+		float high = 0;
+		entry.card->GetHeightForWidth(wide, NULL, NULL, &high);
+		entry.card->SetExplicitSize(BSize(wide, high));
+	}
+	fHasPictures = false;
+}
+
+
+void
+BuildPalette::MessageReceived(BMessage* message)
+{
+	BScrollBar* const bar = ScrollBar(B_HORIZONTAL);
+	const float turned = message->GetFloat("be:wheel_delta_y", 0);
+	if (message->what == B_MOUSE_WHEEL_CHANGED && bar != NULL && turned != 0) {
+		// There is only one way to scroll.
+		bar->SetValue(bar->Value() + turned * kCardWidth / 2
+			* be_plain_font->Size() / 12);
+		return;
+	}
+	if ((message->what == kMsgCardsBack || message->what == kMsgCardsForward)
+		&& bar != NULL) {
+		// Whole cards, and one that was there stays
+		const float step = roundf(kCardWidth * be_plain_font->Size() / 12)
+			+ (fRow != NULL ? fRow->GroupLayout()->Spacing() : 0);
+		const float far = std::max(1.0f,
+			floorf(Bounds().Width() / step) - 1) * step;
+		bar->SetValue(bar->Value() + (message->what == kMsgCardsBack ? -far
+			: far));
+		return;
+	}
+	if (message->what == B_FONTS_UPDATED)
+		_SetSizes();
+	BGroupView::MessageReceived(message);
+}
+
+
+void
+BuildPalette::ScrollTo(BPoint where)
+{
+	BGroupView::ScrollTo(where);
+	// The tip is of a card that is somewhere else now.
+	fEntries.front().card->HideToolTip();
+	_SetArrows();
+}
+
+
+void
+BuildPalette::DoLayout()
+{
+	BGroupView::DoLayout();
+	_SetArrows();
+}
+
+
+void
+BuildPalette::SetArrows(BControl* back, BControl* forward)
+{
+	fBack = back;
+	fForward = forward;
+}
+
+
+void
+BuildPalette::_SetArrows()
+{
+	const BScrollBar* const bar = ScrollBar(B_HORIZONTAL);
+	if (fBack == NULL || bar == NULL)
+		return;
+	float first;
+	float last;
+	bar->GetRange(&first, &last);
+	const bool back = bar->Value() > first;
+	const bool forward = bar->Value() < last;
+	if (fBack->IsEnabled() != back)
+		fBack->SetEnabled(back);
+	if (fForward->IsEnabled() != forward)
+		fForward->SetEnabled(forward);
+}
+
+
+void
+BuildPalette::MoveMark(int step)
+{
+	// Also the ones that need more stars: how many is on the card.
+	std::vector<BView*> cards;
+	int at = -1;
+	int first = -1;
+	for (int32 i = 0; fRow != NULL && i < fRow->CountChildren(); i++) {
+		BControl* const card = dynamic_cast<BControl*>(fRow->ChildAt(i));
+		if (card == fRow->Marked())
+			at = cards.size();
+		if (card == NULL)
+			continue;
+		if (first < 0 && card->IsEnabled())
+			first = cards.size();
+		cards.push_back(card);
+	}
+	if (cards.empty())
+		return;
+	at = step == 0 ? std::max(0, first)
+		: std::max(0, std::min((int)cards.size() - 1, at + step));
+	fRow->SetMarked(cards[at]);
+	BScrollBar* const bar = ScrollBar(B_HORIZONTAL);
+	if (bar == NULL)
+		return;
+	const BRect card = ConvertFromScreen(cards[at]->ConvertToScreen(
+		cards[at]->Bounds()));
+	if (card.left < Bounds().left)
+		bar->SetValue(card.left);
+	else if (card.right > Bounds().right)
+		bar->SetValue(bar->Value() + card.right - Bounds().right);
+}
+
+
+void
+BuildPalette::ClearMark()
+{
+	if (fRow != NULL)
+		fRow->SetMarked(NULL);
+}
+
+
+bool
+BuildPalette::ChooseMarked()
+{
+	const BControl* const card = HasMark()
+		? dynamic_cast<BControl*>(fRow->Marked()) : NULL;
+	if (card == NULL || !card->IsEnabled())
+		return false;
+	// As when the card itself had the keyboard
+	const char key = B_ENTER;
+	fRow->Marked()->KeyDown(&key, 1);
+	ClearMark();
+	return true;
 }
 
 
@@ -131,6 +275,14 @@ BuildPalette::ShowGroup(int group)
 		else if (i != group && !fGroups[i]->IsHidden(fGroups[i]))
 			fGroups[i]->Hide();
 	}
+	MarkGroup* const row = group >= 0 && group < kGroupCount
+		? fGroups[group] : NULL;
+	if (row != fRow) {
+		ClearMark();
+		fRow = row;
+		if (ScrollBar(B_HORIZONTAL) != NULL)
+			ScrollBar(B_HORIZONTAL)->SetValue(0);
+	}
 	InvalidateLayout();
 }
 
@@ -149,6 +301,7 @@ BuildPalette::SetPictures(Shelf& shelf, float scale)
 		if (bitmap != NULL)
 			entry.card->SetPicture(bitmap.get());
 	}
+	fHasPictures = true;
 }
 
 
