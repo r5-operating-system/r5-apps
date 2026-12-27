@@ -45,11 +45,28 @@ TowerUp is a game about a city tower and the people in it, seen from the side. Y
 | Cinema | many visitors at once. You choose a new film or a grand film |
 | Party hall | two parties a day, from 13:00 to 17:00 and from 19:00 |
 | Housekeeping | cleans the hotel rooms, by service lift. Without it there is vermin |
-| Security, medical center, recycling | a larger tower needs them |
-| Parking and ramp | below the street |
+| Security, medical center | a larger tower needs them |
+| Recycling center | a larger tower needs them. One is enough for 1,500 people |
+| Parking and ramp | below the street. Visitors come by car, stay in the tower and drive away again |
+| Parking garage | the same on floors 1 to 9, with a ramp on each of them |
 | Tram stop and metro station | bring visitors |
+| Station hall | on top of the metro station. With a longer platform and a second track the station brings more travelers |
+| Shopping passage | travelers walk through it and visit the shops on that floor more |
+| Museum, aquarium, spa | tickets, below the street |
+| Archive | offices pay for it, 6 for each |
+| Wine cellar | restaurants and pubs earn a fifth more, 4 for each |
+| Storage units | the people of 8 condos are happier |
+| Machine room | saves gas and power, and keeps 12 elevators in good condition |
 
 Most kinds have several interiors, up to 14 for a shop. A new room gets one of them, and the arrows in the panel of the room choose another.
+
+## Underground
+
+The metro station, the longer platform and the second track are three kinds of room with one picture: `kMetro`, `kPlatform` and `kTrack` (`is_station()`). The page of the station builds the last two with `World::ExtendStation()`, which finds the place itself and goes through the ground where nothing is built. Platforms beside each other get one train, as long as they are. `World::HallPlace()` is the one place where a hall fits.
+
+`Flow` counts who came by metro and by car, for each hour of the day. `World::TakenSpaces()` says which parking spaces have a car, so the picture and the page show the same.
+
+Archives, wine cellars, storage units and machine rooms serve a number of others: `World::ServedBy()` for one of them, `Demand()` for what there is. When there are too few, everyone gets a part.
 
 ## Lifts, stairs and escalators
 
@@ -59,6 +76,9 @@ Most kinds have several interiors, up to 14 for a shop. A new room gets one of t
 - When a stop goes or a shaft gets shorter, the game first counts the rooms that nobody could reach any more (`World::CutOff()`), and asks when there are any.
 - A room that cannot be reached has a sign, and its page says so. Housekeeping, security and recycling have no visitors, so the service elevator is enough for them. `World::IsReached()` decides this for the sign, the page and `CutOff()`; a new kind of room where only staff work goes into `World::OnlyStaff()`.
 - The page of a lift shows how many people are in each car; a click lists them, with the floor where they get out.
+- For each part of the day a free car can look for people who go up first, or down first (`World::SetFirst()`): up in the morning, for example, and down in the evening.
+- The button with the clock colors each floor by how long people wait there for a lift: green, yellow or red (`wait_color()`).
+- A lift without maintenance for a year can stop. A mechanic comes within a few hours, or at once for money. There is never more than one at a time, and none when there are enough machine rooms.
 - Stairs and escalators go one floor up. People take whatever is quickest: a long queue makes them look for something else.
 - Each end of a stair and each stop of a lift is a place of its own in the search for the way (`World::_MakeWays()`), with the walk between two of them. Without that people went up and down the same escalator for ever. Someone who is still not there after more than 40 parts of a trip gives up.
 
@@ -99,6 +119,10 @@ The signs in the tower come from the same file: a wish, a room that nobody can r
 
 The least size is 980 by 600 with a font of 12, and less on a screen without room for that. The cards of a group then scroll sideways, with an arrow at each end, the buttons of the bar get less room round their words, and the figures go below the first row.
 
+A page begins below a message with buttons when the two would meet, and it gets wider for its scroll bar (`InfoPanel::SetBarRoom()`), so the bar never lies over a number. The figures stand in the middle, or further to the left when the buttons need the room.
+
+`SpeedControl` says itself how wide it is, because `BSegmentedControl` does not look at explicit sizes.
+
 `Panel::WantedSize()` counts the size of a panel itself. `BLayout::PreferredSize()` gives the sum of the smallest sizes as soon as there is more than one view in a group, because `SimpleLayouter::AddConstraints()` does not use the preferred ones. To see the sizes, start the game in Terminal with `TOWERUP_PANELS=1`: it writes a line for each panel when they change, with `CUT` when a panel got less than it wanted while there was room. At the start it also makes every kind of page with a font of 12 to 21 points and writes `TOO WIDE` for what needs more than the width of the panel and `CUT` for a value that does not fit on its line. This is for one language: start it again in another one.
 
 ## The start screen
@@ -112,8 +136,8 @@ The game opens with a tower of its own in the evening. People live in it, and th
 Nothing is recorded: `make-sounds.py` calculates every sound while the package is built.
 
 - Two pieces of music: a slow one for the start screen and the evening, a faster one for the day.
-- The city by day, crickets on warm nights, rain, wind high up, people talking, the metro and the helicopter. They go round, and `listen()` decides four times a second how loud each is: from far away you hear the city, from near the people.
-- A lift that opens its doors in view gives a soft bell. Building, removing, money, news, a star and an alarm have a short sound (`GameSounds`, shared with R5's other games).
+- The city by day, crickets on warm nights, rain, wind high up, people talking, the metro and its gates, the water of a spa and the helicopter. They go round, and `listen()` decides four times a second how loud each is: from far away you hear the city, from near the people.
+- A lift that opens its doors in view gives a soft bell. Building, removing, money, news, a star, an elevator that stops and an alarm have a short sound (`GameSounds`, shared with R5's other games).
 
 Music and Sound are two items in the menu More. The files are read and the player is made in a thread of its own; without a media server it tries again every ten seconds, and the player stops when there is nothing to hear. A window that is minimized is silent, and a tower that is paused only has music. `Mixer` exists because `BFileGameSound` ignores the volume of a sound with one channel.
 
@@ -121,12 +145,12 @@ Music and Sound are two items in the menu More. The files are read and the playe
 |---|---|
 | arrows, Page Up, Page Down | move the view; with a marked card, left and right mark another |
 | + and - | zoom |
-| 1 to 6 | open a group and mark its first card; again closes it |
+| 1 to 7 | open a group and mark its first card; again closes it |
 | Enter | take the marked card; without one the blue button of an event, and with Shift the other |
 | Delete | demolish |
 | Command+Z | undo; in the field of a name, of what was typed |
 | Space, comma, period | pause, slower, faster |
-| N, S, R, F10 | news, satisfaction, rents, the menu More |
+| N, S, R, W, F10 | news, satisfaction, rents, where people wait, the menu More |
 | Tab | to the page at the right, and along it; Esc goes back |
 | Esc | put away the tool, then the cards, then the page |
 
@@ -134,7 +158,7 @@ On the start screen up, down and Enter choose a button. To place a room or an el
 
 ## Saving
 
-A tower saves itself, in the settings folder of the person. Several towers can exist beside each other. The file starts with `TowerUp2 `; those before version 1.1 with `TowerUp1 `. New versions must keep reading it:
+A tower saves itself, in the settings folder of the person. Several towers can exist beside each other. The file starts with `TowerUp3 `; those of version 1.1 with `TowerUp2 ` and older ones with `TowerUp1 `. New versions must keep reading it:
 
 - add a new `RoomKind` only at the end of the list, and raise the number: an older version does not open a kind that it does not know;
 - never give a picture another number;

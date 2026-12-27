@@ -102,6 +102,19 @@ def pick():
 	return out
 
 
+def stopped():
+	"""A lift that comes to rest between two sighs of its motor"""
+	out = silence(0.9)
+	phase = 0.0
+	for i in range(int(0.7 * RATE)):
+		t = i / RATE
+		phase += 2 * math.pi * (70 + 120 * math.exp(-4 * t)) / RATE
+		out[i] += 0.4 * min(1.0, t / 0.02) * math.exp(-4 * t) \
+			* (math.sin(phase) + 0.3 * math.sin(2 * phase))
+	thump(out, 0.5, 150, 60, 0.35, 0.5, 1.0, 6)
+	return out
+
+
 # --- what lasts: music and the sounds of the city, at a lower rate ---
 
 SLOW = 22050
@@ -447,6 +460,50 @@ def helicopter():
 		for a, b, p in zip(low, high, beat)]]
 
 
+def water():
+	"""A pool: soft waves, and drops now and then"""
+	seconds = 9
+	low, high = noise(seconds, 81, 150, 700), noise(seconds, 82, 700, 2600)
+	first, second = wave_of(seconds, 3), wave_of(seconds, 5, 1)
+	out = [a * (0.4 + 0.6 * p) + 0.5 * b * q ** 2
+		for a, b, p, q in zip(low, high, first, second)]
+	chance = random.Random(83)
+	for _ in range(26):
+		start = chance.randrange(len(out))
+		pitch = chance.uniform(500, 1100)
+		loud = chance.uniform(0.05, 0.16)
+		phase = 0.0
+		for i in range(int(0.09 * SLOW)):
+			t = i / SLOW
+			# a drop: its tone goes up
+			phase += 2 * math.pi * pitch * (1 + 5 * t) / SLOW
+			out[(start + i) % len(out)] += loud * math.sin(phase) \
+				* math.exp(-38 * t)
+	return [out]
+
+
+def gates():
+	"""The gates of the station: a short tone and a click for each person"""
+	seconds = 6
+	out = [0.0] * int(seconds * SLOW)
+	chance = random.Random(91)
+	tone = shaped(0.09, 0.003, 18, lambda t:
+		math.sin(2 * math.pi * 988 * t)
+		+ 0.2 * math.sin(2 * math.pi * 1976 * t))
+	click = brush(0.05, 70, 92)
+	at = 0.1
+	while at < seconds - 0.3:
+		first = int(at * SLOW)
+		loud = chance.uniform(0.4, 1)
+		for i, a in enumerate(tone):
+			out[(first + i) % len(out)] += loud * a
+		later = first + int(0.16 * SLOW)
+		for i, a in enumerate(click):
+			out[(later + i) % len(out)] += 0.35 * loud * a
+		at += chance.uniform(0.28, 0.9)
+	return [out]
+
+
 def lift():
 	"""A lift opens its doors: one soft bell"""
 	out = shaped(1.3, 0.002, 4.2, lambda t:
@@ -456,11 +513,11 @@ def lift():
 	return [out]
 
 
-SHORT = (build, remove, no, money, star, alarm, news, pick)
+SHORT = (build, remove, no, money, star, alarm, news, pick, stopped)
 # and how loud the loudest moment is
 LASTING = ((evening, 0.85), (morning, 0.85), (city, 0.6), (night, 0.4),
 	(rain, 0.5), (wind, 0.6), (crowd, 0.6), (train, 0.8), (helicopter, 0.8),
-	(lift, 0.6))
+	(water, 0.6), (gates, 0.5), (lift, 0.6))
 
 
 def write(path, channels, rate):

@@ -32,11 +32,11 @@ class InfoPanel;
 class MapView;
 class MarkGroup;
 class Panel;
+class SpeedControl;
 class TowerView;
 
 namespace BAppearanceKit {
 	class BAccentButton;
-	class BSegmentedControl;
 	class BToolButton;
 }
 
@@ -91,12 +91,14 @@ private:
 		kSoundAlarm,
 		kSoundNews,
 		kSoundPick,
+		kSoundStopped,
 		kSoundCount
 	};
 	struct OldNews {
 		BString		text;
 		int			room;
 		int			person;
+		int			lift;
 	};
 
 			void				_MakeLayout();
@@ -156,7 +158,8 @@ private:
 			void				_ShowHelp();
 			void				_TakeNews();
 			void				_Update();
-			void				_UpdateTask(int task, int money);
+			void				_UpdateTask(int task, int money,
+									const BString& note);
 			void				_Pick(int room, int lift, int person);
 			void				_SetSpeed(int speed);
 			void				_PutToolAway();
@@ -177,24 +180,29 @@ private:
 			BView*				fCardsScroll;
 			BAppearanceKit::BToolButton* fCardsBack;
 			BAppearanceKit::BToolButton* fCardsForward;
-			BAppearanceKit::BSegmentedControl* fSpeeds;
+			SpeedControl*		fSpeeds;
 			IconButton*			fMood;
 			IconButton*			fRent;
+			IconButton*			fWait;
 			BAppearanceKit::BToolButton* fMore;
 			IconButton*			fNewsButton;
 			std::vector<IconButton*> fGroups;
 			IconButton*			fRemove;
 			IconView*			fFigureIcons[kFigures];
 			float				fFigureRoom; // that they were fitted in, or -1
+			float				fBarRoom; // beside a page that scrolls
 			IconView*			fTaskIcon;
 			int					fGroup;		// whose cards show, or -1
 			BStringView*		fValues[kFigures];
 			BStringView*		fNotes[kFigures];
 			BStringView*		fLine;
 			BStringView*		fTaskText;
+			BStringView*		fTaskNote;
 			BAppearanceKit::BAccentButton* fTaskMain;
 			BButton*			fTaskOther;
 			int					fTaskKind;
+			int					fLeftLift;	// that may stand still, or -1
+			float				fDockEdge;	// in the bar, beside the first name
 			BStringView*		fStartNote;
 			BAppearanceKit::BAccentButton* fContinue;
 			BButton*			fNewTower;

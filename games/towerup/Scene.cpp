@@ -21,7 +21,7 @@ static const float kSin = 0.15643f;
 static const float kSlab = 0.32f;
 static const float kStep = kFloorMeters / kCos;
 	// a floor in meters, upright
-static const float kPlatform = 1.05f;
+static const float kPlatformHigh = 1.05f;
 	// of the metro
 static const int kTilePixels = 128;
 	// for a meter
@@ -448,6 +448,15 @@ Scene::_IsLit(const World& world, const Room& room) const
 		case kCrown:
 		case kSolar:
 		case kHelipad:
+		case kPassage:
+		case kArchive:
+		case kWineCellar:
+		case kStorage:
+		case kMachines:
+		case kStationHall:
+		case kPlatform:
+		case kTrack:
+		case kGarage:
 			return true;
 		default:
 			break;
@@ -525,6 +534,7 @@ Scene::_AddRooms(World& world)
 		}
 	}
 
+	const std::set<int> taken = world.TakenSpaces();
 	for (const auto& pair : world.Rooms()) {
 		const Room& room = pair.second;
 		if (!_Sees(room.x, room.floor, room.Cells(), room.Floors() + 0.1f))
@@ -541,14 +551,11 @@ Scene::_AddRooms(World& world)
 			pictures = fEmpty;
 		fStill.push_back(_Tile(pictures[0], pictures[1], room.x, room.floor,
 			room.Cells(), room.Floors(), light));
-		if (room.kind == kParking) {
-			const int full = world.IsWeekend() || world.Minute() < 520
-				|| world.Minute() > 1060 ? 35 : 88;
-			if (chance_of(room.id, world.Day()) * 100 < full) {
-				const int car = fCars[room.id % 4];
-				fStill.push_back(_Tile(car, car, room.x, room.floor, 3, 1,
-					0.9f));
-			}
+		if (taken.count(room.id) > 0) {
+			// Another car on another day
+			const int car = fCars[(room.id + world.Day()) % 4];
+			fStill.push_back(_Tile(car, car, room.x, room.floor, 3, 1,
+				0.9f));
 		}
 	}
 	for (const auto& pair : world.Lifts()) {
@@ -559,7 +566,8 @@ Scene::_AddRooms(World& world)
 			if (_Sees(lift.x, floor, cells, 1)) {
 				const int shaft = fShafts[lift.kind];
 				fStill.push_back(_Tile(shaft, shaft, lift.x, floor, cells, 1,
-					lift.StopsAt(floor) ? 1 : 0.45f));
+					lift.broken > 0 ? 0.25f : lift.StopsAt(floor) ? 1
+						: 0.45f));
 			}
 		}
 	}
@@ -637,14 +645,14 @@ Scene::_AddLifts(World& world, float part)
 		for (const Car& car : lift.cars) {
 			float at = car.at;
 			// It is on its way for the part of the tick that has gone by.
-			if (car.doors == 0 && car.way != 0)
+			if (car.doors == 0 && car.way != 0 && lift.broken == 0)
 				at += car.way * type.speed * (part - 1);
 			at = within(at, lift.bottom, lift.top);
 			if (!_Sees(lift.x, at, type.cells, 1))
 				continue;
 			const int cabin = fCabins[lift.kind];
 			fMoving.push_back(_Tile(cabin, cabin, lift.x, at, type.cells, 1,
-				1));
+				lift.broken > 0 ? 0.35f : 1));
 			const int count = car.riders.size();
 			for (int i = 0; i < count; i++) {
 				const Person* const person = world.FindPerson(car.riders[i]);
@@ -713,18 +721,37 @@ Scene::_AddTrains(const World& world, float part)
 		_AddHelicopter(world, part);
 	for (const auto& pair : world.Rooms()) {
 		const Room& room = pair.second;
-		if (room.kind != kMetro && room.kind != kTramStop)
-			continue;
 		const bool tram = room.kind == kTramStop;
+		if (!tram && !is_station(room.kind))
+			continue;
+		int cells = room.Cells();
+		if (!tram) {
+			// Platforms beside each other are one, with one train.
+			const auto beside = [&](int x) {
+				const Room* const other = world.RoomAt(room.floor, x);
+				return other != NULL && is_station(other->kind)
+					&& other->floor == room.floor ? other->Cells() : 0;
+			};
+			if (beside(room.x - 1) > 0)
+				continue;
+			while (const int more = beside(room.x + cells))
+				cells += more;
+		}
 		// A train goes on from where it was in this tick.
 		const float before = world.TrainAt(tram ? 149 : -1 + 300);
 		const float now = world.TrainAt(tram ? 150 : 300);
 		if (now > 500 || before > 500)
 			continue;
-		const float away = before + (now - before) * part;
+		float away = before + (now - before) * part;
+		// On the second track it goes the other way.
+		const Room* const last = world.RoomAt(room.floor,
+			room.x + cells - 1);
+		if (room.kind == kTrack || (last != NULL && last->kind == kTrack))
+			away = -away;
+		const int wagons = tram ? 1 : (cells - 6) / 12;
 		Frame frame = { 0, fView.Bottom(room.floor + 1, fHeight),
 			(float)fWidth, fView.Bottom(room.floor, fHeight) };
-		float x = room.x + away + (tram ? 1 : 3);
+		float x = room.x + away + (tram ? 1 : (cells - wagons * 12) / 2);
 		if (tram) {
 			// It comes from the side where the tower is not, and goes back.
 			int left = room.x - 1;
@@ -742,10 +769,10 @@ Scene::_AddTrains(const World& world, float part)
 				frame.right = fView.Left(right - 0.2f);
 		} else {
 			frame.left = fView.Left(room.x);
-			frame.right = fView.Left(room.x + room.Cells());
+			frame.right = fView.Left(room.x + cells);
 		}
 		const int picture = tram ? fTram : fTrain;
-		for (int wagon = 0; wagon < (tram ? 1 : 2); wagon++) {
+		for (int wagon = 0; wagon < wagons; wagon++) {
 			Item item = _Tile(picture, picture, x + wagon * 12, room.floor,
 				12, 1, tram ? 0.45f + 0.55f * fDay : 1);
 			if (_Clip(item, frame))
@@ -955,9 +982,9 @@ Scene::_AddPeople(World& world, float part, float ticks)
 				pose.y = 0.5f + chance_of(person.id, 4) * 0.8f;
 				if ((int)(fTime / 100 + person.id) % 3 == 0)
 					pose.picture = picture_of(kTalk);
-				if (room->kind == kMetro) {
+				if (is_station(room->kind)) {
 					pose.y = 3;
-					pose.z = kPlatform;
+					pose.z = kPlatformHigh;
 				}
 			}
 			if (room->kind == kMedical || person.kind != kCleaner)
@@ -1009,10 +1036,10 @@ Scene::_AddPeople(World& world, float part, float ticks)
 				pose.picture = picture_of(kHold);
 		} else {
 			const Room* const at = world.RoomAt((int)person.floor, cell);
-			if (at != NULL && at->kind == kMetro
+			if (at != NULL && is_station(at->kind)
 				&& at->floor == (int)person.floor) {
 				pose.y = 2.7f + person.id % 5 * 0.1f;
-				pose.z = kPlatform;
+				pose.z = kPlatformHigh;
 			}
 		}
 		const bool outside = pose.floor == 0 && !world.HasGround(0,
@@ -1390,7 +1417,7 @@ overlay_color(const World& world, const Room& room, Shows shows)
 	static const uint32_t kRents[] = { color_of(70, 150, 214, 150),
 		color_of(80, 176, 104, 150), color_of(236, 178, 48, 150),
 		color_of(210, 74, 52, 150) };
-	if (shows == kShowAll || (!is_home(room.kind) && !is_hotel(room.kind)
+	if (shows == kShowAll || shows == kShowWait || (!is_home(room.kind) && !is_hotel(room.kind)
 			&& room.kind != kOffice)) {
 		return 0;
 	}
@@ -1409,12 +1436,54 @@ overlay_color(const World& world, const Room& room, Shows shows)
 }
 
 
+uint32_t
+wait_color(const World& world, int floor)
+{
+	// In ticks: 20 minutes, and an hour of the game
+	const float wait = world.WaitAt(floor);
+	return wait < 50 ? color_of(70, 176, 96, 120)
+		: wait < 150 ? color_of(236, 178, 48, 130)
+		: color_of(210, 60, 44, 140);
+}
+
+
+void
+Scene::_AddWaits(const World& world)
+{
+	const int lowest = std::max(kLowestFloor, (int)floorf(fView.floor));
+	const int highest = std::min(kHighestFloor,
+		(int)floorf(fView.FloorAt(0, fHeight)));
+	Item mark;
+	mark.kind = kDrawFill;
+	for (int floor = lowest; floor <= highest; floor++) {
+		mark.color = mark.color2 = wait_color(world, floor);
+		for (int x = 0; x < kCells;) {
+			const int from = x;
+			while (x < kCells && world.HasGround(floor, x))
+				x++;
+			if (x == from) {
+				x++;
+				continue;
+			}
+			mark.to = { std::max(0.0f, fView.Left(from)),
+				fView.Bottom(floor + 1, fHeight) + 1,
+				std::min((float)fWidth, fView.Left(x)),
+				fView.Bottom(floor, fHeight) - 1 };
+			if (mark.to.left < mark.to.right)
+				fMoving.push_back(mark);
+		}
+	}
+}
+
+
 void
 Scene::_AddHand(const World& world, const Hand& hand)
 {
 	Item mark;
 	mark.kind = kDrawFill;
-	if (hand.shows != kShowAll) {
+	if (hand.shows == kShowWait)
+		_AddWaits(world);
+	else if (hand.shows != kShowAll) {
 		for (const auto& pair : world.Rooms()) {
 			const Room& room = pair.second;
 			if (!_Sees(room.x, room.floor, room.Cells(), room.Floors()))
@@ -1444,6 +1513,22 @@ Scene::_AddHand(const World& world, const Hand& hand)
 		const float x = fView.Left(room->x + room->Cells() / 2.0f);
 		const float y = fView.Bottom(room->floor + 0.55f, fHeight);
 		_AddSign(fWarning, x, y, size, color_of(238, 170, 24));
+	}
+	// A lift that stands still: in the middle of what can be seen of it
+	const Lift* const broken = world.FindLift(world.BrokenLift());
+	if (broken != NULL) {
+		const int cells = lift_type(broken->kind).cells;
+		const float top = std::max(0.0f, fView.Bottom(broken->top + 1,
+			fHeight));
+		const float bottom = std::min((float)fHeight,
+			fView.Bottom(broken->bottom, fHeight));
+		if (top < bottom && _Sees(broken->x, broken->bottom, cells,
+				broken->top + 1 - broken->bottom)) {
+			_AddSign(fWarning, fView.Left(broken->x + cells / 2.0f),
+				(top + bottom) / 2, within(0.6f * fView.zoom, 8 * fScale,
+					fWarning != NULL ? fWarning->width / 2 : 24 * fScale),
+				color_of(238, 170, 24));
+		}
 	}
 
 	Item frame;

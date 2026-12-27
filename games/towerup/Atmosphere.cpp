@@ -83,7 +83,7 @@ listen(const World& world, const View& view, int width, int height,
 	if (at < 500) {
 		for (const auto& pair : world.Rooms()) {
 			const Room& room = pair.second;
-			if (room.kind != kMetro)
+			if (!is_station(room.kind))
 				continue;
 			// It moves; it stands still quietly.
 			const float goes = at == 0 ? 0 : between(0, 25, fabsf(at));
@@ -91,6 +91,19 @@ listen(const World& world, const View& view, int width, int height,
 				* expf(-fabsf(at) / 120)
 				* heard(room.x + room.Cells() / 2.0f, room.floor + 0.5f));
 		}
+	}
+	for (const auto& pair : world.Rooms()) {
+		const Room& room = pair.second;
+		const bool water = (room.kind == kSpa || room.kind == kAquarium)
+			&& world.IsOpen(room);
+		// They come up from a train that has just stopped.
+		const bool gates = room.kind == kStationHall && fabsf(at) < 60;
+		if (!water && !gates)
+			continue;
+		float& sound = loud[water ? kWaterSound : kGateSound];
+		sound = std::max(sound, 0.4f * near
+			* heard(room.x + room.Cells() / 2.0f,
+				room.floor + room.Floors() / 2.0f));
 	}
 	const float flies = world.HelicopterAt(world.Now());
 	if (flies >= 0) {

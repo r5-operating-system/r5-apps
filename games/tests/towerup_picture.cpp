@@ -166,6 +166,45 @@ build_high(World& world)
 }
 
 
+// All there is below the street
+static void
+build_basement(World& world)
+{
+	world.SetMoney(900000000);
+	world.SetStars(5);
+	NEED(world.BuildGround(kLobby, 0, 60, 90) == kBuilt);
+	for (int floor = 1; floor <= 4; floor++) {
+		NEED(world.BuildGround(kFloor, floor, 60, 90) == kBuilt);
+		NEED(world.Build(kRamp, floor, 60) == kBuilt);
+		for (int x = 69; x < 90; x += 3)
+			NEED(world.Build(kGarage, floor, x) == kBuilt);
+		for (int x = 96; x < 144; x += 8)
+			NEED(world.Build(kOffice, floor, x) == kBuilt);
+	}
+	for (int floor = -1; floor >= -8; floor--)
+		NEED(world.BuildGround(kFloor, floor, 60, 90) == kBuilt);
+	NEED(world.BuildLift(kNormalLift, -8, 4, 92) == kBuilt);
+	NEED(world.BuildLift(kNormalLift, -8, 4, 146) == kBuilt);
+	NEED(world.Build(kArchive, -1, 60) == kBuilt);
+	NEED(world.Build(kWineCellar, -1, 70) == kBuilt);
+	NEED(world.Build(kStorage, -1, 80) == kBuilt);
+	NEED(world.Build(kMachines, -1, 96) == kBuilt);
+	NEED(world.Build(kSpa, -1, 108) == kBuilt);
+	NEED(world.Build(kSpa, -1, 122) == kBuilt);
+	NEED(world.Build(kMuseum, -3, 96) == kBuilt);
+	NEED(world.Build(kAquarium, -3, 114) == kBuilt);
+	NEED(world.Build(kMuseum, -3, 60) == kBuilt);
+	NEED(world.Build(kMetro, -6, 62) == kBuilt);
+	NEED(world.Build(kStationHall, -4, 62) == kBuilt);
+	for (int x = 95; x + 8 <= 127; x += 8)
+		NEED(world.Build(kPassage, -4, x) == kBuilt);
+	NEED(world.Build(kShop, -4, 127) == kBuilt);
+	NEED(world.Build(kShop, -4, 135) == kBuilt);
+	NEED(world.ExtendStation(false) == kBuilt);
+	NEED(world.ExtendStation(true) == kBuilt);
+}
+
+
 static void
 write_picture(const char* name, const std::vector<uint32_t>& pixels,
 	int width, int height)
@@ -187,7 +226,8 @@ main(int argc, char** argv)
 {
 	if (argc < 7) {
 		printf("usage: %s folder out.ppm minute zoom x floor"
-			" [width height [fire|mood|build|summer|autumn|winter|high|title]]\n", argv[0]);
+			" [width height [fire|mood|build|summer|autumn|winter|high|title"
+			"|basement|wait|stopped]]\n", argv[0]);
 		return 1;
 	}
 	Canvas canvas;
@@ -206,7 +246,11 @@ main(int argc, char** argv)
 
 	const std::string what(argc > 9 ? argv[9] : "");
 	World made(21);
-	if (what != "title")
+	const bool below = what == "basement" || what == "wait"
+		|| what == "stopped";
+	if (below)
+		build_basement(made);
+	else if (what != "title")
 		build(made);
 	World* const demo = what == "title" ? make_demo_tower() : NULL;
 	World& world = demo != NULL ? *demo : made;
@@ -233,6 +277,10 @@ main(int argc, char** argv)
 		world.StartFire(world.RoomAt(8, 62)->id);
 	} else if (what == "mood")
 		hand.shows = kShowMood;
+	else if (what == "wait")
+		hand.shows = kShowWait;
+	else if (what == "stopped")
+		world.StopLift(world.LiftAt(-1, 92)->id);
 	else if (what == "build") {
 		hand.builds = true;
 		hand.kind = kHomeLarge;

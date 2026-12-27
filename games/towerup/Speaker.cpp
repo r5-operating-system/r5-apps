@@ -29,7 +29,8 @@ static const bigtime_t kTryEvery = 10000000;
 
 // As in Sounding, and the lift
 static const char* const kFiles[] = { "evening", "morning", "city", "night",
-	"rain", "wind", "crowd", "train", "helicopter", "lift" };
+	"rain", "wind", "crowd", "train", "helicopter", "water",
+	"gates", "lift" };
 
 
 static void

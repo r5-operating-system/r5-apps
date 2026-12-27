@@ -46,6 +46,8 @@ staff_look(RoomKind kind, int place)
 		case kMedical:
 			return kNurseLook;
 		case kRecycling:
+		case kMachines:
+		case kStorage:
 			return kMechanicLook;
 		case kSecurity:
 			return kGuardLook;
