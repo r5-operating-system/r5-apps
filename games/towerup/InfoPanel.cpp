@@ -143,6 +143,7 @@ enum {
 	kLineServed,
 	kLineStars,
 	kLineCharacter,
+	kLineHeight,
 	kLineRating,
 	kLineLast = 100
 		// more, for the same in the last season
@@ -1468,6 +1469,8 @@ InfoPanel::_BuildTower(const World& world)
 		: B_TRANSLATE("Stars"));
 	fLines.back().value->SetInk(kStarInk);
 	_AddLine(kLinePeople, B_TRANSLATE("People"));
+	if (world.TopFloor() >= 0)
+		_AddLine(kLineHeight, B_TRANSLATE("Height"));
 	if (world.TheCharacter() != kNoCharacter)
 		_AddLine(kLineCharacter, B_TRANSLATE("Character"));
 	if (stars < 6) {
@@ -1548,6 +1551,8 @@ InfoPanel::_RefreshTower(const World& world)
 			false);
 	}
 	_SetLine(kLinePeople, number_text(world.Population()));
+	_SetLine(kLineHeight, meters_text((int)roundf(
+		(world.TopFloor() + 1) * kFloorMeters)));
 	_SetLine(kLineStars, stars_text(std::min(5, stars)));
 	_SetLine(kLineCharacter, character_name(world.TheCharacter()));
 	for (const int last : { 0, 1 }) {
@@ -1840,10 +1845,8 @@ void
 InfoPanel::_RefreshStation()
 {
 	World& world = fTower->TheWorld();
-	BString text(B_TRANSLATE("%number% meters"));
-	text.ReplaceFirst("%number%", number_text(room_type(kMetro).cells
+	_SetLine(kLinePlatform, meters_text(room_type(kMetro).cells
 		* (world.Count(kPlatform) > 0 ? 2 : 1)));
-	_SetLine(kLinePlatform, text);
 	_SetLine(kLineTracks, number_text(1 + world.Count(kTrack)));
 	BString why;
 	for (const bool track : { false, true }) {
@@ -1852,7 +1855,7 @@ InfoPanel::_RefreshStation()
 			continue;
 		int64_t cost = 0;
 		const BuildResult result = world.ExtendStation(track, true, &cost);
-		text = track ? B_TRANSLATE("Second track") : B_TRANSLATE("Longer "
+		BString text = track ? B_TRANSLATE("Second track") : B_TRANSLATE("Longer "
 			"platform");
 		if (cost > 0) {
 			// The same mark between the two in every language

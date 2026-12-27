@@ -141,7 +141,7 @@ build(World& world)
 	NEED(world.Build(kPartyHall, -3, 74) == kBuilt);
 	world.BuildGround(kFloor, -3, 60, 74);
 	NEED(world.Build(kMetro, -5, 66) == (world.TheSite() == kMountainSite
-		? kNotHere : kBuilt));
+			|| world.TheSite() == kIslandSite ? kNotHere : kBuilt));
 	for (int floor = -4; floor >= -5; floor--)
 		NEED(world.BuildGround(kFloor, floor, 96, 2) == kBuilt);
 	NEED(world.Build(kPub, 2, 134 - 12) == kInTheWay);
@@ -286,7 +286,8 @@ main(int argc, char** argv)
 			"|basement|wait|stopped|rooms|move|photo|coast|coast-winter"
 			"|mountains|mountains-winter|market|party|dinner|lights"
 			"|celebration|rainbow|star|ghost|guide|keys"
-			"|city-card|coast-card|mountains-card]]\n", argv[0]);
+			"|city-card|coast-card|mountains-card|island-card\n"
+			"|desert-card]]\n", argv[0]);
 		return 1;
 	}
 	Canvas canvas;
@@ -305,7 +306,9 @@ main(int argc, char** argv)
 
 	const std::string what(argc > 9 ? argv[9] : "");
 	World made(21, what.compare(0, 5, "coast") == 0 ? kCoastSite
-		: what.compare(0, 9, "mountains") == 0 ? kMountainSite : kCitySite);
+		: what.compare(0, 9, "mountains") == 0 ? kMountainSite
+		: what.compare(0, 6, "island") == 0 ? kIslandSite
+		: what.compare(0, 6, "desert") == 0 ? kDesertSite : kCitySite);
 	const bool below = what == "basement" || what == "wait"
 		|| what == "stopped";
 	const bool rooms = what == "rooms" || what == "move" || what == "photo";

@@ -58,7 +58,9 @@ enum IconName {
 	kIconSpeed1,
 	kIconSpeed2,
 	kIconSpeed3,
-	kIconMetro
+	kIconMetro,
+	kIconSpeed5,
+	kIconSpeed10
 };
 
 

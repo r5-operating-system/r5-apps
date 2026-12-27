@@ -8,6 +8,8 @@
 
 #include "Texts.h"
 
+#include "Preferences.h"
+
 #include <Catalog.h>
 #include <NumberFormat.h>
 #include <StringFormat.h>
@@ -191,8 +193,35 @@ CountFormat::Format(BString& text, int64 count) const
 BString
 money_text(int64 money)
 {
-	BString text(B_TRANSLATE_COMMENT("€ %amount%", "An amount of money"));
-	text.ReplaceFirst("%amount%", number_text(money));
+	const Preferences chosen = current_preferences();
+	const CurrencyType type = currency_type(chosen);
+	const bool own = chosen.currency == kOwnCurrency;
+	// Where the sign goes belongs to the language, except of some currencies.
+	BString text(type.after ? "%amount% €" : own ? "€ %amount%"
+		: B_TRANSLATE_COMMENT("€ %amount%", "An amount of money"));
+	text.ReplaceFirst("€", own ? chosen.ownSign.c_str() : type.sign);
+	text.ReplaceFirst("%amount%", number_text(in_currency(money, type)));
+	return text;
+}
+
+
+BString
+degrees_text(int celsius)
+{
+	const bool other = current_preferences().fahrenheit != 0;
+	return number_text(other ? in_fahrenheit(celsius) : celsius)
+		<< (other ? " \xC2\xB0" "F" : " \xC2\xB0" "C");
+}
+
+
+BString
+meters_text(int meters)
+{
+	const bool feet = current_preferences().feet != 0;
+	BString text(feet ? B_TRANSLATE("%number% feet")
+		: B_TRANSLATE("%number% meters"));
+	text.ReplaceFirst("%number%", number_text(feet ? in_feet(meters)
+		: meters));
 	return text;
 }
 
@@ -253,9 +282,7 @@ people_text(int people)
 BString
 time_text(int minute)
 {
-	BString text;
-	text.SetToFormat("%d:%02d", minute / 60, minute % 60);
-	return text;
+	return clock_text(minute, current_preferences().halfDays != 0).c_str();
 }
 
 
@@ -458,6 +485,14 @@ stars_text(int stars)
 BString
 full_name(const Person& person)
 {
+	if (person.ownName.empty() && person.known <= 0
+		&& current_preferences().names == 0) {
+		BString text(B_TRANSLATE("Guest %number%"));
+		BString number;
+		number << person.id;
+		text.ReplaceFirst("%number%", number);
+		return text;
+	}
 	return person.ownName.empty() ? BString(person_name(person))
 		: BString(person.ownName.c_str());
 }

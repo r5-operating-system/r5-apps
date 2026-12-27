@@ -17,6 +17,7 @@
 #include <string>
 #include <vector>
 
+#include "Preferences.h"
 #include "Scene.h"
 
 
@@ -27,6 +28,7 @@ class VulkanPainter;
 enum {
 	kMsgPicked = 'pick',		// "room", "lift" or "person", or none
 	kMsgBuilt = 'bilt',			// "result", "removed", "money", "moved"
+	kMsgAskRemove = 'askr',			// "floor", "cell", "room", "lift"
 	kMsgCutOff = 'cuto',			// it would cut off "rooms": "lift" with
 								// "bottom" and "top", or without "floor"
 	kMsgHover = 'hovr',			// "text": what it costs, or why not; from the
@@ -108,6 +110,10 @@ public:
 			void				StartKeys();
 			// Black and yellow lines round what is built
 			void				SetContrast(bool on);
+			// How it moves and what it shows
+			void				SetPreferences(const Preferences& chosen);
+			// The person works in another window.
+			void				SetAway(bool away) { fAway = away; }
 			// What the explanation is about, and the point of its panel:
 			// where, in this view, and how high, below 0 when it points up
 			void				SetSpot(const GuideSpot& spot);
@@ -144,6 +150,7 @@ private:
 			void				_TellLooks(bigtime_t now);
 			bool				_PaintCard(VulkanPainter*& painter);
 			bool				_PaintBitmap();
+			void				_MoveAtEdge(float seconds);
 			void				_MoveView(float seconds);
 			void				_MoveTitle(float seconds);
 			void				_KeepInside(View& view) const;
@@ -190,6 +197,16 @@ private:
 			BBitmap*			fFront;		// what Draw() shows
 			BBitmap*			fBack;
 			std::atomic<bool>	fShown;		// the front is on the screen
+
+			std::atomic<bool>	fAway;
+			std::atomic<int>	fImages;	// a second, at most
+			bool				fCalm;
+			bool				fEdges;
+			float				fEdgeSpeed;	// pixels a second
+			bool				fZoomsAtMouse;
+			bool				fPullsBack;
+			bool				fAsksFirst;
+			bool				fInside;	// the pointer is in this view
 
 			std::atomic<bool>	fTitle;
 			float				fTitlePart;	// how much of it is there

@@ -16,6 +16,8 @@
 
 BString		number_text(int64 number);
 BString		money_text(int64 money);
+BString		degrees_text(int celsius);
+BString		meters_text(int meters);
 BString		floor_text(int floor);
 BString		people_text(int people);
 BString		time_text(int minute);

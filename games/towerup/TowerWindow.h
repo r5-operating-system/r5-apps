@@ -15,7 +15,7 @@
 #include <deque>
 #include <vector>
 
-#include "GameSounds.h"
+#include "Preferences.h"
 #include "Speaker.h"
 #include "World.h"
 
@@ -37,6 +37,7 @@ class GuideView;
 class KeyBar;
 class MarkGroup;
 class NewTowerView;
+class SettingsView;
 class Panel;
 class PanelChoice;
 class PanelToolButton;
@@ -91,25 +92,13 @@ private:
 		kPhotoPanel,
 		kStatsPanel,
 		kNewPanel,
+		kSettingsPanel,
 		kDonePanel,
 		kFeastPanel,
 		kKeysPanel,
 		kHintPanel,
 		kGuidePanel,
 		kPanels
-	};
-	enum Sound {
-		kSoundBuild = 0,
-		kSoundRemove,
-		kSoundNo,
-		kSoundMoney,
-		kSoundStar,
-		kSoundAlarm,
-		kSoundNews,
-		kSoundPick,
-		kSoundStopped,
-		kSoundFeast,
-		kSoundCount
 	};
 	struct OldNews {
 		BString		text;
@@ -148,6 +137,15 @@ private:
 			bool				_TakeFrontKey(int8 byte);
 			void				_ShowStatistics();
 			void				_ShowNewTower();
+			void				_ShowSettings();
+			// What is others than it was before
+			void				_UsePreferences();
+			void				_SetFullScreen(bool on);
+			void				_StartSaving();
+			void				_WatchAway();
+			void				_Sound(OnceSound sound);
+			void				_AskRemove(const BMessage& about);
+			void				_GoBack(const BString& path);
 			void				_ShowKeys(const BMessage& about);
 			void				_ShowDone(const BString& text,
 									int64_t money);
@@ -192,7 +190,9 @@ private:
 			void				_AskCutOff(const BMessage& about);
 			void				_CloseName();
 			void				_OpenFile(const entry_ref& ref);
-			bool				_Open(const BString& name);
+			// `saved`: an earlier save of it, instead of its file
+			bool				_Open(const BString& name,
+									const std::string* saved = NULL);
 			void				_StartNew(const BMessage& how);
 			void				_Rename(const BString& name);
 			void				_ShowMore();
@@ -218,8 +218,6 @@ private:
 			void				_SetShows(int shows);
 			void				_GoTo(const BMessage& message);
 
-	static	const char* const	kSounds[];
-
 			TowerView*			fTower;
 			BuildPalette*		fPalette;
 			MapView*			fMap;
@@ -240,6 +238,7 @@ private:
 			PhotoView*			fPhoto;
 			StatsView*			fStats;
 			NewTowerView*		fNew;
+			SettingsView*		fSettings;
 			BStringView*		fDoneText;
 			BStringView*		fDoneNote;
 			BButton*			fDoneButton;
@@ -254,7 +253,6 @@ private:
 			int					fGuideStep;	// that shows, or 0
 			GuideSpot			fGuideSpot;	// in the tower
 			BRect				fGuideFrame;	// the same on the screen
-			bool				fContrast;
 			BFilePanel*			fSavePanel;
 			PanelToolButton* fCardsBack;
 			PanelToolButton* fCardsForward;
@@ -287,18 +285,20 @@ private:
 			BAppearanceKit::BAccentButton* fContinue;
 			BButton*			fNewTower;
 			BButton*			fOpenTower;
+			BButton*			fSettingsButton;
 			BButton*			fQuitButton;
 			MarkGroup*			fStartGroup;
 			bool				fAtStart;
 			int					fFront;		// a panel, or -1
 			int					fFrontSpeed;	// that comes back after it
-			bool				fWantsTasks;	// for a new tower
-			bool				fWantsGuide;
 			View				fLastView;	// of the last tower
 
-			GameSounds			fSounds;
 			Speaker				fSpeaker;
-			bool				fMusic;
+			Preferences			fPreferences;	// that count now
+			BRect				fNormalFrame;	// without the full screen
+			bool				fAway;
+			int					fAwaySpeed;	// that comes back, or 0
+			int					fTaskSpeed;	// the same, after a fire
 			int					fHeardTick;
 			BString				fName;
 			std::deque<OldNews>	fNews;
@@ -306,7 +306,6 @@ private:
 			bigtime_t			fHoverUntil;
 			bigtime_t			fNewsUntil;	// the last message shows
 			int					fUnread;	// since the list was open
-			bool				fUsesCard;
 			bool				fClosing;
 			bool				fStarted;
 			int					fSpeedBefore;
@@ -315,6 +314,7 @@ private:
 			BMessenger			fHelp;
 			BMessenger			fNameWindow;
 			BMessenger			fCutOffAlert;
+			BMessenger			fRemoveAlert;
 };
 
 
