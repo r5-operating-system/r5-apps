@@ -1129,7 +1129,13 @@ static const Place kTheater0[] = {
 	{ 18.98f, 0.85f, kSit, -1, 0.0f, false, 1.92f },
 	{ 18.98f, 1.65f, kSit, -1, 0.0f, false, 1.92f },
 	{ 20.43f, 0.85f, kSit, -1, 0.0f, false, 2.22f },
-	{ 20.43f, 1.65f, kSit, -1, 0.0f, false, 2.22f }
+	{ 20.43f, 1.65f, kSit, -1, 0.0f, false, 2.22f },
+	{ 16.25f, 2.8f, kSit, -1, 0.46f, false, 3.43f },
+	{ 17.25f, 2.8f, kSit, -1, 0.46f, false, 3.43f },
+	{ 18.25f, 2.8f, kSit, -1, 0.46f, false, 3.43f },
+	{ 19.25f, 2.8f, kSit, -1, 0.46f, false, 3.43f },
+	{ 20.25f, 2.8f, kSit, -1, 0.46f, false, 3.43f },
+	{ 21.25f, 2.8f, kSit, -1, 0.46f, false, 3.43f }
 };
 
 static const Place kTheater1[] = {
@@ -1153,7 +1159,13 @@ static const Place kTheater1[] = {
 	{ 18.98f, 0.85f, kSit, -1, 0.0f, false, 1.92f },
 	{ 18.98f, 1.65f, kSit, -1, 0.0f, false, 1.92f },
 	{ 20.43f, 0.85f, kSit, -1, 0.0f, false, 2.22f },
-	{ 20.43f, 1.65f, kSit, -1, 0.0f, false, 2.22f }
+	{ 20.43f, 1.65f, kSit, -1, 0.0f, false, 2.22f },
+	{ 16.25f, 2.8f, kSit, -1, 0.46f, false, 3.43f },
+	{ 17.25f, 2.8f, kSit, -1, 0.46f, false, 3.43f },
+	{ 18.25f, 2.8f, kSit, -1, 0.46f, false, 3.43f },
+	{ 19.25f, 2.8f, kSit, -1, 0.46f, false, 3.43f },
+	{ 20.25f, 2.8f, kSit, -1, 0.46f, false, 3.43f },
+	{ 21.25f, 2.8f, kSit, -1, 0.46f, false, 3.43f }
 };
 
 static const Place kDisco0[] = {
@@ -1512,8 +1524,8 @@ static const struct {
 	{ "roof-garden", 2, kRoofGarden2, 5 },
 	{ "crown", 0, kCrown0, 4 },
 	{ "tram-stop", 0, kTramStop0, 3 },
-	{ "theater", 0, kTheater0, 18 },
-	{ "theater", 1, kTheater1, 21 },
+	{ "theater", 0, kTheater0, 24 },
+	{ "theater", 1, kTheater1, 27 },
 	{ "disco", 0, kDisco0, 9 },
 	{ "disco", 1, kDisco1, 9 },
 	{ "library", 0, kLibrary0, 6 },

@@ -228,6 +228,9 @@ noise_of(const Room& room)
 }
 
 
+static const int kTheaterSeats = 22;	// with the balcony
+
+
 // What visitors pay, and how many still come
 static const float kPrices[] = { 0.7f, 1, 1.3f, 1.6f };
 static const float kDrawn[] = { 1.25f, 1, 0.8f, 0.55f };
@@ -2588,6 +2591,8 @@ World::_Room(const Room& room) const
 		case kMedical:
 			// Four who are helped, and some who wait
 			return kPatients + 6;
+		case kTheater:
+			return kTheaterSeats;
 		case kConference:
 			return 40;
 		case kSharedOffice:

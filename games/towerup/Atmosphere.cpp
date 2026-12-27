@@ -13,6 +13,9 @@
 #include <stdlib.h>
 
 
+static const int kFountainLook = 1;		// of the art in a lobby
+
+
 static float
 between(float low, float high, float value)
 {
@@ -94,8 +97,20 @@ listen(const World& world, const View& view, int width, int height,
 	}
 	for (const auto& pair : world.Rooms()) {
 		const Room& room = pair.second;
-		const bool water = (room.kind == kSpa || room.kind == kAquarium)
-			&& world.IsOpen(room);
+		const bool water = ((room.kind == kSpa || room.kind == kAquarium)
+				&& world.IsOpen(room))
+			|| (room.kind == kLobbyArt && room.look == kFountainLook);
+		// Heard as soon as people have come for it
+		const bool music = (room.kind == kDisco || (room.kind == kTheater
+				&& room.look == 1))
+			&& world.IsOpen(room) && !room.inside.empty();
+		if (music) {
+			float& sound = loud[room.kind == kDisco ? kDanceMusic
+				: kStageMusic];
+			sound = std::max(sound, 0.6f * near * (title ? 0.4f : 1)
+				* heard(room.x + room.Cells() / 2.0f,
+					room.floor + room.Floors() / 2.0f));
+		}
 		// They come up from a train that has just stopped.
 		const bool gates = room.kind == kStationHall && fabsf(at) < 60;
 		if (!water && !gates)
@@ -105,6 +120,10 @@ listen(const World& world, const View& view, int width, int height,
 			* heard(room.x + room.Cells() / 2.0f,
 				room.floor + room.Floors() / 2.0f));
 	}
+	// The music of the game gives way to it.
+	const float plays = std::max(loud[kStageMusic], loud[kDanceMusic]);
+	for (const int which : { kEveningMusic, kMorningMusic })
+		loud[which] *= 1 - std::min(0.9f, 2 * plays);
 	const float flies = world.HelicopterAt(world.Now());
 	if (flies >= 0) {
 		for (const auto& pair : world.Rooms()) {

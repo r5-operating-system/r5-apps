@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
 # SPDX-License-Identifier: MIT
 %minutes% min	%minutes% Min.
+%money% / season	%money% / Saison
 %number% / %most% people	%number% / %most% Leute
 %number% meters	%number% Meter
 %person% is asking for: %wish%.	%person% wünscht sich: %wish%.
@@ -13,6 +14,7 @@
 %room% · %floor%: pests! Nobody cleaned here.	%room% · %floor%: Ungeziefer! Hier wurde nicht geputzt.
 %room% · %floor%: the residents moved out.	%room% · %floor%: die Bewohner sind ausgezogen.
 %room% · %floor%: the tenants moved out.	%room% · %floor%: die Mieter sind ausgezogen.
+%room% · %floor%: too few customers.	%room% · %floor%: zu wenig Kunden.
 %season%, year %year%	%season%, Jahr %year%
 1 to 7 open a group. The arrow keys pick a card and Enter takes it; then click where you want it. Delete demolishes and Esc puts the tool away. Space is pause, comma slower and period faster. N shows the news, S satisfaction, R rents, W where people wait and F10 the menu. Tab goes to the panel on the right.	1 bis 7 öffnen eine Gruppe. Mit den Pfeiltasten wählst du eine Karte und Enter nimmt sie; klick dann, wo du sie haben willst. Entf reißt ab und Esc legt das Werkzeug weg. Leertaste ist Pause, Komma langsamer und Punkt schneller. N zeigt die Nachrichten, S die Zufriedenheit, R die Mieten, W wo Leute warten und F10 das Menü. Tab geht zum Feld rechts.
 10 times as fast	10-mal so schnell
@@ -33,6 +35,8 @@ Also needed: %room%	Auch nötig: %room%
 An elevator has stopped.	Ein Aufzug steht still.
 Aquarium	Aquarium
 Archive	Archiv
+Art	Kunst
+Art gallery	Kunstgalerie
 At home	Zu Hause
 At work	Bei der Arbeit
 At: %room%	In: %room%
@@ -56,14 +60,19 @@ Busiest at lunch	Mittags am vollsten
 Busiest hour	Stärkste Stunde
 Busiest in the evening	Abends am vollsten
 Busiest in the morning	Morgens am vollsten
+Busy on workdays. Some visitors stay in your hotel	Viel los an Werktagen. Manche Besucher schlafen in deinem Hotel
 Call the fire department, %money%	Feuerwehr rufen, %money%
+Calms people who had a hard day. Office workers want one	Beruhigt Leute nach einem harten Tag. Büroangestellte wollen eine
 Cancel	Abbrechen
 Cars	Kabinen
 Cars in service	Kabinen im Einsatz
 Cars in service at each time of day	Kabinen im Einsatz je Tageszeit
 Cars parked	Geparkte Autos
+Class	Klasse
 Cleans the hotel rooms	Putzt die Hotelzimmer
 Clear	Klar
+Click a free place. Everything goes along.	Klick auf einen freien Platz. Alles zieht mit um.
+Click a room and choose Move on its page. It costs a tenth of the price. The people, the name and everything it earned go along.	Klick auf einen Raum und wähl Umziehen auf seiner Seite. Es kostet ein Zehntel des Preises. Die Leute, der Name und alle Einnahmen ziehen mit um.
 Click to change	Zum Ändern klicken
 Click to demolish	Klicken, um abzureißen
 Click to jump there	Klicken, um dorthin zu springen
@@ -71,19 +80,26 @@ Close	Schließen
 Closed	Geschlossen
 Cloudy	Bewölkt
 Coffee bar	Café
+Concert	Konzert
 Condition	Zustand
 Condo	Wohnung
 Condos	Wohnungen
+Conference center	Kongresszentrum
 Connects two floors	Verbindet zwei Stockwerke
 Connects two floors, even when it's busy	Verbindet zwei Stockwerke, auch bei viel Betrieb
 Connects two towers. Drag from one to the other	Verbindet zwei Türme. Von einem zum anderen ziehen
 Construction	Bauen
 Continue with %name%	Weiter mit %name%
 Crown	Krone
+Customers per day	Kunden pro Tag
+Customers today	Kunden heute
+Day	Tag
 Deep underground. Brings lots of visitors	Tief unter der Erde. Bringt viele Besucher
 Delete	Entf
 Demolish	Abreißen
 Did something just fly over the roof?	Ist da gerade etwas über das Dach geflogen?
+Disco	Disco
+Done again.	Wiederholt.
 Drag the top or the bottom to make this elevator longer or shorter	Oben oder unten ziehen, um diesen Aufzug zu verlängern oder zu verkürzen
 Drag to make a floor longer	Ziehen, um ein Stockwerk zu verlängern
 Drag to move around and use the wheel to zoom. The arrow keys and the map work too. Click a room, an elevator or a person to find out more. You can even follow someone through the day.	Zieh, um dich umzusehen, und zoom mit dem Mausrad. Die Pfeiltasten und die Karte gehen auch. Klick auf einen Raum, einen Aufzug oder eine Person, um mehr zu erfahren. Du kannst sogar jemandem durch den Tag folgen.
@@ -116,9 +132,12 @@ For couples, families and roommates. You sell it once	Für Paare, Familien und W
 For housekeeping and security	Für Reinigung und Sicherheit
 For large families. You sell it once	Für große Familien. Du verkaufst sie einmal
 For one or two people. You sell it once	Für ein oder zwei Personen. Du verkaufst sie einmal
+For rent	Zu vermieten
 For residents, hotel guests and visitors	Für Bewohner, Hotelgäste und Besucher
 For sale	Zu verkaufen
 For wealthy visitors. On a roof from floor 100	Für reiche Besucher. Auf einem Dach ab Stockwerk 100
+Fountain	Brunnen
+Free for everyone. Residents up to 10 floors away are happier	Kostenlos für alle. Bewohner bis 10 Stockwerke entfernt sind zufriedener
 Full house	Volles Haus
 Furious	Wütend
 Gas	Gas
@@ -147,9 +166,12 @@ Hotel guest: %room%	Hotelgast: %room%
 Hotel suite	Hotelsuite
 Housekeeping	Reinigung
 Idle cars wait on	Freie Kabinen warten auf
+In a lobby. Everyone in the tower likes it	In einer Lobby. Allen im Turm gefällt es
 In an elevator	Im Aufzug
 In the cars	In den Kabinen
+In the picture	Auf dem Bild
 In use	In Benutzung
+Inside	Drinnen
 It can't reach that far.	So weit reicht es nicht.
 It runs again at %time%.	Er fährt wieder um %time%.
 Keep everyone happy	Alle zufrieden halten
@@ -160,7 +182,9 @@ Last season	Letzte Saison
 Leads travelers from the station past the shops on the same floor	Führt Fahrgäste vom Bahnhof an den Läden im selben Stockwerk vorbei
 Leaving the tower	Verlässt den Turm
 Lets cars in. Start in basement 1	Lässt Autos hinein. Beginne im Untergeschoss 1
+Library	Bibliothek
 License	Lizenz
+Light	Licht
 Lives %place%	Wohnt %place%
 Lives alone	Lebt allein
 Lobby	Lobby
@@ -170,6 +194,9 @@ Longer platform	Längerer Bahnsteig
 Look around	Umsehen
 Low	Niedrig
 Lunch	Mittag
+Luxury	Luxus
+Luxury costs %money% once.	Luxus kostet einmalig %money%.
+Luxury is possible from three stars.	Luxus gibt es ab drei Sternen.
 Machine room	Technikraum
 Made for TowerUp in Blender	Für TowerUp in Blender gemacht
 Maintenance	Wartung
@@ -180,20 +207,27 @@ Mechanic	Monteur
 Medical center	Arztpraxis
 Metro platform	U-Bahnsteig
 Metro station	U-Bahnhof
+Mobile	Mobile
 Money	Geld
 More	Mehr
 More people means more stars, and every star unlocks new things to build. Most stars also need something special: click the figures at the top to see what. Above floor 40 the tower gets narrower and building costs more.	Mehr Menschen bringen mehr Sterne, und mit jedem Stern kannst du mehr bauen. Für die meisten Sterne brauchst du auch etwas Besonderes: Klick oben auf die Zahlen, um es zu sehen. Über Stockwerk 40 wird der Turm schmaler und das Bauen teurer.
 Morning	Morgen
+Move %room%, %money%	%room% umziehen, %money%
+Move something	Etwas umziehen
+Move, %money%	Umziehen, %money%
 Movie theater	Kino
 Museum	Museum
 Music	Musik
 My tower	Mein Turm
 Name	Name
+Name and year below it	Name und Jahr darunter
 Name of the tower	Name des Turms
 Needs a new movie now and then	Braucht ab und zu einen neuen Film
 Needs a parking ramp on the same floor	Braucht eine Parkrampe im selben Stockwerk
 Needs cleaning	Muss geputzt werden
+New concert, %money%	Neues Konzert, %money%
 New movie, %money%	Neuer Film, %money%
+New play, %money%	Neues Stück, %money%
 New tower	Neuer Turm
 News	Neuigkeiten
 Next star at %number%	Nächster Stern bei %number%
@@ -207,13 +241,16 @@ Normal speed	Normales Tempo
 Now	Jetzt
 Now build an office or a condo right above the lobby.	Bau jetzt ein Büro oder eine Wohnung direkt über der Lobby.
 OK	OK
+Observatory	Sternwarte
 Office	Büro
-Office workers in a large tower want one	Büroangestellte in einem großen Turm wollen eine
 Offices	Büros
 Offices & condos	Büros & Wohnungen
 Offices pay to keep their files here. One is enough for 6 offices	Büros zahlen dafür, ihre Akten hier zu lagern. Eins reicht für 6 Büros
+On a roof. Makes power in every season	Auf einem Dach. Liefert in jeder Saison Strom
 On a roof. Makes the most power in summer	Auf einem Dach. Liefert im Sommer am meisten Strom
+On a roof. Opens in the evening when the sky is clear	Auf einem Dach. Öffnet abends bei klarem Himmel
 On a roof. Residents love it	Auf einem Dach. Die Bewohner lieben ihn
+On a roof. The higher it is, the more it earns	Auf einem Dach. Je höher, desto mehr verdient sie
 On fire!	Es brennt!
 On floors 1 to 9. Needs a parking ramp on the same floor	Im 1. bis 9. Stock. Braucht eine Parkrampe im selben Stockwerk
 On the ground floor and every 15th floor	Im Erdgeschoss und in jedem 15. Stockwerk
@@ -223,16 +260,21 @@ On the way	Unterwegs
 On top of a lobby, up to three floors high	Auf einer Lobby, bis zu drei Stockwerke hoch
 Open	Geöffnet
 Open Lobby & elevators and pick Lobby. Drag along the street to build it.	Öffne Lobby & Aufzüge und wähl Lobby. Zieh sie die Straße entlang.
+Open in the evening. You choose a play or a concert	Abends geöffnet. Du wählst ein Stück oder ein Konzert
 Open tower	Turm öffnen
 Open tower…	Turm öffnen…
 Open until midnight. Loud for the neighbors	Bis Mitternacht offen. Laut für die Nachbarn
+Opens at %time%	Öffnet um %time%
+Opens at night. Very loud for the neighbors	Nachts geöffnet. Sehr laut für die Nachbarn
 Other	Sonstiges
 Out in the city	In der Stadt
 Out of order	Außer Betrieb
+Panorama bar	Panoramabar
 Parking garage	Parkhaus
 Parking ramp	Parkrampe
 Parking space	Parkplatz
 Party hall	Festsaal
+Patients today	Patienten heute
 Pause (Space)	Pause (Leertaste)
 Pay %money%	%money% zahlen
 Pays rent every season	Zahlt jede Saison Miete
@@ -240,25 +282,35 @@ People	Menschen
 People for the next star	Menschen für den nächsten Stern
 People models	Modelle der Menschen
 People need a way up. Build stairs, or drag an elevator up from the lobby.	Die Leute müssen nach oben. Bau eine Treppe, oder zieh einen Aufzug von der Lobby hoch.
+People pay per day. Closed at the weekend	Bezahlt wird pro Tag. Am Wochenende geschlossen
 People today	Menschen heute
+People with a lot of stress calm down here.	Leute mit viel Stress kommen hier zur Ruhe.
 Pests	Ungeziefer
 Pick something to build.	Wähl aus, was du bauen willst.
+Picture of the tower	Bild vom Turm
+Picture of the tower…	Bild vom Turm…
 Pictures	Bilder
 Platform	Bahnsteig
+Play	Theaterstück
 Poor	Schlecht
 Power	Strom
 Previous style	Voriger Stil
 Price	Preis
+Prices	Preise
+Program	Programm
 Pub	Kneipe
 Puts out fires and finds bombs	Löscht Brände und findet Bomben
 Quit	Beenden
 Rain	Regen
 Recycling center	Recyclinghof
+Redo	Wiederholen
 Relaxed	Entspannt
 Remove stop	Halt entfernen
 Rename…	Umbenennen…
 Renovate, %money%	Renovieren, %money%
 Rent	Miete
+Rent brings in money every season.	Vermieten bringt jede Saison Geld.
+Rent out	Vermieten
 Rented	Vermietet
 Repair now, %money%	Jetzt reparieren, %money%
 Residents are happier. One is enough for 8 condos	Bewohner sind zufriedener. Eins reicht für 8 Wohnungen
@@ -271,14 +323,18 @@ Rooms to clean	Zimmer zu putzen
 Runs again at	Fährt wieder um
 Satisfaction	Zufriedenheit
 Saves gas and power, and keeps elevators running	Spart Gas und Strom und hält die Aufzüge in Gang
+Save…	Speichern…
 Search for the bomb	Bombe suchen
 Second track	Zweites Gleis
 Security	Sicherheit
 Security found the bomb in time.	Die Sicherheit hat die Bombe rechtzeitig gefunden.
+Sell	Verkaufen
 Sells tickets. Below the street, two floors high	Verkauft Eintrittskarten. Unter der Straße, zwei Stockwerke hoch
+Sells tickets. Quiet for the neighbors	Verkauft Eintrittskarten. Ruhig für die Nachbarn
 Seniors	Senioren
 Service elevator	Personalaufzug
 Services	Service
+Shared office	Gemeinschaftsbüro
 Shift Enter	Umschalt Enter
 Shop	Laden
 Shopping passage	Ladenpassage
@@ -302,12 +358,15 @@ Sound	Ton
 Spa	Spa
 Spring	Frühling
 Stairs	Treppe
+Standard	Normal
 Start building	Losbauen
 Start screen	Startbildschirm
-Start with a lobby on the street. Build offices and condos above it, and connect the floors with stairs and elevators. Drag an elevator up as far as you want it to go. Later you can drag its top or bottom to make it longer or shorter. Undo is in the menu.	Beginne mit einer Lobby an der Straße. Bau darüber Büros und Wohnungen, und verbinde die Stockwerke mit Treppen und Aufzügen. Zieh einen Aufzug so weit nach oben, wie du willst. Später kannst du ihn oben oder unten ziehen, um ihn zu verlängern oder zu verkürzen. Rückgängig steht im Menü.
+Start with a lobby on the street. Build offices and condos above it, and connect the floors with stairs and elevators. Drag an elevator up as far as you want it to go. Later you can drag its top or bottom to make it longer or shorter. The arrows at the top undo what you did, or do it again.	Beginne mit einer Lobby an der Straße. Bau darüber Büros und Wohnungen, und verbinde die Stockwerke mit Treppen und Aufzügen. Zieh einen Aufzug so weit nach oben, wie du willst. Später kannst du ihn oben oder unten ziehen, um ihn zu verlängern oder zu verkürzen. Mit den Pfeilen oben machst du etwas rückgängig oder wiederholst es.
 Station	Bahnhof
 Station hall	Bahnhofshalle
+Statue	Skulptur
 Status	Status
+Still new	Noch neu
 Stops	Halte
 Storage units	Lagerboxen
 Stressed	Gestresst
@@ -329,6 +388,8 @@ The folder could not be opened.	Der Ordner konnte nicht geöffnet werden.
 The last good file was kept.	Die letzte gute Datei ist noch da.
 The metro station can get a hall, a longer platform and a second track. A shopping passage leads the travelers past your shops. An elevator without maintenance can stop after a year. A machine room prevents that.	Der U-Bahnhof kann eine Halle, einen längeren Bahnsteig und ein zweites Gleis bekommen. Eine Ladenpassage führt die Fahrgäste an deinen Läden vorbei. Ein Aufzug ohne Wartung kann nach einem Jahr stehen bleiben. Ein Technikraum verhindert das.
 The name is too long.	Der Name ist zu lang.
+The picture could not be saved.	Das Bild konnte nicht gespeichert werden.
+The picture is saved.	Das Bild ist gespeichert.
 The recycling center is almost full. Build another one in time.	Der Recyclinghof ist fast voll. Bau rechtzeitig noch einen.
 The settings of TowerUp could not be saved.	Die Einstellungen von TowerUp konnten nicht gespeichert werden.
 The tower %name% can't be opened. Its file was not changed.	Der Turm %name% kann nicht geöffnet werden. Die Datei wurde nicht geändert.
@@ -339,20 +400,25 @@ The tower could not be saved.	Der Turm konnte nicht gespeichert werden.
 The tower could not be saved. If you quit now, you lose everything since the last save.	Der Turm konnte nicht gespeichert werden. Wenn du jetzt beendest, geht alles seit dem letzten Mal verloren.
 The tower has to be narrower at this height.	In dieser Höhe muss der Turm schmaler sein.
 The version for R5	Die Version für R5
+Theater	Theater
 There is a problem with the disk (%error%).	Es gibt ein Problem mit der Festplatte (%error%).
 There is more trash than the recycling center can handle.	Es gibt mehr Müll, als der Recyclinghof schafft.
 There is no room for a longer platform.	Für einen längeren Bahnsteig ist kein Platz.
 There is no room for a second track.	Für ein zweites Gleis ist kein Platz.
 There is not enough memory.	Es ist zu wenig Speicher frei.
+There is nothing to do again.	Es gibt nichts zu wiederholen.
 There is nothing to undo.	Es gibt nichts rückgängig zu machen.
+This can't be done again any more.	Das lässt sich nicht mehr wiederholen.
 This can't be undone any more.	Das lässt sich nicht mehr rückgängig machen.
 This goes on top of the metro station.	Das kommt direkt über den U-Bahnhof.
+This only goes in a lobby.	Das passt nur in eine Lobby.
 This season	Diese Saison
 This season %money%	Saison %money%
 This space is taken.	Dieser Platz ist belegt.
 Three generations	Drei Generationen
 Today	Heute
 Too expensive	Zu teuer
+Too few customers.	Zu wenig Kunden.
 Too much. Build another one.	Zu viel. Bau noch einen.
 Too noisy	Zu laut
 Total	Gesamt
@@ -361,6 +427,7 @@ Tracks	Gleise
 Tram stop	Haltestelle
 Trash	Müll
 Travelers today	Fahrgäste heute
+Tree with bench	Baum mit Bank
 Twin room	Doppelzimmer
 Two parties a day. Loud for the neighbors	Zwei Feste am Tag. Laut für die Nachbarn
 Underground	Untergrund
@@ -375,14 +442,21 @@ Very high	Sehr hoch
 Visitor	Besuch
 Visitors by car	Besucher mit dem Auto
 Visitors today	Besucher heute
+Visitors yesterday	Besucher gestern
 Wait	Warten
+Waiting	Wartet
 Waiting for an elevator	Wartet auf den Aufzug
 Waiting now	Warten jetzt
 Weekend	Wochenende
+What I see	Was ich sehe
 Who is in this car	Wer in dieser Kabine ist
+Whole tower	Ganzer Turm
+Wind power	Windstrom
+Wind turbine	Windrad
 Wine cellar	Weinkeller
 Winter	Winter
 Wishes	Wünsche
+With the doctor	Beim Arzt
 Workday	Werktag
 Workdays	Werktage
 Works %place%	Arbeitet %place%
@@ -396,7 +470,7 @@ You can't demolish this. Something else depends on it.	Das geht nicht. Etwas and
 You did it! Your building is now a true Tower.	Geschafft! Dein Gebäude ist jetzt ein echter Turm.
 You don't have permission to change files there.	Du darfst dort keine Dateien ändern.
 You need more stars to build this.	Dafür brauchst du mehr Sterne.
-You pay more for gas in winter and more for power in summer. Solar panels make the most power in summer, and you sell what you don't use.	Im Winter zahlst du mehr für Gas und im Sommer mehr für Strom. Eine Solaranlage liefert im Sommer am meisten, und was du nicht brauchst, verkaufst du.
+You pay more for gas in winter and more for power in summer. Solar panels make the most power in summer, and wind turbines the same in every season. You sell what you don't use.	Im Winter zahlst du mehr für Gas und im Sommer mehr für Strom. Eine Solaranlage liefert im Sommer am meisten, Windräder in jeder Saison gleich viel. Was du nicht brauchst, verkaufst du.
 You're open! Let the clock run and keep building.	Dein Turm ist offen! Lass die Zeit laufen und bau weiter.
 You're out of money. Wait for new income before you build.	Dein Geld ist alle. Warte auf neue Einnahmen, um zu bauen.
 Your tower earned %money% this season.	Dein Turm hat diese Saison %money% verdient.

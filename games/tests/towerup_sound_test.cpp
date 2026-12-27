@@ -176,6 +176,38 @@ test_places()
 	CHECK(train == 0);		// it has no metro
 	CHECK(hear(sky).loud[kWindSound] > 0.3f);
 
+	// The disco, the concert and the fountain, each from near
+	const auto loudest = [&world](RoomKind kind, Sounding sound, bool all) {
+		int id = -1;
+		for (const auto& pair : world.Rooms()) {
+			if (pair.second.kind == kind && id < 0)
+				id = pair.first;
+		}
+		const Room* const room = world.FindRoom(id);
+		CHECK(room != NULL);
+		const View near = { 80, room->x - 1.0f, room->floor - 0.5f };
+		float most = 0;
+		float least = 1;
+		for (int i = 0; i < kDayTicks; i++) {
+			world.Tick();
+			if (i % 20 != 0)
+				continue;
+			const float loud = listen(world, near, 1360, 840, false,
+				world.Now()).loud[sound];
+			most = std::max(most, loud);
+			least = std::min(least, loud);
+		}
+		return all ? least : most - least;
+	};
+	for (const auto& pair : world.Rooms()) {
+		if (pair.second.kind == kTheater)
+			CHECK(world.ShowPlay(pair.first, true));
+	}
+	CHECK(loudest(kDisco, kDanceMusic, false) > 0.3f);
+	CHECK(loudest(kTheater, kStageMusic, false) > 0.3f);
+	CHECK(loudest(kLobbyArt, kWaterSound, true) > 0.2f);
+	CHECK(hear(sky).loud[kDanceMusic] < 0.02f);
+
 	// With one: the train comes and goes, loudest from near.
 	for (int floor = -4; floor >= -6; floor--)
 		world.BuildGround(kFloor, floor, 68, 72);
@@ -193,6 +225,7 @@ test_places()
 
 	// The gates are heard when a train has come, water while a spa is open.
 	CHECK(world.Build(kStationHall, -4, 68) == kBuilt);
+	CHECK(world.Remove(0, kDemoLeft + 22));		// the fountain
 	const View hall = { 40, 66, -5 };
 	float gates = 0;
 	quiet = 1;

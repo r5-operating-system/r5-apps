@@ -19,9 +19,10 @@ TowerUp is a game about a city tower and the people in it, seen from the side. Y
 | `DemoTower` | builds the tower behind the start screen |
 | `Atmosphere` | decides what there is to hear at a place |
 | `Mixer`, `Speaker` | mix the music and the sounds, and give them to the Media Kit |
-| `BuildPalette`, `InfoPanel`, `MapView` | what is in the panels |
+| `BuildPalette`, `InfoPanel`, `MapView`, `PhotoView` | what is in the panels |
+| `Photo` | draws a picture of the tower to keep |
 
-`World`, `Shelf`, `Scene`, `Canvas`, `VulkanPainter`, `DemoTower`, `Atmosphere` and `Mixer` are plain C++17, so `tests/` runs them on the build computer.
+`World`, `Shelf`, `Scene`, `Photo`, `Canvas`, `VulkanPainter`, `DemoTower`, `Atmosphere` and `Mixer` are plain C++17, so `tests/` runs them on the build computer.
 
 `TowerView` holds one lock while the time runs and the list is made, and draws without it. Whoever locks more than one thing does it in this order: the game's window, a panel, the world.
 
@@ -29,7 +30,8 @@ TowerUp is a game about a city tower and the people in it, seen from the side. Y
 
 - The ground is 220 meters wide. A tower goes up to floor 163 and down to basement 10. Above floor 40 it must become narrower, and building becomes more expensive.
 - Nothing floats: a room needs a floor under it. A lobby lies on the ground and on every 15th floor.
-- Undo takes back what was built or demolished last, for one day of the game. A row that was dragged is one step. The money of building comes back, and so do the people of a demolished room. Undo is not there for a room that was on fire, and a treasure is found only once. `World::Undo()` works back through a list of changes that is not saved, and puts everything as it was when one of them is impossible by now.
+- Undo takes back what was built or demolished last, for one day of the game. A row that was dragged is one step. The money of building comes back, and so do the people of a demolished room. Undo is not there for a room that was on fire, and a treasure is found only once. `World::Undo()` works back through a list of changes that is not saved, and puts everything as it was when one of them is impossible by now. `Redo()` goes the other way, until something new is built.
+- A room can move to another place for a tenth of its price (`World::Move()`). It keeps its id, so its people, its name, its figures and what it earned go along.
 - There can be more than one tower, with sky bridges between them.
 - On a roof: gardens, solar panels, the crown (from floor 60) and a helipad (from floor 100). A garden, the crown and the helipad have steps to the floor below them.
 
@@ -37,7 +39,7 @@ TowerUp is a game about a city tower and the people in it, seen from the side. Y
 
 | Kind | What it does |
 |---|---|
-| Homes in three sizes | sold once, to people alone, couples, families, friends or seniors. Unhappy people leave and get their money back |
+| Homes in three sizes | sold once, or let for a rent each season (`Room::rented`). People alone, couples, families, friends or seniors live in them. Unhappy people leave, and a buyer gets the money back |
 | Offices | rent every season. People come in the morning and go out for lunch |
 | Hotel rooms: single, double, suite | paid for each night. Must be cleaned |
 | Fast food, coffee bar, restaurant, pub | money from the visitors of that day |
@@ -53,10 +55,26 @@ TowerUp is a game about a city tower and the people in it, seen from the side. Y
 | Station hall | on top of the metro station. With a longer platform and a second track the station brings more travelers |
 | Shopping passage | travelers walk through it and visit the shops on that floor more |
 | Museum, aquarium, spa | tickets, below the street |
+| Theater | plays or concerts, chosen on its page. A new one costs money and brings more visitors. A concert is heard further away |
+| Disco | open at night, and very loud |
+| Library | free. Homes up to 10 floors away are happier |
+| Art gallery | tickets, and quiet |
+| Conference center | open on workdays. Some visitors stay in the hotel |
+| Shared office | paid for each day, by other people every day |
+| Panorama bar | on a roof. Earns 2 percent more for each floor below it |
+| Observatory | on a roof. Open in the evening when the sky is clear |
+| Wind turbine | on a roof. Makes the same power in every season |
+| Art | in a lobby: a statue, a fountain, a tree with a bench or a mobile. Each kind makes everyone a little happier, once |
 | Archive | offices pay for it, 6 for each |
 | Wine cellar | restaurants and pubs earn a fifth more, 4 for each |
 | Storage units | the people of 8 condos are happier |
 | Machine room | saves gas and power, and keeps 12 elevators in good condition |
+
+Homes and hotel rooms have a class (`Room::fine`): luxury costs money once, and needs three stars. Shops, places to eat and tickets have four prices (`has_price()`), and fewer people come when it is expensive.
+
+A shop or a place to eat with few customers earns little and never leaves. The bars on its page and a message in the news say so.
+
+Visitors leave when a place closes (`World::OpensAt()` says when it opens again).
 
 Most kinds have several interiors, up to 14 for a shop. A new room gets one of them, and the arrows in the panel of the room choose another.
 
@@ -109,6 +127,10 @@ With Vulkan and a real graphics card the card draws. Without one the processor d
 
 Nothing is drawn while the list of images is the same as the one on the screen, or while the window is minimized or on another workspace. The time goes on there. Sizes in pixels follow the scale of the screen (`Scene::SetScale()`), and the view is saved as it is at a scale of 1. The painter makes its images again when the window or the scale changed, never because a size that it was given differs by a pixel.
 
+## A picture of the tower
+
+"Picture of the tower" in the menu More shows the whole tower or what is in view, by day or in the evening, with the name and the year below it if you want. `Photo` draws it with the processor, 2272 by 1200 pixels, whatever size the window has. It reads the pictures of the rooms without the thread of the game, so the time goes on. The file is a PNG, and the panel proposes the folder for pictures of the person.
+
 ## The window
 
 The tower fills the window. Each panel is a window of its own without a border, so the compositor blurs the tower behind it. Without a compositor it is a plain panel. The bar at the bottom has the groups of things to build, each an icon with its name below it; a group shows its cards. The panel at the top has an icon beside each figure, and the one of the weather changes with it. The icons are in `GameIcons.rdef`, drawn on the axes of the Haiku icons.
@@ -132,7 +154,7 @@ The game opens with a tower of its own in the evening. People live in it, and th
 Nothing is recorded: `make-sounds.py` calculates every sound while the package is built.
 
 - Two pieces of music: a slow one for the start screen and the evening, a faster one for the day.
-- The city by day, crickets on warm nights, rain, wind high up, people talking, the metro and its gates, the water of a spa and the helicopter. They go round, and `listen()` decides four times a second how loud each is: from far away you hear the city, from near the people.
+- The city by day, crickets on warm nights, rain, wind high up, people talking, the metro and its gates, the water of a spa or a fountain, a concert, a disco and the helicopter. The concert and the disco sound as through a wall, and the music of the game gives way to them. They go round, and `listen()` decides four times a second how loud each is: from far away you hear the city, from near the people.
 - A lift that opens its doors in view gives a soft bell. Building, removing, money, news, a star, an elevator that stops and an alarm have a short sound (`GameSounds`, shared with R5's other games).
 
 Music and Sound are two items in the menu More. The files are read and the player is made in a thread of its own; without a media server it tries again every ten seconds, and the player stops when there is nothing to hear. A window that is minimized is silent, and a tower that is paused only has music. `Mixer` exists because `BFileGameSound` ignores the volume of a sound with one channel.
@@ -145,6 +167,7 @@ Music and Sound are two items in the menu More. The files are read and the playe
 | Enter | take the marked card; without one the blue button of an event, and with Shift the other |
 | Delete | demolish |
 | Command+Z | undo; in the field of a name, of what was typed |
+| Shift+Command+Z | redo |
 | Space, comma, period | pause, slower, faster |
 | N, S, R, W, F10 | news, satisfaction, rents, where people wait, the menu More |
 | Tab | to the page at the right, and along it; Esc goes back |
@@ -154,7 +177,7 @@ On the start screen up, down and Enter choose a button. To place a room or an el
 
 ## Saving
 
-A tower saves itself, in the settings folder of the person. Several towers can exist beside each other. The file starts with `TowerUp3 `; those of version 1.1 with `TowerUp2 ` and older ones with `TowerUp1 `. New versions must keep reading it:
+A tower saves itself, in the settings folder of the person. Several towers can exist beside each other. The file starts with `TowerUp4 `; those of version 1.2 with `TowerUp3 `, of 1.1 with `TowerUp2 ` and older ones with `TowerUp1 `. New versions must keep reading it:
 
 - add a new `RoomKind` only at the end of the list, and raise the number: an older version does not open a kind that it does not know;
 - never give a picture another number;
