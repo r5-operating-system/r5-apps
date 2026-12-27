@@ -129,7 +129,7 @@ Clear	Dégagé
 Click a free spot.	Cliquez sur une place libre.
 Click a room, then Move. It costs a tenth of the price. The people and the name come along.	Cliquez sur une pièce, puis sur Déplacer. Cela coûte un dixième du prix. Les gens et le nom suivent.
 Click an assignment to swap it, once a day.	Cliquez sur une mission pour l'échanger, une fois par jour.
-Click the numbers at the top. They show what the next star needs.	Cliquez sur les chiffres en haut. Vous y verrez ce qu'il faut pour la prochaine étoile.
+Click the numbers on the bar. They show what the next star needs.	Cliquez sur les chiffres de la barre. Vous y verrez ce qu'il faut pour la prochaine étoile.
 Click to change	Cliquez pour changer
 Click to demolish	Cliquez pour démolir
 Click to jump there	Cliquez pour y aller
@@ -372,7 +372,7 @@ Metro station	Station de métro
 Mobile	Mobile
 Money	Argent
 More	Plus
-More people, more stars. Every star gives you new things to build. Most stars also need a certain room: click the numbers at the top. Above floor 40 the tower gets narrower and building gets more expensive.	Plus de monde, plus d'étoiles. Chaque étoile débloque du nouveau. La plupart demandent aussi une certaine pièce : cliquez sur les chiffres en haut. Au-dessus de l'étage 40, la tour se rétrécit et construire coûte plus cher.
+More people, more stars. Every star gives you new things to build. Most stars also need a certain room: click the numbers on the bar. Above floor 40 the tower gets narrower and building gets more expensive.	Plus de monde, plus d'étoiles. Chaque étoile débloque du nouveau. La plupart demandent aussi une certaine pièce : cliquez sur les chiffres de la barre. Au-dessus de l'étage 40, la tour se rétrécit et construire coûte plus cher.
 More reviews	Plus d'avis
 More travelers at the metro station	Plus de voyageurs à la station de métro
 Morning	Matin
@@ -567,6 +567,7 @@ Saves energy and keeps the elevators running	Économise l'énergie et évite les
 Save…	Enregistrer…
 Search for a name	Chercher un nom
 Search for the bomb	Chercher la bombe
+Season %money%	Saison %money%
 Second track	Deuxième voie
 Security	Sécurité
 Sell	Vendre
@@ -679,9 +680,11 @@ The tower could not be saved. If you quit now, you lose everything since the las
 The version for R5	La version pour R5
 The way up	Vers le haut
 Theater	Théâtre
+There are none right now.	Il n'y en a pas pour l'instant.
 There is a problem with the disk (%error%).	Il y a un problème avec le disque (%error%).
 There is no metro here.	Il n'y a pas de métro ici.
 There is not enough memory.	Il n'y a pas assez de mémoire.
+They start after the tour.	Elles commencent après l'aide.
 Third table, by the window. That's me, every day.	Troisième table, près de la fenêtre. J'y suis tous les jours.
 This season	Cette saison
 This season %money%	Saison %money%
@@ -772,6 +775,7 @@ You did it! This is a true Tower now.	Bravo ! C'est maintenant une vraie Tour.
 You don't have permission to change files there.	Vous n'avez pas le droit de modifier des fichiers à cet endroit.
 You get %money%.	Vous recevez %money%.
 You get a free elevator car.	Vous recevez une cabine d'ascenseur gratuite.
+You get the money at once.	Vous touchez l'argent tout de suite.
 You'll see.	Vous verrez bien.
 You're open! Let the clock run.	C'est ouvert ! Laissez filer le temps.
 Your metro station can get a hall, a longer platform and a second track. A shopping passage takes travelers past your shops. Elevators can break down after a year, unless you have a machine room.	Votre station de métro peut avoir une salle, un quai plus long et une deuxième voie. Une galerie fait passer les voyageurs devant vos magasins. Les ascenseurs peuvent tomber en panne après un an, sauf avec un local technique.

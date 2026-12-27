@@ -519,7 +519,7 @@ guide_text(int step)
 			return B_TRANSLATE("Choose Shops & food, then Fast food or "
 				"Coffee bar. The offices come here for lunch.");
 		default:
-			return B_TRANSLATE("Click the numbers at the top. They show what "
+			return B_TRANSLATE("Click the numbers on the bar. They show what "
 				"the next star needs.");
 	}
 }

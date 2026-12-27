@@ -2307,6 +2307,14 @@ test_play()
 	CHECK(!first.CheckGuide());
 	CHECK(first.BuildGround(kLobby, 0, 100, 24) == kBuilt);
 	CHECK(first.CheckGuide() && first.GuideStep() == 2);
+	{
+		// Without the lobby it asks for one again, and goes on after that.
+		World back = first;
+		CHECK(back.Undo());
+		CHECK(!back.CheckGuide() && back.GuideStep() == 1);
+		CHECK(back.Redo());
+		CHECK(back.CheckGuide() && back.GuideStep() == 2);
+	}
 	CHECK(first.Build(kOffice, 1, 104) == kBuilt);
 	CHECK(first.CheckGuide() && !first.CheckGuide());
 	CHECK(first.Build(kStairs, 0, 100) == kBuilt);
@@ -2581,6 +2589,14 @@ test_settings()
 
 	double rate = 7;
 	CHECK(parse_rate("1,25", rate) && fabs(rate - 1.25) < 0.000001);
+	// What the settings show comes back as the same rate.
+	for (const char* const text : { "1000000", "0.0001", "1.25", "123456.789",
+			"1.0856", "100", "161.72" }) {
+		double again = 0;
+		CHECK(parse_rate(text, rate) && rate_text(rate) == text
+			&& parse_rate(rate_text(rate), again)
+			&& fabs(again - rate) < 0.0000001);
+	}
 	CHECK(parse_rate(" 160 ", rate) && rate == 160);
 	CHECK(parse_rate(".5", rate) && rate == 0.5);
 	CHECK(parse_rate("0.0001", rate));

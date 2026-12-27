@@ -188,6 +188,24 @@ parse_rate(const std::string& text, double& rate)
 }
 
 
+std::string
+rate_text(double rate)
+{
+	char text[48];
+	snprintf(text, sizeof(text), "%.8f", rate);
+	std::string result(text);
+	// The point follows the locale of the program.
+	const size_t point = result.find_first_not_of("0123456789");
+	if (point == std::string::npos)
+		return result;
+	result[point] = '.';
+	result.erase(result.find_last_not_of('0') + 1);
+	if (result.back() == '.')
+		result.pop_back();
+	return result;
+}
+
+
 int
 in_fahrenheit(int celsius)
 {

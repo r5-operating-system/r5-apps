@@ -28,10 +28,13 @@ class BMenu;
 class BMessageRunner;
 class BStringView;
 class BuildPalette;
+class GlassLabel;
 class IconButton;
 class IconView;
 class InfoPanel;
+class BPopUpMenu;
 class MapView;
+class NameTab;
 class FeastView;
 class GuideView;
 class KeyBar;
@@ -80,12 +83,12 @@ private:
 		kFigures
 	};
 	enum {
-		kTopPanel = 0,	// the speeds, the figures and the buttons
+		kTopPanel = 0,	// the speed
 		kInfoPanel,
 		kCardsPanel,
-		kDockPanel,
+		kDockPanel,		// the figures, what to build, the views, the map
 		kNewsPanel,
-		kMapPanel,
+		kNamePanel,		// the tab on it
 		kTaskPanel,
 		kStartPanel,
 		kMovePanel,
@@ -116,12 +119,13 @@ private:
 			bool				_WidenFigure(int which);
 			void				_SetFigures(int fit);
 			void				_FitFigures(float room);
+			void				_ShowMap(bool shows);
+			void				_OpenMenu(BPopUpMenu* menu, BRect button);
 			void				_SetSizes();
 			bool				_SetLeastSize();
 				// true when the window had to grow
 			// Their panel is locked.
 			void				_FitCards(BSize most);
-			void				_FitDock(BSize most);
 			bool				_IsHere() const;
 			bool				_IsActive() const;
 			bool				_TakeKey(const BMessage& message);
@@ -198,7 +202,7 @@ private:
 			void				_ShowMore();
 			void				_ShowNews();
 			void				_CountNews();
-			void				_ShowHelp();
+			void				_ShowHelp(int part = 0);
 			void				_TakeNews();
 			void				_Update();
 			void				_UpdateTask(int task, int money,
@@ -228,6 +232,7 @@ private:
 			bool				fShows[kPanels];
 			BView*				fInfoScroll;
 			BView*				fCardsScroll;
+			GlassLabel*			fHomesNote;	// when they pay
 			BGroupView*			fHomesHead;	// above the cards with homes
 			PanelChoice*			fSells;
 			BMessage			fChosen;	// from the last card
@@ -262,7 +267,15 @@ private:
 			IconButton*			fWait;
 			PanelToolButton* fMore;
 			IconButton*			fNewsButton;
-			BGroupView*			fTopButtons;
+			std::vector<BGroupView*> fRows;	// of buttons in the bar
+			std::vector<BGroupView*> fFigureRows;	// an icon and two lines
+			std::vector<BGroupView*> fColumns;	// one row below the other
+			BGroupView*			fFigureGroup;
+			BGroupView*			fCardsHead;	// the name of the group
+			GlassLabel*			fGroupName;
+			BView*				fMapLine;	// before the map
+			bool				fShowsMap;
+			NameTab*			fNameTab;
 			std::vector<IconButton*> fGroups;
 			IconButton*			fRemove;
 			IconView*			fFigureIcons[kFigures];
@@ -272,6 +285,7 @@ private:
 			IconView*			fTaskIcon;
 			int					fGroup;		// whose cards show, or -1
 			BStringView*		fValues[kFigures];
+			BStringView*		fNotes[kFigures];
 			BString				fTips[kFigures];
 			BStringView*		fLine;
 			BStringView*		fTaskText;
@@ -280,7 +294,6 @@ private:
 			BButton*			fTaskOther;
 			int					fTaskKind;
 			int					fLeftLift;	// that may stand still, or -1
-			float				fDockEdge;	// in the bar, beside the first name
 			BStringView*		fStartNote;
 			BAppearanceKit::BAccentButton* fContinue;
 			BButton*			fNewTower;

@@ -109,6 +109,8 @@ CurrencyType		currency_type(const Preferences& preferences);
 // Of an amount in euros, rounded. Never more than fits.
 int64_t				in_currency(int64_t euros, const CurrencyType& type);
 // A number with a comma or a point; false when it is none, or useless
+// How parse_rate() reads it back, without zeros at the end
+std::string			rate_text(double rate);
 bool				parse_rate(const std::string& text, double& rate);
 
 int					in_fahrenheit(int celsius);

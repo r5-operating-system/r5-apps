@@ -298,8 +298,9 @@ SettingsView::_MakeOwnPage()
 		BTextField* const field = *fields[i] = new BTextField("field");
 		field->SetCompact(true);
 		field->SetModificationMessage(new BMessage(kMsgOwnChanged));
-		// A sign of four letters, each of at most three bytes
-		field->TextView()->SetMaxBytes(12);
+		// A sign of four letters, each of at most three bytes; a rate has at
+		// most seven digits before the point and eight behind it.
+		field->TextView()->SetMaxBytes(i == 0 ? 12 : 16);
 		row->GroupLayout()->AddView(field);
 		page->GroupLayout()->AddView(row);
 	}
@@ -417,9 +418,7 @@ SettingsView::_ShowPage(int page)
 	}
 	const Preferences chosen = current_preferences();
 	fSign->SetText(chosen.ownSign.c_str());
-	char rate[32];
-	snprintf(rate, sizeof(rate), "%.6g", chosen.ownRate);
-	fRate->SetText(rate);
+	fRate->SetText(rate_text(chosen.ownRate).c_str());
 	fAfter = chosen.ownAfter;
 	fPlace->SetValue(fAfter);
 	_ShowSum();

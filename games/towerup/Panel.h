@@ -170,7 +170,9 @@ public:
 			// gives them back.
 			void				TakeKeyboard();
 			// A press on the panel itself tells the game's window this.
-			void				SetPressMessage(uint32 what);
+			// With a view only a press on it, or on something in it, counts.
+			void				SetPressMessage(uint32 what,
+									BView* where = NULL);
 			// The size it wants, at most this; the panel is locked.
 			BSize				WantedSize(BSize most);
 			// For a check in the system itself: writes the sizes of each
@@ -178,6 +180,12 @@ public:
 			void				Report(BSize most, const char* more = "");
 			// High contrast went on or off.
 			void				Dress();
+			// Measures everything in it anew. A view that is measured
+			// itself, a BScrollView for one, does not always tell the
+			// layouts around it about its new size.
+			void				Renew();
+			// Against the edge of the window: square in every theme
+			void				SetFlat() { fFlat = true; }
 			// The corners belong to the theme and the size.
 			void				Place(BPoint where, BSize size);
 			// How much the tab and the border add at the top
@@ -204,9 +212,11 @@ private:
 			BMessenger			fOver;
 			PanelView*			fView;
 			bool				fRound;
+			bool				fFlat = false;
 			bool				fKeys;
 			bool				fGlass;
 			uint32				fPress;
+			BView*				fPressPlace = NULL;
 			uint32				fClose;
 			std::deque<BPoint>	fPlaces;	// where it was put lately
 			bool				fMoved;		// by the player

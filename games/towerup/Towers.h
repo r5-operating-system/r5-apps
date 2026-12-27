@@ -18,6 +18,10 @@
 #include <vector>
 
 
+// Keeps the copies of an earlier tower with this name in "earlier copies":
+// a tower that gets the name begins without.
+void				set_copies_aside(const BString& name);
+
 status_t				towers_folder(BPath& folder);
 std::vector<BString>	tower_names();
 // "My tower", or with a number when there is one already

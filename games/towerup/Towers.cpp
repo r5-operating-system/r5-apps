@@ -272,6 +272,30 @@ keep_copy(const BString& name, const std::string& data, int most)
 }
 
 
+void
+set_copies_aside(const BString& name)
+{
+	BPath copies;
+	if (copies_folder(name, copies) != B_OK || !BEntry(copies.Path()).Exists())
+		return;
+	BPath folder;
+	if (find_directory(B_USER_SETTINGS_DIRECTORY, &folder) != B_OK
+		|| folder.Append("TowerUp/earlier copies") != B_OK
+		|| create_directory(folder.Path(), 0755) != B_OK) {
+		return;
+	}
+	BPath aside(folder.Path(), name);
+	for (int i = 2; aside.InitCheck() == B_OK
+			&& BEntry(aside.Path()).Exists(); i++) {
+		BString other(name);
+		other << " " << i;
+		aside.SetTo(folder.Path(), other);
+	}
+	if (aside.InitCheck() == B_OK)
+		BEntry(copies.Path()).Rename(aside.Path());
+}
+
+
 status_t
 rename_tower(const BString& from, const BString& to)
 {
@@ -289,8 +313,8 @@ rename_tower(const BString& from, const BString& to)
 	status = entry.Exists() ? entry.Rename(after.Leaf()) : B_OK;
 	BPath copies;
 	if (status == B_OK && copies_folder(from, copies) == B_OK) {
-		// Those of an earlier tower with the new name stay as they are: then
-		// this one begins without.
+		// Those of an earlier tower with the new name are not of this one.
+		set_copies_aside(to);
 		BEntry(copies.Path()).Rename(to);
 	}
 	return status;
