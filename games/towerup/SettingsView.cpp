@@ -92,7 +92,7 @@ SettingsView::SettingsView()
 		B_TRANSLATE_MARK("Franc"), B_TRANSLATE_MARK("Krone"),
 		B_TRANSLATE_MARK("Rupee"), B_TRANSLATE_MARK("Won"),
 		B_TRANSLATE_MARK("Real"), B_TRANSLATE_MARK("Lira"),
-		B_TRANSLATE_MARK("Zloty"), B_TRANSLATE_MARK("Own currency")
+		B_TRANSLATE_MARK("Zloty"), B_TRANSLATE_MARK("Own")
 	};
 	_AddRow(kGamePage, 0, kMenu, B_TRANSLATE("Currency"),
 		&Preferences::currency);
@@ -138,7 +138,7 @@ SettingsView::SettingsView()
 		&Preferences::saveMinutes, times, 5);
 	const Choice copies[] = { { B_TRANSLATE_COMMENT("None", "copies"), 0 },
 		{ "1", 1 }, { "3", 3 }, { "5", 5 }, { "10", 10 } };
-	_AddRow(kGamePage, 1, kMenu, B_TRANSLATE("Earlier saves to keep"),
+	_AddRow(kGamePage, 1, kMenu, B_TRANSLATE("Earlier saves"),
 		&Preferences::copies, copies, 5);
 	_AddRow(kGamePage, 1, kSwitch, B_TRANSLATE("Pause at a fire"),
 		&Preferences::fireStops);
@@ -305,8 +305,8 @@ SettingsView::_MakeOwnPage()
 	}
 	fPlace = new MenuRow(B_TRANSLATE("Place of the sign"),
 		BMessage(kMsgOwnPlace));
-	fPlace->AddChoice(B_TRANSLATE_COMMENT("Before", "the amount"), 0);
-	fPlace->AddChoice(B_TRANSLATE_COMMENT("After", "the amount"), 1);
+	fPlace->AddChoice(B_TRANSLATE_COMMENT("In front", "of the amount"), 0);
+	fPlace->AddChoice(B_TRANSLATE_COMMENT("Behind", "the amount"), 1);
 	page->GroupLayout()->AddView(fPlace);
 	page->GroupLayout()->AddItem(BSpaceLayoutItem::CreateVerticalStrut(8));
 	fSum = new GlassLabel("", true);
