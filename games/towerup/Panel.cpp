@@ -21,6 +21,7 @@
 #include <stdlib.h>
 
 #include <ChromeView.h>
+#include <R5UI.h>
 #include <Themes.h>
 #include <WindowEffects.h>
 
@@ -28,9 +29,127 @@
 using namespace BAppearanceKit;
 
 
+static bool sHighContrast = false;
+
+
+void
+set_high_contrast(bool on)
+{
+	sHighContrast = on;
+}
+
+
+bool
+has_high_contrast()
+{
+	return sHighContrast;
+}
+
+
+rgb_color
+panel_text_color()
+{
+	return sHighContrast ? make_color(255, 255, 255)
+		: ui_color(B_PANEL_TEXT_COLOR);
+}
+
+
+rgb_color
+panel_accent_color()
+{
+	return sHighContrast ? make_color(255, 216, 0)
+		: ui_color(B_CONTROL_HIGHLIGHT_COLOR);
+}
+
+
+rgb_color
+card_face_color()
+{
+	if (sHighContrast)
+		return make_color(0, 0, 0);
+	const bool light = ui_color(B_PANEL_BACKGROUND_COLOR).IsLight();
+	return make_color(255, 255, 255, light ? 130 : 16);
+}
+
+
+rgb_color
+card_line_color()
+{
+	if (sHighContrast)
+		return make_color(255, 255, 255);
+	const bool light = ui_color(B_PANEL_BACKGROUND_COLOR).IsLight();
+	return light ? make_color(0, 0, 0, 34) : make_color(255, 255, 255, 46);
+}
+
+
+rgb_color
+good_color()
+{
+	return sHighContrast ? make_color(120, 255, 140)
+		: ui_color(B_PANEL_BACKGROUND_COLOR).IsLight()
+			? make_color(0, 122, 30) : make_color(104, 208, 126);
+}
+
+
+rgb_color
+bad_color()
+{
+	return sHighContrast ? make_color(255, 150, 140)
+		: ui_color(B_PANEL_BACKGROUND_COLOR).IsLight()
+			? make_color(190, 40, 28) : make_color(255, 134, 118);
+}
+
+
+static void
+set_ground(BView* view)
+{
+	const rgb_color black = make_color(0, 0, 0);
+	if (sHighContrast) {
+		if (view->ViewUIColor() == B_PANEL_BACKGROUND_COLOR)
+			view->SetViewColor(black);
+	} else if (view->ViewUIColor() == B_NO_COLOR
+		&& view->ViewColor() == black) {
+		view->SetViewUIColor(B_PANEL_BACKGROUND_COLOR);
+	}
+	for (BView* child = view->ChildAt(0); child != NULL;
+			child = child->NextSibling()) {
+		set_ground(child);
+	}
+}
+
+
+void
+dress_views(BView* root)
+{
+	set_chrome_glass(root, !sHighContrast);
+	set_ground(root);
+}
+
+
+void
+draw_card(BView* view, BRect frame)
+{
+	const float radius = theme_corner_radius(B_THEME_CORNER_PANEL) > 0
+		? roundf(8 * be_plain_font->Size() / 12) : 0;
+	view->PushState();
+	view->SetDrawingMode(B_OP_ALPHA);
+	view->SetBlendingMode(B_PIXEL_ALPHA, B_ALPHA_COMPOSITE);
+	view->SetHighColor(card_face_color());
+	r5_fill_round_rect(view, frame, radius, radius);
+	view->SetHighColor(card_line_color());
+	if (radius > 0)
+		view->StrokeRoundRect(frame, radius, radius);
+	else
+		view->StrokeRect(frame);
+	view->PopState();
+}
+
+
 static rgb_color
 edge_color()
 {
+	if (sHighContrast)
+		return make_color(255, 255, 255);
 	const rgb_color panel = ui_color(B_PANEL_BACKGROUND_COLOR);
 	rgb_color color = make_color(255, 255, 255);
 	color.alpha = panel.IsLight() ? 170 : 50;
@@ -41,6 +160,8 @@ edge_color()
 rgb_color
 quiet_text_color()
 {
+	if (sHighContrast)
+		return make_color(255, 255, 255);
 	const rgb_color panel = ui_color(B_PANEL_BACKGROUND_COLOR);
 	return mix_color(panel, ui_color(B_PANEL_TEXT_COLOR),
 		panel.IsLight() ? 215 : 175);
@@ -76,10 +197,13 @@ GlassLabel::MessageReceived(BMessage* message)
 void
 GlassLabel::_SetColor()
 {
-	if (fQuiet) {
+	if (fQuiet)
 		SetHighColor(quiet_text_color());
-		Invalidate();
-	}
+	else if (sHighContrast)
+		SetHighColor(panel_text_color());
+	else
+		SetHighUIColor(B_PANEL_TEXT_COLOR);
+	Invalidate();
 }
 
 
@@ -89,7 +213,8 @@ draw_ring(BView* view, BRect frame, float radius)
 	view->PushState();
 	view->SetDrawingMode(B_OP_ALPHA);
 	view->SetBlendingMode(B_PIXEL_ALPHA, B_ALPHA_COMPOSITE);
-	view->SetHighColor(ui_color(B_KEYBOARD_NAVIGATION_COLOR));
+	view->SetHighColor(sHighContrast ? panel_accent_color()
+		: ui_color(B_KEYBOARD_NAVIGATION_COLOR));
 	view->SetPenSize(2);
 	frame.InsetBy(1, 1);
 	if (radius > 0)
@@ -177,21 +302,30 @@ MarkGroup::DrawAfterChildren(BRect updateRect)
 
 class PanelView : public BChromeView {
 public:
-	PanelView(orientation direction, float spacing)
+	PanelView(orientation direction, float spacing, bool hasTab)
 		:
-		BChromeView("panel", direction, spacing)
+		BChromeView("panel", direction, spacing),
+		fHasTab(hasTab)
 	{
 	}
 
 	virtual void Draw(BRect updateRect)
 	{
+		// The theme draws the border of a window with a tab.
+		if (fHasTab && !has_high_contrast())
+			return;
 		// The compositor carries the line round the corners.
 		SetDrawingMode(B_OP_ALPHA);
 		SetBlendingMode(B_PIXEL_ALPHA, B_ALPHA_COMPOSITE);
 		SetHighColor(edge_color());
 		StrokeRect(Bounds());
+		if (has_high_contrast())
+			StrokeRect(Bounds().InsetByCopy(1, 1));
 		SetDrawingMode(B_OP_COPY);
 	}
+
+private:
+	const bool	fHasTab;
 };
 
 
@@ -210,10 +344,12 @@ invalidate_all(BView* view)
 
 
 Panel::Panel(BWindow* over, const char* name, orientation direction,
-	float spacing, bool round, bool keys)
+	float spacing, bool round, bool keys, uint32 close)
 	:
-	BWindow(BRect(0, 0, 100, 40), name, B_NO_BORDER_WINDOW_LOOK,
-		B_FLOATING_SUBSET_WINDOW_FEEL, B_NOT_MOVABLE | B_NOT_CLOSABLE
+	BWindow(BRect(0, 0, 100, 40), name, close != 0
+			? B_TITLED_WINDOW_LOOK : B_NO_BORDER_WINDOW_LOOK,
+		B_FLOATING_SUBSET_WINDOW_FEEL,
+		(close != 0 ? 0 : B_NOT_MOVABLE | B_NOT_CLOSABLE)
 			| B_NOT_ZOOMABLE | B_NOT_MINIMIZABLE | B_NOT_RESIZABLE
 			| B_ASYNCHRONOUS_CONTROLS | (keys ? 0 : B_AVOID_FOCUS)),
 	fOver(over),
@@ -221,6 +357,9 @@ Panel::Panel(BWindow* over, const char* name, orientation direction,
 	fKeys(keys),
 	fGlass(false),
 	fPress(0),
+	fClose(close),
+	fMoved(false),
+	fName(name),
 	fMayEnd(false),
 	fRadius(-1)
 {
@@ -229,7 +368,7 @@ Panel::Panel(BWindow* over, const char* name, orientation direction,
 	set_window_shadow(this, B_WINDOW_SHADOW_FULL);
 	set_window_transition(this, B_SLIDE_NONE, 0, 120000, 90000);
 	SetLayout(new BGroupLayout(B_VERTICAL, 0));
-	fView = new PanelView(direction, spacing);
+	fView = new PanelView(direction, spacing, close != 0);
 	GetLayout()->AddView(fView);
 }
 
@@ -264,6 +403,54 @@ Panel::TakeKeyboard()
 }
 
 
+// app_server says where it is now, also after Place().
+void
+Panel::FrameMoved(BPoint where)
+{
+	BWindow::FrameMoved(where);
+	if (fClose == 0 || fPlaces.empty()
+		|| std::find(fPlaces.begin(), fPlaces.end(), where)
+			!= fPlaces.end()) {
+		return;
+	}
+	BMessage moved(kMsgPanelMoved);
+	moved.AddPointer("panel", this);
+	moved.AddPoint("where", where);
+	fOver.SendMessage(&moved);
+}
+
+
+bool
+Panel::IsMoved(BPoint& offset) const
+{
+	offset = fOffset;
+	return fMoved;
+}
+
+
+void
+Panel::SetOffset(BPoint offset)
+{
+	fMoved = true;
+	fOffset = offset;
+}
+
+
+void
+Panel::ForgetPlace()
+{
+	fMoved = false;
+}
+
+
+float
+Panel::TabHeight()
+{
+	return fClose == 0 ? 0 : std::max(0.0f, Frame().top
+		- DecoratorFrame().top);
+}
+
+
 void
 Panel::WindowActivated(bool active)
 {
@@ -286,9 +473,22 @@ Panel::Show()
 	BWindow::Show();
 	if (!fGlass && Lock()) {
 		fGlass = true;
-		set_chrome_glass(fView);
+		dress_views(fView);
 		Unlock();
 	}
+}
+
+
+void
+Panel::Dress()
+{
+	set_window_glass(this, !sHighContrast);
+	BMessage colors(B_COLORS_UPDATED);
+	PostMessage(&colors, fView);
+	dress_views(fView);
+	fRadius = -1;
+	Place(Frame().LeftTop(), Frame().Size());
+	invalidate_all(fView);
 }
 
 
@@ -352,7 +552,7 @@ Panel::Report(BSize most, const char* more)
 	const BSize size = wanted_size(fView);
 	const BRect frame = Frame();
 	BString text;
-	text.SetToFormat("panel %s: wanted %g x %g, given %g x %g%s%s", Title(),
+	text.SetToFormat("panel %s: wanted %g x %g, given %g x %g%s%s", fName.String(),
 		ceilf(size.width), ceilf(size.height), frame.Width(), frame.Height(),
 		frame.Width() < std::min(ceilf(size.width), most.width)
 			|| frame.Height() < std::min(ceilf(size.height), most.height)
@@ -369,10 +569,18 @@ void
 Panel::Place(BPoint where, BSize size)
 {
 	const BRect frame = Frame();
+	if (fClose != 0) {
+		fPlaces.push_back(where);
+		if (fPlaces.size() > 12)
+			fPlaces.pop_front();
+	}
 	if (frame.LeftTop() != where)
 		MoveTo(where);
 	if (frame.Width() != size.width || frame.Height() != size.height)
 		ResizeTo(size.width, size.height);
+	// Its border and corners come with the tab.
+	if (fClose != 0)
+		return;
 	// Square under R5, round under R5 Modern
 	float radius = theme_corner_radius(B_THEME_CORNER_PANEL);
 	if (fRound && radius > 0)
@@ -380,7 +588,7 @@ Panel::Place(BPoint where, BSize size)
 	if (radius != fRadius) {
 		fRadius = radius;
 		set_window_corner_radius(this, radius);
-		set_window_edge_line(this, edge_color(), radius > 0 ? 1 : 0);
+		set_window_edge_line(this, edge_color(), radius > 0 ? sHighContrast ? 2 : 1 : 0);
 	}
 }
 
@@ -409,6 +617,11 @@ Panel::DispatchMessage(BMessage* message, BHandler* handler)
 	// Keys are for the tower, unless Tab or a click gave them to something
 	// here. Not those with Command: a window takes a shortcut only from a key
 	// of its own.
+	if (fClose != 0 && !fMayEnd && message->what == B_QUIT_REQUESTED) {
+		// The button in the tab; when the game quits it does not come here.
+		fOver.SendMessage(fClose);
+		return;
+	}
 	const bool command = (message->GetInt32("modifiers", 0) & B_COMMAND_KEY)
 		!= 0;
 	if (fKeys && !command && CurrentFocus() == NULL

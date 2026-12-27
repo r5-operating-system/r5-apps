@@ -220,6 +220,17 @@ place_words(int floor)
 
 
 BString
+minutes_text(float ticks)
+{
+	// A tick is 24 seconds of the day.
+	BString text(B_TRANSLATE("%minutes% min"));
+	text.ReplaceFirst("%minutes%", number_text((int64)roundf(ticks * 1440
+		/ kDayTicks)));
+	return text;
+}
+
+
+BString
 people_text(int people)
 {
 	static BStringFormat format(B_TRANSLATE("{0, plural, one{# person} "

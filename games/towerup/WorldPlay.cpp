@@ -562,6 +562,13 @@ World::StoryPlace(KnownGuest guest, int step)
 
 
 int
+World::KnownLook(KnownGuest guest)
+{
+	return kKnownLooks[guest];
+}
+
+
+int
 World::FindKnown(KnownGuest guest) const
 {
 	for (const auto& pair : fPeople) {

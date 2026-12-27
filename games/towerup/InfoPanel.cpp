@@ -29,6 +29,7 @@
 #include <string.h>
 
 #include <AccentButton.h>
+#include <ChoiceCard.h>
 #include <R5Icons.h>
 #include <R5UI.h>
 #include <Themes.h>
@@ -39,9 +40,11 @@
 #include <ChromeView.h>
 
 #include "GlassTiles.h"
+#include "PageViews.h"
 #include "Panel.h"
 #include "People.h"
 #include "PictureBits.h"
+#include "PlayTexts.h"
 #include "Texts.h"
 #include "TowerView.h"
 
@@ -51,6 +54,7 @@
 
 
 using BAppearanceKit::BAccentButton;
+using BAppearanceKit::BChoiceCard;
 using BAppearanceKit::BSegmentedControl;
 using BAppearanceKit::BTextField;
 using BAppearanceKit::BToolButton;
@@ -83,7 +87,17 @@ enum {
 	kMsgBack = 'back',
 	kMsgClass = 'clas',
 	kMsgProgram = 'prgm',
-	kMsgPlay = 'play'
+	kMsgPlay = 'play',
+	kMsgReviews = 'rvws',
+	kMsgCharacter = 'chrc',
+	kMsgChooseCharacter = 'chch',
+	kMsgSearch = 'srch',
+	kMsgChosen = 'chos',		// someone in the list
+	kMsgShowChosen = 'shch',
+	kMsgFollowChosen = 'flch',
+	kMsgTask = 'task',
+	kMsgSwapTask = 'swtk',
+	kMsgTasksOn = 'tkon'
 };
 
 // The lines with a value
@@ -128,18 +142,23 @@ enum {
 	kLineMechanic,
 	kLineRuns,
 	kLineServed,
+	kLineStars,
+	kLineCharacter,
+	kLineRating,
 	kLineLast = 100
 		// more, for the same in the last season
 };
 
 static const float kPicture = 104;		// high
 static const int kMostPeople = 8;
+static const size_t kMostFound = 8;
+static const size_t kFewReviews = 3;
 
 
 static float
 panel_width()
 {
-	return roundf(be_plain_font->Size() * 24);
+	return page_width();
 }
 
 
@@ -147,27 +166,7 @@ panel_width()
 static BString
 wrapped_text(const char* text)
 {
-	BString result;
-	BString line;
-	BString rest(text);
-	while (!rest.IsEmpty()) {
-		int32 end = rest.FindFirst(' ');
-		if (end < 0)
-			end = rest.Length();
-		BString word(rest, end);
-		rest.Remove(0, end + 1);
-		BString longer(line);
-		if (!line.IsEmpty())
-			longer << " ";
-		longer << word;
-		if (!line.IsEmpty()
-			&& be_plain_font->StringWidth(longer) > panel_width()) {
-			result << line << "\n";
-			line = word;
-		} else
-			line = longer;
-	}
-	return result << line;
+	return wrapped_text(text, panel_width());
 }
 
 
@@ -855,12 +854,10 @@ private:
 // #pragma mark - InfoPanel
 
 
-InfoPanel::InfoPanel(TowerView* tower, BStringView* title)
+InfoPanel::InfoPanel(TowerView* tower)
 	:
 	BGroupView(B_VERTICAL, 8),
 	fTower(tower),
-	fTitle(title),
-	fNamed(false),
 	fWhat(kNothing),
 	fId(-1),
 	fMark(0),
@@ -889,7 +886,20 @@ InfoPanel::InfoPanel(TowerView* tower, BStringView* title)
 	fLonger(NULL),
 	fSecond(NULL),
 	fNote(NULL),
-	fFloors(NULL)
+	fFloors(NULL),
+	fAllReviews(false),
+	fCharacters(NULL),
+	fCharacter(0),
+	fChoose(NULL),
+	fSearch(NULL),
+	fList(NULL),
+	fChosen(-1),
+	fChosenGuest(-1),
+	fShow(NULL),
+	fFollowButton(NULL),
+	fMore(NULL),
+	fTask(-1),
+	fSwap(NULL)
 {
 	_SetSizes();
 }
@@ -918,6 +928,15 @@ InfoPanel::ShowAgain()
 			break;
 		case kPerson:
 			ShowPerson(fId);
+			break;
+		case kKnown:
+			ShowKnown(fId);
+			break;
+		case kPeoplePage:
+			ShowPeople();
+			break;
+		case kTasksPage:
+			ShowTasks();
 			break;
 		default:
 			break;
@@ -949,9 +968,12 @@ InfoPanel::_Begin(What what, int id)
 			fTyping = false;
 		}
 	}
-	if (what != fWhat || id != fId)
+	if (what != fWhat || id != fId) {
 		fLook = -1;
-	else if (Window()->CurrentFocus() != NULL) {
+		fAllReviews = false;
+		fCharacter = 0;
+		fTask = -1;
+	} else if (Window()->CurrentFocus() != NULL) {
 		// The keyboard stays where it was on the page.
 		std::vector<BView*> before;
 		find_navigable(this, before);
@@ -971,7 +993,6 @@ InfoPanel::_Begin(What what, int id)
 			delete item;
 	}
 	fLines.clear();
-	fNamed = false;
 	fBar = NULL;
 	fPicture = NULL;
 	fSharp = false;
@@ -993,6 +1014,18 @@ InfoPanel::_Begin(What what, int id)
 	fNote = NULL;
 	fRiders.clear();
 	fFloors = NULL;
+	fCharacters = NULL;
+	fChoose = NULL;
+	fSearch = NULL;
+	fList = NULL;
+	fEntries.clear();
+	fRows.clear();
+	fSharpRows.clear();
+	fShow = NULL;
+	fFollowButton = NULL;
+	fMore = NULL;
+	fTasks.clear();
+	fSwap = NULL;
 }
 
 
@@ -1000,7 +1033,7 @@ void
 InfoPanel::_End()
 {
 	GroupLayout()->AddItem(BSpaceLayoutItem::CreateGlue());
-	BAppearanceKit::set_chrome_glass(this);
+	dress_views(this);
 	if (fTyping && fName != NULL) {
 		// Someone came or left while a name was typed.
 		fName->TextView()->SetText(fTyped);
@@ -1018,14 +1051,27 @@ InfoPanel::_End()
 
 
 void
+InfoPanel::_SetTitle(const char* title)
+{
+	if (strcmp(Window()->Title(), title) != 0)
+		Window()->SetTitle(title);
+}
+
+
+void
+InfoPanel::SetTowerName(const BString& name)
+{
+	fTowerName = name;
+	if (fWhat == kTower)
+		_SetTitle(fTowerName);
+}
+
+
+void
 InfoPanel::_AddTitle(const char* title)
 {
-	if (!fNamed) {
-		fNamed = true;
-		fTitle->SetText(title);
-		return;
-	}
-	GroupLayout()->AddItem(BSpaceLayoutItem::CreateVerticalStrut(4));
+	if (GroupLayout()->CountItems() > 0)
+		GroupLayout()->AddItem(BSpaceLayoutItem::CreateVerticalStrut(4));
 	GlassLabel* const view = new GlassLabel(title);
 	view->SetFont(be_bold_font);
 	view->SetTruncation(B_TRUNCATE_END);
@@ -1136,6 +1182,31 @@ InfoPanel::_SetLoad(float load)
 BButton*
 InfoPanel::_AddButton(const char* label, uint32 what, bool accent)
 {
+	BButton* const button = _MakeButton(label, what, accent);
+	GroupLayout()->AddView(button);
+	return button;
+}
+
+
+BGroupView*
+InfoPanel::_MakePair(BButton* first, BButton* second)
+{
+	BGroupView* const row = new BGroupView(B_HORIZONTAL, 8);
+	const float wide = floorf((panel_width() - 8) / 2) - 1;
+	for (BButton* const button : { first, second }) {
+		button->SetExplicitMinSize(BSize(wide,
+			button->ExplicitMinSize().height));
+		button->SetExplicitMaxSize(BSize(wide,
+			button->ExplicitMaxSize().height));
+		row->GroupLayout()->AddView(button);
+	}
+	return row;
+}
+
+
+BButton*
+InfoPanel::_MakeButton(const char* label, uint32 what, bool accent)
+{
 	BButton* const button = accent
 		? new BAccentButton("button", label, new BMessage(what))
 		: new BButton("button", label, new BMessage(what));
@@ -1150,7 +1221,6 @@ InfoPanel::_AddButton(const char* label, uint32 what, bool accent)
 	button->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, accent
 		? button->ExplicitMinSize().height : B_SIZE_UNSET));
 	button->SetTarget(this);
-	GroupLayout()->AddView(button);
 	return button;
 }
 
@@ -1199,6 +1269,9 @@ InfoPanel::_ShowPicture()
 		if (person != NULL)
 			bitmap = person_bitmap(*shelf, person->look, width, height,
 				&fSharp);
+	} else if (fWhat == kKnown) {
+		bitmap = person_bitmap(*shelf, known_look((KnownGuest)fId), width,
+			height, &fSharp);
 	}
 	if (bitmap != NULL)
 		fPicture->SetBitmap(bitmap);
@@ -1352,6 +1425,7 @@ uint32
 InfoPanel::_Mark(const World& world) const
 {
 	uint32 mark = world.Stars() * 31;
+	mark = mark * 31 + world.TheCharacter() * 2 + world.CanChoose();
 	for (const int missing : world.Missing())
 		mark = mark * 37 + missing + 1;
 	for (const Wish& wish : world.Wishes())
@@ -1367,6 +1441,7 @@ void
 InfoPanel::_BuildTower(const World& world)
 {
 	const int stars = world.Stars();
+	_SetTitle(fTowerName);
 	if (world.TopFloor() < 0 || world.Population() == 0) {
 		_AddTitle(B_TRANSLATE("Getting started"));
 		_AddNote(world.TopFloor() < 0
@@ -1382,8 +1457,12 @@ InfoPanel::_BuildTower(const World& world)
 					: B_TRANSLATE("You're open! Let the clock run and keep "
 						"building."));
 	}
-	_AddTitle(stars >= 6 ? B_TRANSLATE("A true Tower")
-		: stars_text(stars).String());
+	_AddLine(kLineStars, stars >= 6 ? B_TRANSLATE("A true Tower")
+		: B_TRANSLATE("Stars"));
+	fLines.back().value->SetHighColor(star_color());
+	_AddLine(kLinePeople, B_TRANSLATE("People"));
+	if (world.TheCharacter() != kNoCharacter)
+		_AddLine(kLineCharacter, B_TRANSLATE("Character"));
 	if (stars < 6) {
 		_AddLine(kLineNext, B_TRANSLATE("People for the next star"));
 		fBar = _AddBar();
@@ -1393,8 +1472,18 @@ InfoPanel::_BuildTower(const World& world)
 				? B_TRANSLATE("an impressed VIP") : room_name((RoomKind)kind));
 			_AddNote(text);
 		}
-	} else
-		_AddLine(kLinePeople, B_TRANSLATE("People"));
+	}
+	if (world.CanChoose())
+		_BuildCharacter(world);
+	BButton* const figures = _MakeButton(B_TRANSLATE("Statistics"),
+		kMsgStatistics, false);
+	BButton* const people = _MakeButton(B_TRANSLATE("People"),
+		kMsgPeoplePage, false);
+	figures->SetTarget(Window());
+	people->SetTarget(Window());
+	GroupLayout()->AddView(_MakePair(figures, people));
+	_AddButton(B_TRANSLATE("Assignments"), kMsgTasksPage)
+		->SetTarget(Window());
 
 	if (!world.Wishes().empty()) {
 		_AddTitle(B_TRANSLATE("Wishes"));
@@ -1439,17 +1528,6 @@ InfoPanel::_BuildTower(const World& world)
 }
 
 
-static BString
-minutes_text(float ticks)
-{
-	// A tick is 24 seconds of the day.
-	BString text(B_TRANSLATE("%minutes% min"));
-	text.ReplaceFirst("%minutes%", number_text((int64)roundf(ticks * 1440
-		/ kDayTicks)));
-	return text;
-}
-
-
 void
 InfoPanel::_RefreshTower(const World& world)
 {
@@ -1463,6 +1541,8 @@ InfoPanel::_RefreshTower(const World& world)
 			false);
 	}
 	_SetLine(kLinePeople, number_text(world.Population()));
+	_SetLine(kLineStars, stars_text(std::min(5, stars)));
+	_SetLine(kLineCharacter, character_name(world.TheCharacter()));
 	for (const int last : { 0, 1 }) {
 		const World::Balance& season = last != 0 ? world.LastQuarter()
 			: world.ThisQuarter();
@@ -1517,8 +1597,8 @@ void
 InfoPanel::_BuildRoom(const World& world, const Room& room)
 {
 	BString title(full_name(room));
-	title << "  \xC2\xB7  " << floor_text(room.floor);
-	_AddTitle(title);
+	title << " \xC2\xB7 " << floor_text(room.floor);
+	_SetTitle(title);
 	_AddPicture();
 	if (!room.ownName.empty())
 		_AddNote(room_name(room.kind));
@@ -1568,6 +1648,8 @@ InfoPanel::_BuildRoom(const World& world, const Room& room)
 		_AddPatients(room);
 	} else if (room_type(room.kind).visitors > 0)
 		_BuildVisitors(world, room);
+	if (has_reviews(room.kind))
+		_BuildReviews(room);
 	if (pays || has_price(room.kind)) {
 		_AddTitle(!pays ? B_TRANSLATE("Prices")
 			: is_home(room.kind) && !room.rented ? B_TRANSLATE("Price")
@@ -1640,6 +1722,29 @@ InfoPanel::_BuildRoom(const World& world, const Room& room)
 }
 
 
+// What visitors and guests say
+void
+InfoPanel::_BuildReviews(const Room& room)
+{
+	_AddTitle(B_TRANSLATE("What guests say"));
+	if (room.reviews.empty()) {
+		_AddNote(B_TRANSLATE("Nobody has said anything yet."));
+		return;
+	}
+	_AddLine(kLineRating, B_TRANSLATE("Rating"));
+	fLines.back().value->SetHighColor(star_color());
+	size_t shown = 0;
+	for (const Review& review : room.reviews) {
+		if (shown++ == kFewReviews && !fAllReviews) {
+			_AddButton(B_TRANSLATE("More reviews"), kMsgReviews);
+			break;
+		}
+		GroupLayout()->AddView(new ReviewView(review.stars,
+			review_text(room.kind, review.reason), review_name(review)));
+	}
+}
+
+
 // Of what people visit
 void
 InfoPanel::_BuildVisitors(const World& world, const Room& room)
@@ -1683,6 +1788,8 @@ InfoPanel::_CountOf(const World& world, const Room& room)
 {
 	int count = (room.people.size() * 8 + room.state) * 4 + room.fine * 2
 		+ world.IsSlow(room);
+	if (has_reviews(room.kind))
+		count = (count * 31 + room.rated) % 1000003;
 	if (is_station(room.kind) || room.kind == kStationHall)
 		count = world.Count(kPlatform) * 2 + world.Count(kTrack);
 	else if (room.kind == kRecycling) {
@@ -1885,6 +1992,10 @@ InfoPanel::_RefreshRoom(const World& world, const Room& room)
 	if (room.kind == kHousekeeping)
 		_SetLine(kLineClean, number_text(world.DirtyRooms()));
 	_SetLine(kLineEarned, money_text(room.earned));
+	if (room.rated > 0) {
+		_SetLine(kLineRating, rating_stars(room.rating) << " "
+			<< rating_text(room.rating));
+	}
 	if (room.kind == kCinema || room.kind == kTheater) {
 		const float pull = world.FilmPull(room);
 		_SetLine(kLineFilm, room.kind == kTheater && world.Day() == room.since
@@ -1969,7 +2080,7 @@ InfoPanel::ShowLift(int id)
 void
 InfoPanel::_BuildLift(const Lift& lift)
 {
-	_AddTitle(lift_name(lift.kind));
+	_SetTitle(lift_name(lift.kind));
 	fLiftMark = _Mark(lift);
 	if (lift.broken > 0) {
 		_AddLine(kLineState, B_TRANSLATE("Now"));
@@ -2148,6 +2259,12 @@ InfoPanel::ShowPerson(int id)
 	fTower->LockWorld();
 	const World& world = fTower->TheWorld();
 	const Person* const person = world.FindPerson(id);
+	const int known = person != NULL ? person->known : 0;
+	if (known > 0) {
+		fTower->UnlockWorld();
+		ShowKnown(known - 1);
+		return;
+	}
 	if (person != NULL) {
 		_Begin(kPerson, id);
 		_BuildPerson(world, *person);
@@ -2162,7 +2279,7 @@ InfoPanel::ShowPerson(int id)
 void
 InfoPanel::_BuildPerson(const World& world, const Person& person)
 {
-	_AddTitle(full_name(person));
+	_SetTitle(full_name(person));
 	_AddPicture();
 	_AddNote(person_text(world, person));
 	_AddLine(kLineDoing, B_TRANSLATE("Now"));
@@ -2195,19 +2312,406 @@ InfoPanel::_BuildPerson(const World& world, const Person& person)
 }
 
 
+static BString
+mood_text(const Person& person, float& calm)
+{
+	calm = std::max(0.0f, std::min(1.0f, person.mood
+		* (1 - 0.5f * person.stress)));
+	return person.stress > 0.7f ? B_TRANSLATE("Furious")
+		: person.stress > 0.35f ? B_TRANSLATE("Stressed")
+		: calm > 0.6f ? B_TRANSLATE("Happy") : B_TRANSLATE("Relaxed");
+}
+
+
 void
 InfoPanel::_RefreshPerson(const World& world, const Person& person)
 {
 	_SetLine(kLineDoing, state_text(world, person));
-	const float calm = std::max(0.0f, std::min(1.0f, person.mood
-		* (1 - 0.5f * person.stress)));
+	float calm = 0;
+	_SetLine(kLineMood, mood_text(person, calm));
 	_SetBar(fBar, calm, true);
-	_SetLine(kLineMood, person.stress > 0.7f ? B_TRANSLATE("Furious")
-		: person.stress > 0.35f ? B_TRANSLATE("Stressed")
-		: calm > 0.6f ? B_TRANSLATE("Happy") : B_TRANSLATE("Relaxed"));
 	if (fFollow != NULL && (fTower->Followed() == person.id)
 			!= (fFollow->Value() == B_CONTROL_ON)) {
 		fFollow->SetValue(fTower->Followed() == person.id);
+	}
+}
+
+
+// #pragma mark - people and assignments
+
+
+void
+InfoPanel::_BuildCharacter(const World& world)
+{
+	_AddTitle(B_TRANSLATE("Choose a character"));
+	fCharacters = new BGroupView(B_VERTICAL, 7);
+	for (int i = kLivingTower; i < kCharacters; i++) {
+		BMessage* const message = new BMessage(kMsgCharacter);
+		message->AddInt32("character", i);
+		BChoiceCard* const card = new BChoiceCard("character",
+			character_name((Character)i), character_note((Character)i),
+			message);
+		card->SetShowsMarker(false);
+		float high = 0;
+		card->GetHeightForWidth(panel_width(), NULL, NULL, &high);
+		card->SetExplicitSize(BSize(panel_width(), high));
+		card->SetTarget(this);
+		fCharacters->GroupLayout()->AddView(card);
+		if (i == fCharacter)
+			card->SetValue(B_CONTROL_ON);
+	}
+	GroupLayout()->AddView(fCharacters);
+	_AddNote(B_TRANSLATE("You choose this once."));
+	fChoose = _AddButton(character_choice((Character)fCharacter),
+		kMsgChooseCharacter, true);
+	fChoose->SetEnabled(fCharacter != 0);
+}
+
+
+void
+InfoPanel::ShowKnown(int guest)
+{
+	fTower->LockWorld();
+	const World& world = fTower->TheWorld();
+	_Begin(kKnown, guest);
+	_BuildKnown(world, (KnownGuest)guest);
+	_RefreshKnown(world);
+	fTower->UnlockWorld();
+	_End();
+}
+
+
+void
+InfoPanel::_BuildKnown(const World& world, KnownGuest guest)
+{
+	const Story& story = world.StoryOf(guest);
+	fMark = story.step;
+	_SetTitle(known_name(guest));
+	_AddPicture();
+	_AddNote(known_work(guest));
+	_AddLine(kLineDoing, B_TRANSLATE("Now"));
+	for (int step = 0; step < 3; step++) {
+		GroupLayout()->AddView(new StepView(story_name(guest, step),
+			story_text(guest, step, story.step), step < story.step ? 1
+				: step == story.step ? 0 : -1));
+	}
+	_AddLine(kLineMood, B_TRANSLATE("Satisfaction"));
+	fBar = _AddBar();
+	fShow = _MakeButton(B_TRANSLATE_COMMENT("Show", "someone"),
+		kMsgShowChosen, false);
+	fFollowButton = _MakeButton(B_TRANSLATE("Follow"), kMsgFollowChosen,
+		true);
+	GroupLayout()->AddView(_MakePair(fShow, fFollowButton));
+}
+
+
+void
+InfoPanel::_RefreshKnown(const World& world)
+{
+	fChosen = world.FindKnown((KnownGuest)fId);
+	fChosenGuest = fId;
+	const Person* const person = world.FindPerson(fChosen);
+	float calm = 0;
+	if (person != NULL) {
+		_SetLine(kLineDoing, state_text(world, *person));
+		_SetLine(kLineMood, mood_text(*person, calm));
+	} else {
+		_SetLine(kLineDoing, B_TRANSLATE("Not in the tower"));
+		_SetLine(kLineMood, "\xE2\x80\x93");
+	}
+	_SetBar(fBar, calm, true);
+	for (BButton* const button : { fShow, fFollowButton }) {
+		if (button->IsEnabled() != (person != NULL))
+			button->SetEnabled(person != NULL);
+	}
+}
+
+
+void
+InfoPanel::ShowPeople()
+{
+	const BString before(fSearch != NULL ? fSearch->Text() : "");
+	fTower->LockWorld();
+	const World& world = fTower->TheWorld();
+	_Begin(kPeoplePage, -1);
+	_BuildPeople();
+	fSearch->SetText(before);
+	_RefreshPeople(world, true);
+	fTower->UnlockWorld();
+	_End();
+}
+
+
+void
+InfoPanel::_BuildPeople()
+{
+	_SetTitle(B_TRANSLATE("People"));
+	fSearch = new BTextField("search");
+	fSearch->SetPlaceholder(B_TRANSLATE("Search for a name"));
+	fSearch->SetModificationMessage(new BMessage(kMsgSearch));
+	fSearch->SetTarget(this);
+	fSearch->TextView()->SetMaxBytes(40);
+	GroupLayout()->AddView(fSearch);
+	fList = new BGroupView(B_VERTICAL, 2);
+	GroupLayout()->AddView(fList);
+	fShow = _MakeButton(B_TRANSLATE_COMMENT("Show", "someone"),
+		kMsgShowChosen, false);
+	fFollowButton = _MakeButton(B_TRANSLATE("Follow"), kMsgFollowChosen,
+		true);
+	GroupLayout()->AddView(_MakePair(fShow, fFollowButton));
+}
+
+
+void
+InfoPanel::_RefreshPeople(const World& world, bool always)
+{
+	enum { kGuests, kOwnNames, kWishes, kFound };
+	BString wanted(fSearch->Text());
+	wanted.Trim();
+	std::vector<Entry> entries;
+	size_t more = 0;
+	const auto add = [&](int group, const Person& person,
+			const BString& note) {
+		entries.push_back({ group, person.id, person.known - 1, person.look,
+			full_name(person), note });
+	};
+	if (wanted.IsEmpty()) {
+		for (int i = 0; i < kKnownGuests; i++) {
+			const KnownGuest guest = (KnownGuest)i;
+			if (world.StoryOf(guest).step < 0)
+				continue;
+			const Person* const person = world.FindPerson(
+				world.FindKnown(guest));
+			BString note(known_work(guest));
+			note << " \xC2\xB7 " << (person != NULL
+				? state_text(world, *person)
+				: BString(B_TRANSLATE("Not in the tower")));
+			entries.push_back({ kGuests, person != NULL ? person->id : -1, i,
+				known_look(guest), known_name(guest), note });
+		}
+		for (const auto& pair : world.People()) {
+			if (pair.second.ownName.empty())
+				continue;
+			if (entries.size() < 2 * kMostFound) {
+				add(kOwnNames, pair.second,
+					person_text(world, pair.second));
+			}
+		}
+		for (const Wish& wish : world.Wishes()) {
+			const Person* const person = world.FindPerson(wish.person);
+			if (person != NULL)
+				add(kWishes, *person, room_name(wish.kind));
+		}
+	} else {
+		for (const auto& pair : world.People()) {
+			if (full_name(pair.second).IFindFirst(wanted) < 0)
+				continue;
+			if (entries.size() < kMostFound) {
+				add(kFound, pair.second, person_text(world, pair.second));
+			} else
+				more++;
+		}
+	}
+
+	bool same = !always && entries.size() == fEntries.size();
+	for (size_t i = 0; same && i < entries.size(); i++) {
+		same = entries[i].group == fEntries[i].group
+			&& entries[i].person == fEntries[i].person
+			&& entries[i].known == fEntries[i].known
+			&& entries[i].name == fEntries[i].name;
+	}
+	if (same) {
+		for (size_t i = 0; i < entries.size(); i++)
+			fRows[i]->SetNote(entries[i].note);
+		fEntries = entries;
+	} else {
+		int focus = -1;
+		for (size_t i = 0; i < fRows.size(); i++) {
+			if (fRows[i]->IsFocus())
+				focus = i;
+		}
+		while (BLayoutItem* const item
+				= fList->GroupLayout()->RemoveItem((int32)0)) {
+			BView* const view = item->View();
+			view->RemoveSelf();
+			delete view;
+		}
+		fRows.clear();
+		fMore = NULL;
+		fEntries = entries;
+		fSharpRows.assign(entries.size(), false);
+		fPictureMark = -1;
+		int group = -1;
+		for (size_t i = 0; i < entries.size(); i++) {
+			const Entry& entry = entries[i];
+			if (entry.group != group && entry.group != kFound) {
+				GlassLabel* const title = new GlassLabel(
+					entry.group == kGuests ? B_TRANSLATE("Known guests")
+					: entry.group == kOwnNames
+						? B_TRANSLATE("Names you gave")
+						: B_TRANSLATE("Has a wish"));
+				title->SetFont(be_bold_font);
+				fList->GroupLayout()->AddView(title);
+			}
+			group = entry.group;
+			BMessage* const message = new BMessage(kMsgChosen);
+			message->AddInt32("person", entry.person);
+			message->AddInt32("known", entry.known);
+			PersonRow* const row = new PersonRow(entry.look, entry.name,
+				entry.note, message);
+			row->SetTarget(this);
+			fList->GroupLayout()->AddView(row);
+			fRows.push_back(row);
+		}
+		BString note;
+		if (more > 0) {
+			static BStringFormat format(B_TRANSLATE("{0, plural, "
+				"one{# more. Type more of the name.} "
+				"other{# more. Type more of the name.}}"));
+			format.Format(note, (int64)more);
+		} else if (entries.empty()) {
+			note = wanted.IsEmpty() ? B_TRANSLATE("Type the name of someone "
+				"who lives, works or stays here.")
+				: B_TRANSLATE("Nobody with this name is in the tower.");
+		}
+		if (!note.IsEmpty()) {
+			fMore = new GlassLabel(wrapped_text(note), true);
+			fList->GroupLayout()->AddView(fMore);
+		}
+		if (!always)
+			dress_views(fList);
+		if (focus >= 0 && !fRows.empty())
+			fRows[std::min(focus, (int)fRows.size() - 1)]->MakeFocus(true);
+		Window()->PostMessage(kMsgPanelSized);
+	}
+
+	// The one that was chosen, as long as it is in the list
+	bool there = false;
+	for (size_t i = 0; i < fRows.size(); i++) {
+		const bool on = !there && (fChosen >= 0
+			? fEntries[i].person == fChosen
+			: fChosenGuest >= 0 && fEntries[i].known == fChosenGuest);
+		there = there || on;
+		fRows[i]->SetValue(on ? B_CONTROL_ON : B_CONTROL_OFF);
+	}
+	const bool here = there && world.FindPerson(fChosen) != NULL;
+	if (fShow->IsEnabled() != there)
+		fShow->SetEnabled(there);
+	if (fFollowButton->IsEnabled() != here)
+		fFollowButton->SetEnabled(here);
+	_ShowPortraits();
+}
+
+
+void
+InfoPanel::_ShowPortraits()
+{
+	Shelf* const shelf = fTower->Pictures();
+	if (shelf == NULL || shelf->Changes() == fPictureMark)
+		return;
+	const int changes = shelf->Changes();
+	float scale = 1;
+	if (r5_window_scale(Window(), &scale) != B_OK || scale <= 0)
+		scale = 1;
+	for (size_t i = 0; i < fRows.size(); i++) {
+		if (fSharpRows[i])
+			continue;
+		const int side = (int)roundf(fRows[i]->PortraitSide() * scale);
+		bool sharp = false;
+		BBitmap* const bitmap = person_bitmap(*shelf, fRows[i]->Look(), side,
+			side, &sharp);
+		if (bitmap != NULL)
+			fRows[i]->SetPortrait(bitmap);
+		fSharpRows[i] = sharp;
+	}
+	fPictureMark = changes;
+}
+
+
+void
+InfoPanel::_ChoosePerson(const BMessage& message)
+{
+	fChosen = message.GetInt32("person", -1);
+	fChosenGuest = message.GetInt32("known", -1);
+	if (message.GetBool("open", false)) {
+		BMessenger(this).SendMessage(kMsgShowChosen);
+		return;
+	}
+	fTower->LockWorld();
+	_RefreshPeople(fTower->TheWorld());
+	fTower->UnlockWorld();
+}
+
+
+void
+InfoPanel::ShowTasks()
+{
+	fTower->LockWorld();
+	const World& world = fTower->TheWorld();
+	_Begin(kTasksPage, -1);
+	_BuildTasks(world);
+	_RefreshTasks(world);
+	fTower->UnlockWorld();
+	_End();
+}
+
+
+uint32
+InfoPanel::_TasksMark(const World& world)
+{
+	uint32 mark = world.HasTasks() + 2 * world.FreeCars();
+	for (const Task& task : world.Tasks())
+		mark = mark * 131 + task.kind * 17 + task.goal;
+	return mark;
+}
+
+
+void
+InfoPanel::_BuildTasks(const World& world)
+{
+	_SetTitle(B_TRANSLATE("Assignments"));
+	fMark = _TasksMark(world);
+	if (!world.HasTasks()) {
+		_AddNote(B_TRANSLATE("Small goals with a reward, three at a time."));
+		_AddButton(B_TRANSLATE("Start with assignments"), kMsgTasksOn, true);
+		return;
+	}
+	for (size_t i = 0; i < world.Tasks().size(); i++) {
+		BMessage* const message = new BMessage(kMsgTask);
+		message->AddInt32("index", i);
+		TaskCard* const card = new TaskCard(world.Tasks()[i], message);
+		card->SetTarget(this);
+		GroupLayout()->AddView(card);
+		fTasks.push_back(card);
+	}
+	if (world.FreeCars() > 0) {
+		static BStringFormat format(B_TRANSLATE("{0, plural, "
+			"one{You have # free elevator car. Add it on the page of an "
+			"elevator.} other{You have # free elevator cars. Add them on "
+			"the page of an elevator.}}"));
+		BString text;
+		format.Format(text, world.FreeCars());
+		_AddNote(text);
+	}
+	_AddNote(B_TRANSLATE("Click an assignment to choose another one in its "
+		"place, once a day."));
+	fSwap = _AddButton(B_TRANSLATE("Choose another"), kMsgSwapTask);
+}
+
+
+void
+InfoPanel::_RefreshTasks(const World& world)
+{
+	const std::vector<Task>& tasks = world.Tasks();
+	for (size_t i = 0; i < fTasks.size() && i < tasks.size(); i++) {
+		fTasks[i]->SetTask(tasks[i]);
+		fTasks[i]->SetValue((int)i == fTask ? B_CONTROL_ON : B_CONTROL_OFF);
+	}
+	if (fSwap != NULL) {
+		const bool can = fTask >= 0 && fTask < (int)tasks.size()
+			&& !tasks[fTask].done && world.CanSwapTask();
+		if (fSwap->IsEnabled() != can)
+			fSwap->SetEnabled(can);
 	}
 }
 
@@ -2300,6 +2804,20 @@ InfoPanel::CheckPages()
 		_BuildTower(world);
 		_RefreshTower(world);
 		check("tower");
+		for (int guest = 0; guest < kKnownGuests; guest++) {
+			_Begin(kKnown, guest);
+			_BuildKnown(world, (KnownGuest)guest);
+			_RefreshKnown(world);
+			check("known guest");
+		}
+		_Begin(kPeoplePage, -1);
+		_BuildPeople();
+		_RefreshPeople(world, true);
+		check("people");
+		_Begin(kTasksPage, -1);
+		_BuildTasks(world);
+		_RefreshTasks(world);
+		check("assignments");
 
 		Room room = {};
 		room.id = -1;
@@ -2389,7 +2907,16 @@ InfoPanel::Refresh()
 		_RefreshLift(*lift);
 	} else if (person != NULL)
 		_RefreshPerson(world, *person);
-	else if (fWhat == kTower) {
+	else if (fWhat == kKnown) {
+		again = (int)fMark != world.StoryOf((KnownGuest)fId).step;
+		_RefreshKnown(world);
+	} else if (fWhat == kPeoplePage)
+		_RefreshPeople(world);
+	else if (fWhat == kTasksPage) {
+		again = fMark != _TasksMark(world);
+		if (!again)
+			_RefreshTasks(world);
+	} else if (fWhat == kTower) {
 		again = fMark != _Mark(world);
 		if (!again)
 			_RefreshTower(world);
@@ -2402,7 +2929,7 @@ InfoPanel::Refresh()
 		fWhat = kNothing;
 		Window()->PostMessage(kMsgCloseInfo);
 	} else if (again)
-		ShowTower();
+		ShowAgain();
 	else if (other || longer)
 		ShowAgain();
 }
@@ -2522,6 +3049,58 @@ InfoPanel::MessageReceived(BMessage* message)
 		return;
 	}
 
+	switch (message->what) {
+		case kMsgReviews:
+			fAllReviews = true;
+			ShowAgain();
+			return;
+
+		case kMsgCharacter:
+			fCharacter = message->GetInt32("character", 0);
+			if (fChoose != NULL) {
+				fChoose->SetLabel(character_choice((Character)fCharacter));
+				fChoose->SetEnabled(fCharacter != 0);
+			}
+			return;
+
+		case kMsgSearch:
+			if (fSearch != NULL) {
+				fTower->LockWorld();
+				_RefreshPeople(fTower->TheWorld());
+				fTower->UnlockWorld();
+			}
+			return;
+
+		case kMsgChosen:
+			_ChoosePerson(*message);
+			return;
+
+		case kMsgShowChosen:
+		case kMsgFollowChosen:
+		{
+			if (fChosen < 0) {
+				if (fChosenGuest >= 0)
+					ShowKnown(fChosenGuest);
+				return;
+			}
+			BMessage show(kMsgShow);
+			show.AddInt32("person", fChosen);
+			show.AddBool("follow", message->what == kMsgFollowChosen);
+			Window()->PostMessage(&show);
+			return;
+		}
+
+		case kMsgTask:
+			fTask = message->GetInt32("index", -1);
+			fTower->LockWorld();
+			_RefreshTasks(fTower->TheWorld());
+			fTower->UnlockWorld();
+			return;
+
+		default:
+			break;
+	}
+
 	if (message->what == kMsgMoveRoom) {
 		BMessage move(kMsgMoveRoom);
 		move.AddInt32("room", fId);
@@ -2538,6 +3117,22 @@ InfoPanel::MessageReceived(BMessage* message)
 	bool again = false;
 	const int64_t before = world.Money();
 	switch (message->what) {
+		case kMsgChooseCharacter:
+			world.Choose((Character)fCharacter);
+			again = true;
+			break;
+
+		case kMsgSwapTask:
+			world.SwapTask(fTask);
+			fTask = -1;
+			again = true;
+			break;
+
+		case kMsgTasksOn:
+			world.SetTasks(true);
+			again = true;
+			break;
+
 		case kMsgSetRent:
 			// The page may show something else by now.
 			world.SetRent(message->GetInt32("room", -1),
