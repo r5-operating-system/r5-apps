@@ -8,7 +8,7 @@ TowerUp is a game about a city tower and the people in it, seen from the side. Y
 
 | Class | What it does |
 |---|---|
-| `World` | the rules: rooms, lifts, money, time, goals. It has no picture and no Haiku header |
+| `World` | the rules: rooms, lifts, money, time, goals. It has no picture and no Haiku header. `WorldPlay.cpp` has the part about assignments, known guests, reviews and feasts |
 | `People` | names, days and moods |
 | `Shelf` | reads the pictures when they are needed, and forgets the ones that were not used for a while |
 | `Scene` | turns the world and a view into a list of pictures to draw |
@@ -20,11 +20,34 @@ TowerUp is a game about a city tower and the people in it, seen from the side. Y
 | `Atmosphere` | decides what there is to hear at a place |
 | `Mixer`, `Speaker` | mix the music and the sounds, and give them to the Media Kit |
 | `BuildPalette`, `InfoPanel`, `MapView`, `PhotoView` | what is in the panels |
+| `NewTowerView`, `StatsView`, `StatsParts` | a new tower, and the statistics with their charts and tables |
+| `PageViews`, `PlayPanels` | the rows and cards on a page; the keys, the tour and the celebration |
+| `PlayTexts` | the words for sites, assignments, guests and reviews |
 | `Photo` | draws a picture of the tower to keep |
 
 `World`, `Shelf`, `Scene`, `Photo`, `Canvas`, `VulkanPainter`, `DemoTower`, `Atmosphere` and `Mixer` are plain C++17, so `tests/` runs them on the build computer.
 
 `TowerView` holds one lock while the time runs and the list is made, and draws without it. Whoever locks more than one thing does it in this order: the game's window, a panel, the world.
+
+## A new tower
+
+A tower has a name, a site and a kind of game, and keeps them.
+
+| Site | What is different |
+|---|---|
+| City | many travelers |
+| Coast | more visitors in summer, fewer in winter. Not deeper than basement 5 |
+| Mountains | long winters and no metro. A tram stop brings more visitors |
+
+| Game | What is different |
+|---|---|
+| Normal | starts with €2,000,000 |
+| Relaxed | starts with €10,000,000, without fires and threats |
+| Free building | money never runs out |
+
+Assignments and the tour are switches. The window remembers them for the next tower.
+
+`TheSite()` chooses the skyline and the streets in `Shelf` and `Scene`. Towers from before version 1.4 stand in the city, in the normal game and without assignments. "Start with assignments" on the page of the assignments turns them on.
 
 ## Building
 
@@ -117,6 +140,13 @@ Everyone has a name, a home or a job, a day and a mood. You can click someone, g
 
 - Stars at 80, 250, 700, 1500 and 2400 people, each with something the tower needs. A VIP sleeps in a suite before the fourth star, and wants a restaurant, short waits and a good room. The message says what was wrong. The last title is a real Tower.
 - People who live in the tower sometimes have a wish. A wish that comes true brings money.
+- At the third star the player gives the tower a character, once: a residential tower, a business tower, a hotel tower or a nightlife tower (`World::Choose()`). Each one helps its own guests.
+- There are three assignments at a time (`World::Tasks()`). Each pays, or gives a free elevator car. One a day can be changed for another.
+- Ada, Bas and Nora are known guests, each with a story of three steps (`StoryOf()`). A step is done when they find the place that they are looking for.
+- Guests write a review of a room when they leave, with the reason: the wait, the noise, the price, the crowd. A room keeps its rating and how often it heard each reason (`MostSaid()`).
+- Four days a year are special: the spring market, the summer party in the roof garden, the harvest dinner in the lobby and the evening of the lights.
+- Some rainy afternoons have a rainbow, some clear nights a shooting star, and on some nights a ghost walks along a floor. A VIP comes by helicopter when there is a helipad.
+- When the building becomes a true Tower there is a party that evening, with beams of light on the roof (`Celebrates()`).
 - A fire asks for the fire brigade, once, or your patience, a threat for money or security. There can be something old in the ground.
 
 ## Drawing
@@ -131,9 +161,21 @@ Nothing is drawn while the list of images is the same as the one on the screen, 
 
 "Picture of the tower" in the menu More shows the whole tower or what is in view, by day or in the evening, with the name and the year below it if you want. `Photo` draws it with the processor, 2272 by 1200 pixels, whatever size the window has. It reads the pictures of the rooms without the thread of the game, so the time goes on. The file is a PNG, and the panel proposes the folder for pictures of the person.
 
+## The statistics
+
+"Statistics" (F) has five pages: overview, money, people, elevators and rooms. `World::History()` keeps a `Past` for every season, and `SoFar()` is the one that goes on. A chart shows the value under the pointer. "Worth a look" is the list of what needs the player most, and each line goes there.
+
+`StatsView` copies what it shows while the world is locked, about once in half a second.
+
 ## The window
 
 The tower fills the window. Each panel is a window of its own without a border, so the compositor blurs the tower behind it. Without a compositor it is a plain panel. The bar at the bottom has the groups of things to build, each an icon with its name below it; a group shows its cards. The panel at the top has an icon beside each figure, and the one of the weather changes with it. The icons are in `GameIcons.rdef`, drawn on the axes of the Haiku icons.
+
+The page at the right, the statistics and "New tower" have the tab of the theme with their name in it. The player can move them, and the box in the tab closes them (`Panel` with a message to `close`). The statistics, "New tower" and the celebration are there alone: `TowerWindow::_SetFront()` hides the other panels as long as they are open.
+
+"High contrast" in the menu More makes the panels black, with white text and lines and yellow for what is chosen. Every color in a panel comes from the calls in `Panel.h`, such as `panel_text_color()`, so a new view must use those too.
+
+The tour has six steps (`World::GuideStep()`). `CheckGuide()` goes on when the tower has what a step asks for, and `TheGuideSpot()` finds a place where it can be done.
 
 The panels follow the theme: their corners are those of the theme (`theme_corner_radius()`), so square under R5 and round under R5 Modern, and their colors are light or dark with it.
 
@@ -161,23 +203,24 @@ Music and Sound are two items in the menu More. The files are read and the playe
 
 | Key | What it does |
 |---|---|
-| arrows, Page Up, Page Down | move the view; with a marked card, left and right mark another |
+| arrows, Page Up, Page Down | move the view; with a marked card, left and right mark another; with something to build, move that. With Shift eight at a time |
 | + and - | zoom |
 | 1 to 7 | open a group and mark its first card; again closes it |
-| Enter | take the marked card; without one the blue button of an event, and with Shift the other |
+| Enter | take the marked card, then build it where it is; a lobby or an elevator goes from one Enter to the next. Without a card the blue button of an event, and with Shift the other |
 | Delete | demolish |
 | Command+Z | undo; in the field of a name, of what was typed |
 | Shift+Command+Z | redo |
 | Space, comma, period | pause, slower, faster |
 | N, S, R, W, F10 | news, satisfaction, rents, where people wait, the menu More |
+| F, P, A | statistics, people, assignments |
 | Tab | to the page at the right, and along it; Esc goes back |
-| Esc | put away the tool, then the cards, then the page |
+| Esc | let go of the end of a lobby or an elevator, put away the tool, then the cards, then the page |
 
-On the start screen up, down and Enter choose a button. To place a room or an elevator you need the mouse. Only the panel with the page can have the keyboard: the others avoid the focus, and `TowerWindow::_TakeKey()` gives them their keys.
+On the start screen up, down and Enter choose a button. The keys work in `TowerView::_TakeToolKey()`, which goes the same way as the mouse. The page, the statistics and "New tower" can have the keyboard: the others avoid the focus, and `TowerWindow::_TakeKey()` gives them their keys.
 
 ## Saving
 
-A tower saves itself, in the settings folder of the person. Several towers can exist beside each other. The file starts with `TowerUp4 `; those of version 1.2 with `TowerUp3 `, of 1.1 with `TowerUp2 ` and older ones with `TowerUp1 `. New versions must keep reading it:
+A tower saves itself, in the settings folder of the person. Several towers can exist beside each other. The file starts with `TowerUp5 `; those of version 1.3 with `TowerUp4 `, of 1.2 with `TowerUp3 `, of 1.1 with `TowerUp2 ` and older ones with `TowerUp1 `. New versions must keep reading it:
 
 - add a new `RoomKind` only at the end of the list, and raise the number: an older version does not open a kind that it does not know;
 - never give a picture another number;

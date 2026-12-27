@@ -11,7 +11,7 @@ Each game is a package of its own. The programs are written for R5 (MIT). The se
 | Peggy | `peggy-0.7.5.r5.1-1` | name, signature, rules and icon: [Peggy](https://codeberg.org/andimachovec/Peggy) by Andi Machovec, MIT |
 | HexVexed | `hexvexed-1.8.r5.1-1` | name, signature, rules and icon: [HexVexed](https://github.com/HaikuArchives/HexVexed) by Scott McCreary and others, MIT |
 | Nonogram, Flood, Untangle | `nonogram-1.0-1`, `flood-1.0-1`, `untangle-1.0-1` | the code that makes the puzzles, compiled in unchanged: [Simon Tatham's Portable Puzzle Collection](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/), MIT |
-| TowerUp | `towerup-1.3-1` | the shapes of the people: [MakeHuman](https://github.com/makehumancommunity/makehuman), CC0. The icon "People": from Haiku, MIT |
+| TowerUp | `towerup-1.4-1` | the shapes of the people: [MakeHuman](https://github.com/makehumancommunity/makehuman), CC0. The icon "People": from Haiku, MIT |
 
 `games.ref` has the exact commits.
 

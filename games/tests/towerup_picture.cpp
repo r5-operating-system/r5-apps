@@ -285,7 +285,8 @@ main(int argc, char** argv)
 			" [width height [fire|mood|build|summer|autumn|winter|high|title"
 			"|basement|wait|stopped|rooms|move|photo|coast|coast-winter"
 			"|mountains|mountains-winter|market|party|dinner|lights"
-			"|celebration|rainbow|star|ghost|guide|keys]]\n", argv[0]);
+			"|celebration|rainbow|star|ghost|guide|keys"
+			"|city-card|coast-card|mountains-card]]\n", argv[0]);
 		return 1;
 	}
 	Canvas canvas;
@@ -335,6 +336,12 @@ main(int argc, char** argv)
 		: what == "market" ? 13 : what == "dinner" ? 7 : 4;
 	while (demo == NULL && (world.Day() < day || world.Minute() < minute))
 		world.Tick();
+	// For the cards of a new tower
+	while (what.size() > 5 && what.compare(what.size() - 5, 5, "-card") == 0
+		&& (world.TheWeather() != kClear || world.TheSeason() != kSummer
+			|| world.Minute() < minute || world.Minute() > minute + 5)) {
+		world.Tick();
+	}
 	// What is there on some days only
 	const int from = world.Day();
 	int floor;
