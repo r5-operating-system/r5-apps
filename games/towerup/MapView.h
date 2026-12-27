@@ -10,6 +10,7 @@
 
 #include <View.h>
 
+#include "Grip.h"
 #include "Scene.h"
 
 
@@ -45,7 +46,7 @@ private:
 			BSize				fPixels;
 			BSize				fSize;
 			int					fTop;		// the highest floor on the map
-			bool				fPressed;
+			Grip				fGrip;
 };
 
 

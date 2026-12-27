@@ -252,6 +252,10 @@ SliderRow::MouseDown(BPoint where)
 void
 SliderRow::MouseMoved(BPoint where, uint32 transit, const BMessage* drag)
 {
+	if (Window()->CurrentMessage()->GetInt32("buttons",
+			B_PRIMARY_MOUSE_BUTTON) == 0) {
+		fPulls = false;		// the release got lost
+	}
 	if (fPulls)
 		_SetAt(where.x);
 }

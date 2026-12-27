@@ -10,9 +10,12 @@
 
 #include <Bitmap.h>
 #include <Catalog.h>
+#include <Window.h>
 
 #include <algorithm>
 #include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
 
 #include "TowerView.h"
 
@@ -73,8 +76,7 @@ MapView::MapView(TowerView* tower)
 	fBitmap(NULL),
 	fSeen(),
 	fSize(149, 65),
-	fTop(30),
-	fPressed(false)
+	fTop(30)
 {
 	SetViewColor(B_TRANSPARENT_COLOR);
 	SetToolTip(B_TRANSLATE("Click to jump there"));
@@ -224,15 +226,16 @@ void
 MapView::_Go(BPoint where)
 {
 	const BRect bounds = Bounds();
-	fTower->LookAt(where.x / (bounds.Width() + 1) * kCells,
-		fTop + 1 - where.y / (bounds.Height() + 1) * (fTop - kLow + 1));
+	const MapSpot spot = map_spot(where.x, where.y, bounds.Width() + 1,
+		bounds.Height() + 1, kCells, kLow, fTop);
+	fTower->LookAt(spot.cell, spot.floor);
 }
 
 
 void
 MapView::MouseDown(BPoint where)
 {
-	fPressed = true;
+	fGrip.Press();
 	SetMouseEventMask(B_POINTER_EVENTS);
 	_Go(where);
 }
@@ -241,13 +244,20 @@ MapView::MouseDown(BPoint where)
 void
 MapView::MouseMoved(BPoint where, uint32 transit, const BMessage* drag)
 {
-	if (fPressed)
+	const bool held = fGrip.Held();
+	const uint32 buttons = Window()->CurrentMessage()->GetInt32("buttons",
+		B_PRIMARY_MOUSE_BUTTON);
+	if (fGrip.Holds(buttons))
 		_Go(where);
+	else if (held && getenv("TOWERUP_PANELS") != NULL) {
+		printf("map: a release got lost, move to %g, %g\n", where.x, where.y);
+		fflush(stdout);
+	}
 }
 
 
 void
 MapView::MouseUp(BPoint where)
 {
-	fPressed = false;
+	fGrip.Release();
 }
