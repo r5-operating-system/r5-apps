@@ -188,7 +188,7 @@ The rules are small. Most of the work is the drawing: the views and the streets 
 
 ## TowerUp 1.5: rooms in their own style, two places, settings
 
-Drafts at 60 % of the size. Nothing is chosen yet.
+Drafts at 60 % of the size.
 
 - `p4-offices.webp`: ten offices, from a typing pool to a trading floor
 - `p4-fast-food.webp`: four chains of our own
@@ -196,3 +196,17 @@ Drafts at 60 % of the size. Nothing is chosen yet.
 - `p4-places.webp`: an island with a volcano and a city in the desert
 - `p4-settings.webp`: the settings, light under R5 and dark under R5 Modern
 - `p4-currency.webp`: the list of currencies, and one of your own
+
+A calmer screen:
+
+- `p5-before.webp`: the screen of 1.4
+- `p5-calm.webp`, `p5-building.webp`, `p5-page.webp`: direction A, at rest, while building and with a page open
+- `p5-one-bar.webp`: direction B
+
+## Chosen for 1.5 (owner, 27 Dec 2026)
+
+- All drafted rooms, and the shops too. A new room gets a style by surprise, and the player can change it.
+- The island and the desert both come, with assignments of their own.
+- Amounts are converted at a fixed rate. For an own currency the player says what one euro is.
+- Direction A: one bar at the top and one at the bottom. The map is always there, at half its size. Each row of rooms has one label, and messages go away by themselves.
+- Texts are short and direct. Guests talk in their own words.
