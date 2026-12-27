@@ -987,6 +987,8 @@ InfoPanel::_Begin(What what, int id)
 		fAllReviews = false;
 		fCharacter = 0;
 		fTask = -1;
+		// Another page begins at the top.
+		ScrollTo(B_ORIGIN);
 	} else if (Window()->CurrentFocus() != NULL) {
 		// The keyboard stays where it was on the page.
 		std::vector<BView*> before;

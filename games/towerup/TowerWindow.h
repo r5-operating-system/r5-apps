@@ -127,6 +127,7 @@ private:
 			void				_PlaceLower(const BSize* sizes,
 									BPoint* places);
 			void				_PlacePanels();
+			bool				_WidenFigure(int which);
 			void				_SetFigures(int fit);
 			void				_FitFigures(float room);
 			void				_SetSizes();
@@ -261,6 +262,7 @@ private:
 			IconButton*			fRemove;
 			IconView*			fFigureIcons[kFigures];
 			float				fFigureRoom; // that they were fitted in, or -1
+			float				fFigureWidths[kFigures];
 			float				fBarRoom; // beside a page that scrolls
 			IconView*			fTaskIcon;
 			int					fGroup;		// whose cards show, or -1

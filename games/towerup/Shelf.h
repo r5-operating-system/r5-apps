@@ -36,6 +36,9 @@ bool	is_seasonal(RoomKind kind);
 // Of a room: "home-small-fine-1"; what comes after it is the state of the
 // room, "-day" or "-evening"
 std::string	picture_name(RoomKind kind, int look, bool fine = false);
+// The part of a person's sheet with the head and the shoulders, `shape` times
+// as wide as it is high. The head is looked for: not everyone is as tall.
+Frame	portrait_frame(const Picture& sheet, float shape);
 
 
 class Shelf {

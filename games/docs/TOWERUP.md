@@ -151,7 +151,7 @@ Everyone has a name, a home or a job, a day and a mood. You can click someone, g
 
 ## Drawing
 
-Every picture was made beforehand in Blender (`towerup/art`), by day and in the evening, in two sizes. The game mixes the two by the hour, and reads the large size when you come close.
+Every picture was made beforehand in Blender (`towerup/art`), by day and in the evening, in two sizes. The game mixes the two by the hour, and reads the large size when you come close. A portrait is the head and the shoulders of the standing picture; `portrait_frame()` looks for the head, because not everyone is as tall.
 
 With Vulkan and a real graphics card the card draws. Without one the processor draws the same list; that is also what happens when Vulkan stops working. "Use graphics card" in the menu More turns the card off, and tries again a card that stopped. `tests/towerup_picture.cpp` compares the two.
 
@@ -183,7 +183,7 @@ The signs in the tower come from the same file: a wish, a room that nobody can r
 
 The least size is 980 by 600 with a font of 12, and less on a screen without room for that. The cards of a group then scroll sideways, with an arrow at each end, the buttons of the bar get less room round their words, and the figures go below the first row.
 
-A page begins below a message with buttons when the two would meet, and it gets wider for its scroll bar (`InfoPanel::SetBarRoom()`), so the bar never lies over a number. The figures stand in the middle, or further to the left when the buttons need the room.
+A page begins below a message with buttons when the two would meet, and it gets wider for its scroll bar (`InfoPanel::SetBarRoom()`), so the bar never lies over a number. Another page begins at the top. The figures stand in the middle, or further to the left when the buttons need the room. A figure gets wider when its text needs that (`TowerWindow::_WidenFigure()`), so an amount of money is never cut off.
 
 `SpeedControl` says itself how wide it is, because `BSegmentedControl` does not look at explicit sizes.
 
