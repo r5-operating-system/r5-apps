@@ -798,6 +798,7 @@ TowerWindow::_PlacePanels()
 		if (i == kInfoPanel) {
 			// The page may be another one in a panel of the same size.
 			fPanels[i]->Layout(true);
+			fInfo->ShowName();
 			float first = 0;
 			float last = 0;
 			BScrollBar* const bar = fInfo->ScrollBar(B_VERTICAL);
@@ -1924,8 +1925,24 @@ TowerWindow::_ShowNews()
 	}
 	menu->SetTargetForItems(this);
 	menu->SetAsyncAutoDestruct(true);
+	// Above the panel, so that the last message stays whole: when there is
+	// little room, without the oldest news.
 	const BRect frame = _ScreenFrame(kNewsPanel, fNewsButton);
-	menu->Go(frame.LeftTop() - BPoint(0, 2), true, false, frame, true);
+	BRect panel;
+	{
+		BAutolock lock(fPanels[kNewsPanel]);
+		panel = fPanels[kNewsPanel]->Frame();
+	}
+	const float near = roundf(kNear * be_plain_font->Size() / 12);
+	const float low = panel.top - near;
+	const float room = low - BScreen(this).Frame().top - near;
+	float height = 0;
+	menu->GetPreferredSize(NULL, &height);
+	while (height > room && menu->CountItems() > 1) {
+		delete menu->RemoveItem(menu->CountItems() - 1);
+		menu->GetPreferredSize(NULL, &height);
+	}
+	menu->Go(BPoint(panel.left, low - height), true, false, frame, true);
 }
 
 

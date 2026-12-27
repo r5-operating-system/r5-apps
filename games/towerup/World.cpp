@@ -941,7 +941,7 @@ World::CutOff(int id, int bottom, int top, int closed)
 	std::vector<int> reached;
 	for (const auto& pair : fRooms) {
 		const Room& room = pair.second;
-		if (NeedsWay(room.kind) && CanReach(room.floor, room.x))
+		if (NeedsWay(room.kind) && IsReached(room))
 			reached.push_back(pair.first);
 	}
 	const std::vector<bool> stops = lift->stops;
@@ -951,10 +951,8 @@ World::CutOff(int id, int bottom, int top, int closed)
 	}
 	fWaysOld = true;
 	int count = 0;
-	for (const int other : reached) {
-		const Room& room = *FindRoom(other);
-		count += !CanReach(room.floor, room.x);
-	}
+	for (const int other : reached)
+		count += !IsReached(*FindRoom(other));
 	lift->stops = stops;
 	fWaysOld = true;
 	return count;
@@ -966,6 +964,21 @@ World::NeedsWay(RoomKind kind)
 {
 	return kind != kTramStop && kind != kParking && kind != kRamp
 		&& kind != kStairs && kind != kEscalator && kind != kSolar;
+}
+
+
+bool
+World::OnlyStaff(RoomKind kind)
+{
+	return kind == kHousekeeping || kind == kSecurity || kind == kRecycling;
+}
+
+
+bool
+World::IsReached(const Room& room)
+{
+	return !NeedsWay(room.kind)
+		|| CanReach(room.floor, room.x, OnlyStaff(room.kind));
 }
 
 

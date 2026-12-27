@@ -56,6 +56,9 @@ public:
 			void				ShowLift(int id);
 			void				ShowPerson(int id);
 			bool				ShowsTower() const { return fWhat == kTower; }
+			// Once the page has its size: the name that was given stays in
+			// view, also when the page got longer above it.
+			void				ShowName();
 			// The numbers of now; kMsgCloseInfo when it is gone.
 			void				Refresh();
 			// Writes which pages are wider than the panel
@@ -100,6 +103,7 @@ private:
 			void				_BuildLift(const Lift& lift);
 			void				_BuildPerson(const World& world,
 									const Person& person);
+			void				_SetName(const BString& text);
 			void				_RefreshTower(const World& world);
 			void				_RefreshRoom(const World& world,
 									const Room& room);
@@ -129,6 +133,10 @@ private:
 			BAppearanceKit::BSegmentedControl* fDays;
 			BAppearanceKit::BToolButton* fFollow;
 			BAppearanceKit::BTextField* fName;
+			bool				fShowsName;	// scroll to it
+			bool				fTyping;	// a name, not given yet
+			BString				fTyped;
+			int32				fSelected[2];	// in it
 			PlanView*			fPlan;
 			std::vector<BAppearanceKit::BToolButton*> fRiders;
 									// who is in each car

@@ -48,6 +48,8 @@ private:
 void					draw_ring(BView* view, BRect frame, float radius);
 // What Tab goes to in `view` and below it
 void					find_navigable(BView* view, std::vector<BView*>& found);
+// Scrolls what `view` is in until it can be seen
+void					scroll_into_view(BView* view);
 
 
 // Buttons or cards in a panel that never has the keyboard: the game's window
@@ -114,7 +116,6 @@ public:
 
 private:
 			bool				_Writes() const;
-			void				_ShowFocus();
 
 			BMessenger			fOver;
 			PanelView*			fView;
