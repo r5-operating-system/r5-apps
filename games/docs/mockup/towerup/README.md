@@ -182,3 +182,4 @@ The rules are small. Most of the work is the drawing: the views and the streets 
 - The player chooses the character of the tower, once, at the third star.
 - Assignments, known guests, reviews, surprises and the VIP by helicopter as in the pictures, the ghost too.
 - The new tower, statistics, celebration, special days, keyboard, high contrast and explanation as in the pictures.
+- The statistics are a real window with the yellow tab of R5, which holds the name of the tower.
