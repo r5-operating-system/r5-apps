@@ -504,6 +504,84 @@ def gates():
 	return [out]
 
 
+def muffled(channels, high):
+	"""As through a wall: without what is above `high`"""
+	near = 1 - math.exp(-2 * math.pi * high / SLOW)
+	done = []
+	for channel in channels:
+		first = second = 0.0
+		out = []
+		# twice round, so that the end fits the start
+		for i in range(2 * len(channel)):
+			first += near * (channel[i % len(channel)] - first)
+			second += near * (first - second)
+			if i >= len(channel):
+				out.append(second)
+		done.append(out)
+	return done
+
+
+def strings(key, length):
+	"""A cello or a violin"""
+	w = 2 * math.pi * hertz(key)
+	sin = math.sin
+	return shaped(length + 0.15, 0.09, 0.35, lambda t:
+		sum(sin(part * (w * t + 0.02 * sin(34 * t))) / part ** 1.3
+			for part in range(1, 7)))
+
+
+def stage():
+	"""A concert: a piano and two strings"""
+	chords = {
+		"Dm": (50, (62, 65, 69)), "Gm": (43, (62, 67, 70)),
+		"C": (48, (60, 64, 67)), "F": (41, (60, 65, 69)),
+		"Bb": (46, (62, 65, 70)), "A": (45, (61, 64, 69)),
+	}
+	order = "Dm Bb F C Gm Dm A A Dm Bb F C Gm A Dm Dm".split()
+	tune = (((0, 81, 2), (2, 77, 1)), ((0, 74, 2), (2, 77, 1)),
+		((0, 76, 1), (1, 77, 1), (2, 81, 1)), ((0, 79, 3),),
+		((0, 82, 2), (2, 79, 1)), ((0, 77, 2), (2, 74, 1)),
+		((0, 73, 1), (1, 76, 1), (2, 79, 1)), ((0, 76, 3),),
+		((0, 81, 2), (2, 86, 1)), ((0, 84, 1), (1, 82, 1), (2, 77, 1)),
+		((0, 81, 2), (2, 77, 1)), ((0, 79, 1), (1, 76, 1), (2, 72, 1)),
+		((0, 74, 1), (1, 79, 1), (2, 82, 1)),
+		((0, 81, 1), (1, 79, 1), (2, 73, 1)), ((0, 74, 3),), ())
+	band = Band(3 * len(order), 84, 0)
+	for bar, name in enumerate(order):
+		low, hand = chords[name]
+		band.play(strings, 3 * bar, low, 2.9, 0.1, 0.7)
+		for half in range(6):
+			key = (low + 12, hand[0], hand[1], hand[2], hand[1], hand[0])[half]
+			band.play(piano, 3 * bar + half / 2, key, 1, 0.07, 0.4)
+		for beat, key, length in tune[bar]:
+			band.play(strings, 3 * bar + beat, key, length, 0.09, 0.3)
+	return muffled(band.finish(), 1800)
+
+
+def dance():
+	"""A disco: mostly its bass and drums"""
+	order = ((33, (57, 60, 64)), (29, (57, 60, 65)), (36, (55, 60, 64)),
+		(31, (55, 59, 62))) * 2
+	band = Band(4 * len(order), 118, 0)
+	drum = shaped(0.3, 0.002, 11, lambda t:
+		math.sin(2 * math.pi * (48 * t + 5.5 * (1 - math.exp(-24 * t)))))
+	hat, clap = brush(0.06, 50, 111), brush(0.18, 18, 112)
+	for bar, (low, hand) in enumerate(order):
+		for beat in range(4):
+			at = 4 * bar + beat
+			band.put(drum, at, 0.5, 0.5)
+			band.put(hat, at + 0.5, 0.09, 0.62)
+			band.play(bass, at + 0.5, low + 12, 0.45, 0.26, 0.5)
+			if beat % 2 == 1:
+				band.put(clap, at, 0.12, 0.4)
+				band.play(bass, at, low + 7 + 12, 0.3, 0.14, 0.5)
+		for beat in (0.5, 1.5, 2.5, 3):
+			for i, key in enumerate(hand):
+				band.play(piano, 4 * bar + beat, key, 0.35, 0.06,
+					0.3 + 0.2 * i)
+	return muffled([list(side) for side in band.sides], 1100)
+
+
 def lift():
 	"""A lift opens its doors: one soft bell"""
 	out = shaped(1.3, 0.002, 4.2, lambda t:
@@ -517,7 +595,8 @@ SHORT = (build, remove, no, money, star, alarm, news, pick, stopped)
 # and how loud the loudest moment is
 LASTING = ((evening, 0.85), (morning, 0.85), (city, 0.6), (night, 0.4),
 	(rain, 0.5), (wind, 0.6), (crowd, 0.6), (train, 0.8), (helicopter, 0.8),
-	(water, 0.6), (gates, 0.5), (lift, 0.6))
+	(water, 0.6), (gates, 0.5), (stage, 0.7),
+	(dance, 0.75), (lift, 0.6))
 
 
 def write(path, channels, rate):

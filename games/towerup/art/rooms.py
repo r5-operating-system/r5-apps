@@ -2675,6 +2675,7 @@ def theater(w, k):
     for i in range(6):
         ball(15.8 + i * 1.05, 1.82, 3.72, 0.08, light('box light', tone, 5))
         box(16.0 + i * 1.0, 3.0, 3.75, 0.5, 0.6, 0.75, seat, 0.05)
+        place(16.25 + i, 2.8, 'sit', -1, low=0.46, seat=3.43)
     lamp(18.5, 1.6, 3.1, 40, 'ffd8a8', 4)
     for x in (10.6, 13.4):
         box(x, DEEP - 0.12, 3.2, 0.18, 0.08, 0.6, BRASS, 0.02)

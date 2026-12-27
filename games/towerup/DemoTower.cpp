@@ -67,7 +67,7 @@ make_demo_tower()
 
 	static const std::vector<RoomKind> kFloors[] = {
 		{ kRestaurant, kShop, kCoffeeBar },
-		{ kShop, kPub, kDisco, kFastFood },
+		{ kDisco, kShop, kPub, kFastFood },
 		{ kOffice },
 		{ kHotelDouble, kHotelSingle },
 		{ kHomeLarge, kHomeMedium, kHomeSmall },

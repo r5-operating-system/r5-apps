@@ -16,6 +16,7 @@
 
 
 // The rooms are seen from 9 degrees above.
+static const float kClimbs = 1.8f;	// meters before a high seat
 static const float kCos = 0.98769f;
 static const float kSin = 0.15643f;
 static const float kSlab = 0.32f;
@@ -1095,7 +1096,9 @@ Scene::_AddPeople(World& world, float part, float ticks)
 		const float dx = pose.x - shown.x;
 		const float dy = pose.y - shown.y;
 		const float far = sqrtf(dx * dx + dy * dy);
+		// To a balcony goes a way that nobody sees.
 		if (isNew || pose.fixed || far > 14 || ticks > 25
+			|| fabsf(pose.z - shown.z) > 2
 			|| fabsf(pose.floor - shown.floor) > 0.3f) {
 			shown.x = pose.x;
 			shown.y = pose.y;
@@ -1107,8 +1110,12 @@ Scene::_AddPeople(World& world, float part, float ticks)
 			shown.walked += far * step;
 			if (fabsf(dx) > 0.002f)
 				shown.way = dx > 0 ? 1 : -1;
-			// On the platform or a chair only at the end
-			shown.z += (pose.z - shown.z) * std::min(1.0f, step + 0.02f);
+			// To a high seat or a platform on the last steps, and down again
+			// on the first ones: not through the air.
+			if (pose.z < shown.z)
+				shown.z = std::max(pose.z, shown.z - speed);
+			else if (far < kClimbs)
+				shown.z += (pose.z - shown.z) * step;
 			const bool child = person.kind == kChild;
 			if (far * step > 0.0005f || person.state == kWalking) {
 				pose.picture = (int)(shown.walked / (child ? 1.0f : 1.45f)
@@ -1131,7 +1138,12 @@ Scene::_AddPeople(World& world, float part, float ticks)
 		pose.x = shown.x;
 		pose.y = shown.y;
 		pose.z = shown.z;
-		if (_Sees(pose.x - 1, pose.floor, 2, 2)) {
+		// Who passes the upper part of a high room goes behind it.
+		const Room* const high = room != NULL || person.state == kClimbing
+			? NULL : world.RoomAt((int)pose.floor, (int)floorf(pose.x));
+		const bool behind = high != NULL && high->floor < (int)pose.floor
+			&& high->kind != kStairs && high->kind != kEscalator;
+		if (!behind && _Sees(pose.x - 1, pose.floor, 2, 2)) {
 			const Drawn drawn = { &person, pose, light };
 			all.push_back(drawn);
 		}

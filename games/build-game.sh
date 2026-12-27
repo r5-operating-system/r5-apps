@@ -80,9 +80,9 @@ case "$GAME" in
 		URL=$SNAKE_URL
 		;;
 	towerup)
-		NAME=TowerUp VER=1.2 SIGNATURE=x-vnd.r5-TowerUp
+		NAME=TowerUp VER=1.3 SIGNATURE=x-vnd.r5-TowerUp
 		SUMMARY="Build a city tower and see how people live in it"
-		DESCRIPTION="Build a tower of up to 163 floors with condos, offices, a hotel, shops, restaurants and elevators, and a metro station deep below. Everyone in it has a name and a day of their own. Zoom in to see what they are doing."
+		DESCRIPTION="Build a tower of up to 163 floors with condos, offices, a hotel, shops, restaurants, a theater and elevators, and a metro station deep below. Everyone in it has a name and a day of their own. Zoom in to see what they are doing."
 		URL=https://github.com/r5-operating-system/r5-apps
 		;;
 	untangle)
@@ -110,7 +110,7 @@ if [[ "$GAME" == towerup ]]; then
 	# It has a window of its own, and reads pictures.
 	SHARED="Atlas GameSettings GameSounds GlassQuad GlassTiles"
 	COMMON="GameApp HelpWindow"
-	MORE_LIBS=(-ltranslation -lmedia)
+	MORE_LIBS=(-ltranslation -lmedia -ltracker -lr5storage)
 fi
 # What the program of the collection needs beside the puzzle itself; nullfe.c
 # is its own front end that draws nothing
@@ -139,7 +139,8 @@ for tool in "$CC" "$CXX" "$STRIP" "$READELF" "$PKG" "$RC" "$XRES" "$MIMESET" "$C
 	[[ -x "$tool" ]] || { echo "ERROR: missing $tool (build the Haiku tree first)" >&2; exit 1; }
 done
 for lib in "$REL/preferences/r5ui/libr5ui.so" "$REL/preferences/r5icons/libr5icons.so" \
-		"$REL/preferences/r5game/libr5game.so" "$REL/kits/game/libgame.so" \
+		"$REL/preferences/r5game/libr5game.so" \
+		"$REL/libs/r5storage/libr5storage.so" "$REL/kits/game/libgame.so" \
 		"$REL/kits/locale/liblocalestub.a"; do
 	[[ -e "$lib" ]] || { echo "ERROR: missing $lib (build the Haiku tree first)" >&2; exit 1; }
 done
@@ -179,7 +180,8 @@ done
 tr -d '\r' < "$R5OS/distro/apps/doubles/doubles_spv.h" > "$WORK/shared/doubles_spv.h"
 # Copies of the public headers, so that no path of this computer is in the
 # program.
-cp "$R5OS"/distro/ui/*.h "$R5OS"/distro/icons/*.h "$R5OS"/distro/game/lib/*.h "$WORK/r5/"
+cp "$R5OS"/distro/ui/*.h "$R5OS"/distro/icons/*.h "$R5OS"/distro/game/lib/*.h \
+	"$R5OS"/distro/storage/*.h "$WORK/r5/"
 
 # --- build ---
 MAPS=(-ffile-prefix-map="$WORK/=" -ffile-prefix-map="$HAIKU/="
@@ -202,7 +204,7 @@ if [[ -n "$PUZZLE" ]]; then
 fi
 
 LIBDIRS=()
-for dir in preferences/r5ui preferences/r5icons preferences/r5game kits/tracker \
+for dir in preferences/r5ui preferences/r5icons preferences/r5game libs/r5storage kits/tracker \
 		kits/translation kits/media kits/interface kits/game kits/locale kits system/libroot; do
 	LIBDIRS+=(-L"$REL/$dir" -Wl,-rpath-link,"$REL/$dir")
 done
@@ -275,7 +277,7 @@ fi
 needed="$("$READELF" -d "$APP" | sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p')"
 for lib in $needed; do
 	case "$lib" in
-		libbe.so|libroot.so|libgame.so|libr5ui.so|libr5icons.so|libr5game.so|libtranslation.so|libmedia.so|libstdc++.so.*|libgcc_s.so.*) ;;
+		libbe.so|libroot.so|libgame.so|libr5ui.so|libr5icons.so|libr5game.so|libtranslation.so|libmedia.so|libtracker.so|libr5storage.so|libstdc++.so.*|libgcc_s.so.*) ;;
 		*) echo "ERROR: unexpected library $lib" >&2; exit 1 ;;
 	esac
 done
