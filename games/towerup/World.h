@@ -63,6 +63,18 @@ enum RoomKind {
 	kPub,
 	kSolar,			// on a roof
 	kHelipad,
+	kPassage,		// from the metro to shops under the street
+	kMuseum,
+	kAquarium,
+	kSpa,
+	kArchive,
+	kWineCellar,
+	kStorage,
+	kMachines,
+	kStationHall,	// above the metro station
+	kPlatform,		// makes the metro station longer
+	kTrack,			// a second one, below the station or above it
+	kGarage,		// a parking space above the street
 		// New kinds go here, at the end: saved towers hold these numbers.
 	kRoomKinds
 };
@@ -113,6 +125,8 @@ bool			is_roof(RoomKind kind);
 bool			is_ground(RoomKind kind);
 // Changes with the hour whether anyone is there.
 bool			is_venue(RoomKind kind);
+// Where trains stop
+bool			is_station(RoomKind kind);
 
 
 enum RoomState {
@@ -207,6 +221,7 @@ struct Person {
 	float		mood;
 	int			errand;		// what a resident did today, in bits
 	bool		staff;		// may use the service lift
+	int			car;		// the parking space where it stands, or 0
 	int			legs;		// that are left before giving up; not kept
 };
 
@@ -240,6 +255,10 @@ struct Lift {
 	std::vector<std::vector<int>> down;
 	int			carried;			// people, today
 	float		waited;				// ticks, of all of them
+	int			served;				// the day of the last maintenance
+	int			broken;				// until this tick, or 0
+	// Which way empty cars look first, as "plan": 1 up, -1 down, or 0
+	int8_t		first[2][kDayParts];
 
 	bool		StopsAt(int floor) const
 					{ return floor >= bottom && floor <= top
@@ -277,7 +296,10 @@ enum NewsKind {
 	kNewsNoMoney,
 	kNewsTower,
 	kNewsSanta,
-	kNewsSeason			// value: which
+	kNewsSeason,		// value: which
+	kNewsTrash,			// value: 1 nearly as much as is recycled, 2 more
+	kNewsLiftStopped,	// value: the lift
+	kNewsLiftRuns		// value: the lift
 };
 
 enum JudgeReason {
@@ -327,7 +349,18 @@ enum BuildResult {
 	kTooWide,		// above floor 40 a tower gets narrower
 	kNeedsAbove,	// under the street: the floor above it is missing
 	kNeedsTowers,	// a bridge, at both of its ends
-	kNeedsRampAbove
+	kNeedsRampAbove,
+	kNeedsRampBelow,
+	kNeedsStation	// below it
+};
+
+
+// Who came by metro, or by car
+struct Flow {
+	int			today;
+	int			yesterday;
+	int			busiest;	// the hour, of yesterday
+	int			hours[24];	// of today
 };
 
 
@@ -345,7 +378,8 @@ public:
 									int64_t* _cost = NULL);
 			// Floors, a lobby or a bridge from x to x + cells
 			BuildResult			BuildGround(RoomKind kind, int floor, int x,
-									int cells, bool tryOnly = false);
+									int cells, bool tryOnly = false,
+									bool tunnel = false);
 			int64_t				GroundCost(RoomKind kind, int floor, int x,
 									int cells) const;
 			BuildResult			BuildLift(LiftKind kind, int bottom, int top,
@@ -358,6 +392,12 @@ public:
 			BuildResult			AddCar(int lift);
 			void				RemoveCar(int lift);
 			void				SetStop(int lift, int floor, bool stop);
+			// A longer platform or a second track for the metro station,
+			// where there is room for it
+			BuildResult			ExtendStation(bool track, bool tryOnly = false,
+									int64_t* _cost = NULL);
+			// Where the hall of the station goes; false without a station
+			bool				HallPlace(int& floor, int& x) const;
 			// How many rooms would no longer be reached if this lift went
 			// from bottom to top only, or without the stop at "closed"
 			int					CutOff(int lift, int bottom, int top,
@@ -455,6 +495,37 @@ public:
 			bool				IsOpen(const Room& room) const;
 			// Hotel rooms that wait for housekeeping
 			int					DirtyRooms() const;
+			// Parking spaces with a car
+			std::set<int>		TakenSpaces() const;
+			int					Spaces() const
+									{ return Count(kParking)
+										+ Count(kGarage); }
+			const Flow&			ByMetro() const { return fByMetro; }
+			const Flow&			ByCar() const { return fByCar; }
+			// What part of what can be recycled there is: 1 is all of it
+	static	const int			kPeopleForRecycling = 1500;
+			float				RecyclingLoad() const;
+			// For how many offices, places to eat, homes or lifts one
+			// archive, wine cellar, storage or machine room is enough; 0
+			// for every other kind
+	static	int					ServedBy(RoomKind kind);
+			// How many there are now
+			int					Demand(RoomKind kind) const;
+			// The rooms of this kind that can be reached
+			int					Serving(RoomKind kind);
+			// The room is on a floor with a passage to the metro.
+			bool				IsAtPassage(const Room& room);
+			// How long people waited for a lift there lately, in ticks
+			float				WaitAt(int floor) const;
+			// Lifts need maintenance once a year.
+	static	const int			kServiceDays = 4 * kQuarterDays;
+			// The lift that stands still, or -1: never two at a time
+			int					BrokenLift() const;
+	static	int64_t				RepairCost() { return 8000; }
+			bool				RepairLift();
+			// Up (1) or down (-1) first, or neither
+			void				SetFirst(int lift, bool weekend, int part,
+									int way);
 			// False for what needs no way to it, such as a parking space
 	static	bool				NeedsWay(RoomKind kind);
 			// Nobody else goes there, so the service lift is enough.
@@ -521,6 +592,7 @@ public:
 			void				SetStars(int stars) { fStars = stars; }
 			void				StartFire(int room);
 			void				StartThreat();
+			void				StopLift(int lift);
 
 private:
 	// A way from one floor to another: "id" is a room (stairs) or a lift.
@@ -578,6 +650,9 @@ private:
 									const;
 			void				_SetEnds(Lift& lift, int bottom, int top);
 			void				_RemoveLift(int id);
+			const Room*			_First(RoomKind kind) const;
+			bool				_StationAt(int floor, int x) const;
+			float				_StationPull();
 
 			int					_Index(int floor, int x) const
 									{ return (floor - kLowestFloor) * kCells
@@ -620,6 +695,11 @@ private:
 			float				_ExitX();
 
 			// people
+			int					_FreeSpace();
+	static	bool				_Drives(const Person& person);
+			void				_Count(Flow& flow);
+			float				_Share(RoomKind kind) const;
+			void				_CountServing();
 			Person&				_Add(PersonKind kind, int room);
 			void				_Forget(int id);
 			void				_Move(Person& person);
@@ -641,6 +721,12 @@ private:
 									int way) const;
 			bool				_IsCalled(const Lift& lift, int floor,
 									int way) const;
+			int					_CallFirst(const Lift& lift, const Car& car,
+									int way) const;
+			void				_Maintain();
+			void				_CheckLifts();
+			void				_StartLift(Lift& lift);
+			void				_CountWaits();
 
 			// days
 			void				_NewDay();
@@ -685,6 +771,8 @@ private:
 			int					fJudge;		// the person, or -1
 			int					fJudgeDay;
 			bool				fJudged;	// and was happy
+			Flow				fByMetro;
+			Flow				fByCar;
 
 			// not kept
 			std::vector<Change>	fUndo;
@@ -693,6 +781,8 @@ private:
 			bool				fJoins;
 			bool				fNewStep;	// the next change is not joined
 			std::set<int>		fSearched;	// cells that were dug before
+			std::vector<float>	fWaits;		// of each floor
+			int					fTrash;		// what was told, or -1
 
 			// made anew when something is built
 			bool				fWaysOld;
@@ -701,6 +791,8 @@ private:
 			std::map<int, int>	fLiftNodes;	// the lift's lowest floor
 			std::map<std::pair<int, int>, int> fPorts; // of a lift, floor
 			std::vector<std::vector<Link>> fLinks;		// of each node
+			std::map<int, int>	fPassages;	// of rows with a station
+			std::map<int, int>	fServing;	// of a RoomKind
 			std::vector<std::vector<float>> fDistances[2];
 			std::vector<int>	fGone;
 };
