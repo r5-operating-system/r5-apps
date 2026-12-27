@@ -78,7 +78,7 @@ Each package has the licence text in `data/licenses`.
 
 ### TowerUp
 
-Location: built by `games/build-game.sh` from `games/towerup`. A package that a person installs, `towerup-1.3-1`, and not part of the image. The program, the pictures, the music and the sounds are R5's own: MIT, copyright 2026 R5 Operating System Contributors.
+Location: built by `games/build-game.sh` from `games/towerup`. A package that a person installs, `towerup-1.4-1`, and not part of the image. The program, the pictures, the music and the sounds are R5's own: MIT, copyright 2026 R5 Operating System Contributors.
 
 - The people in the pictures are made from the base mesh, the skeleton and some body shapes of MakeHuman, https://github.com/makehumancommunity/makehuman, commit `a8bc2d54ff0ac92e78ff71431b1023eda42bf482`. License: CC0-1.0, by its `LICENSE.ASSETS.md`. Those files are not in this repository and not in the package; only pictures made with them are.
 - The icons in `games/towerup/GameIcons.rdef` are R5's own. "People" is made from two of the three people in the icon of Haiku's People, with a wider line. License: MIT. Copyright 2001-2026 Haiku, Inc.
