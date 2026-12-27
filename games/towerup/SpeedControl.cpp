@@ -8,6 +8,8 @@
 
 #include "SpeedControl.h"
 
+#include "GlassTiles.h"
+#include "IconButton.h"
 #include "Panel.h"
 
 #include <Catalog.h>
@@ -19,16 +21,20 @@
 #include <R5UI.h>
 
 
+
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "SpeedControl"
 
 
-static const float kSegmentWidth = 38;	// with a font of 12
+// With a font of 12
+static const float kSegmentWidth = 38;
+static const float kIconSide = 20;
 
 
 SpeedControl::SpeedControl(BMessage* message)
 	:
-	BSegmentedControl("speed", message)
+	BSegmentedControl("speed", message),
+	fScale(1)
 {
 	for (int32 i = 0; i < kSpeeds; i++)
 		AddSegment("");
@@ -41,7 +47,7 @@ void
 SpeedControl::AttachedToWindow()
 {
 	BSegmentedControl::AttachedToWindow();
-	_SetSizes();
+	_MakePictures();
 }
 
 
@@ -49,19 +55,57 @@ void
 SpeedControl::MessageReceived(BMessage* message)
 {
 	BSegmentedControl::MessageReceived(message);
-	if (message->what == B_FONTS_UPDATED)
-		_SetSizes();
+	if (message->what == B_FONTS_UPDATED) {
+		InvalidateLayout();
+		_MakePictures();
+	} else if (message->what == B_SCREEN_CHANGED)
+		_MakePictures();
+}
+
+
+float
+SpeedControl::_Width() const
+{
+	return kSpeeds * roundf(kSegmentWidth * be_plain_font->Size() / 12) - 1;
+}
+
+
+// BSegmentedControl does not look at the explicit sizes, and an empty label
+// is narrow.
+BSize
+SpeedControl::MinSize()
+{
+	return PreferredSize();
+}
+
+
+BSize
+SpeedControl::PreferredSize()
+{
+	return BSize(_Width(), BSegmentedControl::PreferredSize().height);
+}
+
+
+BSize
+SpeedControl::MaxSize()
+{
+	return PreferredSize();
 }
 
 
 void
-SpeedControl::_SetSizes()
+SpeedControl::_MakePictures()
 {
-	const float wide = kSpeeds * roundf(kSegmentWidth
-		* be_plain_font->Size() / 12) - 1;
-	SetExplicitMinSize(BSize(wide, B_SIZE_UNSET));
-	SetExplicitPreferredSize(BSize(wide, B_SIZE_UNSET));
-	SetExplicitMaxSize(BSize(wide, B_SIZE_UNSET));
+	if (Window() == NULL)
+		return;
+	if (r5_window_scale(Window(), &fScale) != B_OK || fScale <= 0)
+		fScale = 1;
+	const float side = roundf(kIconSide * be_plain_font->Size() / 12);
+	for (int32 i = 0; i < kSpeeds; i++) {
+		fPictures[i].reset(icon_bitmap((IconName)(kIconPause + i),
+			roundf(side * fScale)));
+	}
+	Invalidate();
 }
 
 
@@ -69,23 +113,46 @@ void
 SpeedControl::Draw(BRect updateRect)
 {
 	BSegmentedControl::Draw(updateRect);
+	if (has_high_contrast()) {
+		_DrawShapes();
+		return;
+	}
+	const BRect bounds = Bounds();
+	const float wide = (bounds.Width() + 1) / kSpeeds;
+	const float side = roundf(kIconSide * be_plain_font->Size() / 12);
+	PushState();
+	SetDrawingMode(B_OP_ALPHA);
+	SetBlendingMode(B_PIXEL_ALPHA, B_ALPHA_COMPOSITE);
+	const float y = roundf((bounds.Height() + 1 - side) / 2);
+	for (int32 i = 0; i < kSpeeds; i++) {
+		if (fPictures[i] == NULL)
+			continue;
+		SetOrigin(roundf((i + 0.5f) * wide - side / 2), y);
+		GlassTiles::draw_frame(this, fPictures[i].get(), fScale);
+	}
+	PopState();
+}
+
+
+// In black, white and yellow: the icons have colors of their own
+void
+SpeedControl::_DrawShapes()
+{
 	const float unit = be_plain_font->Size() / 12;
 	const BRect bounds = Bounds();
 	const float wide = (bounds.Width() + 1) / kSpeeds;
 	const float middle = (bounds.Height() + 1) / 2;
 	const float high = roundf(5 * unit);
 	PushState();
-	if (has_high_contrast()) {
-		SetHighColor(0, 0, 0);
-		FillRect(bounds);
-		SetHighColor(panel_accent_color());
-		FillRect(BRect(Value() * wide, 0, (Value() + 1) * wide - 1,
-			bounds.bottom));
-		SetHighColor(panel_text_color());
-		for (int32 i = 1; i < kSpeeds; i++)
-			StrokeLine(BPoint(i * wide, 0), BPoint(i * wide, bounds.bottom));
-		StrokeRect(bounds);
-	}
+	SetHighColor(0, 0, 0);
+	FillRect(bounds);
+	SetHighColor(panel_accent_color());
+	FillRect(BRect(Value() * wide, 0, (Value() + 1) * wide - 1,
+		bounds.bottom));
+	SetHighColor(panel_text_color());
+	for (int32 i = 1; i < kSpeeds; i++)
+		StrokeLine(BPoint(i * wide, 0), BPoint(i * wide, bounds.bottom));
+	StrokeRect(bounds);
 	SetDrawingMode(B_OP_OVER);
 	for (int32 i = 0; i < kSpeeds; i++) {
 		const float x = roundf((i + 0.5f) * wide);

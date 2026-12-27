@@ -183,6 +183,10 @@ The signs in the tower come from the same file: a wish, a room that nobody can r
 
 The least size is 980 by 600 with a font of 12, and less on a screen without room for that. The cards of a group then scroll sideways, with an arrow at each end, the buttons of the bar get less room round their words, and the figures go below the first row.
 
+A page begins below a message with buttons when the two would meet, and it gets wider for its scroll bar (`InfoPanel::SetBarRoom()`), so the bar never lies over a number. The figures stand in the middle, or further to the left when the buttons need the room.
+
+`SpeedControl` says itself how wide it is, because `BSegmentedControl` does not look at explicit sizes.
+
 `Panel::WantedSize()` counts the size of a panel itself. `BLayout::PreferredSize()` gives the sum of the smallest sizes as soon as there is more than one view in a group, because `SimpleLayouter::AddConstraints()` does not use the preferred ones. To see the sizes, start the game in Terminal with `TOWERUP_PANELS=1`: it writes a line for each panel when they change, with `CUT` when a panel got less than it wanted while there was room. At the start it also makes every kind of page with a font of 12 to 21 points and writes `TOO WIDE` for what needs more than the width of the panel and `CUT` for a value that does not fit on its line. This is for one language: start it again in another one.
 
 ## The start screen

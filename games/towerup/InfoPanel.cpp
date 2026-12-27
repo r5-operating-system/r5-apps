@@ -858,6 +858,7 @@ InfoPanel::InfoPanel(TowerView* tower)
 	:
 	BGroupView(B_VERTICAL, 8),
 	fTower(tower),
+	fBarRoom(0),
 	fWhat(kNothing),
 	fId(-1),
 	fMark(0),
@@ -908,8 +909,21 @@ InfoPanel::InfoPanel(TowerView* tower)
 void
 InfoPanel::_SetSizes()
 {
-	SetExplicitMinSize(BSize(panel_width(), B_SIZE_UNSET));
-	SetExplicitMaxSize(BSize(panel_width(), B_SIZE_UNSET));
+	const float wide = panel_width() + fBarRoom;
+	SetExplicitMinSize(BSize(wide, B_SIZE_UNSET));
+	SetExplicitMaxSize(BSize(wide, B_SIZE_UNSET));
+	GroupLayout()->SetInsets(0, 0, fBarRoom, 0);
+}
+
+
+// Free at the right, for a scroll bar that floats over the page
+void
+InfoPanel::SetBarRoom(float room)
+{
+	if (room == fBarRoom)
+		return;
+	fBarRoom = room;
+	_SetSizes();
 }
 
 
@@ -1210,16 +1224,7 @@ InfoPanel::_MakeButton(const char* label, uint32 what, bool accent)
 	BButton* const button = accent
 		? new BAccentButton("button", label, new BMessage(what))
 		: new BButton("button", label, new BMessage(what));
-	if (accent) {
-		// As high as the plain one below it
-		BButton plain("plain", label, NULL);
-		plain.SetFont(be_plain_font);
-		const float high = plain.PreferredSize().height;
-		button->SetExplicitMinSize(BSize(B_SIZE_UNSET, high));
-		button->SetExplicitPreferredSize(BSize(B_SIZE_UNSET, high));
-	}
-	button->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, accent
-		? button->ExplicitMinSize().height : B_SIZE_UNSET));
+	button->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET));
 	button->SetTarget(this);
 	return button;
 }

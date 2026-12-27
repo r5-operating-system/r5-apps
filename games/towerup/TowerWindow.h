@@ -261,6 +261,7 @@ private:
 			IconButton*			fRemove;
 			IconView*			fFigureIcons[kFigures];
 			float				fFigureRoom; // that they were fitted in, or -1
+			float				fBarRoom; // beside a page that scrolls
 			IconView*			fTaskIcon;
 			int					fGroup;		// whose cards show, or -1
 			BStringView*		fValues[kFigures];
