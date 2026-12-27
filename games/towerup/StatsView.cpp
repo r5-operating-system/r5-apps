@@ -31,7 +31,6 @@
 #define B_TRANSLATION_CONTEXT "StatsView"
 
 
-using BAppearanceKit::BSegmentedControl;
 
 
 enum {
@@ -128,7 +127,7 @@ StatsView::StatsView(TowerView* tower)
 	fTower(tower),
 	fPage(kOverview)
 {
-	fTabs = new BSegmentedControl("pages", new BMessage(kMsgPage));
+	fTabs = new PanelChoice("pages", new BMessage(kMsgPage));
 	fTabs->AddSegment(B_TRANSLATE("Overview"));
 	fTabs->AddSegment(B_TRANSLATE("Money"));
 	fTabs->AddSegment(B_TRANSLATE("People"));
@@ -341,7 +340,7 @@ StatsView::_FillChart(Chart* chart, const World& world,
 	const int now = world.Day() / kQuarterDays;
 	const int first = std::max(0, now - (int)values.size());
 	values.push_back(value(world.SoFar()));
-	chart->Set(values, first);
+	chart->Set(values, first, world);
 }
 
 
@@ -603,7 +602,7 @@ StatsView::_FillElevators(World& world)
 		wait_text, false);
 	fLiftTiles[1]->Set(kIconPeople, B_TRANSLATE("Carried yesterday"),
 		number_text(carried));
-	static BStringFormat format(B_TRANSLATE("{0, plural, one{With # car} "
+	static CountFormat format(B_TRANSLATE("{0, plural, one{With # car} "
 		"other{With # cars}}"));
 	BString note;
 	format.Format(note, cars);
@@ -662,14 +661,14 @@ StatsView::_FillRooms(World& world)
 				reason >= 0 ? review_text(room->kind, reason) : kNone,
 				money_text(room->earned) } });
 	}
-	static BStringFormat said(B_TRANSLATE("{0, plural, one{From # review} "
+	static CountFormat said(B_TRANSLATE("{0, plural, one{From # review} "
 		"other{From # reviews}}"));
 	BString note;
 	if (reviews > 0)
 		said.Format(note, reviews);
 	fRoomTiles[0]->Set(kIconMood, B_TRANSLATE("Rating"), rated > 0
 		? rating_text(stars / rated) : BString(kNone), note);
-	static BStringFormat empty(B_TRANSLATE("{0, plural, one{# is empty} "
+	static CountFormat empty(B_TRANSLATE("{0, plural, one{# is empty} "
 		"other{# are empty}}"));
 	note = "";
 	if (all > let)
@@ -698,7 +697,7 @@ StatsView::_FillRooms(World& world)
 	}
 	show(fRoomTiles[2], B_TRANSLATE("Best room"), best, kPlainTone);
 	show(fRoomTiles[3], B_TRANSLATE("Weakest room"), worst != best ? worst
-		: NULL, kBadTone);
+		: NULL, worst != NULL && worst->earned < 0 ? kBadTone : kPlainTone);
 	fRooms->Set(rows);
 }
 
@@ -762,7 +761,7 @@ StatsView::_FillLooks(World& world)
 			emptyCount++;
 		}
 	}
-	static BStringFormat roomCount(B_TRANSLATE("{0, plural, one{# room} "
+	static CountFormat roomCount(B_TRANSLATE("{0, plural, one{# room} "
 		"other{# rooms}}"));
 	BString name;
 	if (apart != NULL) {
@@ -771,7 +770,7 @@ StatsView::_FillLooks(World& world)
 			"room", apart->id);
 	}
 	if (slow != NULL) {
-		static BStringFormat days(B_TRANSLATE("{0, plural, "
+		static CountFormat days(B_TRANSLATE("{0, plural, "
 			"one{# day with too few customers} "
 			"other{# days with too few customers}}"));
 		BString note;
@@ -779,7 +778,7 @@ StatsView::_FillLooks(World& world)
 		add(room_icon(slow->kind), full_name(*slow), note, "room", slow->id);
 	}
 	if (dirty != NULL) {
-		static BStringFormat hotel(B_TRANSLATE("{0, plural, "
+		static CountFormat hotel(B_TRANSLATE("{0, plural, "
 			"one{# hotel room} other{# hotel rooms}}"));
 		name = "";
 		hotel.Format(name, world.DirtyRooms());

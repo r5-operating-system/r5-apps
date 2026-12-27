@@ -171,7 +171,7 @@ static BString
 with_number(const char* text, int number)
 {
 	// Not static: each kind has a text of its own.
-	BStringFormat format(text);
+	CountFormat format(text);
 	BString result;
 	if (format.Format(result, number) != B_OK)
 		result << number;

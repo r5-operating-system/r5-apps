@@ -48,8 +48,6 @@
 
 
 using BAppearanceKit::BAccentButton;
-using BAppearanceKit::BSegmentedControl;
-using BAppearanceKit::BToolButton;
 
 
 enum {
@@ -255,7 +253,7 @@ private:
 
 
 static BGroupView*
-make_choice(const char* title, BSegmentedControl* choice)
+make_choice(const char* title, PanelChoice* choice)
 {
 	BGroupView* const group = new BGroupView(B_VERTICAL, 6);
 	GlassLabel* const label = new GlassLabel(title);
@@ -263,7 +261,6 @@ make_choice(const char* title, BSegmentedControl* choice)
 	group->GroupLayout()->AddView(label);
 	choice->SetEqualWidths(true);
 	choice->SetAccentChosen(true);
-	choice->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET));
 	group->GroupLayout()->AddView(choice);
 	return group;
 }
@@ -281,7 +278,7 @@ PhotoView::PhotoView(TowerView* tower)
 	GlassLabel* const title = new GlassLabel(
 		B_TRANSLATE("Picture of the tower"));
 	title->SetFont(be_bold_font);
-	BToolButton* const close = new BToolButton("close", R5_GLYPH_CROSS,
+	PanelToolButton* const close = new PanelToolButton("close", R5_GLYPH_CROSS,
 		new BMessage(kMsgPhotoClose));
 	close->SetToolTip(B_TRANSLATE("Close"));
 	head->GroupLayout()->AddView(title);
@@ -289,10 +286,10 @@ PhotoView::PhotoView(TowerView* tower)
 	head->GroupLayout()->AddView(close);
 
 	fPreview = new PhotoPreview();
-	fWhole = new BSegmentedControl("whole", new BMessage(kMsgChanged));
+	fWhole = new PanelChoice("whole", new BMessage(kMsgChanged));
 	fWhole->AddSegment(B_TRANSLATE("Whole tower"));
 	fWhole->AddSegment(B_TRANSLATE("What I see"));
-	fLight = new BSegmentedControl("light", new BMessage(kMsgChanged));
+	fLight = new PanelChoice("light", new BMessage(kMsgChanged));
 	fLight->AddSegment(B_TRANSLATE("Now"));
 	fLight->AddSegment(B_TRANSLATE_COMMENT("Day", "the light of day"));
 	fLight->AddSegment(B_TRANSLATE("Evening"));
@@ -346,6 +343,9 @@ void
 PhotoView::SetSizes()
 {
 	const float unit = be_plain_font->Size() / 12;
+	// Beside each other below the picture
+	for (PanelChoice* const choice : { fWhole, fLight })
+		choice->SetLeast(floorf((roundf(kPreviewWidth * unit) - 16) / 2) - 1);
 	fPreview->SetExplicitSize(BSize(roundf(kPreviewWidth * unit) - 1,
 		roundf(kPreviewHeight * unit) - 1));
 	// The blue button is as high and as wide as the plain one beside it.

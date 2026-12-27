@@ -19,6 +19,9 @@
 #include <deque>
 #include <vector>
 
+#include <SegmentedControl.h>
+#include <ToolButton.h>
+
 
 class BGroupLayout;
 class PanelView;
@@ -42,10 +45,21 @@ rgb_color				card_line_color();
 // Better and worse, as text or a bar on a panel
 rgb_color				good_color();
 rgb_color				bad_color();
+rgb_color				star_color();
 // Glass, or black: for what is in a panel, also what comes later
 void					dress_views(BView* root);
 // A card: its face and the line round it
 void					draw_card(BView* view, BRect frame);
+
+
+// What a text says with its color; high contrast has its own.
+enum Ink {
+	kPlainInk = 0,
+	kQuietInk,
+	kGoodInk,
+	kBadInk,
+	kStarInk
+};
 
 
 // Text on glass, over the blur
@@ -59,16 +73,49 @@ public:
 
 			// After other colors
 			void				Refresh() { _SetColor(); }
+			void				SetInk(Ink ink);
 
 private:
 			void				_SetColor();
 
-			bool				fQuiet;
+			Ink					fInk;
+};
+
+
+// A button with a glyph or a word that can also be seen with high contrast
+class PanelToolButton : public BAppearanceKit::BToolButton {
+public:
+								PanelToolButton(const char* name,
+									int32 glyph, BMessage* message);
+								PanelToolButton(const char* name,
+									const char* label, BMessage* message);
+
+	virtual	void				Draw(BRect updateRect);
+};
+
+
+// Of two or more, at least this wide. BSegmentedControl does not look at the
+// explicit sizes, and then a layout cuts it off.
+class PanelChoice : public BAppearanceKit::BSegmentedControl {
+public:
+								PanelChoice(const char* name,
+									BMessage* message);
+
+			void				SetLeast(float width);
+
+	virtual	BSize				MinSize();
+	virtual	BSize				PreferredSize();
+	virtual	BSize				MaxSize();
+
+private:
+			float				fLeast;
 };
 
 
 // The ring of what the keyboard is at
 void					draw_ring(BView* view, BRect frame, float radius);
+void					draw_ring(BView* view, BRect frame, float radius,
+							rgb_color color);
 // What Tab goes to in `view` and below it
 void					find_navigable(BView* view, std::vector<BView*>& found);
 // Scrolls what `view` is in until it can be seen

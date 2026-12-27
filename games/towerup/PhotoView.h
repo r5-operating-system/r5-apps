@@ -19,10 +19,10 @@ class BStringView;
 class PhotoMaker;
 class PhotoPreview;
 class TowerView;
+class PanelChoice;
 
 namespace BAppearanceKit {
 	class BAccentButton;
-	class BSegmentedControl;
 }
 
 
@@ -60,8 +60,8 @@ private:
 			BString				fName;
 			int32				fAsked;		// the number of the last preview
 			PhotoPreview*		fPreview;
-			BAppearanceKit::BSegmentedControl* fWhole;
-			BAppearanceKit::BSegmentedControl* fLight;
+			PanelChoice*			fWhole;
+			PanelChoice*			fLight;
 			BCheckBox*			fNamed;
 			BButton*			fCancel;
 			BAppearanceKit::BAccentButton* fSave;

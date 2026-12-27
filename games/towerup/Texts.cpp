@@ -168,6 +168,26 @@ number_text(int64 number)
 }
 
 
+static const char* const kCount = "%count%";
+
+
+CountFormat::CountFormat(const char* pattern)
+	:
+	fFormat(BString(pattern).ReplaceAll("#", kCount))
+{
+}
+
+
+status_t
+CountFormat::Format(BString& text, int64 count) const
+{
+	const status_t status = fFormat.Format(text, count);
+	if (status == B_OK)
+		text.ReplaceAll(kCount, number_text(count));
+	return status;
+}
+
+
 BString
 money_text(int64 money)
 {
@@ -221,7 +241,7 @@ minutes_text(float ticks)
 BString
 people_text(int people)
 {
-	static BStringFormat format(B_TRANSLATE("{0, plural, one{# person} "
+	static CountFormat format(B_TRANSLATE("{0, plural, one{# person} "
 		"other{# people}}"));
 	BString text;
 	if (format.Format(text, people) != B_OK)
@@ -413,9 +433,15 @@ result_text(BuildResult result)
 			return B_TRANSLATE("Goes on top of the metro station.");
 		case kNeedsLobby:
 			return B_TRANSLATE("Only in a lobby.");
-		default:
-			return "";
+		case kTooWet:
+			return B_TRANSLATE("Too wet to dig this deep.");
+		case kNotHere:
+			return B_TRANSLATE("There is no metro here.");
+		case kBuilt:
+			break;
 	}
+	// No default: the compiler tells which one is forgotten.
+	return "";
 }
 
 

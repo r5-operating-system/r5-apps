@@ -167,7 +167,7 @@ private:
 			World*				fWorld;
 			BLocker				fLock;		// of all of this but the below
 			Canvas				fCanvas;
-			Shelf*				fShelf;
+			std::atomic<Shelf*>	fShelf;
 			Scene*				fScene;
 			std::vector<News>	fNews;
 

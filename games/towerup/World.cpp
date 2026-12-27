@@ -641,10 +641,18 @@ height_factor(int floor)
 
 
 int64_t
-World::RoomCost(RoomKind kind, int floor)
+World::RoomCost(RoomKind kind, int floor, int look)
 {
-	return kind == kHelipad ? room_type(kind).cost
-		: (int64_t)(room_type(kind).cost * height_factor(floor));
+	const int64_t cost = kind == kLobbyArt ? ArtCost(look)
+		: room_type(kind).cost;
+	return kind == kHelipad ? cost : (int64_t)(cost * height_factor(floor));
+}
+
+
+int64_t
+World::MoveCost(const Room& room, int floor)
+{
+	return RoomCost(room.kind, floor, room.look) / 10;
 }
 
 
@@ -908,12 +916,13 @@ World::_Check(RoomKind kind, int floor, int x, int64_t& cost) const
 }
 
 
-// The floors that a room stands on, and that stairs go to
-void
+// The floors that a room stands on, and that stairs go to; the room itself is
+// not there yet, or no longer
+bool
 World::_BuildFloors(RoomKind kind, int floor, int x)
 {
 	if (kind == kTramStop)
-		return;
+		return true;
 	const RoomType& type = room_type(kind);
 	const bool climbs = kind == kStairs || kind == kEscalator;
 	const int highest = floor + type.floors - 1 + (climbs ? 1 : 0);
@@ -921,7 +930,12 @@ World::_BuildFloors(RoomKind kind, int floor, int x)
 		const int f = floor >= 0 ? floor + i : highest - i;
 		BuildGround(f == 0 ? kLobby : kFloor, f, x, type.cells, false,
 			kind == kPlatform || kind == kTrack);
+		for (int cell = x; cell < x + type.cells; cell++) {
+			if (!HasGround(f, cell))
+				return false;
+		}
 	}
+	return true;
 }
 
 
@@ -930,8 +944,10 @@ World::Build(RoomKind kind, int floor, int x, bool tryOnly, int64_t* _cost,
 	int look, bool rented)
 {
 	const RoomType& type = room_type(kind);
-	const int64_t price = kind != kLobbyArt ? RoomCost(kind, floor)
-		: (int64_t)(ArtCost(std::max(0, look)) * height_factor(floor));
+	// What it costs depends on which one it is.
+	if (kind == kLobbyArt && look < 0)
+		look = _FreshLook(kind);
+	const int64_t price = RoomCost(kind, floor, look);
 	if (_cost != NULL)
 		*_cost = price;
 	if (is_ground(kind))
@@ -948,7 +964,8 @@ World::Build(RoomKind kind, int floor, int x, bool tryOnly, int64_t* _cost,
 		return kBuilt;
 
 	const Step step(*this);
-	_BuildFloors(kind, floor, x);
+	if (!_BuildFloors(kind, floor, x))
+		return kNoSupport;
 	_Pay(-price, &Balance::building);
 	Room room = Room();
 	room.id = fNextId++;
@@ -1582,8 +1599,11 @@ World::_Note(const Change& change)
 
 
 bool
-World::_TakeStep(std::vector<Done>& from, std::vector<Done>& to)
+World::_TakeStep(std::vector<Done>& from, std::vector<Done>& to,
+	BuildResult* _why)
 {
+	if (_why != NULL)
+		*_why = kBuilt;
 	if (from.empty() || fTick > from.back().until)
 		return false;
 	const World before(*this);
@@ -1605,6 +1625,15 @@ World::_TakeStep(std::vector<Done>& from, std::vector<Done>& to)
 		}
 		for (const auto& cell : change.ground)
 			floors.insert(cell.first / kCells + kLowestFloor);
+	}
+	// Building again what was undone costs money, and so does undoing a sale.
+	// The step stays, for when there is enough.
+	const int64_t cost = before.fMoney - fMoney;
+	if (cost > 0 && !before.CanPay(cost)) {
+		*this = before;
+		if (_why != NULL)
+			*_why = kNoMoney;
+		return false;
 	}
 	fTakesBack = false;
 	to.push_back(back);
@@ -2010,8 +2039,7 @@ World::Move(int id, int floor, int x, bool tryOnly, int64_t* _cost)
 	Room* const room = FindRoom(id);
 	if (room == NULL || !CanMove(*room))
 		return kInTheWay;
-	const int64_t price = (room->kind != kLobbyArt
-		? RoomCost(room->kind, floor) : ArtCost(room->look)) / 10;
+	const int64_t price = MoveCost(*room, floor);
 	if (_cost != NULL)
 		*_cost = price;
 	if (floor == room->floor && x == room->x)
@@ -2033,7 +2061,12 @@ World::Move(int id, int floor, int x, bool tryOnly, int64_t* _cost)
 		return kBuilt;
 
 	const Step step(*this);
-	_BuildFloors(room->kind, floor, x);
+	// Its old place is empty: the new floors may rest on what is there.
+	_Mark(*room, 0);
+	if (!_BuildFloors(room->kind, floor, x)) {
+		_Mark(*room, id);
+		return kNoSupport;
+	}
 	_Pay(-price, &Balance::building);
 	Change change = Change();
 	change.kind = kRoomMoved;
@@ -2111,7 +2144,8 @@ World::_FreshLook(RoomKind kind)
 			have[pair.second.look]++;
 	}
 	const int least = *std::min_element(have.begin(), have.end());
-	int look = _Random(looks);
+	// Art always in the same order: its price is asked before it is built.
+	int look = kind == kLobbyArt ? 0 : _Random(looks);
 	while (have[look] != least)
 		look = (look + 1) % looks;
 	return look;
@@ -5278,6 +5312,13 @@ static const char* const kMagics[] = { "TowerUp1 ", "TowerUp2 ",
 static const int kVersion = sizeof(kMagics) / sizeof(kMagics[0]);
 
 
+const char*
+World::Magic(int version)
+{
+	return version < 1 || version > kVersion ? NULL : kMagics[version - 1];
+}
+
+
 std::string
 World::Save() const
 {
@@ -5468,6 +5509,15 @@ World::_MendRooms()
 		Room& room = pair.second;
 		_Mark(room, room.id);
 		fCounts[room.kind]++;
+		// A roof room that TowerUp 1.4 moved straight up has no floor.
+		for (int f = room.floor; f < room.floor + room.Floors()
+				&& room.kind != kTramStop; f++) {
+			for (int i = room.x; i < room.x + room.Cells(); i++) {
+				uint8_t& ground = fGround[_Index(f, i)];
+				if (ground == 0)
+					ground = (f == 0 ? kLobby : kFloor) + 1;
+			}
+		}
 		keep_between(room.rent, 0, 3);
 		keep_between(room.fire, 0, 1000);
 		fFires += room.fire > 0;
@@ -5687,7 +5737,7 @@ World::_MendPeople()
 			if (stairs != NULL) {
 				const int lower = stairs->floor - is_roof(stairs->kind);
 				lost = (stairs->kind != kStairs && stairs->kind != kEscalator
-						&& (!is_roof(stairs->kind) || stairs->kind == kSolar))
+						&& (!is_roof(stairs->kind) || makes_power(stairs->kind)))
 					|| (person.exitFloor != lower
 						&& person.exitFloor != lower + 1)
 					|| !(person.floor >= lower && person.floor <= lower + 1);

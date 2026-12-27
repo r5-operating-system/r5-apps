@@ -66,9 +66,7 @@
 
 using BAppearanceKit::BAccentButton;
 using BAppearanceKit::BOverlayScrollView;
-using BAppearanceKit::BSegmentedControl;
 using BAppearanceKit::BTextField;
-using BAppearanceKit::BToolButton;
 using BAppearanceKit::BToolSeparator;
 
 
@@ -312,6 +310,10 @@ TowerWindow::TowerWindow()
 		fPanels[kInfoPanel]->AddShortcut('Z', B_COMMAND_KEY | B_SHIFT_KEY,
 			new BMessage(kMsgRedo));
 	}
+	for (const int which : { kStatsPanel, kNewPanel }) {
+		BAutolock lock(fPanels[which]);
+		add_shortcuts(fPanels[which]);
+	}
 	_LoadSettings();
 	fTower->SetTitle(true);
 	_UpdateStart();
@@ -435,9 +437,7 @@ TowerWindow::_SetSizes()
 	{
 		BAutolock lock(fPanels[kCardsPanel]);
 		fHomesHead->GroupLayout()->SetSpacing(roundf(12 * unit));
-		fSells->SetExplicitSize(BSize(B_SIZE_UNSET, B_SIZE_UNSET));
-		fSells->SetExplicitSize(BSize(std::max(roundf(200 * unit),
-			fSells->PreferredSize().width), B_SIZE_UNSET));
+		fSells->SetLeast(roundf(200 * unit));
 	}
 
 	{
@@ -521,7 +521,7 @@ TowerWindow::_MakePanels()
 	fNewsButton = new IconButton(kIconNews, 24, "",
 		new BMessage(kMsgNewsList));
 	fNewsButton->SetToolTip(with_key(B_TRANSLATE("News"), "N"));
-	fMore = new BToolButton("more", R5_GLYPH_MORE, new BMessage(kMsgMore));
+	fMore = new PanelToolButton("more", R5_GLYPH_MORE, new BMessage(kMsgMore));
 	fMore->SetToolTip(with_key(B_TRANSLATE("More"), "F10"));
 	fTopButtons = new BGroupView(B_HORIZONTAL, 2);
 	for (BControl* const button : { (BControl*)fMood, (BControl*)fRent,
@@ -546,7 +546,7 @@ TowerWindow::_MakePanels()
 	fHomesHead = new BGroupView(B_HORIZONTAL, 12);
 	GlassLabel* const homes = new GlassLabel(B_TRANSLATE("Condos"));
 	homes->SetFont(be_bold_font);
-	fSells = new BSegmentedControl("sells", new BMessage(kMsgSells));
+	fSells = new PanelChoice("sells", new BMessage(kMsgSells));
 	fSells->AddSegment(B_TRANSLATE("Sell"));
 	fSells->AddSegment(B_TRANSLATE_COMMENT("Rent out", "condos"));
 	fSells->SetEqualWidths(true);
@@ -564,15 +564,15 @@ TowerWindow::_MakePanels()
 	fCardsScroll = new BOverlayScrollView("cards", fPalette, 0, true, false,
 		B_NO_BORDER);
 	// At the ends when there are more than fit, as BCardStrip has
-	fCardsBack = new BToolButton("back", R5_GLYPH_BACK,
+	fCardsBack = new PanelToolButton("back", R5_GLYPH_BACK,
 		new BMessage(kMsgCardsBack));
-	fCardsForward = new BToolButton("forward", R5_GLYPH_FORWARD,
+	fCardsForward = new PanelToolButton("forward", R5_GLYPH_FORWARD,
 		new BMessage(kMsgCardsForward));
 	fPalette->SetArrows(fCardsBack, fCardsForward);
 	cards->GroupLayout()->AddView(fCardsBack);
 	cards->GroupLayout()->AddView(fCardsScroll);
 	cards->GroupLayout()->AddView(fCardsForward);
-	for (BToolButton* const button : { fCardsBack, fCardsForward }) {
+	for (PanelToolButton* const button : { fCardsBack, fCardsForward }) {
 		button->SetToolTip(B_TRANSLATE("More"));
 		button->SetTarget(fPalette);
 		button->Hide();
@@ -602,11 +602,11 @@ TowerWindow::_MakePanels()
 	panel->Content()->AddView(line);
 	panel->Content()->AddView(fRemove);
 	panel->Content()->AddView(new BToolSeparator());
-	fUndo = new BToolButton("undo", R5_GLYPH_UNDO, new BMessage(kMsgUndo));
+	fUndo = new PanelToolButton("undo", R5_GLYPH_UNDO, new BMessage(kMsgUndo));
 	fUndo->SetToolTip(B_TRANSLATE("Undo"));
-	fRedo = new BToolButton("redo", R5_GLYPH_REDO, new BMessage(kMsgRedo));
+	fRedo = new PanelToolButton("redo", R5_GLYPH_REDO, new BMessage(kMsgRedo));
 	fRedo->SetToolTip(B_TRANSLATE("Redo"));
-	for (BToolButton* const button : { fUndo, fRedo }) {
+	for (PanelToolButton* const button : { fUndo, fRedo }) {
 		button->SetEnabled(false);
 		button->SetTarget(this);
 		panel->Content()->AddView(button);
@@ -921,7 +921,10 @@ TowerWindow::_PlacePanels()
 			_FitCards(most);
 		else if (i == kDockPanel)
 			_FitDock(most);
-		else if (i == kStatsPanel) {
+		else if (i == kNewPanel) {
+			fNew->SetRoom(BSize(area.Width(), area.Height() - tabs[i]
+				- 2 * roundf(16 * unit)));
+		} else if (i == kStatsPanel) {
 			fStats->SetRoom(BSize(std::min(area.Width(),
 					roundf(1240 * unit)) - 2 * roundf(18 * unit),
 				std::min(area.Height() - tabs[i], roundf(745 * unit))
@@ -1085,6 +1088,25 @@ TowerWindow::_PlaceGuide(const BSize* sizes, BPoint* places, float under)
 	}
 	place.x = std::max(area.left, std::min(area.right - size.width,
 		at - roundf((group < 0 ? size.width / 2 : 103 * unit))));
+	if (group >= 0 && fGuideSpot.cells > 0) {
+		const BRect spot = _SpotOnScreen().InsetByCopy(-near, -near);
+		const BRect free = _FreePlace(sizes, places, under);
+		const BPoint corners[] = { place,
+			BPoint(free.right - size.width, free.top), free.LeftTop(),
+			BPoint(free.right - size.width, free.bottom - size.height),
+			BPoint(free.left, free.bottom - size.height) };
+		for (const BPoint& corner : corners) {
+			if (BRect(corner, size).Intersects(spot))
+				continue;
+			if (corner != place) {
+				// Away from its button there is nothing to point at.
+				place = corner;
+				fTower->SetTip(BPoint(), 0, make_color(0, 0, 0));
+				return;
+			}
+			break;
+		}
+	}
 	rgb_color color = fContrast ? make_color(255, 255, 255)
 		: ui_color(B_PANEL_BACKGROUND_COLOR);
 	const BPoint point(at, group < 0 ? place.y
@@ -1151,17 +1173,28 @@ TowerWindow::_IsActive() const
 }
 
 
-// The panel with text fields became the active window when it was shown.
+// The panel that is about something has the yellow tab, and passes on every
+// key that nothing in it takes. Without one it is the game itself.
 void
 TowerWindow::_TakeKeys()
 {
-	{
+	const int which = fFront == kStatsPanel || fFront == kNewPanel ? fFront
+		: fFront < 0 && !fAtStart && fShows[kInfoPanel] ? kInfoPanel : -1;
+	for (const int panel : { kInfoPanel, kStatsPanel, kNewPanel }) {
 		// First the server must know that it is there.
-		BAutolock lock(fPanels[kInfoPanel]);
-		fPanels[kInfoPanel]->Sync();
+		BAutolock lock(fPanels[panel]);
+		fPanels[panel]->Sync();
 	}
-	Activate();
 	fTower->MakeFocus();
+	if (which < 0) {
+		Activate();
+		return;
+	}
+	BAutolock lock(fPanels[which]);
+	if (which == kNewPanel)
+		fPanels[which]->TakeKeyboard();		// to type a name at once
+	else
+		fPanels[which]->Activate();
 }
 
 
@@ -1324,6 +1357,96 @@ TowerWindow::_ShowFeast()
 }
 
 
+// The frame that the explanation shows in the tower
+BRect
+TowerWindow::_SpotOnScreen()
+{
+	const View view = _Looks();
+	const float high = fTower->Bounds().Height() + 1;
+	const BRect spot(view.Left(fGuideSpot.x),
+		view.Bottom(fGuideSpot.top + 1, (int)high),
+		view.Left(fGuideSpot.x + fGuideSpot.cells),
+		view.Bottom(fGuideSpot.floor, (int)high));
+	return fTower->ConvertToScreen(spot);
+}
+
+
+// What the bars, the cards and the page leave of the tower
+BRect
+TowerWindow::_FreePlace(const BSize* sizes, const BPoint* places,
+	float under)
+{
+	const float unit = be_plain_font->Size() / 12;
+	const float gap = roundf(kEdge * unit);
+	const float near = roundf(kNear * unit);
+	BRect free = ConvertToScreen(Bounds()).InsetByCopy(gap, gap);
+	free.top = under;
+	free.bottom = places[kDockPanel].y - near;
+	if (fShows[kCardsPanel])
+		free.bottom = std::min(free.bottom, places[kCardsPanel].y - near);
+	if (fShows[kInfoPanel])
+		free.right -= sizes[kInfoPanel].width + near;
+	return free;
+}
+
+
+// Moves the tower so that the frame is in view beside the explanation, and
+// from further away when there is too little room.
+void
+TowerWindow::_ShowSpot()
+{
+	if (fGuideSpot.cells <= 0 || !_IsShown(kGuidePanel) || !_IsHere())
+		return;
+	BRect frames[kPanels];
+	BSize sizes[kPanels];
+	BPoint places[kPanels];
+	for (const int which : { kTopPanel, kDockPanel, kCardsPanel, kInfoPanel,
+			kGuidePanel }) {
+		BAutolock lock(fPanels[which]);
+		frames[which] = fPanels[which]->Frame();
+		sizes[which] = frames[which].Size();
+		places[which] = frames[which].LeftTop();
+	}
+	const float near = roundf(kNear * be_plain_font->Size() / 12);
+	const BRect free = _FreePlace(sizes, places,
+		frames[kTopPanel].bottom + near);
+	const BRect spot = _SpotOnScreen();
+	const BRect card = frames[kGuidePanel].InsetByCopy(-near, -near);
+	if (free.Contains(spot) && !spot.Intersects(card))
+		return;
+	const BRect beside[] = {
+		BRect(card.right, free.top, free.right, free.bottom),
+		BRect(free.left, free.top, card.left, free.bottom),
+		BRect(free.left, free.top, free.right, std::min(free.bottom,
+			card.top))
+	};
+	const float wide = spot.Width() + 2 * near;
+	const float high = spot.Height() + 2 * near;
+	float best = 0;
+	BRect room = free;
+	for (const BRect& part : beside) {
+		if (part.Width() <= 0 || part.Height() <= 0)
+			continue;
+		const float fits = std::min(1.0f, std::min(part.Width() / wide,
+			part.Height() / high));
+		if (fits > best) {
+			best = fits;
+			room = part;
+		}
+	}
+	// Not so far away that nothing can be seen
+	View view = _Looks();
+	view.zoom *= std::max(0.3f, best);
+	const BPoint middle = fTower->ConvertFromScreen(BPoint(
+		(room.left + room.right) / 2, (room.top + room.bottom) / 2));
+	view.x = fGuideSpot.x + fGuideSpot.cells / 2.0f - middle.x / view.zoom;
+	view.floor = (fGuideSpot.floor + fGuideSpot.top + 1) / 2.0f
+		- (fTower->Bounds().Height() + 1 - middle.y)
+			/ (view.zoom * kFloorMeters);
+	_JumpTo(view);
+}
+
+
 // The explanation goes on when the player did what it says.
 void
 TowerWindow::_UpdateGuide()
@@ -1337,8 +1460,10 @@ TowerWindow::_UpdateGuide()
 	if (looks && step > 0)
 		spot = world.TheGuideSpot();
 	fTower->UnlockWorld();
-	if (looks)
+	if (looks) {
 		fTower->SetSpot(spot);
+		fGuideSpot = spot;
+	}
 	if (done)
 		fSounds.Play(kSoundNews);
 	const bool shows = step > 0 && !fShows[kPhotoPanel];
@@ -1352,12 +1477,24 @@ TowerWindow::_UpdateGuide()
 		for (int i = 0; i < (int)fGroups.size(); i++)
 			fGroups[i]->SetHinted(i == guide_group(step));
 		lock.Unlock();
-		if (shows && fShows[kGuidePanel])
+		if (shows && fShows[kGuidePanel]) {
 			_PlacePanels();
+			_ShowSpot();
+		}
 	}
 	if (shows != fShows[kGuidePanel]) {
 		_ShowPanel(kGuidePanel, shows);
 		_PlacePanels();
+		if (shows)
+			_ShowSpot();
+	}
+	if (shows && _IsHere()) {
+		// The player may have moved the tower under the explanation.
+		const BRect now = _SpotOnScreen();
+		if (now != fGuideFrame) {
+			fGuideFrame = now;
+			_PlacePanels();
+		}
 	}
 }
 
@@ -1379,7 +1516,7 @@ TowerWindow::_SetContrast(bool on)
 
 // People or assignments, at the right
 void
-TowerWindow::_ShowPage(uint32 what)
+TowerWindow::_ShowList(uint32 what)
 {
 	_SetFront(-1);
 	fTower->Pick(-1, -1, -1);
@@ -1391,7 +1528,7 @@ TowerWindow::_ShowPage(uint32 what)
 			fInfo->ShowTasks();
 	}
 	const bool active = _IsActive();
-	_ShowPanel(kInfoPanel, true);
+	_ShowPage(true);
 	if (what == kMsgPeoplePage && active) {
 		// To type a name at once
 		BAutolock lock(fPanels[kInfoPanel]);
@@ -1589,6 +1726,8 @@ TowerWindow::_ShowGroup(int group)
 	}
 	_ShowPanel(kCardsPanel, group >= 0);
 	_PlacePanels();
+	if (group >= 0 && group == guide_group(fGuideStep))
+		_ShowSpot();
 }
 
 
@@ -1735,6 +1874,9 @@ TowerWindow::_TakeKey(const BMessage& message)
 			} else if (!looks) {
 				// The tower builds with it.
 				return again;
+			} else if (!again && fShows[kInfoPanel]) {
+				BAutolock lock(fPanels[kInfoPanel]);
+				fInfo->OpenChosen(false);
 			}
 			break;
 		case B_SPACE:
@@ -2085,7 +2227,7 @@ TowerWindow::_AskCutOff(const BMessage& about)
 	// One at a time, also when several stops are wiped off
 	if (fCutOffAlert.IsValid())
 		return;
-	static BStringFormat format(B_TRANSLATE("{0, plural, "
+	static CountFormat format(B_TRANSLATE("{0, plural, "
 		"one{Then nobody can reach # room any more.} "
 		"other{Then nobody can reach # rooms any more.}}"));
 	const int32 rooms = about.GetInt32("rooms", 0);
@@ -2284,7 +2426,11 @@ TowerWindow::_StartNew(const BMessage& how)
 	fUnread = 0;
 	_CountNews();
 	_Pick(-1, -1, -1);
-	_ShowTowerPage();
+	// The explanation needs the room.
+	if (fWantsGuide)
+		_ShowPanel(kInfoPanel, false);
+	else
+		_ShowTowerPage();
 	_PutToolAway();
 	_SetSpeed(1);
 }
@@ -2789,7 +2935,19 @@ TowerWindow::_Pick(int room, int lift, int person)
 			shows = fShows[kInfoPanel] && fInfo->ShowsTower();
 		}
 	}
+	_ShowPage(shows);
+}
+
+
+// Also when it was there with something else: a click on the tower took the
+// yellow tab away.
+void
+TowerWindow::_ShowPage(bool shows)
+{
+	const bool was = fShows[kInfoPanel];
 	_ShowPanel(kInfoPanel, shows);
+	if (was && shows && _IsActive() && fFront < 0 && !fAtStart)
+		_TakeKeys();
 }
 
 
@@ -2801,7 +2959,7 @@ TowerWindow::_ShowTowerPage()
 		BAutolock lock(fPanels[kInfoPanel]);
 		fInfo->ShowTower();
 	}
-	_ShowPanel(kInfoPanel, true);
+	_ShowPage(true);
 }
 
 
@@ -2903,7 +3061,7 @@ TowerWindow::_StartMove(int id)
 	if (can) {
 		text.ReplaceFirst("%room%", full_name(*room));
 		text.ReplaceFirst("%money%",
-			money_text(World::RoomCost(room->kind, room->floor) / 10));
+			money_text(World::MoveCost(*room, room->floor)));
 	}
 	fTower->UnlockWorld();
 	if (!can) {
@@ -2999,11 +3157,14 @@ TowerWindow::_Step(bool back)
 	fTower->LockWorld();
 	World& world = fTower->TheWorld();
 	const bool could = back ? world.CanUndo() : world.CanRedo();
-	const bool done = back ? world.Undo() : world.Redo();
+	BuildResult why;
+	const bool done = back ? world.Undo(&why) : world.Redo(&why);
 	fTower->UnlockWorld();
 	fSounds.Play(done ? kSoundBuild : kSoundNo);
 	fHover = "";
-	if (back) {
+	if (why != kBuilt)
+		_SetLine(result_text(why));
+	else if (back) {
 		_SetLine(done ? B_TRANSLATE("Undone.")
 			: could ? B_TRANSLATE("Too late to undo this.")
 			: B_TRANSLATE("Nothing to undo."));
@@ -3310,7 +3471,7 @@ TowerWindow::MessageReceived(BMessage* message)
 
 		case kMsgPeoplePage:
 		case kMsgTasksPage:
-			_ShowPage(message->what);
+			_ShowList(message->what);
 			break;
 
 		case kMsgShowTowerPage:
@@ -3346,7 +3507,10 @@ TowerWindow::MessageReceived(BMessage* message)
 		}
 
 		case kMsgPanelDone:
-			Activate();
+			if (fFront != kStatsPanel && fFront != kNewPanel
+				&& (fAtStart || fFront >= 0 || !fShows[kInfoPanel])) {
+				Activate();
+			}
 			break;
 
 		case kMsgPanelSized:

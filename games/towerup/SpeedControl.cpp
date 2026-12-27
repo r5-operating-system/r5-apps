@@ -34,7 +34,8 @@ static const float kIconSide = 20;
 SpeedControl::SpeedControl(BMessage* message)
 	:
 	BSegmentedControl("speed", message),
-	fScale(1)
+	fScale(1),
+	fTip(-1)
 {
 	for (int32 i = 0; i < kSpeeds; i++)
 		AddSegment("");
@@ -181,6 +182,20 @@ SpeedControl::_DrawShapes()
 }
 
 
+// The tip that shows stays while the pointer is in the same view: away with it
+// on another speed, and then that one gives its own.
+void
+SpeedControl::MouseMoved(BPoint where, uint32 transit, const BMessage* drag)
+{
+	const int32 at = (int32)(where.x * kSpeeds / (Bounds().Width() + 1));
+	if (at != fTip) {
+		fTip = at;
+		HideToolTip();
+	}
+	BSegmentedControl::MouseMoved(where, transit, drag);
+}
+
+
 bool
 SpeedControl::GetToolTipAt(BPoint point, BToolTip** _tip)
 {
@@ -193,6 +208,7 @@ SpeedControl::GetToolTipAt(BPoint point, BToolTip** _tip)
 	const int32 at = (int32)(point.x * kSpeeds / (Bounds().Width() + 1));
 	if (at < 0 || at >= kSpeeds)
 		return false;
+	fTip = at;
 	SetToolTip(B_TRANSLATE_NOCOLLECT(kTips[at]));
 	return BSegmentedControl::GetToolTipAt(point, _tip);
 }

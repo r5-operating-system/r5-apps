@@ -4019,11 +4019,26 @@ ONE_TIME = ('theater', 'disco', 'library', 'art-gallery', 'conference',
 WIDE_SHAFT = 3	# the express lift
 
 
+# The materials that every room uses; each of the others is of one room, and
+# two rooms may give theirs the same name.
+SHARED = set()
+
+
 def clear():
-    for o in list(bpy.data.objects):
-        bpy.data.objects.remove(o)
-    for l in list(bpy.data.lights):
-        bpy.data.lights.remove(l)
+    if not SHARED:
+        SHARED.update(m.name for m in bpy.data.materials)
+    for kind in (bpy.data.objects, bpy.data.lights):
+        for one in list(kind):
+            kind.remove(one)
+    for key in [k for k in parts.SHAPES if k[1] not in SHARED]:
+        del parts.SHAPES[key]
+    kept = set(m.name for m in parts.SHAPES.values())
+    for mesh in list(bpy.data.meshes):
+        if mesh.name not in kept:
+            bpy.data.meshes.remove(mesh)
+    for m in list(bpy.data.materials):
+        if m.name not in SHARED:
+            bpy.data.materials.remove(m)
 
 
 def jobs():

@@ -7,6 +7,7 @@
 
 
 #include "Towers.h"
+#include "World.h"
 
 #include <Application.h>
 #include <Catalog.h>
@@ -234,8 +235,11 @@ install_tower_type()
 	endings.AddString("extensions", kEnding + 1);
 	type.SetFileExtensions(&endings);
 	// Before the one for any text, which has 0.25
-	type.SetSnifferRule("0.90 (\"TowerUp1 \" | \"TowerUp2 \" | "
-		"\"TowerUp3 \" | \"TowerUp4 \" | \"TowerUp5 \" | \"TowerUp6 \")");
+	BString rule("0.90 (");
+	for (int i = 1; World::Magic(i) != NULL; i++)
+		rule << (i > 1 ? " | \"" : "\"") << World::Magic(i) << "\"";
+	rule << ")";
+	type.SetSnifferRule(rule);
 	size_t size;
 	const void* const icon = BApplication::AppResources()->LoadResource(
 		B_VECTOR_ICON_TYPE, "BEOS:ICON", &size);

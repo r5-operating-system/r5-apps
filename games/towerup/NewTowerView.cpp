@@ -20,6 +20,7 @@
 
 #include <AccentButton.h>
 #include <ChoiceCard.h>
+#include <OverlayScrollView.h>
 #include <R5UI.h>
 #include <TextField.h>
 #include <Themes.h>
@@ -35,6 +36,7 @@
 
 using BAppearanceKit::BAccentButton;
 using BAppearanceKit::BChoiceCard;
+using BAppearanceKit::BOverlayScrollView;
 using BAppearanceKit::BTextField;
 
 
@@ -160,12 +162,15 @@ NewTowerView::NewTowerView()
 	:
 	BGroupView(B_VERTICAL, 0)
 {
+	fPage = new BGroupView(B_VERTICAL, 0);
+	fScroll = new BOverlayScrollView("page", fPage, 0, false, true,
+		B_NO_BORDER);
 	fName = new BTextField("name");
 	fName->SetPlaceholder(B_TRANSLATE("Name of the tower"));
 	fName->SetModificationMessage(new BMessage(kMsgNameChanged));
 	fName->TextView()->SetMaxBytes(60);
 	fName->TextView()->DisallowChar('/');
-	GroupLayout()->AddView(fName);
+	fPage->GroupLayout()->AddView(fName);
 
 	static const char* const kPictures[kSites] = { "places/city",
 		"places/coast", "places/mountains", "places/island",
@@ -196,11 +201,10 @@ NewTowerView::NewTowerView()
 		B_TRANSLATE("Small goals with a reward"));
 	fGuide = new SwitchRow(B_TRANSLATE("Help at the start"),
 		B_TRANSLATE("Six short steps"));
-	GroupLayout()->AddItem(BSpaceLayoutItem::CreateVerticalStrut(12));
-	GroupLayout()->AddView(fTasks);
-	GroupLayout()->AddItem(BSpaceLayoutItem::CreateVerticalStrut(5));
-	GroupLayout()->AddView(fGuide);
-	GroupLayout()->AddItem(BSpaceLayoutItem::CreateVerticalStrut(8));
+	fPage->GroupLayout()->AddItem(BSpaceLayoutItem::CreateVerticalStrut(12));
+	fPage->GroupLayout()->AddView(fTasks);
+	fPage->GroupLayout()->AddItem(BSpaceLayoutItem::CreateVerticalStrut(5));
+	fPage->GroupLayout()->AddView(fGuide);
 
 	fCancel = new BButton("cancel", B_TRANSLATE("Cancel"),
 		new BMessage(kMsgNewTowerClose));
@@ -210,6 +214,8 @@ NewTowerView::NewTowerView()
 	buttons->GroupLayout()->AddItem(BSpaceLayoutItem::CreateGlue());
 	buttons->GroupLayout()->AddView(fCancel);
 	buttons->GroupLayout()->AddView(fBegin);
+	GroupLayout()->AddView(fScroll);
+	GroupLayout()->AddItem(BSpaceLayoutItem::CreateVerticalStrut(12));
 	GroupLayout()->AddView(buttons);
 	SetSizes();
 }
@@ -220,11 +226,11 @@ NewTowerView::_AddCards(const char* title)
 {
 	GlassLabel* const label = new GlassLabel(title);
 	label->SetFont(be_bold_font);
-	GroupLayout()->AddItem(BSpaceLayoutItem::CreateVerticalStrut(12));
-	GroupLayout()->AddView(label);
-	GroupLayout()->AddItem(BSpaceLayoutItem::CreateVerticalStrut(6));
+	fPage->GroupLayout()->AddItem(BSpaceLayoutItem::CreateVerticalStrut(12));
+	fPage->GroupLayout()->AddView(label);
+	fPage->GroupLayout()->AddItem(BSpaceLayoutItem::CreateVerticalStrut(6));
 	BGroupView* const row = new BGroupView(B_HORIZONTAL, kBetween);
-	GroupLayout()->AddView(row);
+	fPage->GroupLayout()->AddView(row);
 	return row;
 }
 
@@ -262,9 +268,27 @@ NewTowerView::SetSizes()
 	fName->SetExplicitMaxSize(BSize(wide - 1, B_SIZE_UNSET));
 	fTasks->SetSizes(wide);
 	fGuide->SetSizes(wide);
+	fWide = wide;
 	// The blue button is as high as the plain one beside it.
 	fBegin->SetExplicitSize(BSize(B_SIZE_UNSET,
 		fCancel->PreferredSize().height));
+}
+
+
+// As high as fits in this: then the page scrolls, with room for the bar, and
+// the buttons below it are always there.
+void
+NewTowerView::SetRoom(BSize most)
+{
+	fPage->GroupLayout()->SetInsets(0, 0, 0, 0);
+	const float unit = be_plain_font->Size() / 12;
+	const float wanted = wanted_size(fPage).height;
+	const float rest = fCancel->PreferredSize().height + 1 + 12
+		+ GroupLayout()->Spacing() * 2;
+	const float high = std::max(60.0f, std::min(wanted, most.height - rest));
+	const float bar = high < wanted ? roundf(12 * unit) : 0;
+	fPage->GroupLayout()->SetInsets(0, 0, bar, 0);
+	fScroll->SetExplicitSize(BSize(fWide - 1 + bar, high));
 }
 
 

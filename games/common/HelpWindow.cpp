@@ -10,11 +10,16 @@
 
 #include <Button.h>
 #include <Catalog.h>
+#include <GroupView.h>
 #include <LayoutBuilder.h>
+#include <Screen.h>
 #include <StringView.h>
 #include <TextView.h>
 
+#include <algorithm>
 #include <math.h>
+
+#include <OverlayScrollView.h>
 
 
 #undef B_TRANSLATION_CONTEXT
@@ -50,31 +55,49 @@ HelpWindow::HelpWindow(BRect game, const HelpText* texts, size_t count,
 	const float width = roundf(be_plain_font->Size() * 34);
 	BButton* close = new BButton("ok", B_TRANSLATE("OK"),
 		new BMessage(B_QUIT_REQUESTED));
-	BLayoutBuilder::Group<> window(this, B_VERTICAL);
-	window.SetInsets(B_USE_WINDOW_INSETS);
+	// The texts scroll when they are higher than the screen; the button stays.
+	BGroupView* const page = new BGroupView(B_VERTICAL);
+	BLayoutBuilder::Group<> inside(page);
 	for (size_t i = 0; i < count; i++) {
 		BStringView* title = new BStringView("title", texts[i].title);
 		title->SetFont(be_bold_font);
-		window.AddGroup(B_VERTICAL, 0)
+		inside.AddGroup(B_VERTICAL, 0)
 			.Add(title)
 			.Add(make_text(texts[i].text, width))
 			.End();
 	}
-	window.AddGroup(B_HORIZONTAL)
-		.AddGlue()
-		.Add(close)
+	BScrollView* const scroll = new BAppearanceKit::BOverlayScrollView("scroll",
+		page, 0, false, true, B_NO_BORDER);
+	BLayoutBuilder::Group<>(this, B_VERTICAL)
+		.SetInsets(B_USE_WINDOW_INSETS)
+		.Add(scroll)
+		.AddGroup(B_HORIZONTAL)
+			.AddGlue()
+			.Add(close)
 		.End();
 	SetDefaultButton(close);
 	// The height follows the wrapped text, which the smallest size of the
 	// layout does not know (as in BFirstStartWindow::FitHeight()).
-	BLayout* layout = GetLayout();
-	const float windowWidth = layout->MinSize().width;
+	BLayout* const layout = page->GetLayout();
 	float height = layout->PreferredSize().height;
 	if (layout->HasHeightForWidth()) {
 		float minimum;
 		float maximum;
-		layout->GetHeightForWidth(windowWidth, &minimum, &maximum, &height);
+		layout->GetHeightForWidth(width, &minimum, &maximum, &height);
 	}
-	ResizeTo(windowWidth, height);
+	page->SetExplicitPreferredSize(BSize(width, height));
+	scroll->SetExplicitSize(BSize(width, 40));
+	const BSize around = GetLayout()->PreferredSize();
+	const BRect screen = BScreen(owner).Frame();
+	// With room for the tab and a part of what is behind it
+	const float most = screen.Height() - (around.height - 40) - 80;
+	const bool scrolls = height > most;
+	const float bar = scrolls ? roundf(be_plain_font->Size()) : 0;
+	page->GroupLayout()->SetInsets(0, 0, bar, 0);
+	page->SetExplicitPreferredSize(BSize(width + bar, height));
+	scroll->SetExplicitSize(BSize(width + bar, std::min(height, most)));
+	ResizeTo(GetLayout()->PreferredSize().width,
+		GetLayout()->PreferredSize().height);
 	CenterIn(game);
+	MoveOnScreen();
 }
