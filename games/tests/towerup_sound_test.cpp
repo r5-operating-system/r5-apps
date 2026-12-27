@@ -76,11 +76,21 @@ test_mixer()
 	mixer.Fill(out.data(), 441);
 	for (int i = 0; i < 2 * 441; i++)
 		CHECK(fabsf(out[i]) <= 1);
+	// It is not silent before it has faded away.
 	mixer.SetLoud(round, 0);
 	mixer.SetLoud(2, 0);
+	CHECK(!mixer.IsSilent());
+	mixer.Fill(out.data(), 44);
+	CHECK(!mixer.IsSilent());
 	for (int i = 0; i < 60; i++)
 		mixer.Fill(out.data(), 4410);
 	CHECK(out[0] == 0 && mixer.IsSilent());
+
+	// For a player with twice the rate a sound has twice the samples.
+	mixer.SetRate(88200);
+	mixer.Play(once, 1, 0);
+	mixer.Fill(out.data(), 1000);
+	CHECK(out[2 * 860] > 0.1f && out[2 * 900] == 0);
 }
 
 

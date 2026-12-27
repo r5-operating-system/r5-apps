@@ -149,6 +149,7 @@ Scene::Scene(Shelf& shelf)
 	fImage(0),
 	fName(shelf.Find("title-0-evening")),
 	fTitle(0),
+	fScale(1),
 	fLayerWidth(0),
 	fLayerHeight(0),
 	fChanges(-1)
@@ -371,7 +372,8 @@ Scene::_AddSky(const World& world)
 	}
 	// The city far behind: it moves less than the tower.
 	for (int layer = 1; layer >= 0; layer--) {
-		const float scale = powf(fView.zoom / 16, 0.6f) * (layer ? 0.7f : 1);
+		const float scale = fScale * powf(fView.zoom / fScale / 16, 0.6f)
+			* (layer ? 0.7f : 1);
 		const float width = 1536 * scale;
 		const float height = 720 * scale;
 		const float shift = fView.x * fView.zoom * (layer ? 0.18f : 0.34f);
@@ -789,7 +791,7 @@ Scene::_AddPerson(std::vector<Item>& items, int look, const Pose& pose,
 		|| y > fHeight + kPersonHeight * scale) {
 		return;
 	}
-	if (fView.zoom > 14 && pose.low <= 0 && pose.picture < 11) {
+	if (fView.zoom > 14 * fScale && pose.low <= 0 && pose.picture < 11) {
 		Item shadow;
 		shadow.kind = kDrawGlow;
 		shadow.color = color_of(20, 18, 24, 120);
@@ -1088,7 +1090,8 @@ Scene::_AddPeople(World& world, float part, float ticks)
 		if (!angry && wishing.count(drawn.person->id) == 0)
 			continue;
 		// A sign above the head
-		const float size = within(0.2f * fView.zoom, 5, 16);
+		const float size = within(0.2f * fView.zoom, 5 * fScale,
+			16 * fScale);
 		const float x = (spot.frame.left + spot.frame.right) / 2;
 		const float top = fView.Bottom(drawn.pose.floor, fHeight)
 			- (kSlab * kCos + drawn.pose.y * kSin + (drawn.pose.z + 1.98f)
@@ -1430,8 +1433,8 @@ Scene::_AddHand(const World& world, const Hand& hand)
 			continue;
 		}
 		// Not larger than the icon was made
-		const float size = within(0.6f * fView.zoom, 8,
-			fWarning != NULL ? fWarning->width / 2 : 24);
+		const float size = within(0.6f * fView.zoom, 8 * fScale,
+			fWarning != NULL ? fWarning->width / 2 : 24 * fScale);
 		const float x = fView.Left(room->x + room->Cells() / 2.0f);
 		const float y = fView.Bottom(room->floor + 0.55f, fHeight);
 		_AddSign(fWarning, x, y, size, color_of(238, 170, 24));
@@ -1439,7 +1442,8 @@ Scene::_AddHand(const World& world, const Hand& hand)
 
 	Item frame;
 	frame.kind = kDrawFrame;
-	frame.size = 2;
+	const float line = roundf(2 * fScale);
+	frame.size = line;
 	frame.color = color_of(255, 255, 255);
 	const Room* const room = world.FindRoom(hand.room);
 	const Lift* const lift = world.FindLift(hand.lift);
@@ -1457,10 +1461,10 @@ Scene::_AddHand(const World& world, const Hand& hand)
 	if (room != NULL || lift != NULL) {
 		Item outer(frame);
 		outer.color = color_of(20, 90, 190);
-		outer.to.left -= 2;
-		outer.to.top -= 2;
-		outer.to.right += 2;
-		outer.to.bottom += 2;
+		outer.to.left -= line;
+		outer.to.top -= line;
+		outer.to.right += line;
+		outer.to.bottom += line;
 		fMoving.push_back(outer);
 		fMoving.push_back(frame);
 	}
@@ -1468,7 +1472,7 @@ Scene::_AddHand(const World& world, const Hand& hand)
 		if (spot.person != hand.person)
 			continue;
 		const float x = (spot.frame.left + spot.frame.right) / 2;
-		const float size = std::max(4.0f, 0.13f * fView.zoom);
+		const float size = std::max(4 * fScale, 0.13f * fView.zoom);
 		const float y = spot.frame.top - size + (spot.frame.bottom
 			- spot.frame.top) * 0.02f;
 		_AddSign(PictureRef(), x, y, size, color_of(28, 110, 220));

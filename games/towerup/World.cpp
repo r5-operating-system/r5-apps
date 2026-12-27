@@ -28,6 +28,10 @@ static const int kStreetNode = 0;
 static const int kNoFloor = kLowestFloor - 1;
 static const int kPatience = 900;
 	// ticks before someone gives up on a lift
+static const int kBrigadeTicks = 60;
+	// before the fire brigade is there
+static const int kMostIds = 2000000000;
+static const int kMostTicks = 1000000000;
 static const float kGoodEnough = 0.45f;
 static const float kTooBad = 0.32f;
 
@@ -164,7 +168,7 @@ is_old(int look)
 
 // When a venue opens and closes, in minutes
 static void
-opening_hours(RoomKind kind, bool weekend, int& from, int& to)
+opening_hours(RoomKind kind, bool weekend, int minute, int& from, int& to)
 {
 	from = 600;
 	to = 1320;
@@ -189,8 +193,9 @@ opening_hours(RoomKind kind, bool weekend, int& from, int& to)
 			to = 1430;
 			break;
 		case kPartyHall:
-			from = weekend ? 780 : 1140;
-			to = 1430;
+			// two parties a day
+			from = minute < 1020 ? 780 : 1140;
+			to = minute < 1020 ? 1020 : 1430;
 			break;
 		case kRoofGarden:
 		case kCrown:
@@ -253,9 +258,15 @@ World::_Random(int below)
 
 
 void
-World::_Tell(NewsKind kind, int room, int person, int value, int64_t money)
+World::_Tell(NewsKind kind, int room, int person, int value, int64_t money,
+	RoomKind what, int floor)
 {
-	const News news = { kind, fTick, room, person, value, money };
+	const Room* const about = FindRoom(room);
+	if (about != NULL) {
+		what = about->kind;
+		floor = about->floor;
+	}
+	const News news = { kind, fTick, room, person, value, money, what, floor };
 	fNews.push_back(news);
 }
 
@@ -513,7 +524,7 @@ World::BuildGround(RoomKind kind, int floor, int x, int cells, bool tryOnly)
 			return kTooFar;
 		if (GroundAt(floor, x - 1) == kRoomKinds
 			|| GroundAt(floor, x + cells) == kRoomKinds) {
-			return kNoSupport;
+			return kNeedsTowers;
 		}
 	}
 	bool any = false;
@@ -526,8 +537,11 @@ World::BuildGround(RoomKind kind, int floor, int x, int cells, bool tryOnly)
 			continue;
 		}
 		any = true;
+		// The tram stop has no ground under it.
+		if (fRoomAt[_Index(floor, i)] != 0)
+			return kInTheWay;
 		if (kind != kBridge && !_Holds(floor, i))
-			return kNoSupport;
+			return floor < 0 ? kNeedsAbove : kNoSupport;
 	}
 	if (!any)
 		return kInTheWay;
@@ -567,9 +581,11 @@ World::_Mark(const Room& room, int id)
 
 
 BuildResult
-World::Build(RoomKind kind, int floor, int x, bool tryOnly)
+World::Build(RoomKind kind, int floor, int x, bool tryOnly, int64_t* _cost)
 {
 	const RoomType& type = room_type(kind);
+	if (_cost != NULL)
+		*_cost = RoomCost(kind, floor);
 	if (is_ground(kind))
 		return BuildGround(kind, floor, x, type.cells, tryOnly);
 	if (type.stars > fStars)
@@ -602,7 +618,7 @@ World::Build(RoomKind kind, int floor, int x, bool tryOnly)
 				&& pair.second.floor == (kind == kRamp ? floor + 1 : floor));
 		}
 		if (!ramp)
-			return kNeedsRamp;
+			return kind == kRamp ? kNeedsRampAbove : kNeedsRamp;
 	}
 	if (kind == kGallery) {
 		// Over a lobby, or over a gallery that is over one
@@ -634,11 +650,13 @@ World::Build(RoomKind kind, int floor, int x, bool tryOnly)
 					return kInTheWay;
 				if (HasGround(f, i))
 					continue;
+				if (there != 0)
+					return kInTheWay;
 				// The floors that are built with it hold each other.
 				const bool held = floor >= 0 ? f > floor || _Holds(f, i)
 					: _Holds(highest, i) || HasGround(highest, i);
 				if (!held)
-					return kNoSupport;
+					return floor < 0 ? kNeedsAbove : kNoSupport;
 			}
 			if (_TooWide(f, x, type.cells))
 				return kTooWide;
@@ -650,6 +668,8 @@ World::Build(RoomKind kind, int floor, int x, bool tryOnly)
 					return kInTheWay;
 			}
 		}
+		if (_cost != NULL)
+			*_cost = cost;
 		if (cost > fMoney)
 			return kNoMoney;
 	}
@@ -698,7 +718,8 @@ World::Build(RoomKind kind, int floor, int x, bool tryOnly)
 
 
 BuildResult
-World::BuildLift(LiftKind kind, int bottom, int top, int x, bool tryOnly)
+World::BuildLift(LiftKind kind, int bottom, int top, int x, bool tryOnly,
+	int64_t* _cost)
 {
 	const LiftType& type = lift_type(kind);
 	if (type.stars > fStars)
@@ -718,13 +739,15 @@ World::BuildLift(LiftKind kind, int bottom, int top, int x, bool tryOnly)
 				return kInTheWay;
 			if (!HasGround(f, i) && !(f > std::max(bottom, 0)
 					|| (f < 0 && f < top) || _Holds(f, i))) {
-				return kNoSupport;
+				return f < 0 ? kNeedsAbove : kNoSupport;
 			}
 		}
 		if (_TooWide(f, x, type.cells))
 			return kTooWide;
 		cost += GroundCost(kFloor, f, x, type.cells);
 	}
+	if (_cost != NULL)
+		*_cost = cost;
 	if (cost > fMoney)
 		return kNoMoney;
 	if (tryOnly)
@@ -763,7 +786,7 @@ World::BuildLift(LiftKind kind, int bottom, int top, int x, bool tryOnly)
 
 
 BuildResult
-World::StretchLift(int id, int bottom, int top, bool tryOnly)
+World::StretchLift(int id, int bottom, int top, bool tryOnly, int64_t* _cost)
 {
 	Lift* const lift = FindLift(id);
 	if (lift == NULL)
@@ -789,6 +812,8 @@ World::StretchLift(int id, int bottom, int top, bool tryOnly)
 				return kInTheWay;
 		}
 	}
+	if (_cost != NULL)
+		*_cost = cost;
 	if (cost > fMoney)
 		return kNoMoney;
 	if (tryOnly)
@@ -900,6 +925,8 @@ World::Remove(int floor, int x)
 	}
 	const int id = fRoomAt[_Index(floor, x)];
 	if (id > 0) {
+		if (_IsNeeded(*FindRoom(id)))
+			return false;
 		_RemoveRoom(id);
 		return true;
 	}
@@ -960,6 +987,34 @@ World::Remove(int floor, int x)
 }
 
 
+// Something else has no use without it, as with a floor below another.
+bool
+World::_IsNeeded(const Room& room) const
+{
+	if (room.kind == kGallery) {
+		for (int i = room.x; i < room.x + room.Cells(); i++) {
+			const Room* const above = RoomAt(room.floor + 1, i);
+			if (above != NULL && above->kind == kGallery)
+				return true;
+		}
+	}
+	if (room.kind != kRamp)
+		return false;
+	bool needed = false;
+	for (const auto& pair : fRooms) {
+		const Room& other = pair.second;
+		if (other.kind == kRamp && other.id != room.id
+			&& other.floor == room.floor) {
+			return false;
+		}
+		needed = needed
+			|| (other.kind == kParking && other.floor == room.floor)
+			|| (other.kind == kRamp && other.floor == room.floor - 1);
+	}
+	return needed;
+}
+
+
 void
 World::_SendHome(Room& room)
 {
@@ -986,10 +1041,23 @@ World::_RemoveRoom(int id)
 	_Mark(room, 0);
 	const bool burned = room.fire > 0;
 	fRooms.erase(id);
+	// Also a guest who has checked out and is on the way outside
+	for (auto& pair : fPeople) {
+		if (pair.second.room == id)
+			pair.second.room = -1;
+	}
+	const Person* const judge = FindPerson(fJudge);
+	if (fJudge >= 0 && (judge == NULL || judge->room < 0)) {
+		fJudge = -1;
+		fJudgeDay = Day() + 3;
+		_Tell(kNewsJudgeUnhappy, -1, -1, kJudgeNoSuite);
+	}
 	if (burned) {
 		fFires = 0;
 		for (const auto& pair : fRooms)
 			fFires += pair.second.fire > 0;
+		if (fFires == 0)
+			_EndFire();
 	}
 	_Changed();
 	for (auto& pair : fPeople) {
@@ -1006,12 +1074,14 @@ World::_RemoveRoom(int id)
 }
 
 
-void
+bool
 World::SetRent(int id, int rent)
 {
 	Room* const room = FindRoom(id);
-	if (room != NULL)
-		room->rent = std::max(0, std::min(3, rent));
+	if (room == NULL || (is_home(room->kind) && room->state == kUsed))
+		return false;
+	room->rent = std::max(0, std::min(3, rent));
+	return true;
 }
 
 
@@ -1097,6 +1167,9 @@ World::Renew(int id)
 
 // A node is a row of cells beside each other on one floor. The street is one
 // node with the whole of floor 0. A lift has a node for each of its floors.
+// Each end of a stair and each stop of a lift is a node too, a port, with the
+// walk to the next one on its row. So the way that is left gets shorter with
+// every step, and nobody goes back to where they came from.
 
 
 int
@@ -1138,6 +1211,19 @@ World::_MakeWays()
 		}
 	}
 	const int floorNodes = nodes;
+	int port = nodes;
+	for (const auto& pair : fRooms) {
+		const RoomKind kind = pair.second.kind;
+		if (kind == kStairs || kind == kEscalator
+			|| (is_roof(kind) && kind != kSolar)) {
+			nodes += 2;
+		}
+	}
+	for (const auto& pair : fLifts)
+		nodes += pair.second.top - pair.second.bottom + 1;
+	// Of each row: where, and which
+	std::vector<std::vector<std::pair<float, int>>> ports(floorNodes);
+	fPorts.clear();
 	fLiftNodes.clear();
 	for (const auto& pair : fLifts) {
 		fLiftNodes[pair.first] = nodes;
@@ -1162,12 +1248,16 @@ World::_MakeWays()
 		const int to = _NodeAt(room.floor + !roof, room.x);
 		if (from < 0 || to < 0)
 			continue;
-		const Link up = { false, room.id, to, low, cost };
-		const Link down = { false, room.id, from, high, cost };
+		const int below = port++;
+		const int above = port++;
+		const Link up = { false, room.id, above, low, cost, below };
+		const Link down = { false, room.id, below, high, cost, above };
+		ports[from].push_back(std::make_pair(low, below));
+		ports[to].push_back(std::make_pair(high, above));
 		fLinks[from].push_back(up);
 		fLinks[to].push_back(down);
-		_AddWay(from, to, cost, false);
-		_AddWay(to, from, cost, false);
+		_AddWay(below, above, cost, false);
+		_AddWay(above, below, cost, false);
 	}
 	for (const auto& pair : fLifts) {
 		const Lift& lift = pair.second;
@@ -1184,11 +1274,28 @@ World::_MakeWays()
 			if (!lift.StopsAt(f) || node < 0)
 				continue;
 			const float cost = service ? 20 : 45;
-			const Link link = { true, lift.id, inside,
-				lift.x + type.cells / 2.0f, cost };
+			const int here = port++;
+			const float x = lift.x + type.cells / 2.0f;
+			const Link link = { true, lift.id, inside, x, cost, here };
+			fPorts[std::make_pair(lift.id, f)] = here;
+			ports[node].push_back(std::make_pair(x, here));
 			fLinks[node].push_back(link);
-			_AddWay(node, inside, cost, service);
-			_AddWay(inside, node, 15, service);
+			_AddWay(here, inside, cost, service);
+			_AddWay(inside, here, 15, service);
+		}
+	}
+	for (int row = 0; row < floorNodes; row++) {
+		std::sort(ports[row].begin(), ports[row].end());
+		for (size_t i = 0; i < ports[row].size(); i++) {
+			const int here = ports[row][i].second;
+			_AddWay(here, row, 0, false);
+			if (i == 0)
+				continue;
+			const int before = ports[row][i - 1].second;
+			const float walk = (ports[row][i].first - ports[row][i - 1].first)
+				/ kWalkSpeed;
+			_AddWay(here, before, walk, false);
+			_AddWay(before, here, walk, false);
 		}
 	}
 }
@@ -1230,7 +1337,14 @@ World::CanReach(int floor, int x, bool staff)
 	if (fWaysOld)
 		_MakeWays();
 	const int node = _NodeAt(floor, x);
-	return node >= 0 && _Distances(kStreetNode, staff)[node] < kNever;
+	if (node <= kStreetNode)
+		return node == kStreetNode;
+	const std::vector<float>& rest = _Distances(kStreetNode, staff);
+	for (const Link& link : fLinks[node]) {
+		if (rest[link.port] < kNever)
+			return true;
+	}
+	return false;
 }
 
 
@@ -1270,12 +1384,11 @@ World::_NextLeg(Person& person)
 			}
 		}
 	}
-	if (best == NULL) {
-		// There is no way: whoever it is finds one, but not happily.
+	if (best == NULL || --person.legs < 0) {
+		// There is no way, or the queues sent someone to and fro: whoever it
+		// is finds a way out, but not happily.
 		person.stress = std::min(1.0f, person.stress + 0.3f);
-		person.toRoom = -1;
-		person.floor = 0;
-		_Arrive(person);
+		_GiveUp(person);
 		return;
 	}
 	person.link = best->id;
@@ -1291,10 +1404,10 @@ World::_NextLeg(Person& person)
 	least = kNever;
 	person.exitFloor = floor;
 	for (int f = lift.bottom; f <= lift.top; f++) {
-		const int there = _NodeAt(f, lift.x);
-		if (f == floor || !lift.StopsAt(f) || there < 0)
+		const auto there = fPorts.find(std::make_pair(lift.id, f));
+		if (f == floor || !lift.StopsAt(f) || there == fPorts.end())
 			continue;
-		const float cost = rest[there]
+		const float cost = rest[there->second]
 			+ abs(f - floor) / lift_type(lift.kind).speed;
 		if (cost < least) {
 			least = cost;
@@ -1304,6 +1417,24 @@ World::_NextLeg(Person& person)
 	// A stair is nearer to where the lift would go than the lift itself.
 	if (person.exitFloor == floor)
 		person.stress = std::min(1.0f, person.stress + 0.3f);
+}
+
+
+// Outside at once
+void
+World::_GiveUp(Person& person)
+{
+	person.toRoom = -1;
+	person.floor = 0;
+	_Arrive(person);
+}
+
+
+// More than anyone needs, also with only stairs
+static int
+most_legs(const Person& person)
+{
+	return 40 + abs(person.toFloor - (int)person.floor);
 }
 
 
@@ -1409,6 +1540,7 @@ World::_Go(Person& person, int id)
 		person.goalX = room->x + room->Cells() / 2.0f
 			+ (_Random() - 0.5f) * room->Cells() * 0.5f;
 	}
+	person.legs = most_legs(person);
 	_NextLeg(person);
 }
 
@@ -1469,7 +1601,14 @@ World::_Arrive(Person& person)
 		return;
 	}
 	const bool own = person.room == room->id;
-	if (!own && is_venue(room->kind)) {
+	if (room->fire > 0) {
+		// Back out
+		person.toRoom = -1;
+		_Go(person, own ? -1 : person.room);
+		return;
+	}
+	// Who works here is no customer.
+	if (!own && is_venue(room->kind) && !person.staff) {
 		if ((int)room->inside.size() >= _Room(*room) || !IsOpen(*room)) {
 			person.stress = std::min(1.0f, person.stress + 0.08f);
 			person.toRoom = -1;
@@ -1514,10 +1653,10 @@ World::_Arrive(Person& person)
 			minutes = 40 + _Random(40);
 			break;
 		default:
-			if (person.kind == kCleaner && !own)
-				minutes = 25;
 			break;
 	}
+	if (person.staff && !own)
+		minutes = 25;
 	person.until = fTick + minutes * kDayTicks / 1440;
 }
 
@@ -1647,6 +1786,12 @@ World::_Decide(Person& person)
 {
 	const int minute = Minute();
 	const bool inOwn = person.state == kInside && person.toRoom == person.room;
+	const Room* const burning = FindRoom(person.room);
+	if (burning != NULL && burning->fire > 0 && !inOwn) {
+		// Not back before the fire is out
+		person.until = fTick + 40;
+		return;
+	}
 	switch (person.kind) {
 		case kResident:
 		case kChild:
@@ -1721,9 +1866,12 @@ World::_Decide(Person& person)
 			}
 			// They leave.
 			if (person.kind == kJudge) {
-				fJudged = person.stress < 0.35f && Quality(*room, NULL, NULL)
-					> 0.55f && Count(kRestaurant) > 0;
-				_Tell(fJudged ? kNewsJudgeHappy : kNewsJudgeUnhappy);
+				const bool waited = person.stress >= 0.35f;
+				const bool bad = Quality(*room, NULL, NULL) <= 0.55f;
+				fJudged = !waited && !bad && Count(kRestaurant) > 0;
+				_Tell(fJudged ? kNewsJudgeHappy : kNewsJudgeUnhappy, -1, -1,
+					Count(kRestaurant) == 0 ? kJudgeNoRestaurant
+						: waited ? kJudgeWaited : kJudgeBadSuite);
 				fJudge = -1;
 				fJudgeDay = fJudged ? -1 : Day() + 3;
 			}
@@ -1826,11 +1974,9 @@ World::_Move(Person& person)
 			if (lift == NULL || !lift->StopsAt(floor)
 				|| !lift->StopsAt(person.exitFloor)
 				|| person.exitFloor == floor) {
-				if (lift != NULL && person.exitFloor == floor) {
-					person.toRoom = -1;
-					person.floor = 0;
-					_Arrive(person);
-				} else
+				if (lift != NULL && person.exitFloor == floor)
+					_GiveUp(person);
+				else
 					_NextLeg(person);
 				break;
 			}
@@ -1870,9 +2016,7 @@ World::_Move(Person& person)
 			if (waited > kPatience) {
 				_LeaveQueue(person);
 				person.stress = std::min(1.0f, person.stress + 0.2f);
-				person.toRoom = -1;
-				person.floor = 0;
-				_Arrive(person);
+				_GiveUp(person);
 			}
 			break;
 		}
@@ -2049,8 +2193,8 @@ World::IsOpen(const Room& room) const
 		return true;
 	int from;
 	int to;
-	opening_hours(room.kind, IsWeekend(), from, to);
 	const int minute = Minute();
+	opening_hours(room.kind, IsWeekend(), minute, from, to);
 	return minute >= from && minute < to && room.fire == 0
 		&& !(room.kind == kRoofGarden && fWeather >= kRain);
 }
@@ -2154,6 +2298,7 @@ World::Missing() const
 			need(kRecycling);
 			need(kParking);
 			need(kHotelSuite);
+			need(kRestaurant);
 			if (!fJudged)
 				missing.push_back(kRoomKinds);
 			break;
@@ -2444,15 +2589,17 @@ World::_SendVisitors()
 		}
 		int from;
 		int to;
-		opening_hours(room.kind, IsWeekend(), from, to);
+		opening_hours(room.kind, IsWeekend(), Minute(), from, to);
 		if (Minute() > to - 60)
 			continue;
+		// The visitors of a day are for both parties.
+		const int open = room.kind == kPartyHall ? 240 + 290 : to - from;
 		// High up, fewer come from the street, but for the view.
 		const float far = is_fun(room.kind) ? 1
 			: 1 / (1 + abs(room.floor) * 0.03f);
 		const float chance = room_type(room.kind).visitors * gates * far
 			* FilmPull(room) * season_pull(room, TheSeason())
-			* 0.8f / ((to - from) * kDayTicks / 1440 / 10.0f);
+			* 0.8f / (open * kDayTicks / 1440 / 10.0f);
 		if (_Random() < chance) {
 			Person& person = _Add(kVisitor, -1);
 			_Go(person, id);
@@ -2692,13 +2839,28 @@ World::BrigadeCost() const
 
 
 bool
+World::CanCallBrigade() const
+{
+	return fFires > 0 && (fFightAt == 0 || fFightAt > fTick + kBrigadeTicks);
+}
+
+
+bool
 World::CallBrigade()
 {
-	if (fFires == 0 || fMoney < BrigadeCost())
+	if (!CanCallBrigade() || fMoney < BrigadeCost())
 		return false;
 	_Pay(-BrigadeCost(), &Balance::other);
-	fFightAt = std::min(fFightAt == 0 ? fTick + 60 : fFightAt, fTick + 60);
+	fFightAt = fTick + kBrigadeTicks;
 	return true;
+}
+
+
+void
+World::_EndFire()
+{
+	fFightAt = 0;
+	_Tell(kNewsFireOut);
 }
 
 
@@ -2738,14 +2900,13 @@ World::_Burn()
 		fFires++;
 		_SendHome(room);
 	}
+	// When there is none left without those that burned down
+	if (fFires == 0)
+		_EndFire();
 	for (const int id : burned) {
-		_Tell(kNewsBurned, -1, -1, fRooms[id].kind);
+		const Room& room = fRooms[id];
+		_Tell(kNewsBurned, -1, -1, 0, 0, room.kind, room.floor);
 		_RemoveRoom(id);
-	}
-	if (fFires == 0) {
-		fFightAt = 0;
-		if (burned.empty())
-			_Tell(kNewsFireOut);
 	}
 }
 
@@ -2800,10 +2961,9 @@ World::_ThreatTick()
 	const Room* const room = FindRoom(fThreatRoom);
 	if (room == NULL)
 		return;
-	const int kind = room->kind;
 	// Everyone was out of the room in time.
+	_Tell(kNewsThreatDone, -1, -1, 0, 0, room->kind, room->floor);
 	_RemoveRoom(fThreatRoom);
-	_Tell(kNewsThreatDone, -1, -1, kind);
 }
 
 
@@ -2871,6 +3031,7 @@ public:
 		fOut << text.size() << ' ' << text << ' ';
 	}
 	bool Good() const { return true; }
+	void Fail() {}
 	std::string Data() const { return fOut.str(); }
 	void Precise() { fOut.precision(9); }
 
@@ -2903,6 +3064,12 @@ public:
 			fIn.read(&text[0], size);
 	}
 	bool Good() const { return !fIn.fail(); }
+	void Fail() { fIn.setstate(std::ios::failbit); }
+	// All of it was read.
+	bool IsAtEnd()
+	{
+		return Good() && (fIn >> std::ws).eof();
+	}
 
 private:
 	std::istringstream	fIn;
@@ -2915,8 +3082,11 @@ enumeration(Stream& stream, T& value, int count)
 {
 	int number = value;
 	stream.Number(number);
-	if (number < 0 || number >= count)
-		number = 0;
+	// Perhaps from a newer version: better not opened than changed
+	if (number < 0 || number >= count) {
+		stream.Fail();
+		return;
+	}
 	value = (T)number;
 }
 
@@ -2926,7 +3096,9 @@ size_t
 count(Stream& stream, size_t now, size_t most)
 {
 	stream.Number(now);
-	return !stream.Good() || now > most ? 0 : now;
+	if (now > most)
+		stream.Fail();
+	return stream.Good() ? now : 0;
 }
 
 
@@ -3013,9 +3185,13 @@ stream_lift(Stream& s, Lift& lift)
 	s.Number(lift.x);
 	s.Number(lift.bottom);
 	s.Number(lift.top);
-	const int floors = lift.top - lift.bottom + 1;
-	if (!s.Good() || floors < 1 || floors > kFloors)
+	if (lift.bottom < kLowestFloor || lift.top > kHighestFloor
+		|| lift.top < lift.bottom) {
+		s.Fail();
+	}
+	if (!s.Good())
 		return;
+	const int floors = lift.top - lift.bottom + 1;
 	lift.stops.resize(floors);
 	lift.up.resize(floors);
 	lift.down.resize(floors);
@@ -3038,7 +3214,8 @@ stream_lift(Stream& s, Lift& lift)
 	for (int i = 0; i < 2 * kDayParts; i++) {
 		int cars = lift.plan[i / kDayParts][i % kDayParts];
 		s.Number(cars);
-		lift.plan[i / kDayParts][i % kDayParts] = cars;
+		lift.plan[i / kDayParts][i % kDayParts]
+			= std::max(0, std::min(8, cars));
 	}
 	s.Number(lift.carried);
 	s.Number(lift.waited);
@@ -3056,7 +3233,10 @@ stream_map(Stream& s, std::map<int, Thing>& things,
 		for (size_t i = 0; i < all && s.Good(); i++) {
 			Thing thing = Thing();
 			one(s, thing);
-			things[thing.id] = thing;
+			if (thing.id <= 0 || thing.id > kMostIds
+				|| !things.insert(std::make_pair(thing.id, thing)).second) {
+				s.Fail();
+			}
 		}
 	} else {
 		for (auto& pair : things)
@@ -3104,8 +3284,8 @@ World::_Stream(Stream& s)
 		if (Stream::kReads) {
 			if (row == 0 || row > fGround.size() - i || ground < 0
 				|| ground > kBridge + 1) {
-				ground = 0;
-				row = fGround.size() - i;
+				s.Fail();
+				return;
 			}
 			std::fill(fGround.begin() + i, fGround.begin() + i + row, ground);
 		}
@@ -3142,6 +3322,11 @@ std::string
 World::Save() const
 {
 	World copy(*this);
+	// Who goes is only taken out at the end of a tick, and there is none while
+	// the game is paused.
+	for (const int id : copy.fGone)
+		copy.fPeople.erase(id);
+	copy.fGone.clear();
 	Writer writer;
 	writer.Precise();
 	copy._Stream(writer);
@@ -3150,7 +3335,7 @@ World::Save() const
 
 
 bool
-World::Load(const std::string& data)
+World::Load(const std::string& data, bool* _mended)
 {
 	const std::string magic(kMagic);
 	if (data.compare(0, magic.size(), magic) != 0 || data.size() < 12
@@ -3160,77 +3345,292 @@ World::Load(const std::string& data)
 	World world(1);
 	Reader reader(data.substr(magic.size(), data.size() - magic.size() - 3));
 	world._Stream(reader);
-	if (!reader.Good() || world.fTick < 0 || world.fStars < 1
-		|| world.fStars > 6) {
+	if (!reader.IsAtEnd() || !world._IsSound())
 		return false;
-	}
-	// Everything that points at something else must find it.
-	for (auto& pair : world.fRooms) {
-		Room& room = pair.second;
-		if (room.id <= 0 || room.floor < kLowestFloor
-			|| room.floor + room.Floors() - 1 > kHighestFloor || room.x < 0
-			|| room.x + room.Cells() > kCells || room.look < 0
-			|| room.look >= room_type(room.kind).looks) {
-			return false;
-		}
-		world._Mark(room, room.id);
-		world.fCounts[room.kind]++;
-		world.fFires += room.fire > 0;
-		for (const std::vector<int>* const list : { &room.people,
-				&room.inside }) {
-			for (const int id : *list) {
-				if (world.FindPerson(id) == NULL)
-					return false;
-			}
-		}
-	}
-	for (auto& pair : world.fLifts) {
-		Lift& lift = pair.second;
-		if (lift.id <= 0 || lift.cars.empty() || lift.bottom < kLowestFloor
-			|| lift.top > kHighestFloor || lift.x < 0
-			|| lift.x + lift_type(lift.kind).cells > kCells) {
-			return false;
-		}
-		for (int f = lift.bottom; f <= lift.top; f++) {
-			for (int i = 0; i < lift_type(lift.kind).cells; i++)
-				world.fRoomAt[world._Index(f, lift.x + i)] = -lift.id;
-		}
-		std::vector<std::vector<int>> lists(lift.up);
-		lists.insert(lists.end(), lift.down.begin(), lift.down.end());
-		for (const Car& car : lift.cars) {
-			if (!(car.at >= lift.bottom && car.at <= lift.top)
-				|| car.way < -1 || car.way > 1) {
-				return false;
-			}
-			lists.push_back(car.riders);
-		}
-		for (const auto& list : lists) {
-			for (const int id : list) {
-				if (world.FindPerson(id) == NULL)
-					return false;
-			}
-		}
-	}
-	for (const auto& pair : world.fPeople) {
-		const Person& person = pair.second;
-		if (person.look < 0 || person.look >= kLooks
-			|| !(person.x > -100 && person.x < kCells + 100)
-			|| !(person.floor >= kLowestFloor
-				&& person.floor <= kHighestFloor)
-			|| (person.room >= 0 && world.FindRoom(person.room) == NULL)
-			|| (person.state == kInside
-				&& world.FindRoom(person.toRoom) == NULL)
-			|| (person.state == kClimbing
-				&& world.FindRoom(person.link) == NULL)
-			|| ((person.state == kWaiting || person.state == kRiding)
-				&& world.FindLift(person.link) == NULL)
-			|| person.kind == kGuest + 100) {
-			return false;
-		}
-	}
+	world._Mend();
+	if (_mended != NULL)
+		*_mended = world.Save() != data;
 	const int changes = fChanges;
 	*this = world;
 	fWaysOld = true;
 	fChanges = changes + 1;
 	return true;
+}
+
+
+// Everything is somewhere where it can be.
+bool
+World::_IsSound() const
+{
+	if (fTick < 0 || fTick > kMostTicks || fStars < 1 || fStars > 6
+		|| fNextId < 1 || fNextId > kMostIds
+		|| llabs(fMoney) > (int64_t)1000000000000000) {
+		return false;
+	}
+	std::vector<bool> taken(fRoomAt.size(), false);
+	const auto take = [this, &taken](int floor, int x, int cells) {
+		for (int i = x; i < x + cells; i++) {
+			if (taken[_Index(floor, i)])
+				return false;
+			taken[_Index(floor, i)] = true;
+		}
+		return true;
+	};
+	for (const auto& pair : fRooms) {
+		const Room& room = pair.second;
+		if (room.floor < kLowestFloor
+			|| room.floor > kHighestFloor + 1 - room.Floors() || room.x < 0
+			|| room.x > kCells - room.Cells() || room.look < 0
+			|| room.look >= room_type(room.kind).looks) {
+			return false;
+		}
+		for (int i = 0; i < room.Floors(); i++) {
+			if (!take(room.floor + i, room.x, room.Cells()))
+				return false;
+		}
+	}
+	for (const auto& pair : fLifts) {
+		const Lift& lift = pair.second;
+		const int cells = lift_type(lift.kind).cells;
+		if (lift.cars.empty() || lift.x < 0 || lift.x > kCells - cells
+			|| fRooms.count(lift.id) > 0) {
+			return false;
+		}
+		for (int f = lift.bottom; f <= lift.top; f++) {
+			if (!take(f, lift.x, cells))
+				return false;
+		}
+		for (const Car& car : lift.cars) {
+			if (!(car.at >= lift.bottom && car.at <= lift.top)
+				|| car.way < -1 || car.way > 1) {
+				return false;
+			}
+		}
+	}
+	for (const auto& pair : fPeople) {
+		const Person& person = pair.second;
+		if (person.look < 0 || person.look >= kLooks
+			|| !(person.x > -100 && person.x < kCells + 100)
+			|| !(person.floor >= kLowestFloor
+				&& person.floor <= kHighestFloor)) {
+			return false;
+		}
+	}
+	return true;
+}
+
+
+namespace {
+
+
+template<class T>
+void
+keep_between(T& value, T least, T most)
+{
+	// Also for what is no number
+	value = value >= least ? std::min(value, most) : least;
+}
+
+
+void
+send_outside(Person& person, int tick)
+{
+	person.state = kOutside;
+	person.toRoom = -1;
+	person.link = -1;
+	person.place = -1;
+	person.until = tick + 40;
+}
+
+
+}	// namespace
+
+
+// The rest of what was read, so that everything points at something that is
+// there and everyone is in one place. What the game wrote itself stays as it
+// is; only versions before 1.0.2 could keep someone whose room was gone.
+void
+World::_Mend()
+{
+	if (fSeed == 0)
+		fSeed = 1;
+	keep_between(fPopulation, 0, 1000000);
+	int last = 0;
+	if (!fRooms.empty())
+		last = std::max(last, fRooms.rbegin()->first);
+	if (!fLifts.empty())
+		last = std::max(last, fLifts.rbegin()->first);
+	if (!fPeople.empty())
+		last = std::max(last, fPeople.rbegin()->first);
+	fNextId = std::max(fNextId, last + 1);
+	_MendRooms();
+	_MendPeople();
+
+	keep_between(fFightAt, 0, fFires == 0 ? 0 : fTick + 1000);
+	keep_between(fThreat, 0, 1200);
+	keep_between(fThreatMoney, (int64_t)0, (int64_t)1000000);
+	keep_between(fJudgeDay, -1, Day() + 3);
+	for (Wish& wish : fWishes) {
+		keep_between(wish.day, 0, Day());
+		keep_between(wish.count, 0, kFloors * kCells);
+	}
+	const Person* const judge = FindPerson(fJudge);
+	const Room* const suite = judge == NULL ? NULL : FindRoom(judge->room);
+	if (fJudge >= 0 && (judge == NULL || judge->kind != kJudge
+			|| suite == NULL || std::find(suite->people.begin(),
+				suite->people.end(), fJudge) == suite->people.end())) {
+		fJudge = -1;
+		fJudgeDay = Day() + 3;
+	}
+}
+
+
+void
+World::_MendRooms()
+{
+	for (auto& pair : fRooms) {
+		Room& room = pair.second;
+		_Mark(room, room.id);
+		fCounts[room.kind]++;
+		keep_between(room.rent, 0, 3);
+		keep_between(room.fire, 0, 1000);
+		fFires += room.fire > 0;
+		keep_between(room.since, 0, Day() + 1);
+		keep_between(room.mood, 0.0f, 1.0f);
+		keep_between(room.today, 0, 1000000);
+		keep_between(room.yesterday, 0, 1000000);
+	}
+	for (auto& pair : fLifts) {
+		Lift& lift = pair.second;
+		for (int f = lift.bottom; f <= lift.top; f++) {
+			for (int i = 0; i < lift_type(lift.kind).cells; i++)
+				fRoomAt[_Index(f, lift.x + i)] = -lift.id;
+		}
+		for (Car& car : lift.cars) {
+			keep_between(car.doors, 0, kDoorTicks);
+			keep_between(car.home, lift.bottom, lift.top);
+			if (car.goal < lift.bottom || car.goal > lift.top)
+				car.goal = kNoFloor;
+		}
+		keep_between(lift.carried, 0, 100000000);
+		keep_between(lift.waited, 0.0f, 1e12f);
+	}
+}
+
+
+void
+World::_MendPeople()
+{
+	const auto keep_only = [](std::vector<int>& list, auto test) {
+		list.erase(std::remove_if(list.begin(), list.end(),
+			[&test](int id) { return !test(id); }), list.end());
+	};
+
+	// Whose room is it?
+	std::set<int> listed;
+	for (auto& pair : fRooms) {
+		Room& room = pair.second;
+		keep_only(room.people, [&](int id) {
+			const Person* const person = FindPerson(id);
+			return person != NULL && person->room == room.id
+				&& listed.insert(id).second;
+		});
+		if (is_hotel(room.kind) && room.state == kUsed && room.people.empty())
+			room.state = kDirty;
+	}
+	for (auto at = fPeople.begin(); at != fPeople.end();) {
+		Person& person = at->second;
+		const bool passes = person.kind == kVisitor || person.kind == kGuest
+			|| person.kind == kJudge;
+		if (!passes && listed.count(person.id) == 0) {
+			at = fPeople.erase(at);
+			continue;
+		}
+		if (FindRoom(person.room) == NULL)
+			person.room = -1;
+		++at;
+	}
+
+	// Who is in a room, a queue or a car?
+	std::set<int> placed;
+	for (auto& pair : fRooms) {
+		Room& room = pair.second;
+		keep_only(room.inside, [&](int id) {
+			const Person* const person = FindPerson(id);
+			return person != NULL && person->state == kInside
+				&& person->toRoom == room.id && placed.insert(id).second;
+		});
+	}
+	for (auto& pair : fLifts) {
+		Lift& lift = pair.second;
+		const auto goes = [&](int id, PersonState state) {
+			const Person* const person = FindPerson(id);
+			return person != NULL && person->state == state
+				&& person->link == lift.id
+				&& person->exitFloor >= lift.bottom
+				&& person->exitFloor <= lift.top && placed.count(id) == 0;
+		};
+		for (int f = lift.bottom; f <= lift.top; f++) {
+			for (const bool up : { true, false }) {
+				keep_only((up ? lift.up : lift.down)[f - lift.bottom],
+					[&](int id) {
+						return goes(id, kWaiting)
+							&& (int)FindPerson(id)->floor == f
+							&& (up ? FindPerson(id)->exitFloor > f
+								: FindPerson(id)->exitFloor < f)
+							&& placed.insert(id).second;
+					});
+			}
+		}
+		for (Car& car : lift.cars) {
+			int riders = 0;
+			keep_only(car.riders, [&](int id) {
+				return goes(id, kRiding)
+					&& riders++ < lift_type(lift.kind).room
+					&& placed.insert(id).second;
+			});
+		}
+	}
+
+	for (auto& pair : fPeople) {
+		Person& person = pair.second;
+		person.name &= 0x7fffffff;
+		keep_between(person.until, 0, fTick + 2 * kDayTicks);
+		keep_between(person.waitedSince, 0, fTick);
+		keep_between(person.stress, 0.0f, 1.0f);
+		keep_between(person.mood, 0.0f, 1.0f);
+		keep_between(person.toFloor, (int)kLowestFloor, (int)kHighestFloor);
+		keep_between(person.exitFloor, (int)kLowestFloor, (int)kHighestFloor);
+		keep_between(person.goalX, -100.0f, kCells + 100.0f);
+		keep_between(person.stopX, -100.0f, kCells + 100.0f);
+		const Room* const room = FindRoom(person.toRoom);
+		if (room == NULL)
+			person.toRoom = -1;
+		const int places = room == NULL ? 0
+			: places_of(room->kind, room->look).size();
+		if (person.place < 0 || (person.state == kInside
+				&& person.place >= places)) {
+			person.place = -1;
+		}
+		person.legs = most_legs(person);
+
+		bool lost = false;
+		if (person.state == kInside || person.state == kWaiting
+			|| person.state == kRiding) {
+			lost = placed.count(person.id) == 0;
+		} else if (person.state == kClimbing || person.state == kWalking) {
+			const Room* const stairs = FindRoom(person.link);
+			if (stairs != NULL) {
+				const int lower = stairs->floor - is_roof(stairs->kind);
+				lost = (stairs->kind != kStairs && stairs->kind != kEscalator
+						&& (!is_roof(stairs->kind) || stairs->kind == kSolar))
+					|| (person.exitFloor != lower
+						&& person.exitFloor != lower + 1)
+					|| !(person.floor >= lower && person.floor <= lower + 1);
+			} else
+				lost = person.state == kClimbing;
+		}
+		if (lost)
+			send_outside(person, fTick);
+	}
 }

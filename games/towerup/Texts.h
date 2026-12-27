@@ -16,6 +16,7 @@
 BString		number_text(int64 number);
 BString		money_text(int64 money);
 BString		floor_text(int floor);
+BString		people_text(int people);
 BString		time_text(int minute);
 BString		day_text(const World& world);
 	// "Tue, spring, year 2"

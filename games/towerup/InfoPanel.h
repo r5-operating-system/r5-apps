@@ -47,6 +47,9 @@ public:
 	virtual	void				AttachedToWindow();
 	virtual	void				MessageReceived(BMessage* message);
 
+			// The same page, made again
+			void				ShowAgain();
+
 			void				ShowTower();
 			void				ShowRoom(int id);
 			void				ShowLift(int id);
@@ -54,6 +57,8 @@ public:
 			bool				ShowsTower() const { return fWhat == kTower; }
 			// The numbers of now; kMsgCloseInfo when it is gone.
 			void				Refresh();
+			// Writes which pages are wider than the panel
+			void				CheckPages();
 
 private:
 	enum What {
@@ -68,6 +73,8 @@ private:
 		int				which;
 	};
 
+			void				_SetSizes();
+			float				_CheckWidth(const char* page);
 			void				_Begin(What what, int id);
 			void				_End();
 			void				_AddTitle(const char* title);
@@ -95,6 +102,7 @@ private:
 			void				_RefreshPerson(const World& world,
 									const Person& person);
 			uint32				_Mark(const World& world) const;
+	static	uint32				_Mark(const Lift& lift);
 
 			TowerView*			fTower;
 			BStringView*		fTitle;
@@ -102,14 +110,17 @@ private:
 			What				fWhat;
 			int					fId;
 			uint32				fMark;		// builds again when it changes
+			uint32				fLiftMark;
+			int					fFocus;		// what had the keyboard, or -1
 			int					fCounted;	// people and state of the room
 			std::vector<Line>	fLines;
 			BarView*			fBar;
 			BitmapView*			fPicture;
 			int					fLook;		// that the picture shows
-			bool				fSharp;
+			bool				fSharp;		// the large one is there
+			int					fPictureMark; // of the shelf, or -1
 			BButton*			fUse;		// this interior
-			BAppearanceKit::BSegmentedControl* fRent;
+			BButton*			fRent;
 			BAppearanceKit::BSegmentedControl* fDays;
 			BAppearanceKit::BToolButton* fFollow;
 			BAppearanceKit::BTextField* fName;

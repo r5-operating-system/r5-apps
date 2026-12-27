@@ -66,30 +66,35 @@ filled(const PictureRef& picture, int width, int height)
 
 BBitmap*
 room_bitmap(Shelf& shelf, RoomKind kind, int look, int season, int width,
-	int height)
+	int height, bool* _sharp)
 {
 	std::string name = std::string(room_type(kind).picture) + "-"
 		+ std::to_string(look);
 	if (is_seasonal(kind))
 		name += "-" + std::to_string(season);
-	const PictureRef picture = shelf.Get(shelf.Find(name + "-day"), 1);
+	const int index = shelf.Find(name + "-day");
+	const PictureRef picture = shelf.Get(index, 1);
 	if (picture == NULL)
 		return NULL;
+	if (_sharp != NULL)
+		*_sharp = shelf.HasRead(index, 1);
 	return draw(std::vector<Item>(1, filled(picture, width, height)), width,
 		height);
 }
 
 
 BBitmap*
-lift_bitmap(Shelf& shelf, LiftKind kind, int width, int height)
+lift_bitmap(Shelf& shelf, LiftKind kind, int width, int height, bool* _sharp)
 {
 	const std::string number = std::to_string(kind);
-	const PictureRef shaft = shelf.Get(shelf.Find("shaft-" + number
-		+ "-day"), 1);
-	const PictureRef cabin = shelf.Get(shelf.Find("cabin-" + number
-		+ "-day"), 1);
+	const int shafts = shelf.Find("shaft-" + number + "-day");
+	const int cabins = shelf.Find("cabin-" + number + "-day");
+	const PictureRef shaft = shelf.Get(shafts, 1);
+	const PictureRef cabin = shelf.Get(cabins, 1);
 	if (shaft == NULL || cabin == NULL)
 		return NULL;
+	if (_sharp != NULL)
+		*_sharp = shelf.HasRead(shafts, 1) && shelf.HasRead(cabins, 1);
 	std::vector<Item> items;
 	// Shafts beside each other, with a cabin in every second one
 	const float wide = height * shaft->width / shaft->height;
@@ -112,13 +117,16 @@ lift_bitmap(Shelf& shelf, LiftKind kind, int width, int height)
 
 
 BBitmap*
-person_bitmap(Shelf& shelf, int look, int width, int height)
+person_bitmap(Shelf& shelf, int look, int width, int height, bool* _sharp)
 {
 	char name[20];
 	snprintf(name, sizeof(name), "person-%02d", look);
-	const PictureRef sheet = shelf.Get(shelf.Find(name), 0);
+	const int index = shelf.Find(name);
+	const PictureRef sheet = shelf.Get(index, 0);
 	if (sheet == NULL)
 		return NULL;
+	if (_sharp != NULL)
+		*_sharp = shelf.HasRead(index, 0);
 	const float one = sheet->width / kPictures;
 	const float left = one * picture_of(kFront);
 	Item item;

@@ -32,6 +32,8 @@ public:
 	virtual	BSize				PreferredSize();
 
 			void				Refresh();
+			// Only what the window shows of it
+			void				ShowLooks();
 
 private:
 			void				_Go(BPoint where);

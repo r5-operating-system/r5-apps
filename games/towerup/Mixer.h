@@ -8,6 +8,7 @@
 #define MIXER_H
 
 
+#include <atomic>
 #include <mutex>
 #include <stddef.h>
 #include <stdint.h>
@@ -39,7 +40,9 @@ public:
 				// -1 left to 1 right
 			// Two channels, left and right in turn
 			void				Fill(float* out, int frames);
-			// Nothing to be heard, now and next
+			// Of what Fill() gives; not while it runs
+			void				SetRate(int rate) { fRate = rate; }
+			// Nothing to be heard: also not what still fades away
 			bool				IsSilent();
 
 private:
@@ -66,6 +69,7 @@ private:
 			std::vector<Shot>	fShots;
 			std::vector<Shot>	fNew;
 			std::vector<float>	fGoals;
+			std::atomic<bool>	fHeard;		// in the last Fill()
 };
 
 
