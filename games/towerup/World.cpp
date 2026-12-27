@@ -73,14 +73,14 @@ static const RoomType kRoomTypes[kRoomKinds] = {
 	{ "solar", 8, 1, 2, 40000, 1, 0, 0, 0, 300, 1, 163, 0 },
 	{ "helipad", 12, 1, 5, 5000000, 1, 0, 0, 0, 20000, 100, 163, 0 },
 	{ "passage", 8, 1, 3, 16000, 3, 0, 0, 0, 500, kLowestFloor, -1, 0 },
-	{ "museum", 18, 2, 3, 500000, 1, 0, 110, 120, 12000, kLowestFloor, -2, 0 },
-	{ "aquarium", 18, 2, 4, 800000, 1, 0, 150, 140, 20000, kLowestFloor, -2, 0 },
-	{ "spa", 14, 1, 3, 350000, 1, 0, 130, 50, 8000, kLowestFloor, -1, 0 },
-	{ "archive", 10, 1, 2, 60000, 1, 0, 0, 0, 500, kLowestFloor, -1, 0 },
-	{ "wine-cellar", 10, 1, 2, 90000, 1, 0, 0, 0, 1000, kLowestFloor, -1, 0 },
-	{ "storage", 8, 1, 1, 50000, 1, 0, 0, 0, 500, kLowestFloor, -1, 0 },
+	{ "museum", 18, 2, 3, 500000, 3, 0, 110, 120, 12000, kLowestFloor, -2, 0 },
+	{ "aquarium", 18, 2, 4, 800000, 2, 0, 150, 140, 20000, kLowestFloor, -2, 0 },
+	{ "spa", 14, 1, 3, 350000, 3, 0, 130, 50, 8000, kLowestFloor, -1, 0 },
+	{ "archive", 10, 1, 2, 60000, 2, 0, 0, 0, 500, kLowestFloor, -1, 0 },
+	{ "wine-cellar", 10, 1, 2, 90000, 2, 0, 0, 0, 1000, kLowestFloor, -1, 0 },
+	{ "storage", 8, 1, 1, 50000, 3, 0, 0, 0, 500, kLowestFloor, -1, 0 },
 	{ "machine-room", 12, 1, 2, 150000, 1, 0, 0, 0, 3000, kLowestFloor, -1, 0 },
-	{ "station-hall", 30, 1, 4, 300000, 1, 0, 0, 0, 6000, kLowestFloor, -1, 0 },
+	{ "station-hall", 30, 1, 4, 300000, 2, 0, 0, 0, 6000, kLowestFloor, -1, 0 },
 	{ "metro", 30, 2, 4, 450000, 1, 0, 0, 0, 10000, kLowestFloor, -2, 0 },
 	{ "metro", 30, 2, 4, 900000, 1, 0, 0, 0, 20000, kLowestFloor, -2, 0 },
 	{ "garage", 3, 1, 3, 6000, 1, 0, 0, 0, 100, 1, 9, 0 }
@@ -180,9 +180,7 @@ static const int kRich = 8;
 // A visitor who comes by car
 static const int kByCar = 32;
 
-// How long a lift that broke stands still, and how much longer it seems to
-// those who look for a way
-static const int kRepairTicks = 600;
+// How far a lift that stands still seems to those who look for a way, in ticks
 static const float kBrokenCost = 600;
 
 

@@ -973,6 +973,15 @@ TowerView::_Place(BPoint where)
 		hand.x = fPressCell + (int)floorf((cell - fPressCell)
 			/ type.cells) * type.cells;
 	}
+	int hall;
+	int left;
+	if (fToolKind == kStationHall && fWorld->HallPlace(hall, left)
+		&& abs(hall - hand.floor) <= 1
+		&& abs(left - hand.x) <= type.cells / 2) {
+		// It has one place, right above the station.
+		hand.floor = hand.top = hall;
+		hand.x = left;
+	}
 }
 
 

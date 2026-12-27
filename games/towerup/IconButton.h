@@ -44,7 +44,9 @@ enum IconName {
 	kIconThreat,
 	kIconAngry,
 	kIconWish,
-	kIconUnreachable
+	kIconUnreachable,
+	kIconUnderground,
+	kIconWait
 };
 
 

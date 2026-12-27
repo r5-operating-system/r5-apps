@@ -463,7 +463,9 @@ public:
 			int					Now() const { return fTick; }
 			int					Day() const { return fTick / kDayTicks; }
 			int					Minute() const
-									{ return (int64_t)(fTick % kDayTicks)
+									{ return MinuteOf(fTick); }
+	static	int					MinuteOf(int tick)
+									{ return (int64_t)(tick % kDayTicks)
 										* 1440 / kDayTicks; }
 			bool				IsWeekend() const
 									{ return Day() % kQuarterDays == 2; }
@@ -519,6 +521,8 @@ public:
 			float				WaitAt(int floor) const;
 			// Lifts need maintenance once a year.
 	static	const int			kServiceDays = 4 * kQuarterDays;
+			// How long one that stopped stands still
+	static	const int			kRepairTicks = 600;
 			// The lift that stands still, or -1: never two at a time
 			int					BrokenLift() const;
 	static	int64_t				RepairCost() { return 8000; }
