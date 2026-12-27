@@ -140,6 +140,72 @@ make_cloud(int seed)
 }
 
 
+// The upper part of a large circle in six colors
+static PictureRef
+make_rainbow()
+{
+	static const uint32_t kColors[] = { color_of(140, 100, 215),
+		color_of(80, 150, 235), color_of(100, 200, 110),
+		color_of(245, 225, 90), color_of(240, 150, 60),
+		color_of(220, 70, 70) };
+	const int kWidth = 1024;
+	const int kHeight = 512;
+	const float kInner = 420;
+	const float kBand = 14;
+	std::vector<uint32_t> pixels(kWidth * kHeight);
+	for (int y = 0; y < kHeight; y++) {
+		for (int x = 0; x < kWidth; x++) {
+			const float dx = x + 0.5f - kWidth / 2;
+			const float dy = kHeight - 0.5f - y;
+			const float at = (sqrtf(dx * dx + dy * dy) - kInner) / kBand;
+			if (at <= 0 || at >= 6)
+				continue;
+			const float between = within(at - 0.5f, 0, 4.999f);
+			const int color = (int)between;
+			// Softer at both sides, and where it nears the ground
+			const float alpha = within(at, 0, 1) * within(6 - at, 0, 1)
+				* within(dy / 160, 0, 1);
+			pixels[y * kWidth + x] = (color_between(kColors[color],
+				kColors[color + 1], between - color) & 0xffffff)
+				| (uint32_t)(alpha * 120) << 24;
+		}
+	}
+	return make_picture(&pixels[0], kWidth, kHeight, kWidth * 4, true, 0, 0);
+}
+
+
+// How far the beams of light lean, in degrees, and where they begin
+static const float kLeans[] = { -24, -9, 8, 22 };
+static const int kBeamSize = 512;
+
+
+// A beam that goes up from the middle of the lower edge
+static PictureRef
+make_beam(float lean, uint32_t color)
+{
+	std::vector<uint32_t> pixels(kBeamSize * kBeamSize);
+	const float angle = lean * (float)M_PI / 180;
+	for (int y = 0; y < kBeamSize; y++) {
+		for (int x = 0; x < kBeamSize; x++) {
+			const float dx = x + 0.5f - kBeamSize / 2;
+			const float dy = kBeamSize - 0.5f - y;
+			const float along = dx * sinf(angle) + dy * cosf(angle);
+			const float beside = fabsf(dx * cosf(angle) - dy * sinf(angle));
+			if (along <= 0)
+				continue;
+			const float wide = 1.5f + along * 0.055f;
+			const float alpha = within((wide - beside) / (wide * 0.5f), 0, 1)
+				* within((kBeamSize * 0.96f - along) / (kBeamSize * 0.7f), 0,
+					1);
+			pixels[y * kBeamSize + x] = (color & 0xffffff)
+				| (uint32_t)(alpha * 170) << 24;
+		}
+	}
+	return make_picture(&pixels[0], kBeamSize, kBeamSize, kBeamSize * 4,
+		true, 0, 0);
+}
+
+
 Scene::Scene(Shelf& shelf)
 	:
 	fShelf(shelf),
@@ -199,11 +265,26 @@ Scene::Scene(Shelf& shelf)
 		fBlades[i] = shelf.Find("blades-" + std::to_string(i) + "-day");
 	fTram = shelf.Find("tram-0-day");
 	fSleigh = shelf.Find("sleigh-0-day");
-	for (int i = 0; i < 4; i++)
-		find("street-" + std::to_string(i), fStreet[i]);
+	// Which picture each season has: at the coast the beach chairs go away in
+	// autumn, and in the mountains snow lies on everything in winter.
+	static const int kCoast[] = { 0, 0, 1, 2 };
+	for (int i = 0; i < 4; i++) {
+		const bool white = i == kWinter;
+		find("street-" + std::to_string(i), fStreet[kCitySite][i]);
+		find("street-sea-" + std::to_string(kCoast[i]),
+			fStreet[kCoastSite][i]);
+		find(white ? "street-alps-1" : "street-alps-0",
+			fStreet[kMountainSite][i]);
+		find("skyline-0", fSkyline[kCitySite][i][0]);
+		find("skyline-1", fSkyline[kCitySite][i][1]);
+		find("skyline-sea-0", fSkyline[kCoastSite][i][0]);
+		find("skyline-sea-1", fSkyline[kCoastSite][i][1]);
+		find(white ? "skyline-alps-2" : "skyline-alps-0",
+			fSkyline[kMountainSite][i][0]);
+		find("skyline-alps-1", fSkyline[kMountainSite][i][1]);
+		find("feast-" + std::to_string(i), fFeasts[i]);
+	}
 	fSoil = shelf.Find("soil-0-day");
-	find("skyline-0", fSkyline[0]);
-	find("skyline-1", fSkyline[1]);
 	for (int i = 0; i < kLooks; i++) {
 		char name[20];
 		snprintf(name, sizeof(name), "person-%02d", i);
@@ -211,6 +292,11 @@ Scene::Scene(Shelf& shelf)
 	}
 	for (int i = 0; i < 3; i++)
 		fClouds[i] = make_cloud(i + 1);
+	fRainbow = make_rainbow();
+	for (int i = 0; i < 4; i++) {
+		fBeams[i] = make_beam(kLeans[i], i % 2 == 0
+			? color_of(255, 236, 190) : color_of(190, 220, 255));
+	}
 }
 
 
@@ -379,7 +465,23 @@ Scene::_AddSky(const World& world)
 		_Light(cloud, fDay * (gray ? 0.88f : 1));
 		fStill.push_back(cloud);
 	}
-	// The city far behind: it moves less than the tower.
+	if (world.HasRainbow() && street > 0) {
+		// It comes and goes within a quarter of an hour.
+		const int minute = world.Minute();
+		const float wide = std::max(fWidth * 0.8f, 700 * fScale);
+		const float left = roundf(fWidth * 0.62f - wide / 2
+			- fmodf(fView.x * fView.zoom * 0.05f, fWidth * 0.2f));
+		Item bow;
+		bow.picture = fRainbow;
+		bow.from = { 0, 0, fRainbow->width, fRainbow->height };
+		bow.to = { left, roundf(street - wide / 2), left + wide, street };
+		bow.alpha = within((minute - 900) / 15.0f, 0, 1)
+			* within((1050 - minute) / 15.0f, 0, 1);
+		fStill.push_back(bow);
+	}
+	// What is far behind moves less than the tower.
+	const int (*const skyline)[2]
+		= fSkyline[world.TheSite()][world.TheSeason()];
 	for (int layer = 1; layer >= 0; layer--) {
 		const float scale = fScale * powf(fView.zoom / fScale / 16, 0.6f)
 			* (layer ? 0.7f : 1);
@@ -392,8 +494,8 @@ Scene::_AddSky(const World& world)
 		for (float x = -fmodf(shift + width * 64, width); x < fWidth;
 				x += width) {
 			Item city;
-			const int day = fSkyline[layer][0];
-			const int evening = fSkyline[layer][1];
+			const int day = skyline[layer][0];
+			const int evening = skyline[layer][1];
 			city.picture = fShelf.Get(fDay >= 1 ? day : evening,
 				Shelf::kSmallScale - (scale > 0.4f ? 1 : 0));
 			if (fDay > 0 && fDay < 1) {
@@ -431,7 +533,8 @@ Scene::_AddGround(const World& world)
 	const int last = (int)floorf(fView.MetersAt(fWidth) / kStreetCells);
 	for (int i = first; i <= last; i++) {
 		if (_Sees(i * kStreetCells, 0, kStreetCells, 2)) {
-			const int* const street = fStreet[world.TheSeason()];
+			const int* const street
+				= fStreet[world.TheSite()][world.TheSeason()];
 			fStill.push_back(_Tile(street[0], street[1], i * kStreetCells,
 				0, kStreetCells, 2, 1));
 		}
@@ -1184,6 +1287,239 @@ Scene::_AddPeople(World& world, float part, float ticks)
 }
 
 
+// #pragma mark - feasts and surprises
+
+
+void
+Scene::_AddCrowd(float x, float cells, int floor, int count, bool sits,
+	float light, int seed)
+{
+	struct Guest {
+		int		look;
+		Pose	pose;
+	};
+	std::vector<Guest> guests;
+	for (int i = 0; i < count; i++) {
+		Guest guest;
+		guest.look = (int)(chance_of(i, seed) * 97) % (kAdultLooks
+			+ (sits ? 0 : kChildLooks));
+		Pose& pose = guest.pose;
+		pose = Pose();
+		pose.floor = floor;
+		const float place = (i + 0.5f + (sits ? 0
+			: chance_of(i, seed + 1) - 0.5f)) / count;
+		pose.x = x + place * cells;
+		if (sits) {
+			// At the far side of the table
+			pose.y = 3.35f;
+			pose.picture = picture_of(kFront);
+			pose.way = 1;
+		} else {
+			pose.y = (floor == 0 ? 1.7f : 0.3f) + chance_of(i, seed + 2);
+			pose.z = floor == 0 ? 0.1f : 0;
+			// They move a little, and not all at the same time.
+			const int turn = (int)(fTime / 70 + chance_of(i, seed + 3) * 40);
+			const int doing = turn % 5;
+			pose.picture = picture_of(doing == 0 ? kHold
+				: doing < 3 ? kTalk : kStand);
+			pose.way = chance_of(turn, i + seed) < 0.5f ? -1 : 1;
+		}
+		guests.push_back(guest);
+	}
+	std::stable_sort(guests.begin(), guests.end(), [](const Guest& a,
+			const Guest& b) {
+		return a.pose.y > b.pose.y;
+	});
+	for (const Guest& guest : guests)
+		_AddPerson(fMoving, guest.look, guest.pose, light);
+}
+
+
+void
+Scene::_AddFeast(World& world)
+{
+	const Feast feast = world.FeastNow();
+	if (feast == kNoFeast)
+		return;
+	const int* const picture = fFeasts[feast == kSpringMarket ? 1
+		: feast == kSummerParty ? 0 : feast == kHarvestDinner ? 3 : 2];
+	const float light = 0.45f + 0.55f * fDay;
+	const float kWide = 13;
+	if (feast == kSummerParty) {
+		for (const auto& pair : world.Rooms()) {
+			const Room& room = pair.second;
+			if (room.kind != kRoofGarden
+				|| !_Sees(room.x, room.floor, room.Cells(), 2)) {
+				continue;
+			}
+			fMoving.push_back(_Tile(picture[0], picture[1], room.x,
+				room.floor, room.Cells(), 2, 1));
+			_AddCrowd(room.x + 3.4f, room.Cells() - 4, room.floor, 9, false,
+				0.9f, room.id);
+		}
+		return;
+	}
+	if (feast == kHarvestDinner) {
+		// In the widest free part of the lobby on the street
+		int best = 0;
+		int from = 0;
+		int length = 0;
+		for (int x = 0; x <= kCells; x++) {
+			if (x < kCells && world.GroundAt(0, x) == kLobby
+				&& world.RoomAt(0, x) == NULL
+				&& world.LiftAt(0, x) == NULL) {
+				length++;
+				continue;
+			}
+			if (length > best) {
+				best = length;
+				from = x - length;
+			}
+			length = 0;
+		}
+		if (best < kWide || !_Sees(from, 0, best, 1))
+			return;
+		const float x = from + (int)((best - kWide) / 2);
+		_AddCrowd(x + 1, kWide - 2, 0, 11, true, 1, 5);
+		// One floor high: the picture has room above it.
+		fMoving.push_back(_Tile(picture[1], picture[1], x, 0, kWide, 1, 1));
+		return;
+	}
+	// On the street, beside what stands there
+	const auto isFree = [&world](int x) {
+		for (int cell = x; cell < x + 13; cell++) {
+			if (world.HasGround(0, cell) || world.RoomAt(0, cell) != NULL)
+				return false;
+		}
+		return true;
+	};
+	int left = 0;
+	while (left < kCells && !world.HasGround(0, left))
+		left++;
+	int right = kCells - 1;
+	while (right >= 0 && !world.HasGround(0, right))
+		right--;
+	const int places[] = { left - 15, right + 3 };
+	for (int i = 0; i < 2; i++) {
+		if (left > right || !isFree(places[i])
+			|| !_Sees(places[i], 0, kWide, 2)) {
+			continue;
+		}
+		fMoving.push_back(_Tile(picture[0], picture[1], places[i], 0, kWide,
+			2, 1));
+		_AddCrowd(places[i] + 0.5f, kWide - 1, 0, 10, false, light, i + 60);
+	}
+}
+
+
+void
+Scene::_AddCelebration(const World& world)
+{
+	const int top = world.TopFloor();
+	int left = kCells;
+	int right = -1;
+	for (int x = 0; x < kCells; x++) {
+		if (world.HasGround(top, x)) {
+			left = std::min(left, x);
+			right = x;
+		}
+	}
+	if (right < left)
+		return;
+	// Beams of light from the roof. They sway a little.
+	const float size = std::max(fHeight * 1.1f, 60 * fView.zoom);
+	const float base = fView.Bottom(top + 1, fHeight);
+	for (int i = 0; i < 4 && base > 0; i++) {
+		const float x = fView.Left(left + (right + 1 - left)
+			* (0.1f + 0.267f * i)) + sinf(fTime * 0.02f + i * 1.7f) * 0.02f
+			* size;
+		Item beam;
+		beam.picture = fBeams[i];
+		beam.from = { 0, 0, (float)kBeamSize, (float)kBeamSize };
+		beam.to = { x - size / 2, base - size, x + size / 2, base };
+		beam.alpha = within(1 - fDay, 0.6f, 1);
+		const Frame all = { 0, 0, (float)fWidth, (float)fHeight };
+		if (_Clip(beam, all))
+			fMoving.push_back(beam);
+	}
+	left = 0;
+	while (left < kCells && !world.HasGround(0, left))
+		left++;
+	right = kCells - 1;
+	while (right >= 0 && !world.HasGround(0, right))
+		right--;
+	const float light = 0.7f + 0.3f * fDay;
+	if (_Sees(left - 33, 0, 32, 1))
+		_AddCrowd(left - 33, 32, 0, 46, false, light, 70);
+	if (_Sees(right + 2, 0, 32, 1))
+		_AddCrowd(right + 2, 32, 0, 46, false, light, 71);
+}
+
+
+// What can be seen on some nights only
+void
+Scene::_AddNight(const World& world)
+{
+	const float star = world.ShootingStar();
+	const float street = fView.Bottom(0, fHeight);
+	if (star >= 0 && street > 0) {
+		const float wide = 0.3f * fWidth;
+		const float x = fWidth * (0.15f + 0.4f * chance_of(world.Day(), 1))
+			+ star * wide;
+		const float y = std::min(street * 0.5f, fHeight * (0.08f
+			+ 0.14f * chance_of(world.Day(), 2))) + star * wide * 0.4f;
+		Item spark;
+		spark.kind = kDrawGlow;
+		spark.color = color_of(255, 250, 225);
+		const int kSparks = 40;
+		for (int i = 0; i < kSparks; i++) {
+			const float along = (float)i / kSparks;
+			const float px = x - (1 - along) * 0.09f * fWidth;
+			const float py = y - (1 - along) * 0.036f * fWidth;
+			// Behind the tower
+			if (world.HasGround((int)floorf(fView.FloorAt(py, fHeight)),
+					(int)floorf(fView.MetersAt(px)))) {
+				continue;
+			}
+			const float size = (0.6f + 1.9f * along) * fScale;
+			spark.alpha = along * std::min(1.0f, (1 - star) * 4);
+			spark.to = { px - size, py - size, px + size, py + size };
+			fMoving.push_back(spark);
+		}
+	}
+
+	int floor = 0;
+	float x = 0;
+	int way = 1;
+	if (!world.Ghost(floor, x, &way) || !_Sees(x - 1, floor, 2, 1))
+		return;
+	Item glow;
+	glow.kind = kDrawGlow;
+	glow.color = color_of(170, 205, 255, 110);
+	const float middle = fView.Left(x);
+	const float y = fView.Bottom(floor, fHeight) - 1.3f * fView.zoom;
+	const float size = 1.5f * fView.zoom;
+	glow.to = { middle - size, y - size, middle + size, y + size };
+	fMoving.push_back(glow);
+	Pose pose = Pose();
+	pose.x = x;
+	pose.y = 1.2f;
+	pose.z = 0.12f + 0.05f * sinf(fTime * 0.06f);
+	pose.floor = floor;
+	pose.low = 0.001f;		// no shadow
+	pose.way = way;
+	pose.picture = picture_of(kStand);
+	const size_t before = fMoving.size();
+	_AddPerson(fMoving, 10, pose, 1);
+	if (fMoving.size() > before) {
+		Item& ghost = fMoving.back();
+		ghost.alpha = 0.55f;
+		ghost.light[1] = 0.95f;
+		ghost.light[2] = 0.85f;
+	}
+}
+
+
 void
 Scene::Forget()
 {
@@ -1714,6 +2050,12 @@ Scene::Build(World& world, const View& view, int width, int height,
 	_AddLifts(world, part);
 	_AddPeople(world, part, ticks);
 	_AddTrains(world, part);
+	if (fTitle <= 0) {
+		_AddFeast(world);
+		if (world.Celebrates())
+			_AddCelebration(world);
+	}
+	_AddNight(world);
 	_AddFires(world);
 	_AddWeather(world);
 	if (fPhoto == kNoPhoto)

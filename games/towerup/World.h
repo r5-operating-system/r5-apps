@@ -816,7 +816,8 @@ public:
 			// How far a shooting star is, 0 to 1, or -1
 			float				ShootingStar() const;
 			// Someone walks through the tower at night.
-			bool				Ghost(int& floor, float& x) const;
+			bool				Ghost(int& floor, float& x,
+									int* _way = NULL) const;
 
 			// #pragma mark - what happens
 			std::vector<News>	TakeNews();
@@ -853,6 +854,7 @@ public:
 			void				StartThreat();
 			void				StopLift(int lift);
 			void				SetStory(KnownGuest guest, int step);
+			void				SetParty() { fPartyDay = Day(); }
 			void				SetTask(int index, TaskKind kind, int goal);
 
 private:

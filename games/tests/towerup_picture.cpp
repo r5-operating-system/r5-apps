@@ -140,7 +140,8 @@ build(World& world)
 	NEED(world.Build(kRecycling, -3, 106) == kBuilt);
 	NEED(world.Build(kPartyHall, -3, 74) == kBuilt);
 	world.BuildGround(kFloor, -3, 60, 74);
-	NEED(world.Build(kMetro, -5, 66) == kBuilt);
+	NEED(world.Build(kMetro, -5, 66) == (world.TheSite() == kMountainSite
+		? kNotHere : kBuilt));
 	for (int floor = -4; floor >= -5; floor--)
 		NEED(world.BuildGround(kFloor, floor, 96, 2) == kBuilt);
 	NEED(world.Build(kPub, 2, 134 - 12) == kInTheWay);
@@ -282,7 +283,9 @@ main(int argc, char** argv)
 	if (argc < 7) {
 		printf("usage: %s folder out.ppm minute zoom x floor"
 			" [width height [fire|mood|build|summer|autumn|winter|high|title"
-			"|basement|wait|stopped|rooms|move|photo]]\n", argv[0]);
+			"|basement|wait|stopped|rooms|move|photo|coast|coast-winter"
+			"|mountains|mountains-winter|market|party|dinner|lights"
+			"|celebration|rainbow|star|ghost]]\n", argv[0]);
 		return 1;
 	}
 	Canvas canvas;
@@ -300,7 +303,8 @@ main(int argc, char** argv)
 	printf("small pictures: %.0f ms\n", passed());
 
 	const std::string what(argc > 9 ? argv[9] : "");
-	World made(21);
+	World made(21, what.compare(0, 5, "coast") == 0 ? kCoastSite
+		: what.compare(0, 9, "mountains") == 0 ? kMountainSite : kCitySite);
 	const bool below = what == "basement" || what == "wait"
 		|| what == "stopped";
 	const bool rooms = what == "rooms" || what == "move" || what == "photo";
@@ -326,9 +330,25 @@ main(int argc, char** argv)
 	if (what == "high")
 		build_high(world);
 	const int day = what == "summer" ? 4 : what == "autumn" ? 7
-		: what == "winter" ? 10 : 4;
+		: what == "winter" || what == "coast-winter"
+			|| what == "mountains-winter" || what == "lights" ? 10
+		: what == "market" ? 13 : what == "dinner" ? 7 : 4;
 	while (demo == NULL && (world.Day() < day || world.Minute() < minute))
 		world.Tick();
+	// What is there on some days only
+	const int from = world.Day();
+	int floor;
+	float x;
+	while ((what == "rainbow" && !world.HasRainbow())
+		|| (what == "star" && world.ShootingStar() < 0.4f)
+		|| (what == "ghost" && !world.Ghost(floor, x))) {
+		world.Tick();
+		NEED(world.Day() < from + 40);
+	}
+	if (what == "ghost")
+		printf("the ghost is on floor %d, at %.0f\n", floor, x);
+	if (what == "celebration")
+		world.SetParty();
 	printf("%d people, playing: %.0f ms\n", world.Population(), passed());
 	Hand hand;
 	if (what == "fire") {
@@ -363,7 +383,8 @@ main(int argc, char** argv)
 		hand.cells = 13;
 	}
 	std::vector<uint32_t> pixels(width * height);
-	const int kImages = 60;
+	// A shooting star is gone before that.
+	const int kImages = what == "star" ? 6 : 60;
 	float building = 0;
 	float drawing = 0;
 	for (int i = 0; i < kImages; i++) {
