@@ -74,6 +74,15 @@ struct Hand {
 	bool		removes;	// a red frame instead
 	int			look;		// of a room, or -1
 	int			moves;		// the room that gets another place, or -1
+	bool		points;		// the keys are here, with nothing to demolish
+	bool		contrast;	// black and yellow lines
+	// What the explanation is about
+	GuideSpot	spot;
+	// The point of its panel: down, or up with a height below 0. In pixels
+	float		tipX;
+	float		tipY;
+	float		tipHeight;
+	uint32_t	tipColor;
 
 				Hand();
 };
@@ -187,6 +196,7 @@ private:
 			void				_AddFires(const World& world);
 			void				_AddWeather(const World& world);
 			void				_AddWaits(const World& world);
+			void				_AddSpot(const GuideSpot& spot);
 			void				_AddHand(const World& world,
 									const Hand& hand);
 			void				_AddTitle();

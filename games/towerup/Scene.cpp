@@ -88,7 +88,14 @@ Hand::Hand()
 	allowed(true),
 	removes(false),
 	look(-1),
-	moves(-1)
+	moves(-1),
+	points(false),
+	contrast(false),
+	spot({ 0, 0, 0, 0 }),
+	tipX(0),
+	tipY(0),
+	tipHeight(0),
+	tipColor(0)
 {
 }
 
@@ -1864,9 +1871,58 @@ Scene::_AddWaits(const World& world)
 }
 
 
+// A blue place with a white line of dashes round it
+void
+Scene::_AddSpot(const GuideSpot& spot)
+{
+	if (spot.cells <= 0)
+		return;
+	const Frame at = { fView.Left(spot.x), fView.Bottom(spot.top + 1, fHeight),
+		fView.Left(spot.x + spot.cells), fView.Bottom(spot.floor, fHeight) };
+	Item item;
+	item.kind = kDrawFill;
+	item.color = item.color2 = color_of(0, 110, 230, 110);
+	item.to = at;
+	fMoving.push_back(item);
+	item.color = item.color2 = color_of(255, 255, 255);
+	const float line = roundf(2 * fScale);
+	const float dash = roundf(6 * fScale);
+	const float step = dash + roundf(4 * fScale);
+	for (float x = at.left + std::max(0.0f, floorf(-at.left / step)) * step;
+			x < std::min(at.right, (float)fWidth); x += step) {
+		const float end = std::min(x + dash, at.right);
+		item.to = { x, at.top, end, at.top + line };
+		fMoving.push_back(item);
+		item.to = { x, at.bottom - line, end, at.bottom };
+		fMoving.push_back(item);
+	}
+	for (float y = at.top + std::max(0.0f, floorf(-at.top / step)) * step;
+			y < std::min(at.bottom, (float)fHeight); y += step) {
+		const float end = std::min(y + dash, at.bottom);
+		item.to = { at.left, y, at.left + line, end };
+		fMoving.push_back(item);
+		item.to = { at.right - line, y, at.right, end };
+		fMoving.push_back(item);
+	}
+}
+
+
 void
 Scene::_AddHand(const World& world, const Hand& hand)
 {
+	_AddSpot(hand.spot);
+	// The point of the panel that explains it, a row at a time
+	const int rows = (int)fabsf(hand.tipHeight);
+	for (int i = 0; i < rows; i++) {
+		Item row;
+		row.kind = kDrawFill;
+		row.color = row.color2 = hand.tipColor;
+		const float half = rows - i;
+		const float y = hand.tipHeight > 0 ? hand.tipY + i
+			: hand.tipY - i - 1;
+		row.to = { hand.tipX - half, y, hand.tipX + half, y + 1 };
+		fMoving.push_back(row);
+	}
 	Item mark;
 	mark.kind = kDrawFill;
 	if (hand.shows == kShowWait)
@@ -1977,10 +2033,13 @@ Scene::_AddHand(const World& world, const Hand& hand)
 		fMoving.push_back(frame);
 	}
 
-	if (!hand.builds && !hand.removes)
+	if (!hand.builds && !hand.removes && !hand.points)
 		return;
-	const uint32_t color = hand.removes || !hand.allowed
-		? color_of(224, 64, 48) : color_of(70, 190, 110);
+	const bool wrong = hand.removes || !hand.allowed;
+	const uint32_t color = hand.points ? color_of(255, 255, 255)
+		: hand.contrast ? wrong ? color_of(255, 90, 70)
+			: color_of(255, 216, 0)
+		: wrong ? color_of(224, 64, 48) : color_of(70, 190, 110);
 	const int floors = hand.top - hand.floor + 1;
 	if (hand.builds) {
 		std::vector<Item> ghost;
@@ -2013,10 +2072,22 @@ Scene::_AddHand(const World& world, const Hand& hand)
 	frame.color = color;
 	frame.to = { fView.Left(hand.x), fView.Bottom(hand.top + 1, fHeight),
 		fView.Left(hand.x + hand.cells), fView.Bottom(hand.floor, fHeight) };
-	if (hand.removes) {
+	if (hand.removes || (hand.contrast && !hand.points)) {
 		mark.color = mark.color2 = (color & 0xffffff) | 0x60000000;
 		mark.to = frame.to;
 		fMoving.push_back(mark);
+	}
+	if (hand.contrast) {
+		// Black outside, so that it is seen on anything
+		frame.size = 2 * line;
+		Item outer(frame);
+		outer.color = color_of(0, 0, 0);
+		outer.size = line;
+		outer.to.left -= line;
+		outer.to.top -= line;
+		outer.to.right += line;
+		outer.to.bottom += line;
+		fMoving.push_back(outer);
 	}
 	fMoving.push_back(frame);
 }

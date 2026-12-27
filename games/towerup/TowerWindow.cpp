@@ -51,6 +51,8 @@
 #include "NewTowerView.h"
 #include "Panel.h"
 #include "PhotoView.h"
+#include "PlayPanels.h"
+#include "PlayTexts.h"
 #include "SpeedControl.h"
 #include "StatsView.h"
 #include "Texts.h"
@@ -104,7 +106,9 @@ enum {
 	kMsgRedo = 'redo',
 	kMsgSells = 'sell',			// or lets
 	kMsgCancelMove = 'mvno',
-	kMsgPhoto = 'phto'
+	kMsgPhoto = 'phto',
+	kMsgDoneSeen = 'dnsn',
+	kMsgContrast = 'ctrs'
 };
 
 enum {
@@ -120,9 +124,11 @@ enum {
 static const char* const kSettings = "TowerUp/settings";
 static const char* const kFields[] = { "window frame", "tower", "sound",
 	"music", "card", "map", "zoom", "left", "floor", "assignments",
-	"explanation" };
+	"explanation", "high contrast" };
 static const bigtime_t kSaveTime = 60 * 1000000LL;
 static const bigtime_t kHoverTime = 4 * 1000000LL;
+static const bigtime_t kDoneTime = 15 * 1000000LL;
+static const float kTip = 11;			// the point of the explanation
 static const int32 kFirstDigitKey = 0x12;	// 1, in the upper row
 static const int kSpeedSteps[] = { 0, 1, 3, 10 };
 static const size_t kMostNews = 20;
@@ -137,7 +143,7 @@ static const float kFullDockEdge = 17;
 
 const char* const TowerWindow::kSounds[] = { "build.wav", "remove.wav",
 	"no.wav", "money.wav", "star.wav", "alarm.wav", "news.wav", "pick.wav",
-	"stopped.wav" };
+	"stopped.wav", "feast.wav" };
 
 
 // The name of a tower
@@ -257,6 +263,11 @@ TowerWindow::TowerWindow()
 	fPanels(),
 	fShows(),
 	fMoving(-1),
+	fDoneUntil(0),
+	fFeastWaits(false),
+	fByKeys(false),
+	fGuideStep(0),
+	fContrast(false),
 	fSavePanel(NULL),
 	fGroup(-1),
 	fTaskKind(kNoTask),
@@ -366,7 +377,12 @@ TowerWindow::_SetSizes()
 		{ 14, 14, 10 },		// move
 		{ 0, 16, 14 },		// photo
 		{ 0, 18, 12 },		// statistics
-		{ 0, 18, 16 }		// new tower
+		{ 0, 18, 16 },		// new tower
+		{ 12, 14, 10 },		// an assignment is done
+		{ 0, 18, 18 },		// the celebration
+		{ 0, 14, 10 },		// keys
+		{ 2, 14, 10 },		// what they build
+		{ 0, 14, 12 }		// the explanation
 	};
 	for (int i = 0; i < kPanels; i++) {
 		BAutolock lock(fPanels[i]);
@@ -419,6 +435,16 @@ TowerWindow::_SetSizes()
 	{
 		BAutolock lock(fPanels[kNewPanel]);
 		fNew->SetSizes();
+	}
+
+	{
+		BAutolock lock(fPanels[kFeastPanel]);
+		fFeast->SetSizes();
+	}
+
+	{
+		BAutolock lock(fPanels[kGuidePanel]);
+		fGuide->SetSizes();
 	}
 
 	BAutolock lock(fPanels[kStartPanel]);
@@ -667,10 +693,49 @@ TowerWindow::_MakePanels()
 	fNew = new NewTowerView();
 	panel->Content()->AddView(fNew);
 
+	panel = fPanels[kDonePanel] = new Panel(this, "done", B_HORIZONTAL, 0,
+		false);
+	fDoneText = new GlassLabel("");
+	fDoneText->SetFont(be_bold_font);
+	fDoneNote = new GlassLabel("", true);
+	BGroupView* const doneTexts = new BGroupView(B_VERTICAL, 0);
+	doneTexts->GroupLayout()->AddView(fDoneText);
+	doneTexts->GroupLayout()->AddView(fDoneNote);
+	fDoneButton = new BAccentButton("nice",
+		B_TRANSLATE_COMMENT("Nice", "an assignment is done"),
+		new BMessage(kMsgDoneSeen));
+	fDoneButton->SetTarget(this);
+	panel->Content()->AddView(new IconView(kIconMoney, 28));
+	panel->Content()->AddView(doneTexts);
+	panel->Content()->AddView(fDoneButton);
+
+	panel = fPanels[kFeastPanel] = new Panel(this, "celebration", B_VERTICAL,
+		0, false);
+	fFeast = new FeastView();
+	panel->Content()->AddView(fFeast);
+
+	// Building with the keys: which ones, and what would come
+	panel = fPanels[kKeysPanel] = new Panel(this, "keys", B_HORIZONTAL, 0,
+		false);
+	fKeyBar = new KeyBar();
+	panel->Content()->AddView(fKeyBar);
+	panel = fPanels[kHintPanel] = new Panel(this, "hint", B_VERTICAL, 0,
+		false);
+	fHintName = new GlassLabel("");
+	fHintName->SetFont(be_bold_font);
+	fHintLine = new GlassLabel("");
+	panel->Content()->AddView(fHintName);
+	panel->Content()->AddView(fHintLine);
+
+	panel = fPanels[kGuidePanel] = new Panel(this, "explanation", B_VERTICAL,
+		0, false);
+	fGuide = new GuideView();
+	panel->Content()->AddView(fGuide);
+
 	for (int i = 0; i < kPanels; i++) {
 		fShows[i] = i != kInfoPanel && i != kCardsPanel && i != kTaskPanel
 			&& i != kMovePanel && i != kPhotoPanel && i != kStatsPanel
-			&& i != kNewPanel;
+			&& i < kNewPanel;
 	}
 }
 
@@ -894,9 +959,20 @@ TowerWindow::_PlacePanels()
 	}
 	const float under = places[kFiguresPanel].y
 		+ sizes[kFiguresPanel].height + near;
-	places[kTaskPanel] = BPoint(middle(sizes[kTaskPanel]), under);
-	places[kMovePanel] = BPoint(middle(sizes[kMovePanel]), under
-		+ (fShows[kTaskPanel] ? sizes[kTaskPanel].height + near : 0));
+	places[kKeysPanel] = BPoint(area.left, under);
+	places[kHintPanel] = BPoint(area.left, under + sizes[kKeysPanel].height
+		+ roundf(8 * unit));
+	// One below the other in the middle, and below the keys
+	float below = under + (fShows[kKeysPanel]
+		? sizes[kKeysPanel].height + near : 0);
+	for (const int which : { kTaskPanel, kMovePanel, kDonePanel }) {
+		places[which] = BPoint(middle(sizes[which]), below);
+		if (fShows[which])
+			below += sizes[which].height + near;
+	}
+	places[kFeastPanel] = BPoint(middle(sizes[kFeastPanel]), std::max(
+		area.top, area.bottom - sizes[kFeastPanel].height
+			- roundf(94 * unit)));
 	places[kPhotoPanel] = BPoint(middle(sizes[kPhotoPanel]), std::max(
 		area.top, std::min(under, area.bottom - sizes[kPhotoPanel].height)));
 	places[kNewsPanel] = BPoint(area.left,
@@ -943,6 +1019,8 @@ TowerWindow::_PlacePanels()
 	}
 
 	for (int i = 0; i < kPanels; i++) {
+		if (i == kGuidePanel)
+			_PlaceGuide(sizes, places, under);
 		BAutolock lock(fPanels[i]);
 		fPanels[i]->Place(_MovedPlace(i, places[i], sizes[i]), sizes[i]);
 		BString more;
@@ -960,6 +1038,64 @@ TowerWindow::_PlacePanels()
 		}
 		fPanels[i]->Report(area.Size(), more);
 	}
+}
+
+
+// Which button of the bar a step of the explanation is about, or -1
+static int
+guide_group(int step)
+{
+	return step == 1 || step == 3 ? 0 : step == 2 || step == 4 ? 1
+		: step == 5 ? 3 : -1;
+}
+
+
+// Above the button that it is about, or below the figures, with a point
+// towards it. The bar has its place already.
+void
+TowerWindow::_PlaceGuide(const BSize* sizes, BPoint* places, float under)
+{
+	if (!_IsShown(kGuidePanel)) {
+		fTower->SetTip(BPoint(), 0, make_color(0, 0, 0));
+		return;
+	}
+	const float unit = be_plain_font->Size() / 12;
+	const float gap = roundf(kEdge * unit);
+	const float near = roundf(kNear * unit);
+	const float tip = roundf(kTip * unit);
+	const BRect area = ConvertToScreen(Bounds()).InsetByCopy(gap, gap);
+	const BSize& size = sizes[kGuidePanel];
+	const int group = guide_group(fGuideStep);
+	BPoint& place = places[kGuidePanel];
+	float at;
+	if (group < 0) {
+		at = roundf(places[kFiguresPanel].x + sizes[kFiguresPanel].width / 2);
+		place.y = under + tip;
+	} else {
+		BAutolock lock(fPanels[kDockPanel]);
+		fPanels[kDockPanel]->Layout(true);
+		const BRect button = fGroups[group]->ConvertToScreen(
+			fGroups[group]->Bounds());
+		lock.Unlock();
+		at = roundf((button.left + button.right) / 2);
+		float top = places[kDockPanel].y;
+		if (fShows[kCardsPanel])
+			top = std::min(top, places[kCardsPanel].y);
+		if (fShows[kNewsPanel] && places[kNewsPanel].y < top
+			&& places[kNewsPanel].x + sizes[kNewsPanel].width > at
+				- 103 * unit) {
+			top = places[kNewsPanel].y;
+		}
+		place.y = std::max(area.top, top - near - tip - size.height - 1);
+	}
+	place.x = std::max(area.left, std::min(area.right - size.width,
+		at - roundf((group < 0 ? size.width / 2 : 103 * unit))));
+	rgb_color color = fContrast ? make_color(255, 255, 255)
+		: ui_color(B_PANEL_BACKGROUND_COLOR);
+	const BPoint point(at, group < 0 ? place.y
+		: place.y + size.height + 1);
+	fTower->SetTip(fTower->ConvertFromScreen(point), group < 0 ? -tip : tip,
+		color);
 }
 
 
@@ -1109,6 +1245,140 @@ TowerWindow::_ShowNewTower()
 		fNew->Start(new_tower_name(), fWantsTasks, fWantsGuide);
 	}
 	_SetFront(kNewPanel);
+}
+
+
+// What the arrows and Enter do now, or nothing without them
+void
+TowerWindow::_ShowKeys(const BMessage& about)
+{
+	const BString name(about.GetString("name", ""));
+	const bool shows = !name.IsEmpty();
+	if (shows) {
+		{
+			BAutolock lock(fPanels[kKeysPanel]);
+			fKeyBar->Set(about.GetBool("sideways", true),
+				about.GetBool("upward", true),
+				about.GetString("enter", ""));
+		}
+		BAutolock lock(fPanels[kHintPanel]);
+		fHintName->SetText(name);
+		fHintLine->SetText(about.GetString("line", ""));
+	}
+	if (shows != fShows[kKeysPanel]) {
+		_ShowPanel(kKeysPanel, shows);
+		_ShowPanel(kHintPanel, shows);
+	} else if (shows)
+		_PlacePanels();
+}
+
+
+// An assignment is done.
+void
+TowerWindow::_ShowDone(const BString& text, int64_t money)
+{
+	{
+		BAutolock lock(fPanels[kDonePanel]);
+		fDoneText->SetText(text);
+		BString note(money > 0 ? B_TRANSLATE("You get %money%.")
+			: B_TRANSLATE("You get a free car for an elevator."));
+		note.ReplaceFirst("%money%", money_text(money));
+		fDoneNote->SetText(note);
+	}
+	fDoneUntil = system_time() + kDoneTime;
+	_ShowPanel(kDonePanel, true);
+	_PlacePanels();
+}
+
+
+// The whole tower, and only that
+void
+TowerWindow::_ShowFeast()
+{
+	fFeastWaits = false;
+	_PutToolAway();
+	_ShowGroup(-1);
+	_ShowPanel(kInfoPanel, false);
+	fTower->Pick(-1, -1, -1);
+	int left = kCells;
+	int right = 0;
+	int top = 0;
+	fTower->LockWorld();
+	const World& world = fTower->TheWorld();
+	for (const auto& pair : world.Rooms()) {
+		const Room& room = pair.second;
+		left = std::min(left, room.x);
+		right = std::max(right, room.x + room.Cells());
+		top = std::max(top, room.floor + room.Floors());
+	}
+	const int people = world.Population();
+	fTower->UnlockWorld();
+	{
+		BAutolock lock(fPanels[kFeastPanel]);
+		fFeast->Set(fName, people);
+	}
+	if (fTower->Speed() > 1)
+		_SetSpeed(1);
+	_SetFront(kFeastPanel);
+	// With some sky for the beams, and the street
+	const BSize size = Bounds().Size();
+	const float zoom = std::min(size.width / (right - left + 40.0f),
+		size.height / ((top * 1.18f + 5) * kFloorMeters));
+	const View view = { zoom, (left + right - size.width / zoom) / 2, -3 };
+	_JumpTo(view);
+}
+
+
+// The explanation goes on when the player did what it says.
+void
+TowerWindow::_UpdateGuide()
+{
+	fTower->LockWorld();
+	World& world = fTower->TheWorld();
+	const bool done = world.CheckGuide();
+	const int step = world.GuideStep();
+	const bool looks = step != fGuideStep || (step > 0 && fTurn % 4 == 0);
+	GuideSpot spot = { 0, 0, 0, 0 };
+	if (looks && step > 0)
+		spot = world.TheGuideSpot();
+	fTower->UnlockWorld();
+	if (looks)
+		fTower->SetSpot(spot);
+	if (done)
+		fSounds.Play(kSoundNews);
+	const bool shows = step > 0 && !fShows[kPhotoPanel];
+	if (step != fGuideStep) {
+		fGuideStep = step;
+		if (step > 0) {
+			BAutolock lock(fPanels[kGuidePanel]);
+			fGuide->SetStep(step);
+		}
+		BAutolock lock(fPanels[kDockPanel]);
+		for (int i = 0; i < (int)fGroups.size(); i++)
+			fGroups[i]->SetHinted(i == guide_group(step));
+		lock.Unlock();
+		if (shows && fShows[kGuidePanel])
+			_PlacePanels();
+	}
+	if (shows != fShows[kGuidePanel]) {
+		_ShowPanel(kGuidePanel, shows);
+		_PlacePanels();
+	}
+}
+
+
+// Black panels with white and yellow, for who needs more contrast
+void
+TowerWindow::_SetContrast(bool on)
+{
+	fContrast = on;
+	set_high_contrast(on);
+	fTower->SetContrast(on);
+	for (int i = 0; i < kPanels; i++) {
+		BAutolock lock(fPanels[i]);
+		fPanels[i]->Dress();
+	}
+	_PlacePanels();
 }
 
 
@@ -1455,13 +1725,19 @@ TowerWindow::_TakeKey(const BMessage& message)
 			if (marks) {
 				BAutolock lock(fPanels[kCardsPanel]);
 				// One that needs more stars stays marked.
-				if (!again && !fPalette->ChooseMarked())
+				if (again)
+					return true;
+				fByKeys = fPalette->ChooseMarked();
+				if (!fByKeys)
 					fSounds.Play(kSoundNo);
 				return true;
 			}
 			if (is_choice(fTaskKind)) {
 				what = (held & B_SHIFT_KEY) == 0 ? kMsgTaskMain
 					: fTaskKind != kFireTask ? kMsgTaskOther : 0;
+			} else if (!looks) {
+				// The tower builds with it.
+				return again;
 			}
 			break;
 		case B_SPACE:
@@ -1544,7 +1820,7 @@ TowerWindow::_TakeKey(const BMessage& message)
 bool
 TowerWindow::_TakeFrontKey(int8 byte)
 {
-	if (byte == B_ESCAPE) {
+	if (byte == B_ESCAPE || (fFront == kFeastPanel && byte == B_ENTER)) {
 		_SetFront(-1);
 		return true;
 	}
@@ -1686,6 +1962,8 @@ TowerWindow::_LoadSettings()
 	fShows[kMapPanel] = settings.GetBool("map", true);
 	fWantsTasks = settings.GetBool("assignments", true);
 	fWantsGuide = settings.GetBool("explanation", true);
+	if (settings.GetBool("high contrast", false))
+		_SetContrast(true);
 
 	BRect frame;
 	if (settings.FindRect("window frame", &frame) == B_OK && frame.IsValid()
@@ -1728,6 +2006,7 @@ TowerWindow::_SaveSettings()
 	settings.AddBool("map", fShows[kMapPanel]);
 	settings.AddBool("assignments", fWantsTasks);
 	settings.AddBool("explanation", fWantsGuide);
+	settings.AddBool("high contrast", fContrast);
 	const View view = fAtStart ? fLastView : _Looks();
 	settings.AddFloat("zoom", view.zoom);
 	settings.AddFloat("left", view.x);
@@ -2036,6 +2315,7 @@ TowerWindow::_Update()
 {
 	if (fClosing || fAtStart)
 		return;
+	fTurn++;
 	BString values[kFigures];
 	BString notes[kFigures];
 	fTower->LockWorld();
@@ -2099,6 +2379,13 @@ TowerWindow::_Update()
 			fRedo->SetEnabled(redo);
 	}
 	_UpdateTask(task, money, note);
+	_UpdateGuide();
+	if (fShows[kDonePanel] && system_time() >= fDoneUntil)
+		_ShowPanel(kDonePanel, false);
+	if (fFeastWaits && fFront < 0 && !is_choice(fTaskKind)
+		&& !fShows[kPhotoPanel]) {
+		_ShowFeast();
+	}
 
 	// What it costs, or the last news
 	if (!fHover.IsEmpty())
@@ -2122,7 +2409,7 @@ TowerWindow::_Update()
 		}
 	}
 	if (fFront == kStatsPanel) {
-		if (fTurn++ % 2 == 0) {
+		if (fTurn % 2 == 0) {
 			BAutolock lock(fPanels[kStatsPanel]);
 			fStats->Refresh();
 		}
@@ -2132,7 +2419,7 @@ TowerWindow::_Update()
 		BAutolock lock(fPanels[kInfoPanel]);
 		fInfo->Refresh();
 	}
-	if (fShows[kMapPanel] && fTurn++ % 2 == 0) {
+	if (fShows[kMapPanel] && fTurn % 2 == 0) {
 		BAutolock lock(fPanels[kMapPanel]);
 		fMap->Refresh();
 	}
@@ -2205,7 +2492,7 @@ TowerWindow::_UpdateTask(int task, int money, const BString& note)
 	_PlacePanels();
 	if (is_choice(task)) {
 		// It cannot wait for the statistics.
-		if (fFront == kStatsPanel)
+		if (fFront >= 0)
 			_SetFront(-1);
 		fSounds.Play(task == kLiftTask ? kSoundStopped : kSoundAlarm);
 		// Time to think
@@ -2224,6 +2511,8 @@ TowerWindow::_TakeNews()
 	fTower->LockWorld();
 	const World& world = fTower->TheWorld();
 	int sound = -1;
+	BString done;
+	int64_t reward = 0;
 	for (const News& news : all) {
 		OldNews item;
 		if (!news_text(world, news, item.text))
@@ -2235,9 +2524,19 @@ TowerWindow::_TakeNews()
 		fNews.push_front(item);
 		switch (news.kind) {
 			case kNewsStar:
-			case kNewsTower:
-				sound = kSoundStar;
+				sound = std::max(sound, (int)kSoundStar);
 				break;
+			case kNewsTower:
+				sound = kSoundFeast;
+				fFeastWaits = true;
+				break;
+			case kNewsTaskDone:
+				done = item.text;
+				reward = news.money;
+				sound = std::max(sound, (int)kSoundMoney);
+				break;
+			case kNewsCharacter:
+			case kNewsFeast:
 			case kNewsQuarter:
 			case kNewsTreasure:
 			case kNewsWishDone:
@@ -2258,6 +2557,8 @@ TowerWindow::_TakeNews()
 		fNews.pop_back();
 	if (sound >= 0)
 		fSounds.Play(sound);
+	if (!done.IsEmpty())
+		_ShowDone(done, reward);
 	if (!all.empty())
 		_Update();
 }
@@ -2366,6 +2667,10 @@ TowerWindow::_ShowMore()
 		new BMessage(kMsgMusic));
 	music->SetMarked(fMusic);
 	menu->AddItem(music);
+	BMenuItem* const contrast = new BMenuItem(B_TRANSLATE("High contrast"),
+		new BMessage(kMsgContrast));
+	contrast->SetMarked(fContrast);
+	menu->AddItem(contrast);
 	BMenuItem* const sound = new BMenuItem(B_TRANSLATE("Sound"),
 		new BMessage(kMsgSound));
 	sound->SetMarked(fSounds.IsEnabled());
@@ -2438,12 +2743,20 @@ TowerWindow::_ShowHelp()
 				"you don't use.") },
 		{ B_TRANSLATE_MARK("Keyboard"),
 			B_TRANSLATE_MARK("1 to 7 open a group. The arrow keys pick a "
-				"card and Enter takes it; then click where you want it. "
+				"card and Enter takes it. Then the arrow keys move it "
+				"through the tower and Enter builds it. For a lobby or an "
+				"elevator, press Enter at both ends. "
 				"Delete demolishes and Esc puts the tool away. Space is "
 				"pause, comma slower and period faster. "
-				"N shows the news, S satisfaction, R rents, W where people "
-				"wait and F10 the menu. "
-				"Tab goes to the panel on the right.") }
+				"F shows the statistics, P people, A assignments, N the "
+				"news, S satisfaction, R rents, W where people wait and F10 "
+				"the menu. "
+				"Tab goes to the panel on the right.") },
+		{ B_TRANSLATE_MARK("Assignments and guests"),
+			B_TRANSLATE_MARK("Three assignments wait for you at a time, and "
+				"each one pays. Some guests come back with a story of their "
+				"own. Reviews on the page of a room tell you what guests "
+				"like, and what they don't.") }
 	};
 	const size_t count = sizeof(kTexts) / sizeof(kTexts[0]);
 	HelpText texts[count];
@@ -2578,6 +2891,9 @@ TowerWindow::_UseChosen()
 	}
 	_SetTool(lift ? TowerView::kBuildLift : TowerView::kBuildRoom, kind,
 		fChosen.GetInt32("look", -1), rented);
+	if (fByKeys)
+		fTower->StartKeys();
+	fByKeys = false;
 }
 
 
@@ -2823,6 +3139,31 @@ TowerWindow::MessageReceived(BMessage* message)
 			fHover = message->GetString("text", "");
 			if (!fHover.IsEmpty())
 				_SetLine(fHover);
+			_ShowKeys(*message);
+			break;
+
+		case kMsgDoneSeen:
+			_ShowPanel(kDonePanel, false);
+			break;
+
+		case kMsgFeastPhoto:
+		case kMsgFeastGo:
+			_SetFront(-1);
+			if (message->what == kMsgFeastPhoto)
+				_ShowPhoto();
+			break;
+
+		case kMsgGuideStop:
+		case kMsgGuideSkip:
+			fTower->LockWorld();
+			fTower->TheWorld().SetGuide(message->what == kMsgGuideStop
+				|| fGuideStep >= kGuideSteps ? 0 : fGuideStep + 1);
+			fTower->UnlockWorld();
+			_UpdateGuide();
+			break;
+
+		case kMsgContrast:
+			_SetContrast(!fContrast);
 			break;
 
 		case kMsgBuilt:

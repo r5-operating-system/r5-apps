@@ -384,6 +384,14 @@ enum KnownGuest {
 
 // The steps of the explanation for a first tower
 static const int kGuideSteps = 6;
+
+// A place in the tower that the explanation shows
+struct GuideSpot {
+	int			floor;
+	int			top;
+	int			x;
+	int			cells;		// 0: there is none
+};
 // How many tasks there are at a time
 static const int kTasks = 3;
 
@@ -806,6 +814,7 @@ public:
 			void				SetGuide(int step) { fGuide = step; }
 			// Goes on when what is asked is there. True when it did.
 			bool				CheckGuide();
+			GuideSpot			TheGuideSpot();
 
 			// #pragma mark - what there is to see
 			// The feast of a day, and while it goes on

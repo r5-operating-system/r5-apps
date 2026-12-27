@@ -775,3 +775,42 @@ World::CheckGuide()
 		fGuide++;
 	return done;
 }
+
+
+// Near the middle of the lobby, where this step can be done
+GuideSpot
+World::TheGuideSpot()
+{
+	int left = kCells;
+	int right = -1;
+	for (int x = 0; x < kCells; x++) {
+		if (GroundAt(0, x) == kLobby) {
+			left = std::min(left, x);
+			right = x;
+		}
+	}
+	const int lobby = 24;
+	if (fGuide == 1) {
+		const int x = right < 0 ? (kCells - lobby) / 2
+			: std::min(left, kCells - lobby);
+		return { 0, 0, x, lobby };
+	}
+	const RoomKind kind = fGuide == 2 ? kOffice : fGuide == 3 ? kStairs
+		: fGuide == 4 ? kHomeSmall : fGuide == 5 ? kFastFood : kRoomKinds;
+	if (kind == kRoomKinds || right < 0)
+		return { 0, 0, 0, 0 };
+	const RoomType& type = room_type(kind);
+	const int middle = (left + right + 1 - type.cells) / 2;
+	for (int floor = kind == kStairs ? 0 : 1; floor < 8; floor++) {
+		for (int step = 0; step < 2 * kCells; step++) {
+			const int x = middle + (step % 2 == 0 ? step / 2
+				: -(step / 2) - 1);
+			if (x < left || x + type.cells > right + 1)
+				continue;
+			const BuildResult result = Build(kind, floor, x, true);
+			if (result == kBuilt || result == kNoMoney)
+				return { floor, floor + type.floors - 1, x, type.cells };
+		}
+	}
+	return { 0, 0, 0, 0 };
+}

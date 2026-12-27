@@ -285,7 +285,7 @@ main(int argc, char** argv)
 			" [width height [fire|mood|build|summer|autumn|winter|high|title"
 			"|basement|wait|stopped|rooms|move|photo|coast|coast-winter"
 			"|mountains|mountains-winter|market|party|dinner|lights"
-			"|celebration|rainbow|star|ghost]]\n", argv[0]);
+			"|celebration|rainbow|star|ghost|guide|keys]]\n", argv[0]);
 		return 1;
 	}
 	Canvas canvas;
@@ -375,12 +375,20 @@ main(int argc, char** argv)
 		printf("a photo: %.0f ms\n", passed());
 		write_picture(argv[2], photo, width, height);
 		return 0;
-	} else if (what == "build") {
+	} else if (what == "build" || what == "keys") {
+		hand.contrast = what == "keys";
 		hand.builds = true;
 		hand.kind = kHomeLarge;
 		hand.floor = hand.top = 16;
 		hand.x = 134;
 		hand.cells = 13;
+	}
+	if (what == "guide") {
+		hand.spot = { 16, 16, 134, 13 };
+		hand.tipX = 400;
+		hand.tipY = 300;
+		hand.tipHeight = 40;
+		hand.tipColor = 0xffd0d0d0;
 	}
 	std::vector<uint32_t> pixels(width * height);
 	// A shooting star is gone before that.

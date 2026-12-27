@@ -57,6 +57,9 @@ public:
 	virtual	void				AttachedToWindow();
 	virtual	void				MessageReceived(BMessage* message);
 
+			// After other colors
+			void				Refresh() { _SetColor(); }
+
 private:
 			void				_SetColor();
 

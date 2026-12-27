@@ -8,6 +8,8 @@
 
 #include "IconButton.h"
 
+#include "Panel.h"
+
 #include <Application.h>
 #include <Bitmap.h>
 #include <LayoutUtils.h>
@@ -164,6 +166,16 @@ IconButton::SetToggle(bool toggle)
 
 
 void
+IconButton::SetHinted(bool hinted)
+{
+	if (hinted == fHinted)
+		return;
+	fHinted = hinted;
+	Invalidate();
+}
+
+
+void
 IconButton::SetRoom(float room)
 {
 	if (room == fRoom)
@@ -291,9 +303,9 @@ void
 IconButton::Draw(BRect updateRect)
 {
 	const BRect bounds = Bounds();
-	const bool on = Value() == B_CONTROL_ON;
-	const rgb_color accent = ui_color(B_CONTROL_HIGHLIGHT_COLOR);
-	const rgb_color ink = ui_color(B_PANEL_TEXT_COLOR);
+	const bool on = Value() == B_CONTROL_ON || fHinted;
+	const rgb_color accent = panel_accent_color();
+	const rgb_color ink = panel_text_color();
 	if (on || (fInside && IsEnabled())) {
 		rgb_color face = on ? accent : ink;
 		// An icon keeps its own colors, so only a tint lies behind it.

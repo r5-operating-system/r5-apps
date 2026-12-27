@@ -8,6 +8,8 @@
 
 #include "SpeedControl.h"
 
+#include "Panel.h"
+
 #include <Catalog.h>
 #include <Font.h>
 #include <InterfaceDefs.h>
@@ -73,12 +75,23 @@ SpeedControl::Draw(BRect updateRect)
 	const float middle = (bounds.Height() + 1) / 2;
 	const float high = roundf(5 * unit);
 	PushState();
+	if (has_high_contrast()) {
+		SetHighColor(0, 0, 0);
+		FillRect(bounds);
+		SetHighColor(panel_accent_color());
+		FillRect(BRect(Value() * wide, 0, (Value() + 1) * wide - 1,
+			bounds.bottom));
+		SetHighColor(panel_text_color());
+		for (int32 i = 1; i < kSpeeds; i++)
+			StrokeLine(BPoint(i * wide, 0), BPoint(i * wide, bounds.bottom));
+		StrokeRect(bounds);
+	}
 	SetDrawingMode(B_OP_OVER);
 	for (int32 i = 0; i < kSpeeds; i++) {
 		const float x = roundf((i + 0.5f) * wide);
 		SetHighColor(Value() == i ? r5_label_color_on(
-			ui_color(B_CONTROL_HIGHLIGHT_COLOR))
-			: ui_color(B_PANEL_TEXT_COLOR));
+			panel_accent_color())
+			: panel_text_color());
 		if (i == 0) {
 			const float bar = roundf(3 * unit);
 			const float gap = roundf(1.5f * unit);
