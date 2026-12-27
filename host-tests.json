@@ -84,8 +84,9 @@
 			"games/towerup"
 		],
 		"others": [
-			"games/towerup/World.cpp",
-			"games/towerup/People.cpp"
+			"games/towerup/DemoTower.cpp",
+			"games/towerup/People.cpp",
+			"games/towerup/World.cpp"
 		]
 	},
 	{
