@@ -75,6 +75,16 @@ enum RoomKind {
 	kPlatform,		// makes the metro station longer
 	kTrack,			// a second one, below the station or above it
 	kGarage,		// a parking space above the street
+	kTheater,		// look 0: a play, 1: a concert
+	kDisco,
+	kLibrary,
+	kArtGallery,
+	kConference,
+	kSharedOffice,	// other people every day
+	kPanoramaBar,	// on a roof
+	kObservatory,
+	kTurbine,
+	kLobbyArt,		// stands in a lobby; its look says what it is
 		// New kinds go here, at the end: saved towers hold these numbers.
 	kRoomKinds
 };
@@ -119,6 +129,12 @@ const LiftType&	lift_type(LiftKind kind);
 bool			is_home(RoomKind kind);
 bool			is_hotel(RoomKind kind);
 bool			is_food(RoomKind kind);
+// How many interiors there are of a room, of the usual or the finer class
+int				looks_of(RoomKind kind, bool fine);
+// Can be of the finer class
+bool			can_be_fine(RoomKind kind);
+// Visitors pay there, so it has a price.
+bool			has_price(RoomKind kind);
 // Has nothing on top
 bool			is_roof(RoomKind kind);
 // Not a room, but what rooms stand on.
@@ -158,7 +174,7 @@ struct Room {
 	int			look;
 	RoomState	state;
 	int			since;		// the day of this state
-	int			rent;		// 0 low to 3 high
+	int			rent;		// or price: 0 low to 3 high
 	int64_t		paid;		// what was paid for a home
 	float		mood;		// 0 to 1
 	int			today;		// visitors
@@ -167,6 +183,10 @@ struct Room {
 	int			fire;		// how strong
 	Household	household;
 	bool		grandFilm;	// of a cinema, on since "since"
+	bool		fine;		// the finer class
+	bool		rented;		// a home that is let and not sold
+	int			slow;		// days in a row with too few customers
+	int			past[5];	// visitors on the days before yesterday
 	std::string	ownName;	// given by the player
 	std::vector<int> people;	// who belong here
 	std::vector<int> inside;	// who is there
@@ -299,7 +319,8 @@ enum NewsKind {
 	kNewsSeason,		// value: which
 	kNewsTrash,			// value: 1 nearly as much as is recycled, 2 more
 	kNewsLiftStopped,	// value: the lift
-	kNewsLiftRuns		// value: the lift
+	kNewsLiftRuns,		// value: the lift
+	kNewsFewCustomers	// room
 };
 
 enum JudgeReason {
@@ -351,7 +372,8 @@ enum BuildResult {
 	kNeedsTowers,	// a bridge, at both of its ends
 	kNeedsRampAbove,
 	kNeedsRampBelow,
-	kNeedsStation	// below it
+	kNeedsStation,	// below it
+	kNeedsLobby
 };
 
 
@@ -375,7 +397,9 @@ public:
 			// floors that are built with it, once it is known.
 			BuildResult			Build(RoomKind kind, int floor, int x,
 									bool tryOnly = false,
-									int64_t* _cost = NULL);
+									int64_t* _cost = NULL, int look = -1,
+									bool rented = false);
+				// without a look: one that the tower has the least of
 			// Floors, a lobby or a bridge from x to x + cells
 			BuildResult			BuildGround(RoomKind kind, int floor, int x,
 									int cells, bool tryOnly = false,
@@ -402,28 +426,54 @@ public:
 			// from bottom to top only, or without the stop at "closed"
 			int					CutOff(int lift, int bottom, int top,
 									int closed = kLowestFloor - 1);
+			// A room goes with everyone and everything in it, for a tenth of
+			// what it costs at the new place. Not when it burns, and not what
+			// others hold on to, such as a station.
+	static	bool				CanMove(RoomKind kind);
+			bool				CanMove(const Room& room) const;
+			BuildResult			Move(int room, int floor, int x,
+									bool tryOnly = false,
+									int64_t* _cost = NULL);
 			// Takes away what is there. False when something needs it.
 			bool				Remove(int floor, int x);
-			// Takes back what was built or demolished last, for a day. Who
-			// lived or worked in a room comes back with it. While changes
-			// are joined, as in one movement of the mouse, they are one.
+			// Takes back what was built, moved or demolished, step by step
+			// and each for a day, and does it again. Who lived or worked in
+			// a room comes back with it. While changes are joined, as in one
+			// movement of the mouse, they are one.
+	static	const int			kMostSteps = 50;
 			void				JoinChanges(bool join);
 			bool				CanUndo() const
 									{ return !fUndo.empty()
-										&& fTick <= fUndoUntil; }
-			bool				Undo();
-			// Not for a home that is sold: its price was paid.
+										&& fTick <= fUndo.back().until; }
+			bool				CanRedo() const
+									{ return !fRedo.empty()
+										&& fTick <= fRedo.back().until; }
+			bool				Undo() { return _TakeStep(fUndo, fRedo); }
+			bool				Redo() { return _TakeStep(fRedo, fUndo); }
+			// The rent, or what visitors pay. Not for a home that is sold:
+			// its price was paid.
 			bool				SetRent(int room, int rent);
 			// A new film for a cinema; a grand one draws more people.
 	static	int64_t				FilmCost(bool grand)
 									{ return grand ? 90000 : 30000; }
 			bool				ShowFilm(int room, bool grand);
+			// A new play or concert for a theater
+	static	int64_t				PlayCost() { return 40000; }
+			bool				ShowPlay(int room, bool concert);
 			// How many people it draws: 1 for a usual new one
 			float				FilmPull(const Room& room) const;
 			// Another interior; for a shop also another trade
 	static	int64_t				LookCost(RoomKind kind)
 									{ return room_type(kind).cost / 10; }
 			bool				SetLook(int room, int look);
+			// The finer class costs more once, and brings half as much again.
+	static	int64_t				FineCost(RoomKind kind)
+									{ return room_type(kind).cost * 3 / 5; }
+			bool				CanSetFine(const Room& room) const;
+			bool				SetFine(int room, bool fine);
+	static	int64_t				ArtCost(int look);
+			// How many different pieces of art the lobbies have
+			int					ArtPieces() const;
 			void				Renew(int room);
 				// against vermin, for money
 
@@ -479,12 +529,17 @@ public:
 				int64_t			gas;
 				int64_t			power;
 				int64_t			sun;
+				int64_t			wind;
 			};
 			// How wide a tower can be at a floor, what a room costs there,
 			// and how much more is paid for the view
 	static	int					MostCells(int floor);
 	static	int64_t				RoomCost(RoomKind kind, int floor);
 	static	float				ViewOf(int floor);
+			// What a home, office or hotel room brings: once, a quarter or a
+			// night
+			int64_t				IncomeOf(const Room& room) const;
+	static	int64_t				HomeRent(RoomKind kind);
 			// From 0 to 1 while a helicopter is here: it comes, stands on the
 			// helipad from 0.3 to 0.7 and goes. -1: there is none.
 			float				HelicopterAt(int tick) const;
@@ -515,6 +570,17 @@ public:
 			int					Demand(RoomKind kind) const;
 			// The rooms of this kind that can be reached
 			int					Serving(RoomKind kind);
+			// Shops and places to eat need this many customers a day. After
+			// some days with fewer they complain, but they stay.
+	static	const int			kFewCustomers = 5;
+	static	const int			kComplainsAfter = 3;
+			bool				IsSlow(const Room& room) const
+									{ return room.slow >= kComplainsAfter; }
+			// The medical center has room for so many; the others wait.
+	static	const int			kPatients = 4;
+			bool				WaitsForDoctor(const Person& person) const;
+			// A home near a library
+			bool				IsNearLibrary(const Room& room) const;
 			// The room is on a floor with a passage to the metro.
 			bool				IsAtPassage(const Room& room);
 			// How long people waited for a lift there lately, in ticks
@@ -622,16 +688,21 @@ private:
 		kLiftGone,
 		kLiftEnds,
 		kCarAdded,
-		kCarGone
+		kCarGone,
+		kRoomMoved
 	};
 	struct Change {
 		ChangeKind		kind;
 		int				id;
-		int64_t			paid;		// for building it
+		int64_t			paid;		// what comes back with it
 		std::vector<std::pair<int, uint8_t>> ground;	// as it was
 		Room			room;		// as it was, with who belonged there
 		std::vector<Person> people;
 		Lift			lift;		// as it was
+	};
+	struct Done {
+		int				until;		// the tick
+		std::vector<Change> changes;
 	};
 	// The changes of one call belong together.
 	class Step {
@@ -647,7 +718,17 @@ private:
 			std::string			_Save(int version) const;
 
 			void				_Note(const Change& change);
-			bool				_TakeBack(const Change& change);
+			bool				_TakeStep(std::vector<Done>& from,
+									std::vector<Done>& to);
+			// "back" is what would do it again.
+			bool				_TakeBack(const Change& change, Change& back);
+			Change				_Gone(const Room& room) const;
+			void				_Place(Room& room, int floor, int x);
+			void				_Reroute(int room, bool isGone);
+			void				_Dress(Room& room, int look, bool fine);
+			void				_BuildFloors(RoomKind kind, int floor, int x);
+			BuildResult			_Check(RoomKind kind, int floor, int x,
+									int64_t& cost) const;
 			bool				_ReturnRoom(const Change& change);
 			bool				_ReturnLift(const Lift& lift);
 			bool				_IsFreeForLift(const Lift& lift, int floor)
@@ -736,6 +817,9 @@ private:
 			void				_NewDay();
 			void				_NewQuarter();
 			void				_SendVisitors();
+			bool				_StayOver(Person& person);
+			int					_Patients(const Room& room) const;
+			void				_CountCustomers(Room& room);
 			void				_LetRooms();
 			void				_CheckStars();
 			void				_CheckWishes();
@@ -779,8 +863,9 @@ private:
 			Flow				fByCar;
 
 			// not kept
-			std::vector<Change>	fUndo;
-			int					fUndoUntil;
+			std::vector<Done>	fUndo;
+			std::vector<Done>	fRedo;
+			bool				fTakesBack;
 			int					fSteps;		// calls that are busy
 			bool				fJoins;
 			bool				fNewStep;	// the next change is not joined
@@ -797,6 +882,7 @@ private:
 			std::vector<std::vector<Link>> fLinks;		// of each node
 			std::map<int, int>	fPassages;	// of rows with a station
 			std::map<int, int>	fServing;	// of a RoomKind
+			std::vector<int>	fLibraries;	// their floors
 			std::vector<std::vector<float>> fDistances[2];
 			std::vector<int>	fGone;
 };
