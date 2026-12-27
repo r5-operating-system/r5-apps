@@ -1340,7 +1340,7 @@ Scene::_AddPeople(World& world, float part, float ticks)
 			// In the middle of all of them
 			row.x = (first + angry[i].x) / 2;
 		}
-		_AddRow(row.count, row.x, row.floor);
+		fLabels.push_back({ row.count, (float)row.x, (int)row.floor });
 	}
 	if (fImage % 600 == 0) {
 		for (auto shown = fShown.begin(); shown != fShown.end();) {
@@ -1884,6 +1884,15 @@ Scene::_AddRow(int count, float x, int floor)
 }
 
 
+// Over the tints of the views, the evening and the mark of a tool
+void
+Scene::_AddLabels()
+{
+	for (const Label& label : fLabels)
+		_AddRow(label.count, label.x, label.floor);
+}
+
+
 // `size` is half of its width.
 void
 Scene::_AddSign(const PictureRef& picture, float x, float y, float size,
@@ -2317,6 +2326,7 @@ Scene::Build(World& world, const View& view, int width, int height,
 	fMoving.clear();
 	fSpots.clear();
 	fSigns.clear();
+	fLabels.clear();
 	_AddSky(world);
 	_AddGround(world);
 	_AddRooms(world);
@@ -2334,6 +2344,7 @@ Scene::Build(World& world, const View& view, int width, int height,
 	_AddAmounts(world);
 	if (fPhoto == kNoPhoto)
 		_AddHand(world, hand);
+	_AddLabels();
 	if (fTitle > 0)
 		_AddTitle();
 }

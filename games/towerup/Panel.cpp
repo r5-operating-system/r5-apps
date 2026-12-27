@@ -806,6 +806,8 @@ Panel::DispatchMessage(BMessage* message, BHandler* handler)
 		return;
 	if (CurrentFocus() != NULL && (ends || (click && !_Writes())))
 		CurrentFocus()->MakeFocus(false);
+	if (fEnterGoesOn && ends && byte == B_ENTER)
+		fOver.SendMessage(message);
 	if (message->what == B_KEY_DOWN && byte == B_TAB)
 		scroll_into_view(CurrentFocus());
 	if ((ends || click) && !_Writes())

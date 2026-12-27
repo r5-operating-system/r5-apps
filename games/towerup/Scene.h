@@ -217,6 +217,7 @@ private:
 									const Hand& hand);
 			void				_AddTitle();
 			void				_AddRow(int count, float x, int floor);
+			void				_AddLabels();
 			void				_AddSign(const PictureRef& picture, float x,
 									float y, float size, uint32_t color);
 			bool				_IsLit(const World& world,
@@ -290,6 +291,12 @@ private:
 
 			std::vector<Item>	fStill;
 			std::vector<Item>	fMoving;
+			struct Label {
+				int				count;
+				float			x;
+				int				floor;
+			};
+			std::vector<Label>	fLabels;	// drawn over everything
 			std::vector<Item>	fBefore;	// fStill of the last image
 			std::vector<uint32_t> fLayer;
 			int					fLayerWidth;

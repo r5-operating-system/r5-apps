@@ -1459,7 +1459,12 @@ TowerView::_Do()
 			asks.AddInt32("cell", hand.x);
 			asks.AddInt32("room", room != NULL ? room->id : -1);
 			asks.AddInt32("lift", lift != NULL ? lift->id : -1);
-			_Tell(asks);
+			// While the button is down the server gives the keyboard to no
+			// other window: B_LOCK_WINDOW_FOCUS in MouseDown().
+			if (fKeys)
+				_Tell(asks);
+			else
+				fAsks = asks;
 			return;
 		}
 		// The part of the shaft or the room under the pointer will do.
@@ -1524,6 +1529,7 @@ TowerView::MouseDown(BPoint where)
 	const BPoint at = _Pixels(where);
 	SetMouseEventMask(B_POINTER_EVENTS, B_LOCK_WINDOW_FOCUS);
 	fLock.Lock();
+	fAsks.what = 0;
 	fDriftX = fDriftY = 0;
 	fPressPoint = fLastPoint = at;
 	fLastMove = system_time();
@@ -1678,7 +1684,11 @@ TowerView::MouseUp(BPoint where)
 		}
 	} else if (fPressed && !fKeys)
 		_Release(at);
+	BMessage asks(fAsks);
+	fAsks.what = 0;
 	fLock.Unlock();
+	if (asks.what != 0)
+		_Tell(asks);
 	_Wake();
 }
 

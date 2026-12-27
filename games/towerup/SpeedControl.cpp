@@ -16,6 +16,7 @@
 #include <Font.h>
 #include <InterfaceDefs.h>
 #include <MenuItem.h>
+#include <Messenger.h>
 #include <PopUpMenu.h>
 
 #include <algorithm>
@@ -36,6 +37,7 @@ static const float kWidth = 54;
 static const float kHeight = 34;
 
 static const uint32 kMsgPicked = 'pick';
+static const uint32 kMsgMenuGone = 'gone';
 
 
 static const char*
@@ -115,11 +117,33 @@ private:
 };
 
 
+// It says when it closes.
+class SpeedMenu : public BPopUpMenu {
+public:
+	SpeedMenu(BHandler* owner)
+		:
+		BPopUpMenu("speeds", false, false),
+		fOwner(owner)
+	{
+	}
+
+	virtual void DetachedFromWindow()
+	{
+		BPopUpMenu::DetachedFromWindow();
+		fOwner.SendMessage(kMsgMenuGone);
+	}
+
+private:
+	const BMessenger			fOwner;
+};
+
+
 SpeedControl::SpeedControl(BMessage* message)
 	:
 	BControl("speed", "", message, B_WILL_DRAW),
 	fScale(1),
-	fInside(false)
+	fInside(false),
+	fOpen(false)
 {
 	SetToolTip(B_TRANSLATE("Speed"));
 }
@@ -142,12 +166,24 @@ SpeedControl::MessageReceived(BMessage* message)
 		Invoke();
 		return;
 	}
+	if (message->what == kMsgMenuGone) {
+		fOpen = false;
+		return;
+	}
 	BControl::MessageReceived(message);
 	if (message->what == B_FONTS_UPDATED) {
 		InvalidateLayout();
 		_MakePictures();
 	} else if (message->what == B_SCREEN_CHANGED)
 		_MakePictures();
+}
+
+
+// Not over its own menu
+bool
+SpeedControl::GetToolTipAt(BPoint point, BToolTip** _tip)
+{
+	return !fOpen && BControl::GetToolTipAt(point, _tip);
 }
 
 
@@ -267,7 +303,8 @@ SpeedControl::_DrawShape(float x, float y)
 void
 SpeedControl::_ShowMenu()
 {
-	BPopUpMenu* const menu = new BPopUpMenu("speeds", false, false);
+	SpeedMenu* const menu = new SpeedMenu(this);
+	fOpen = true;
 	for (int32 i = 0; i < kSpeeds; i++) {
 		BMessage* const message = new BMessage(kMsgPicked);
 		message->AddInt32("speed", i);

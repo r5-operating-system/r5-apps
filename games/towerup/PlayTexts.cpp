@@ -39,9 +39,9 @@ const char*
 site_note(Site site)
 {
 	return site == kCoastSite ? B_TRANSLATE("Busy summers")
-		: site == kMountainSite ? B_TRANSLATE("Long winters, no metro")
-		: site == kIslandSite ? B_TRANSLATE("Always warm, no metro")
-		: site == kDesertSite ? B_TRANSLATE("Hot, and lots of sun")
+		: site == kMountainSite ? B_TRANSLATE("Cold, no metro")
+		: site == kIslandSite ? B_TRANSLATE("Warm, no metro")
+		: site == kDesertSite ? B_TRANSLATE("Hot and sunny")
 		: B_TRANSLATE("Many travelers");
 }
 

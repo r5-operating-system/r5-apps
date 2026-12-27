@@ -48,7 +48,6 @@ All power from sun and wind, {0, plural, one{# summer day} other{# summer days}}
 Almost empty	Bijna leeg
 Almost full. Build another one.	Bijna vol. Bouw er nog een.
 Also needed: %room%	Ook nodig: %room%
-Always warm, no metro	Altijd warm, geen metro
 An office costs %money%.	Een kantoor kost %money%.
 Aquarium	Aquarium
 Archive	Archief
@@ -139,6 +138,7 @@ Closed	Gesloten
 Closer to the stars	Dichter bij de sterren
 Cloudy	Bewolkt
 Coffee bar	Koffiebar
+Cold, no metro	Koud, geen metro
 Concert	Concert
 Condition	Onderhoud
 Condo	Appartement
@@ -288,7 +288,7 @@ Help at the start	Uitleg bij het begin
 Help is coming.	Er komt hulp aan.
 High	Hoog
 High contrast	Hoog contrast
-Hot, and lots of sun	Heet, met veel zon
+Hot and sunny	Heet en zonnig
 Hotel	Hotel
 Hotel guest %place%	Hotelgast %place%
 Hotel guest: %room%	Hotelgast: %room%
@@ -344,7 +344,6 @@ Lives alone	Woont alleen
 Lobby	Lobby
 Lobby & elevators	Lobby en liften
 Long waits	Te lang wachten
-Long winters, no metro	Lange winters, geen metro
 Longer platform	Langer perron
 Longest wait	Langste wachttijd
 Look around	Rondkijken
@@ -741,6 +740,7 @@ Waiting	Wacht
 Waiting for an elevator	Wacht op de lift
 Waiting for housekeeping	Wachten op schoonmaak
 Waiting now	Wachten nu
+Warm, no metro	Warm, geen metro
 Way too crowded.	Veel te druk.
 Weakest room	Slechtste ruimte
 Weather and street	Weer en straat

@@ -9,6 +9,7 @@
 #define TOWER_VIEW_H
 
 
+#include <Message.h>
 #include <Locker.h>
 #include <Messenger.h>
 #include <View.h>
@@ -238,6 +239,7 @@ private:
 			BPoint				fMouse;		// where it was lately
 			int					fFollowed;
 			bool				fPressed;
+			BMessage			fAsks;		// when the button goes up
 			bool				fPans;
 			bool				fMoved;
 			BPoint				fPressPoint;	// pixels

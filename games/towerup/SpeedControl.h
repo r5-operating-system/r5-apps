@@ -27,6 +27,7 @@ public:
 	virtual	void				MouseDown(BPoint where);
 	virtual	void				MouseMoved(BPoint where, uint32 transit,
 									const BMessage* drag);
+	virtual	bool				GetToolTipAt(BPoint point, BToolTip** _tip);
 	virtual	BSize				MinSize();
 	virtual	BSize				PreferredSize();
 	virtual	BSize				MaxSize();
@@ -41,6 +42,7 @@ private:
 			std::unique_ptr<BBitmap> fPictures[kSpeeds];
 			float				fScale;
 			bool				fInside;
+			bool				fOpen;		// its menu
 };
 
 
