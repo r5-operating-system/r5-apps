@@ -611,6 +611,23 @@ Panel::SetPressMessage(uint32 what, BView* where)
 
 
 void
+Panel::SetNoShadow()
+{
+	// Without a border there is none by default.
+	set_window_shadow(this, B_WINDOW_SHADOW_DEFAULT);
+}
+
+
+void
+Panel::SetStaysBehind()
+{
+	// app_server activates a window at a click in it, unless it has this
+	// flag. The click still arrives.
+	SetFlags(Flags() | B_WILL_ACCEPT_FIRST_CLICK);
+}
+
+
+void
 Panel::Show()
 {
 	BWindow::Show();
