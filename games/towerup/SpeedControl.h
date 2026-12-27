@@ -8,11 +8,16 @@
 #define SPEED_CONTROL_H
 
 
+#include <Bitmap.h>
+
+#include <memory>
+
 #include <SegmentedControl.h>
 
 
-// R5's segmented control has labels and the line icons of libr5icons; pause
-// and the arrows are drawn here, in the color of a label.
+// R5's segmented control has labels and the line icons of libr5icons; these
+// four are icons of the game. With high contrast they are shapes in one
+// color.
 class SpeedControl : public BAppearanceKit::BSegmentedControl {
 public:
 								SpeedControl(BMessage* message);
@@ -20,12 +25,20 @@ public:
 	virtual	void				AttachedToWindow();
 	virtual	void				MessageReceived(BMessage* message);
 	virtual	void				Draw(BRect updateRect);
+	virtual	BSize				MinSize();
+	virtual	BSize				PreferredSize();
+	virtual	BSize				MaxSize();
 	virtual	bool				GetToolTipAt(BPoint point, BToolTip** _tip);
 
 	static	const int32			kSpeeds = 4;	// pause and three speeds
 
 private:
-			void				_SetSizes();
+			float				_Width() const;
+			void				_MakePictures();
+			void				_DrawShapes();
+
+			std::unique_ptr<BBitmap> fPictures[kSpeeds];
+			float				fScale;
 };
 
 

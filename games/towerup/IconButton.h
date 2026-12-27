@@ -53,7 +53,11 @@ enum IconName {
 	kIconBuilding,
 	kIconUpkeep,
 	kIconEnergy,
-	kIconFigures
+	kIconFigures,
+	kIconPause = 240,
+	kIconSpeed1,
+	kIconSpeed2,
+	kIconSpeed3
 };
 
 

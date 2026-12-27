@@ -60,6 +60,8 @@ public:
 
 			// The same page, made again
 			void				ShowAgain();
+			void				SetBarRoom(float room);
+			float				BarRoom() const { return fBarRoom; }
 
 			void				ShowTower();
 			void				ShowRoom(int id);
@@ -179,6 +181,7 @@ private:
 	static	uint32				_Mark(const Lift& lift);
 
 			TowerView*			fTower;
+			float				fBarRoom;
 			BString				fTowerName;
 			What				fWhat;
 			int					fId;
