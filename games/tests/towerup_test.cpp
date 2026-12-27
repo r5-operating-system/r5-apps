@@ -507,6 +507,37 @@ test_keeping()
 }
 
 
+// What stands where, who belongs there, and the money
+static std::string
+built_text(const World& world)
+{
+	std::ostringstream text;
+	text << world.Money() << '\n';
+	for (int floor = kLowestFloor; floor <= kHighestFloor; floor++) {
+		for (int x = 0; x < kCells; x++)
+			text << (char)('0' + world.GroundAt(floor, x));
+	}
+	for (const auto& pair : world.Rooms()) {
+		const Room& room = pair.second;
+		text << "\nroom " << room.id << ' ' << room.kind << ' ' << room.floor
+			<< ' ' << room.x << ' ' << room.look << ' ' << room.state << ' '
+			<< room.paid << ' ' << room.ownName << ':';
+		std::set<int> people(room.people.begin(), room.people.end());
+		for (const int id : people)
+			text << ' ' << id;
+	}
+	for (const auto& pair : world.Lifts()) {
+		const Lift& lift = pair.second;
+		text << "\nlift " << lift.id << ' ' << lift.kind << ' ' << lift.x << ' '
+			<< lift.bottom << ' ' << lift.top << ' ' << lift.cars.size() << ':';
+		for (int f = lift.bottom; f <= lift.top; f++)
+			text << lift.StopsAt(f);
+		for (const Car& car : lift.cars)
+			text << ' ' << car.home;
+	}
+	return text.str();
+}
+
 // Someone who does anything at any moment. Whatever happens, it can be saved
 // and opened again, and the opened one plays on just as well.
 static void
@@ -515,6 +546,7 @@ test_random()
 	int built = 0;
 	int removed = 0;
 	int kept = 0;
+	int undone = 0;
 	for (int seed = 1; seed <= 6; seed++) {
 		srand(seed);
 		World world(seed);
@@ -572,6 +604,44 @@ test_random()
 			}
 			// Now and then the time stands still.
 			const std::string data = world.Save();
+			if (step % 3 == 0) {
+				const World same(world);
+				const std::string was = built_text(world);
+				const int64_t money = world.Money();
+				const int which = rand() % 4;
+				bool done;
+				if (which == 0) {
+					done = world.Build((RoomKind)(rand() % kRoomKinds), floor,
+						x) == kBuilt;
+				} else if (which == 1)
+					done = world.Remove(floor, x);
+				else if (which == 2) {
+					done = world.BuildLift((LiftKind)(rand() % 3), floor,
+						floor + rand() % 9, x) == kBuilt;
+				} else {
+					done = world.LiftAt(floor, x) != NULL
+						&& world.StretchLift(world.LiftAt(floor, x)->id,
+							floor - rand() % 3, floor + 1 + rand() % 5)
+								== kBuilt;
+				}
+				if (done && world.CanUndo()) {
+					bool found = false;
+					bool judge = false;
+					for (const News& news : world.TakeNews()) {
+						found = found || news.kind == kNewsTreasure;
+						judge = judge || news.kind == kNewsJudgeUnhappy;
+					}
+					CHECK(world.Undo());
+					check_world(world);
+					check_kept(world);
+					if (found)
+						CHECK(world.Money() > money);
+					else if (!judge)
+						CHECK(built_text(world) == was);
+					undone++;
+				}
+				world = same;
+			}
 			World other(1);
 			bool mended = true;
 			CHECK(other.Load(data, &mended) && !mended);
@@ -584,8 +654,220 @@ test_random()
 			run(world, rand() % 3 * (rand() % 60));
 		}
 	}
-	printf("random play: %d built, %d demolished, %d times saved and opened\n",
-		built, removed, kept);
+	printf("random play: %d built, %d demolished, %d undone, %d times saved "
+		"and opened\n", built, removed, undone, kept);
+}
+
+
+static void
+test_undo()
+{
+	World world(5);
+	world.SetMoney(600000000);
+	world.SetStars(5);
+	build_tower(world, 9);
+	run(world, 3 * kDayTicks / 2);
+	const Lift& lift = world.Lifts().begin()->second;
+	const int id = lift.id;
+
+	// A room and its people come back, also a day later, and not after it.
+	int home = -1;
+	for (const auto& pair : world.Rooms()) {
+		if (is_home(pair.second.kind) && pair.second.people.size() > 1)
+			home = pair.first;
+	}
+	CHECK(home > 0);
+	world.FindRoom(home)->ownName = "Seaview 9";
+	std::string before = built_text(world);
+	const Room was = *world.FindRoom(home);
+	CHECK(world.Remove(was.floor, was.x) && world.FindRoom(home) == NULL);
+	CHECK(world.Undo() && built_text(world) == before && !world.CanUndo());
+	CHECK(world.Remove(was.floor, was.x));
+	run(world, kDayTicks / 2);
+	CHECK(world.FindPerson(was.people[0]) == NULL && world.Undo());
+	CHECK(world.FindRoom(home)->people == was.people);
+	check_world(world);
+	check_kept(world);
+	run(world, kDayTicks / 2);
+	check_world(world);
+	CHECK(world.Remove(was.floor, was.x));
+	run(world, kDayTicks + 1);
+	CHECK(!world.CanUndo() && !world.Undo());
+
+	// Only the last one, but a row that was dragged is one.
+	const int top = world.TopFloor();
+	before = built_text(world);
+	world.JoinChanges(true);
+	CHECK(world.BuildGround(kFloor, top + 1, lift.x - 9, 9) == kBuilt);
+	CHECK(world.Build(kOffice, top + 1, lift.x - 9) == kBuilt);
+	world.JoinChanges(false);
+	CHECK(world.Undo() && built_text(world) == before && !world.Undo());
+
+	// Demolishing does not put out a fire for free.
+	const Room office = world.Rooms().rbegin()->second;
+	world.StartFire(office.id);
+	CHECK(world.Remove(office.floor, office.x) && !world.CanUndo());
+
+	// Cars, and the whole lift with who is in it
+	before = built_text(world);
+	CHECK(world.AddCar(id) == kBuilt && world.Undo());
+	CHECK(built_text(world) == before);
+	CHECK(world.Remove(lift.bottom, lift.x) && world.FindLift(id) == NULL);
+	check_world(world);
+	CHECK(world.Undo() && built_text(world) == before);
+	check_world(world);
+	check_kept(world);
+	run(world, kDayTicks / 4);
+	check_world(world);
+	printf("undo: ok\n");
+}
+
+
+// Where only staff work, the service lift is the only way that is needed.
+static void
+test_staff()
+{
+	World world(8);
+	world.SetMoney(600000000);
+	world.SetStars(5);
+	build_tower(world, 6);
+	CHECK(world.BuildGround(kFloor, -2, 105, 30) == kBuilt);
+	CHECK(world.BuildGround(kFloor, -3, 105, 30) == kBuilt);
+	const Lift* const lift = world.LiftAt(-1, 105);
+	CHECK(lift != NULL && lift->kind == kServiceLift);
+	const int id = lift->id;
+	const int top = lift->top;
+	CHECK(world.StretchLift(id, -3, top) == kBuilt);
+	CHECK(world.Build(kRecycling, -3, 108) == kBuilt);
+	const int x = 108 + room_type(kRecycling).cells;
+	CHECK(world.Build(kMedical, -2, x) == kBuilt);
+	int staff = 0;
+	for (const auto& pair : world.Rooms()) {
+		const Room& room = pair.second;
+		if (room.floor >= 0 || !World::NeedsWay(room.kind))
+			continue;
+		// Patients cannot use the service lift.
+		CHECK(!world.CanReach(room.floor, room.x));
+		CHECK(world.IsReached(room) == (room.kind != kMedical));
+		staff += World::OnlyStaff(room.kind);
+	}
+	CHECK(staff == 4);
+	// Two housekeeping, security and recycling; then only recycling
+	CHECK(world.CutOff(id, 0, top) == 4);
+	CHECK(world.CutOff(id, -1, top) == 1);
+	CHECK(world.CutOff(id, -3, top, -1) == 3);
+	CHECK(world.CutOff(id, -3, top) == 0);
+	CHECK(world.StretchLift(id, 0, top) == kBuilt);
+	for (const auto& pair : world.Rooms()) {
+		CHECK(world.IsReached(pair.second) == (pair.second.floor >= 0
+			|| !World::NeedsWay(pair.second.kind)));
+	}
+	CHECK(world.Undo() && world.CutOff(id, 0, top) == 4);
+	// A lift for everyone is a way for staff and patients too.
+	for (int floor = -1; floor >= -3; floor--)
+		CHECK(world.BuildGround(kFloor, floor, 96, 9) == kBuilt);
+	CHECK(world.StretchLift(world.LiftAt(0, 96)->id, -3, top) == kBuilt);
+	for (const auto& pair : world.Rooms())
+		CHECK(world.IsReached(pair.second));
+	CHECK(world.CutOff(id, 0, top) == 0);
+	check_world(world);
+	printf("staff: %d rooms that only they reach\n", staff);
+}
+
+
+static void
+test_shorter()
+{
+	World world(8);
+	world.SetMoney(600000000);
+	world.SetStars(5);
+	build_tower(world, 12);
+	// In the busy morning
+	while (world.Day() < 2 || world.IsWeekend() || world.Minute() < 520)
+		world.Tick();
+	int id = -1;
+	for (const auto& pair : world.Lifts()) {
+		if (pair.second.kind == kNormalLift && (id < 0
+				|| pair.second.top > world.FindLift(id)->top)) {
+			id = pair.first;
+		}
+	}
+	// The only way up for visitors
+	for (const int x : { 96, 99, 102 }) {
+		if (world.LiftAt(1, x)->id != id)
+			CHECK(world.Remove(1, x));
+	}
+	Lift& lift = *world.FindLift(id);
+	const int bottom = lift.bottom;
+	const int top = lift.top;
+	const std::string before = built_text(world);
+	CHECK(world.StretchLift(id, top + 1, top + 4) == kWrongFloor);
+	CHECK(world.StretchLift(id, bottom, bottom) == kWrongFloor);
+	const std::string all = world.Save();
+	CHECK(world.CutOff(id, bottom, top) == 0);
+	const int cut = world.CutOff(id, bottom, 4);
+	const int stop = world.CutOff(id, bottom, top, top);
+	CHECK(world.Save() == all);
+	int out = 0;
+	for (const auto& pair : world.Rooms()) {
+		out -= !world.IsReached(pair.second);
+	}
+	int64_t cost = 1;
+	CHECK(world.StretchLift(id, bottom, 4, true, &cost) == kBuilt && cost == 0);
+	CHECK(world.StretchLift(id, bottom, 4) == kBuilt);
+	CHECK(lift.top == 4 && world.LiftAt(5, lift.x) == NULL
+		&& world.HasGround(5, lift.x));
+	for (const auto& pair : world.Rooms()) {
+		out += !world.IsReached(pair.second);
+	}
+	CHECK(out == cut && cut > 20 && stop == 8);
+	check_world(world);
+	check_kept(world);
+	CHECK(world.Undo() && built_text(world) == before);
+	check_world(world);
+	CHECK(world.StretchLift(id, bottom, 4) == kBuilt);
+	run(world, kDayTicks / 2);
+	check_world(world);
+	check_kept(world);
+	printf("a shorter lift: %d rooms cut off, %d without the highest stop\n",
+		cut, stop);
+}
+
+
+static void
+test_names()
+{
+	World world(4);
+	world.SetMoney(600000000);
+	world.SetStars(5);
+	build_tower(world, 6);
+	Room* const room = world.FindRoom(world.Rooms().rbegin()->first);
+	room->ownName = "Caf\xC3\xA9 7 end";
+	const int id = room->id;
+	const std::string data = world.Save();
+	CHECK(data.compare(0, 9, "TowerUp2 ") == 0);
+	World other(1);
+	bool mended = true;
+	CHECK(other.Load(data, &mended) && !mended);
+	CHECK(other.FindRoom(id)->ownName == room->ownName);
+	// What burns down is called by its name.
+	CHECK(other.Remove(-1, 116));
+	other.TakeNews();
+	other.StartFire(id);
+	bool named = false;
+	for (int i = 0; i < 400 && !named; i++) {
+		other.Tick();
+		for (const News& news : other.TakeNews()) {
+			named = named || (news.kind == kNewsBurned
+				&& news.name == room->ownName);
+		}
+	}
+	CHECK(named);
+	// A newer one is not opened, and not changed.
+	std::string newer(data);
+	newer[7] = '3';
+	CHECK(!other.Load(newer));
+	printf("names: ok\n");
 }
 
 
@@ -831,6 +1113,14 @@ main(int argc, char** argv)
 		test_keeping();
 	if (only.empty() || only == "random")
 		test_random();
+	if (only.empty() || only == "undo")
+		test_undo();
+	if (only.empty() || only == "staff")
+		test_staff();
+	if (only.empty() || only == "shorter")
+		test_shorter();
+	if (only.empty() || only == "names")
+		test_names();
 	if (only.empty() || only == "older")
 		test_older();
 	if (only.empty() || only == "vip")

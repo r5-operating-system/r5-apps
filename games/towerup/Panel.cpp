@@ -117,6 +117,26 @@ find_navigable(BView* view, std::vector<BView*>& found)
 }
 
 
+void
+scroll_into_view(BView* view)
+{
+	BView* target = view;
+	while (target != NULL && target->ScrollBar(B_VERTICAL) == NULL)
+		target = target->Parent();
+	if (target == NULL || target == view)
+		return;
+	const BRect frame = target->ConvertFromScreen(
+		view->ConvertToScreen(view->Bounds()));
+	const BRect seen = target->Bounds();
+	BScrollBar* const bar = target->ScrollBar(B_VERTICAL);
+	if (frame.top < seen.top)
+		bar->SetValue(frame.top);
+	else if (frame.bottom > seen.bottom)
+		bar->SetValue(std::min(frame.top, bar->Value() + frame.bottom
+			- seen.bottom));
+}
+
+
 // #pragma mark - MarkGroup
 
 
@@ -240,29 +260,7 @@ Panel::TakeKeyboard()
 		return;
 	Activate();
 	found.front()->MakeFocus();
-	_ShowFocus();
-}
-
-
-// Scrolls until all of it can be seen.
-void
-Panel::_ShowFocus()
-{
-	BView* const focus = CurrentFocus();
-	BView* target = focus;
-	while (target != NULL && target->ScrollBar(B_VERTICAL) == NULL)
-		target = target->Parent();
-	if (target == NULL || target == focus)
-		return;
-	const BRect frame = target->ConvertFromScreen(
-		focus->ConvertToScreen(focus->Bounds()));
-	const BRect seen = target->Bounds();
-	BScrollBar* const bar = target->ScrollBar(B_VERTICAL);
-	if (frame.top < seen.top)
-		bar->SetValue(frame.top);
-	else if (frame.bottom > seen.bottom)
-		bar->SetValue(std::min(frame.top, bar->Value() + frame.bottom
-			- seen.bottom));
+	scroll_into_view(CurrentFocus());
 }
 
 
@@ -430,7 +428,7 @@ Panel::DispatchMessage(BMessage* message, BHandler* handler)
 	if (CurrentFocus() != NULL && (ends || (click && !_Writes())))
 		CurrentFocus()->MakeFocus(false);
 	if (message->what == B_KEY_DOWN && byte == B_TAB)
-		_ShowFocus();
+		scroll_into_view(CurrentFocus());
 	if ((ends || click) && !_Writes())
 		fOver.SendMessage(kMsgPanelDone);
 }

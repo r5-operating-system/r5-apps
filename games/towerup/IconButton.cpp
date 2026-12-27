@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
  * SPDX-License-Identifier: MIT
  *
- * A button on glass, with one of Haiku's icons or a short name.
+ * A button on glass: an icon, a short name, or the name below its icon.
  */
 
 
@@ -31,6 +31,101 @@ unit()
 }
 
 
+BBitmap*
+icon_bitmap(IconName icon, float side)
+{
+	size_t size;
+	const void* const data = BApplication::AppResources()->LoadResource(
+		'VICN', icon, &size);
+	return data == NULL ? NULL
+		: r5_vector_icon_bitmap((const uint8*)data, size, side);
+}
+
+
+// #pragma mark - IconView
+
+
+IconView::IconView(IconName icon, float side)
+	:
+	BView("icon", B_WILL_DRAW),
+	fIcon(icon),
+	fGivenSide(side),
+	fSide(0),
+	fScale(1)
+{
+	_SetSizes();
+}
+
+
+IconView::~IconView()
+{
+}
+
+
+void
+IconView::SetIcon(IconName icon)
+{
+	if (icon == fIcon)
+		return;
+	fIcon = icon;
+	_MakePicture();
+}
+
+
+void
+IconView::AttachedToWindow()
+{
+	BView::AttachedToWindow();
+	SetViewUIColor(B_PANEL_BACKGROUND_COLOR);
+	_MakePicture();
+}
+
+
+void
+IconView::MessageReceived(BMessage* message)
+{
+	if (message->what == B_FONTS_UPDATED)
+		_SetSizes();
+	if (message->what == B_FONTS_UPDATED || message->what == B_SCREEN_CHANGED)
+		_MakePicture();
+	BView::MessageReceived(message);
+}
+
+
+void
+IconView::_SetSizes()
+{
+	fSide = roundf(fGivenSide * unit());
+	SetExplicitSize(BSize(fSide - 1, fSide - 1));
+}
+
+
+void
+IconView::_MakePicture()
+{
+	if (Window() == NULL)
+		return;
+	if (r5_window_scale(Window(), &fScale) != B_OK || fScale <= 0)
+		fScale = 1;
+	fPicture.reset(icon_bitmap(fIcon, roundf(fSide * fScale)));
+	Invalidate();
+}
+
+
+void
+IconView::Draw(BRect updateRect)
+{
+	if (fPicture == NULL)
+		return;
+	SetDrawingMode(B_OP_ALPHA);
+	SetBlendingMode(B_PIXEL_ALPHA, B_ALPHA_COMPOSITE);
+	GlassTiles::draw_frame(this, fPicture.get(), fScale);
+}
+
+
+// #pragma mark - IconButton
+
+
 IconButton::IconButton(IconName icon, float side, const char* label,
 	BMessage* message)
 	:
@@ -51,6 +146,13 @@ IconButton::IconButton(IconName icon, float side, const char* label,
 
 IconButton::~IconButton()
 {
+}
+
+
+bool
+IconButton::_HasLabel() const
+{
+	return Label() != NULL && Label()[0] != '\0';
 }
 
 
@@ -105,11 +207,7 @@ IconButton::_MakePicture()
 		fScale = 1;
 	if (fIcon == kNoIcon)
 		return;
-	size_t size;
-	const void* const data = BApplication::AppResources()->LoadResource(
-		'VICN', fIcon, &size);
-	fPicture.reset(data == NULL ? NULL : r5_vector_icon_bitmap(
-		(const uint8*)data, size, roundf(fSide * fScale)));
+	fPicture.reset(icon_bitmap(fIcon, roundf(fSide * fScale)));
 	if (fPicture != NULL && !IsEnabled()) {
 		uint8* const bits = (uint8*)fPicture->Bits();
 		for (int32 i = 3; i < (int32)fPicture->BitsLength(); i += 4)
@@ -156,7 +254,7 @@ IconButton::MinSize()
 {
 	const float around = roundf(10 * unit());
 	BSize size(fSide + around - 1, fSide + around - 1);
-	if (fIcon == kNoIcon) {
+	if (_HasLabel()) {
 		BFont bold;
 		GetFont(&bold);
 		bold.SetFace(B_BOLD_FACE);
@@ -168,6 +266,8 @@ IconButton::MinSize()
 			: label * (1 + fRoom) + 10 * unit()) - 1;
 		size.height = ceilf(height.ascent + height.descent)
 			+ roundf(14 * unit()) - 1;
+		if (fIcon != kNoIcon)
+			size.height += fSide + roundf(2 * unit());
 	}
 	return BLayoutUtils::ComposeSize(ExplicitMinSize(), size);
 }
@@ -197,22 +297,26 @@ IconButton::Draw(BRect updateRect)
 	if (on || (fInside && IsEnabled())) {
 		rgb_color face = on ? accent : ink;
 		// An icon keeps its own colors, so only a tint lies behind it.
-		face.alpha = on ? (fIcon == kNoIcon ? 255 : 90) : fPressed ? 50 : 24;
+		face.alpha = on ? (_HasLabel() ? 255 : 90) : fPressed ? 50 : 24;
 		SetHighColor(face);
 		const float radius = BAppearanceKit::theme_corner_radius(
 				BAppearanceKit::B_THEME_CORNER_CONTROL) > 0
-			? floorf((bounds.Height() + 1) / 2) : 0;
+			? floorf(std::min((bounds.Height() + 1) / 2, 17 * unit())) : 0;
 		r5_fill_round_rect(this, bounds, radius, radius);
 	}
 
 	PushState();
 	SetDrawingMode(B_OP_ALPHA);
 	SetBlendingMode(B_PIXEL_ALPHA, B_ALPHA_COMPOSITE);
+	const float top = roundf(6 * unit());
 	if (fPicture != NULL) {
-		SetOrigin(floorf((bounds.Width() + 1 - fSide) / 2),
-			floorf((bounds.Height() + 1 - fSide) / 2));
+		PushState();
+		SetOrigin(floorf((bounds.Width() + 1 - fSide) / 2), _HasLabel() ? top
+			: floorf((bounds.Height() + 1 - fSide) / 2));
 		GlassTiles::draw_frame(this, fPicture.get(), fScale);
-	} else if (fIcon == kNoIcon) {
+		PopState();
+	}
+	if (_HasLabel()) {
 		BFont font;
 		GetFont(&font);
 		if (on)
@@ -229,8 +333,10 @@ IconButton::Draw(BRect updateRect)
 		}
 		DrawString(label, BPoint(roundf((bounds.Width() + 1
 				- font.StringWidth(label)) / 2),
-			roundf((bounds.Height() + 1 + height.ascent
-				- height.descent) / 2)));
+			fIcon != kNoIcon
+				? bounds.bottom - ceilf(height.descent) - roundf(5 * unit())
+				: roundf((bounds.Height() + 1 + height.ascent
+					- height.descent) / 2)));
 	}
 	PopState();
 }

@@ -27,6 +27,8 @@ class VulkanPainter;
 enum {
 	kMsgPicked = 'pick',		// "room", "lift" or "person", or none
 	kMsgBuilt = 'bilt',			// "result", "removed", "money"
+	kMsgCutOff = 'cuto',			// it would cut off "rooms": "lift" with
+								// "bottom" and "top", or without "floor"
 	kMsgHover = 'hovr',			// "text": what it costs, or why not
 	kMsgState = 'stat',			// a few times a second
 	kMsgNews = 'news',			// "index" in TakeNews()
@@ -99,6 +101,8 @@ public:
 			Tool				CurrentTool() const { return fTool; }
 			int					ToolKind() const { return fToolKind; }
 			void				SetShows(Shows shows);
+			// While the world is locked
+			Shows				CurrentShows() const { return fHand.shows; }
 			void				Pick(int room, int lift, int person);
 			void				Follow(int person);
 				// or -1
@@ -197,6 +201,7 @@ private:
 			int					fPressFloor;
 			int					fPressCell;
 			int					fStretches;		// a lift, or -1
+			int					fPulls;			// its top (1) or its bottom (-1)
 };
 
 

@@ -29,6 +29,7 @@ TowerUp is a game about a city tower and the people in it, seen from the side. Y
 
 - The ground is 220 meters wide. A tower goes up to floor 163 and down to basement 10. Above floor 40 it must become narrower, and building becomes more expensive.
 - Nothing floats: a room needs a floor under it. A lobby lies on the ground and on every 15th floor.
+- Undo takes back what was built or demolished last, for one day of the game. A row that was dragged is one step. The money of building comes back, and so do the people of a demolished room. Undo is not there for a room that was on fire, and a treasure is found only once. `World::Undo()` works back through a list of changes that is not saved, and puts everything as it was when one of them is impossible by now.
 - There can be more than one tower, with sky bridges between them.
 - On a roof: gardens, solar panels, the crown (from floor 60) and a helipad (from floor 100). A garden, the crown and the helipad have steps to the floor below them.
 
@@ -54,17 +55,23 @@ Most kinds have several interiors, up to 14 for a shop. A new room gets one of t
 
 - A lift goes up to 30 floors. An express lift stops at lobbies and below the street. A service lift is for the people who clean and guard.
 - A shaft has up to eight cars. For each shaft you choose the floors where it stops, how many cars work in each part of the day, on workdays and in the weekend, and where a free car waits.
+- Drag the top or the bottom of a shaft to make it longer or shorter. Shorter gives no money back, and the floors stay. Who was in it or waited looks for another way.
+- When a stop goes or a shaft gets shorter, the game first counts the rooms that nobody could reach any more (`World::CutOff()`), and asks when there are any.
+- A room that cannot be reached has a sign, and its page says so. Housekeeping, security and recycling have no visitors, so the service elevator is enough for them. `World::IsReached()` decides this for the sign, the page and `CutOff()`; a new kind of room where only staff work goes into `World::OnlyStaff()`.
+- The page of a lift shows how many people are in each car; a click lists them, with the floor where they get out.
 - Stairs and escalators go one floor up. People take whatever is quickest: a long queue makes them look for something else.
 - Each end of a stair and each stop of a lift is a place of its own in the search for the way (`World::_MakeWays()`), with the walk between two of them. Without that people went up and down the same escalator for ever. Someone who is still not there after more than 40 parts of a trip gives up.
 
 ## People
 
-Everyone has a name, a home or a job, a day and a mood. You can click someone, give them another name and follow them. The mood comes from waiting, noise next door, the rent, vermin and what is near. The button with the people colors the rooms by mood, the calculator by rent.
+Offices, hotel rooms, shops and places to eat or go out can have a name too. The news and the pages of the people use it.
+
+Everyone has a name, a home or a job, a day and a mood. You can click someone, give them another name and follow them. The mood comes from waiting, noise next door, the rent, vermin and what is near. The button with the smiling face colors the rooms by mood, the one with the coin and the paper by rent. A hotel room that waits for housekeeping is blue. The map has the same colors (`overlay_color()`).
 
 ## Time, money and seasons
 
 - A day has a morning, lunch, afternoon, evening and night. Two workdays and a weekend day are a season, and four seasons a year.
-- Rent has four steps for each room. The page of the tower has the balance of this season and the one before.
+- Rent has four steps for each room. The page of the tower has the balance of this season and the one before beside each other, and how many hotel rooms wait for housekeeping.
 - Energy is paid every day. Winter costs more gas, summer more power. Solar panels give most in summer, and what is left is sold.
 - Trees, streets and the weather follow the season.
 
@@ -84,11 +91,11 @@ Nothing is drawn while the list of images is the same as the one on the screen, 
 
 ## The window
 
-The tower fills the window. Each panel is a window of its own without a border, so the compositor blurs the tower behind it. Without a compositor it is a plain panel. The bar at the bottom has the groups of things to build, in words; a group shows its cards. The icons in the panels are Haiku's (`Icons.rdef`).
+The tower fills the window. Each panel is a window of its own without a border, so the compositor blurs the tower behind it. Without a compositor it is a plain panel. The bar at the bottom has the groups of things to build, each an icon with its name below it; a group shows its cards. The panel at the top has an icon beside each figure, and the one of the weather changes with it. The icons are in `GameIcons.rdef`, drawn on the axes of the Haiku icons.
 
 The panels follow the theme: their corners are those of the theme (`theme_corner_radius()`), so square under R5 and round under R5 Modern, and their colors are light or dark with it.
 
-The signs in the tower are the icons of the system: `dialog-idea` for a wish, `dialog-warning` for a room that nobody can reach, `dialog-error` for angry people, a fire or a threat. People who stand close together share one sign.
+The signs in the tower come from the same file: a wish, a room that nobody can reach, and someone who is angry. People who stand close together share one sign.
 
 The least size is 980 by 600 with a font of 12, and less on a screen without room for that. The cards of a group then scroll sideways, with an arrow at each end, the buttons of the bar get less room round their words, and the figures go below the first row.
 
@@ -117,6 +124,7 @@ Music and Sound are two items in the menu More. The files are read and the playe
 | 1 to 6 | open a group and mark its first card; again closes it |
 | Enter | take the marked card; without one the blue button of an event, and with Shift the other |
 | Delete | demolish |
+| Command+Z | undo; in the field of a name, of what was typed |
 | Space, comma, period | pause, slower, faster |
 | N, S, R, F10 | news, satisfaction, rents, the menu More |
 | Tab | to the page at the right, and along it; Esc goes back |
@@ -126,11 +134,11 @@ On the start screen up, down and Enter choose a button. To place a room or an el
 
 ## Saving
 
-A tower saves itself, in the settings folder of the person. Several towers can exist beside each other. The file starts with `TowerUp1 `. New versions must keep reading it:
+A tower saves itself, in the settings folder of the person. Several towers can exist beside each other. The file starts with `TowerUp2 `; those before version 1.1 with `TowerUp1 `. New versions must keep reading it:
 
 - add a new `RoomKind` only at the end of the list, and raise the number: an older version does not open a kind that it does not know;
 - never give a picture another number;
-- raise the number in the first word when the fields change, and keep the code that reads the older ones.
+- raise the number in the first word when the fields change, and keep the code that reads the older ones. `Version()` of the reader and the writer says which one it is, and `Load()` compares an older file with what that version would have written.
 
 A file that cannot be read stays as it is. `Load()` refuses numbers that cannot be: an unknown kind, two rooms in one place, the same id twice, or more or less than the whole file. It mends people who point at something that is gone. A guest or a VIP without a room goes outside; a resident or a worker without one is left out; and everyone is in one room, queue or car at most. Versions 1.0 and 1.0.1 could write such files, when a room was demolished while the game was paused or after its guest had checked out.
 

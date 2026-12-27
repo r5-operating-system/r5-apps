@@ -12,11 +12,11 @@
 #include <Bitmap.h>
 #include <Catalog.h>
 #include <Cursor.h>
-#include <IconUtils.h>
 #include <Window.h>
 
 #include <algorithm>
 #include <math.h>
+#include <memory>
 #include <new>
 #include <thread>
 
@@ -24,6 +24,7 @@
 
 #include "DemoTower.h"
 #include "GlassTiles.h"
+#include "IconButton.h"
 #include "PictureLoader.h"
 #include "Texts.h"
 #include "VulkanPainter.h"
@@ -91,7 +92,8 @@ TowerView::TowerView()
 	fLastMove(0),
 	fPressFloor(0),
 	fPressCell(0),
-	fStretches(-1)
+	fStretches(-1),
+	fPulls(0)
 {
 	fView = { 22, 88, -2.2f };
 	fGoal = fView;
@@ -333,17 +335,14 @@ TowerView::_Tell(BMessage& message)
 }
 
 
-// One of the system's own icons, `side` pixels wide
 static PictureRef
-system_icon(const char* name, int side)
+sign_picture(IconName icon, int side)
 {
-	BBitmap bitmap(BRect(0, 0, side - 1, side - 1), B_RGBA32);
-	if (bitmap.InitCheck() != B_OK
-		|| BIconUtils::GetSystemIcon(name, &bitmap) != B_OK) {
+	const std::unique_ptr<BBitmap> bitmap(icon_bitmap(icon, side));
+	if (bitmap == NULL)
 		return PictureRef();
-	}
-	return make_picture((const uint32_t*)bitmap.Bits(), side, side,
-		bitmap.BytesPerRow(), true, 0, 0);
+	return make_picture((const uint32_t*)bitmap->Bits(), side, side,
+		bitmap->BytesPerRow(), true, 0, 0);
 }
 
 
@@ -352,9 +351,9 @@ void
 TowerView::_MakeSigns(float scale)
 {
 	const int side = (int)roundf(48 * scale);
-	const PictureRef warning = system_icon("dialog-warning", side);
-	const PictureRef idea = system_icon("dialog-idea", side);
-	const PictureRef error = system_icon("dialog-error", side);
+	const PictureRef warning = sign_picture(kIconUnreachable, side);
+	const PictureRef idea = sign_picture(kIconWish, side);
+	const PictureRef error = sign_picture(kIconAngry, side);
 	fLock.Lock();
 	fScene->SetSigns(warning, idea, error);
 	fScene->SetScale(scale);
@@ -926,8 +925,17 @@ TowerView::_Place(BPoint where)
 			const Lift* const lift = fWorld->FindLift(fStretches);
 			if (lift != NULL) {
 				hand.x = lift->x;
-				hand.floor = std::min(lift->bottom, floor);
-				hand.top = std::max(lift->top, floor);
+				hand.floor = lift->bottom;
+				hand.top = lift->top;
+				const bool high = lift->top - lift->bottom >= 4;
+				if (floor > lift->top && (!high || fPulls != -1))
+					hand.top = floor;
+				else if (floor < lift->bottom && (!high || fPulls != 1))
+					hand.floor = floor;
+				else if (floor != fPressFloor && fPulls == 1)
+					hand.top = std::max(floor, lift->bottom + 1);
+				else if (floor != fPressFloor && fPulls == -1)
+					hand.floor = std::min(floor, lift->top - 1);
 			}
 			return;
 		}
@@ -976,6 +984,7 @@ TowerView::_Try()
 	BMessage message(kMsgHover);
 	BuildResult result = kBuilt;
 	int64_t cost = 0;
+	bool shorter = false;
 	if (hand.removes) {
 		message.AddString("text", B_TRANSLATE("Click to demolish"));
 	} else if (!hand.builds) {
@@ -985,15 +994,17 @@ TowerView::_Try()
 		const Lift* const lift = fPressed ? fWorld->FindLift(fStretches)
 			: fWorld->LiftAt(hand.floor, hand.x);
 		if (lift != NULL && lift->kind == kind) {
-			if (!fPressed) {
-				message.AddString("text",
-					B_TRANSLATE("Drag to extend this elevator"));
+			if (!fPressed || (hand.floor == lift->bottom
+					&& hand.top == lift->top)) {
+				message.AddString("text", B_TRANSLATE("Drag the top or the "
+					"bottom to make this elevator longer or shorter"));
 				hand.allowed = true;
 				_Tell(message);
 				return;
 			}
 			result = fWorld->StretchLift(lift->id, hand.floor, hand.top,
 				true, &cost);
+			shorter = hand.top - hand.floor < lift->top - lift->bottom;
 		} else {
 			result = fWorld->BuildLift(kind, hand.floor, hand.top, hand.x,
 				true, &cost);
@@ -1013,7 +1024,9 @@ TowerView::_Try()
 		if (hand.top != hand.floor && hand.buildsLift)
 			text << " \xE2\x80\x93 " << floor_text(hand.top);
 		text << "  \xC2\xB7  ";
-		if (result == kBuilt)
+		if (result == kBuilt && shorter)
+			text << B_TRANSLATE("Shorter, without a refund");
+		else if (result == kBuilt)
 			text << money_text(cost);
 		else
 			text << result_text(result);
@@ -1041,6 +1054,27 @@ TowerView::_Do()
 	} else if (hand.builds) {
 		BuildResult result;
 		if (hand.buildsLift) {
+			const Lift* const lift = fWorld->FindLift(fStretches);
+			if (lift != NULL && hand.floor == lift->bottom
+				&& hand.top == lift->top) {
+				return;
+			}
+			if (lift != NULL
+				&& (hand.floor > lift->bottom || hand.top < lift->top)) {
+				const int rooms = fWorld->CutOff(lift->id, hand.floor,
+					hand.top);
+				if (rooms > 0) {
+					// The window asks first.
+					BMessage asks(kMsgCutOff);
+					asks.AddInt32("rooms", rooms);
+					asks.AddInt32("lift", lift->id);
+					asks.AddInt32("bottom", hand.floor);
+					asks.AddInt32("top", hand.top);
+					_Tell(asks);
+					return;
+				}
+				message.AddBool("removed", true);
+			}
 			result = fStretches >= 0
 				? fWorld->StretchLift(fStretches, hand.floor, hand.top)
 				: fWorld->BuildLift((LiftKind)hand.kind, hand.floor,
@@ -1085,9 +1119,17 @@ TowerView::MouseDown(BPoint where)
 			const Lift* const lift = fWorld->LiftAt(
 				(int)floorf(fView.FloorAt(at.y, fHeight)),
 				(int)floorf(fView.MetersAt(at.x)));
-			if (lift != NULL && lift->kind == fToolKind)
+			if (lift != NULL && lift->kind == fToolKind) {
 				fStretches = lift->id;
+				// Near an end is enough, if there is more of it.
+				const int near = lift->top - lift->bottom >= 4;
+				const int floor = (int)floorf(fView.FloorAt(at.y, fHeight));
+				fPulls = floor >= lift->top - near ? 1
+					: floor <= lift->bottom + near ? -1 : 0;
+			}
 		}
+		// Until the button goes up it is one change for Undo().
+		fWorld->JoinChanges(true);
 		fPressFloor = (int)floorf(fView.FloorAt(at.y, fHeight));
 		fPressCell = fHand.x;
 		fPressed = true;
@@ -1176,6 +1218,7 @@ TowerView::MouseUp(BPoint where)
 				&& is_ground((RoomKind)fToolKind))) {
 			_Do();
 		}
+		fWorld->JoinChanges(false);
 		fPressed = false;
 		fStretches = -1;
 		_Place(at);
