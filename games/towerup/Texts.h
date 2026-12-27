@@ -9,6 +9,7 @@
 
 
 #include <String.h>
+#include <StringFormat.h>
 
 #include "World.h"
 
@@ -34,6 +35,18 @@ const char*	household_name(Household household);
 const char*	rent_name(int rent);
 const char*	day_part_name(int part);
 const char*	result_text(BuildResult result);
+
+// A BStringFormat, whose "#" is written as number_text() writes it: by itself
+// it follows the language, and amounts follow the format settings.
+class CountFormat {
+public:
+								CountFormat(const char* pattern);
+			status_t			Format(BString& text, int64 count) const;
+
+private:
+			BStringFormat		fFormat;
+};
+
 BString		stars_text(int stars);
 // Who someone is: "Lives here with a family"
 BString		person_text(const World& world, const Person& person);

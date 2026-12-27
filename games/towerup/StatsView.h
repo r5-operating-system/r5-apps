@@ -26,11 +26,7 @@ class LookList;
 class StatsTable;
 class Tile;
 class TowerView;
-
-namespace BAppearanceKit {
-	class BSegmentedControl;
-}
-
+class PanelChoice;
 
 static const uint32 kMsgStatsClose = 'stcl';
 
@@ -76,7 +72,7 @@ private:
 									double (*value)(const World::Past&));
 
 			TowerView*			fTower;
-			BAppearanceKit::BSegmentedControl* fTabs;
+			PanelChoice*			fTabs;
 			BView*				fPages;
 			BCardLayout*		fCards;
 			int					fPage;

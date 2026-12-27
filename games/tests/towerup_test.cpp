@@ -48,6 +48,10 @@ check_world(const World& world)
 	for (const auto& pair : world.Rooms()) {
 		const Room& room = pair.second;
 		CHECK(world.RoomAt(room.floor, room.x) == &room);
+		for (int f = room.floor; f < room.floor + room.Floors(); f++) {
+			for (int i = room.x; i < room.x + room.Cells(); i++)
+				CHECK(world.HasGround(f, i) || room.kind == kTramStop);
+		}
 		CHECK((int)room.people.size() <= (is_home(room.kind) ? 6
 			: room_type(room.kind).people));
 		for (const int id : room.people)
@@ -1612,6 +1616,140 @@ test_moving()
 		&& !World::CanMove(kRamp) && World::CanMove(kCinema));
 	CHECK(world.Move(-5, 1, 1) != kBuilt);
 	printf("moving: %d rooms\n", moved);
+
+	// Straight up from a roof: the floor below it is built first.
+	int up = 0;
+	for (int i = 0; i < kRoomKinds; i++) {
+		const RoomKind kind = (RoomKind)i;
+		if (!is_roof(kind) || !World::CanMove(kind))
+			continue;
+		World roof(4);
+		roof.SetMoney(2000000000);
+		roof.SetStars(5);
+		const int floor = std::max(3, room_type(kind).lowest);
+		const int cells = room_type(kind).cells;
+		CHECK(roof.BuildGround(kLobby, 0, 60, cells + 20) == kBuilt);
+		for (int f = 1; f < floor; f++)
+			CHECK(roof.BuildGround(kFloor, f, 60, cells + 20) == kBuilt);
+		if (roof.Build(kind, floor, 64) != kBuilt)
+			continue;
+		const int id = roof.RoomAt(floor, 64)->id;
+		const int places[][2] = { { 1, 64 }, { 2, 64 }, { 3, 64 } };
+		for (const auto& place : places) {
+			const std::string before = built_text(roof);
+			const int64_t money = roof.Money();
+			int64_t cost = 0;
+			const BuildResult result = roof.Move(id, floor + place[0],
+				place[1], false, &cost);
+			if (result != kBuilt)
+				printf("%s, %d higher: %d\n", room_type(kind).picture, place[0], result);
+			CHECK(result == kBuilt);
+			CHECK(roof.Money() == money - cost);
+			check_world(roof);
+			check_kept(roof);
+			const std::string after = built_text(roof);
+			CHECK(roof.Undo() && built_text(roof) == before);
+			check_world(roof);
+			CHECK(roof.Redo() && built_text(roof) == after);
+			check_world(roof);
+		}
+		up++;
+	}
+	printf("moving: %d kinds of roof room straight up\n", up);
+	CHECK(up >= 5);
+
+	// A tower in which TowerUp 1.4 did that without the floor
+	World mended(1);
+	bool isMended = false;
+	std::ifstream file("games/tests/data/floating.tower", std::ios::binary);
+	std::stringstream floating;
+	floating << file.rdbuf();
+	CHECK(mended.Load(floating.str(), &isMended) && isMended);
+	check_world(mended);
+	run(mended, kDayTicks / 4);
+	check_world(mended);
+}
+
+
+// Building again costs money, and so does undoing a sale.
+static void
+test_debt()
+{
+	for (const GameKind game : { kNormalGame, kFreeGame }) {
+		World world(6, kCitySite, game);
+		world.SetMoney(10000000);
+		world.SetStars(3);
+		CHECK(world.BuildGround(kLobby, 0, 60, 60) == kBuilt);
+		CHECK(world.BuildGround(kFloor, 1, 60, 60) == kBuilt);
+		CHECK(world.Build(kShop, 1, 60) == kBuilt);
+		for (int i = 0; i < 3; i++)
+			CHECK(world.Build(kOffice, 1, 80 + i * 8) == kBuilt);
+		for (int i = 0; i < 3; i++)
+			CHECK(world.Undo());
+		// Spent on what cannot be undone
+		world.SetMoney(10000);
+		const std::string before = built_text(world);
+		BuildResult why = kBuilt;
+		CHECK(world.Redo(&why) == (game == kFreeGame));
+		if (game == kFreeGame) {
+			CHECK(why == kBuilt);
+			continue;
+		}
+		CHECK(why == kNoMoney && built_text(world) == before
+			&& world.Money() == 10000 && world.CanRedo());
+		check_world(world);
+		// The step is still there when there is enough.
+		world.SetMoney(1000000);
+		CHECK(world.Redo(&why) && why == kBuilt);
+		CHECK(world.Undo() && world.Undo());
+		// Taking back a step that brings money never needs any.
+		world.SetMoney(-500);
+		CHECK(world.Undo(&why));
+	}
+
+	// Art: the same price on the button, when it moves, and when it is built
+	World art(6);
+	art.SetMoney(10000000);
+	art.SetStars(5);
+	for (int floor = 0; floor <= 15; floor++) {
+		CHECK(art.BuildGround(floor % 15 == 0 ? kLobby : kFloor, floor, 60,
+			60) == kBuilt);
+	}
+	for (const int floor : { 0, 15 }) {
+		for (int i = 0; i < 2; i++) {
+			const int x = 60 + i * 20;
+			int64_t asked = 0;
+			CHECK(art.Build(kLobbyArt, floor, x, true, &asked) == kBuilt);
+			const int64_t money = art.Money();
+			CHECK(art.Build(kLobbyArt, floor, x) == kBuilt);
+			const Room& built = *art.RoomAt(floor, x);
+			CHECK(art.Money() == money - asked && asked
+				== World::RoomCost(kLobbyArt, floor, built.look));
+		}
+	}
+	const Room& fountain = *art.RoomAt(0, 60);
+	const int64_t money = art.Money();
+	const int64_t price = World::MoveCost(fountain, 15);
+	CHECK(price == World::ArtCost(fountain.look) / 10);
+	CHECK(World::RoomCost(kLobbyArt, 90, 1)
+		> World::RoomCost(kLobbyArt, 15, 1));
+	CHECK(art.Move(fountain.id, 15, 100) == kBuilt
+		&& art.Money() == money - price);
+
+	// Each result by the sea and in the mountains
+	World coast(6, kCoastSite);
+	coast.SetMoney(100000000);
+	coast.SetStars(5);
+	World mountains(6, kMountainSite);
+	mountains.SetMoney(100000000);
+	mountains.SetStars(5);
+	for (World* const world : { &coast, &mountains }) {
+		CHECK(world->BuildGround(kLobby, 0, 60, 60) == kBuilt);
+		for (int floor = -1; floor >= -5; floor--)
+			CHECK(world->BuildGround(kFloor, floor, 60, 60) == kBuilt);
+	}
+	CHECK(coast.BuildGround(kFloor, -6, 60, 10) == kTooWet);
+	CHECK(mountains.Build(kMetro, -5, 60) == kNotHere);
 }
 
 
@@ -2195,6 +2333,65 @@ test_play()
 	}
 	CHECK(second.TheGuideSpot().cells == 0);
 	check_kept(second);
+
+	// Everything that a step offers fits in its frame, also when the player
+	// skips steps.
+	for (int skips = 0; skips < 32; skips++) {
+		for (const int cells : { 24, 40 }) {
+			World tour(4);
+			tour.SetGuide(1);
+			for (int step = 1; step < kGuideSteps; step++) {
+				const GuideSpot spot = tour.TheGuideSpot();
+				if (step == 1) {
+					CHECK(tour.BuildGround(kLobby, 0, spot.x, cells)
+						== kBuilt);
+				} else {
+					CHECK(spot.cells > 0);
+				}
+				const bool full = (skips & ~1) == 0;
+				if (step == 2) {
+					CHECK(tour.Build(kOffice, spot.floor, spot.x, true)
+						== kBuilt);
+				} else if (step == 3) {
+					CHECK(tour.Build(kStairs, 0, spot.x, true) == kBuilt);
+					CHECK(tour.BuildLift(kNormalLift, 0, 1, spot.x, true)
+						== kBuilt);
+				} else if (step == 4) {
+					CHECK(tour.Build(kHomeSmall, spot.floor, spot.x, true)
+						== kBuilt);
+					CHECK(!full || (spot.floor == 1 && tour.Build(
+						kHomeMedium, 1, spot.x, true) == kBuilt));
+				} else if (step == 5) {
+					CHECK(tour.Build(kCoffeeBar, spot.floor, spot.x, true)
+						== kBuilt);
+					CHECK(!full || tour.Build(kFastFood, spot.floor, spot.x,
+						true) == kBuilt);
+				}
+				if (step > 1 && (skips & 1 << (step - 1)) != 0) {
+					tour.SetGuide(step + 1);
+					continue;
+				}
+				if (step == 2)
+					CHECK(tour.Build(kOffice, spot.floor, spot.x) == kBuilt);
+				if (step == 3 && skips % 2 == 0)
+					CHECK(tour.Build(kStairs, 0, spot.x) == kBuilt);
+				if (step == 3 && skips % 2 != 0) {
+					CHECK(tour.BuildLift(kNormalLift, 0, 1, spot.x)
+						== kBuilt);
+				}
+				if (step == 4) {
+					CHECK(tour.Build(kHomeSmall, spot.floor, spot.x)
+						== kBuilt);
+				}
+				if (step == 5) {
+					CHECK(tour.Build(kCoffeeBar, spot.floor, spot.x)
+						== kBuilt);
+				}
+				if (!tour.CheckGuide())
+					tour.SetGuide(step + 1);
+			}
+		}
+	}
 }
 
 
@@ -2394,6 +2591,8 @@ main(int argc, char** argv)
 		test_income();
 	if (only.empty() || only == "moving")
 		test_moving();
+	if (only.empty() || only == "debt")
+		test_debt();
 	if (only.empty() || only == "steps")
 		test_steps();
 	if (only.empty() || only == "customers")

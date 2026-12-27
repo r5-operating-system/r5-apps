@@ -38,6 +38,8 @@ class KeyBar;
 class MarkGroup;
 class NewTowerView;
 class Panel;
+class PanelChoice;
+class PanelToolButton;
 class PhotoView;
 class SpeedControl;
 class StatsView;
@@ -45,8 +47,6 @@ class TowerView;
 
 namespace BAppearanceKit {
 	class BAccentButton;
-	class BSegmentedControl;
-	class BToolButton;
 }
 
 
@@ -156,7 +156,13 @@ private:
 			void				_PlaceGuide(const BSize* sizes,
 									BPoint* places, float under);
 			void				_SetContrast(bool on);
-			void				_ShowPage(uint32 what);
+			void				_ShowPage(bool shows);
+			// People or assignments
+			void				_ShowList(uint32 what);
+			BRect				_SpotOnScreen();
+			BRect				_FreePlace(const BSize* sizes,
+									const BPoint* places, float under);
+			void				_ShowSpot();
 			BPoint				_MovedPlace(int which, BPoint place,
 									BSize size);
 			void				_UpdatePanels(const bool* before);
@@ -225,10 +231,10 @@ private:
 			BView*				fInfoScroll;
 			BView*				fCardsScroll;
 			BGroupView*			fHomesHead;	// above the cards with homes
-			BAppearanceKit::BSegmentedControl* fSells;
+			PanelChoice*			fSells;
 			BMessage			fChosen;	// from the last card
-			BAppearanceKit::BToolButton* fUndo;
-			BAppearanceKit::BToolButton* fRedo;
+			PanelToolButton* fUndo;
+			PanelToolButton* fRedo;
 			BStringView*		fMoveText;
 			int					fMoving;	// room, or -1
 			PhotoView*			fPhoto;
@@ -246,15 +252,17 @@ private:
 			bool				fByKeys;	// a card was chosen with Enter
 			GuideView*			fGuide;
 			int					fGuideStep;	// that shows, or 0
+			GuideSpot			fGuideSpot;	// in the tower
+			BRect				fGuideFrame;	// the same on the screen
 			bool				fContrast;
 			BFilePanel*			fSavePanel;
-			BAppearanceKit::BToolButton* fCardsBack;
-			BAppearanceKit::BToolButton* fCardsForward;
+			PanelToolButton* fCardsBack;
+			PanelToolButton* fCardsForward;
 			SpeedControl*		fSpeeds;
 			IconButton*			fMood;
 			IconButton*			fRent;
 			IconButton*			fWait;
-			BAppearanceKit::BToolButton* fMore;
+			PanelToolButton* fMore;
 			IconButton*			fNewsButton;
 			BGroupView*			fTopButtons;
 			std::vector<IconButton*> fGroups;

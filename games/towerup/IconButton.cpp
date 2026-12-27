@@ -303,19 +303,22 @@ void
 IconButton::Draw(BRect updateRect)
 {
 	const BRect bounds = Bounds();
-	const bool on = Value() == B_CONTROL_ON || fHinted;
+	const bool on = Value() == B_CONTROL_ON;
 	const rgb_color accent = panel_accent_color();
 	const rgb_color ink = panel_text_color();
+	const float radius = BAppearanceKit::theme_corner_radius(
+			BAppearanceKit::B_THEME_CORNER_CONTROL) > 0
+		? floorf(std::min((bounds.Height() + 1) / 2, 17 * unit())) : 0;
 	if (on || (fInside && IsEnabled())) {
 		rgb_color face = on ? accent : ink;
 		// An icon keeps its own colors, so only a tint lies behind it.
 		face.alpha = on ? (_HasLabel() ? 255 : 90) : fPressed ? 50 : 24;
 		SetHighColor(face);
-		const float radius = BAppearanceKit::theme_corner_radius(
-				BAppearanceKit::B_THEME_CORNER_CONTROL) > 0
-			? floorf(std::min((bounds.Height() + 1) / 2, 17 * unit())) : 0;
 		r5_fill_round_rect(this, bounds, radius, radius);
 	}
+	// The one to click has a line round it: only the open one is filled.
+	if (fHinted && !on)
+		draw_ring(this, bounds, radius, accent);
 
 	PushState();
 	SetDrawingMode(B_OP_ALPHA);

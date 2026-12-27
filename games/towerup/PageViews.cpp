@@ -123,15 +123,6 @@ wrapped_text(const char* text, float width, const BFont* font)
 }
 
 
-rgb_color
-star_color()
-{
-	return has_high_contrast() ? panel_accent_color()
-		: ui_color(B_PANEL_BACKGROUND_COLOR).IsLight()
-			? make_color(166, 108, 0) : make_color(240, 180, 40);
-}
-
-
 // #pragma mark - PageItem
 
 

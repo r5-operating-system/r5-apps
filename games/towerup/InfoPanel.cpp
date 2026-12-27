@@ -55,9 +55,7 @@
 
 using BAppearanceKit::BAccentButton;
 using BAppearanceKit::BChoiceCard;
-using BAppearanceKit::BSegmentedControl;
 using BAppearanceKit::BTextField;
-using BAppearanceKit::BToolButton;
 
 
 enum {
@@ -94,6 +92,7 @@ enum {
 	kMsgSearch = 'srch',
 	kMsgChosen = 'chos',		// someone in the list
 	kMsgShowChosen = 'shch',
+	kMsgSearched = 'schd',		// Enter in the field
 	kMsgFollowChosen = 'flch',
 	kMsgTask = 'task',
 	kMsgSwapTask = 'swtk',
@@ -149,6 +148,9 @@ enum {
 		// more, for the same in the last season
 };
 
+// Below these a bar is red, and from them it is green; words go with it.
+static const float kPoorMood = 0.45f;
+static const float kGoodMood = 0.65f;
 static const float kPicture = 104;		// high
 static const int kMostPeople = 8;
 static const size_t kMostFound = 8;
@@ -174,9 +176,9 @@ wrapped_text(const char* text)
 
 
 // Tab reaches it, which it does not in a toolbar.
-class PageButton : public BToolButton {
+class PageButton : public PanelToolButton {
 public:
-	using BToolButton::BToolButton;
+	using PanelToolButton::PanelToolButton;
 
 	virtual void AttachedToWindow()
 	{
@@ -362,7 +364,7 @@ public:
 			const float right = roundf((i + 1) * wide) - gap - 1;
 			const bool few = fValues[i] < World::kFewCustomers
 				&& (i < kDays - 1 || fEnded);
-			SetHighColor(few ? make_color(210, 60, 44)
+			SetHighColor(few ? bad_color()
 				: panel_accent_color());
 			r5_fill_round_rect(this, BRect(left, high - 1 - std::max(
 				roundf(2 * unit), roundf((high - 2) * fValues[i] / most)),
@@ -1177,9 +1179,9 @@ InfoPanel::_SetBar(BarView* bar, float value, bool mood)
 {
 	if (bar != NULL) {
 		bar->Set(value, !mood ? panel_accent_color()
-			: value < 0.45f ? make_color(210, 60, 44)
-			: value < 0.65f ? make_color(226, 160, 36)
-			: make_color(70, 166, 92));
+			: value < kPoorMood ? bad_color()
+			: value < kGoodMood ? make_color(226, 160, 36)
+			: good_color());
 	}
 }
 
@@ -1188,9 +1190,9 @@ void
 InfoPanel::_SetLoad(float load)
 {
 	if (fBar != NULL) {
-		fBar->Set(load, load > 1 ? make_color(210, 60, 44)
+		fBar->Set(load, load > 1 ? bad_color()
 			: load > 0.8f ? make_color(226, 160, 36)
-			: make_color(70, 166, 92));
+			: good_color());
 	}
 }
 
@@ -1343,17 +1345,17 @@ InfoPanel::_AddPatients(const Room& room)
 }
 
 
-BSegmentedControl*
+PanelChoice*
 InfoPanel::_AddChoice(std::initializer_list<const char*> names, uint32 what,
 	int value)
 {
-	BSegmentedControl* const choice = new BSegmentedControl("choice",
+	PanelChoice* const choice = new PanelChoice("choice",
 		new BMessage(what));
 	for (const char* const name : names)
 		choice->AddSegment(name);
 	choice->SetEqualWidths(true);
 	choice->SetAccentChosen(true);
-	choice->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET));
+	choice->SetLeast(panel_width());
 	choice->SetValue(value);
 	choice->SetTarget(this);
 	GroupLayout()->AddView(choice);
@@ -1464,7 +1466,7 @@ InfoPanel::_BuildTower(const World& world)
 	}
 	_AddLine(kLineStars, stars >= 6 ? B_TRANSLATE("A true Tower")
 		: B_TRANSLATE("Stars"));
-	fLines.back().value->SetHighColor(star_color());
+	fLines.back().value->SetInk(kStarInk);
 	_AddLine(kLinePeople, B_TRANSLATE("People"));
 	if (world.TheCharacter() != kNoCharacter)
 		_AddLine(kLineCharacter, B_TRANSLATE("Character"));
@@ -1613,9 +1615,9 @@ InfoPanel::_BuildRoom(const World& world, const Room& room)
 	if (looks_of(room.kind, room.fine) > 1 && room.kind != kLobby
 		&& room.kind != kLobbyArt && room.kind != kTheater) {
 		BGroupView* const row = new BGroupView(B_HORIZONTAL, 4);
-		BToolButton* const back = new PageButton("back", R5_GLYPH_BACK,
+		PageButton* const back = new PageButton("back", R5_GLYPH_BACK,
 			new BMessage(kMsgLookBack));
-		BToolButton* const on = new PageButton("on", R5_GLYPH_FORWARD,
+		PageButton* const on = new PageButton("on", R5_GLYPH_FORWARD,
 			new BMessage(kMsgLookOn));
 		back->SetToolTip(B_TRANSLATE("Previous style"));
 		on->SetToolTip(B_TRANSLATE("Next style"));
@@ -1737,7 +1739,7 @@ InfoPanel::_BuildReviews(const Room& room)
 		return;
 	}
 	_AddLine(kLineRating, B_TRANSLATE("Rating"));
-	fLines.back().value->SetHighColor(star_color());
+	fLines.back().value->SetInk(kStarInk);
 	size_t shown = 0;
 	for (const Review& review : room.reviews) {
 		if (shown++ == kFewReviews && !fAllReviews) {
@@ -1764,7 +1766,7 @@ InfoPanel::_BuildVisitors(const World& world, const Room& room)
 		if (world.IsSlow(room)) {
 			GlassLabel* const few = new GlassLabel(
 				B_TRANSLATE("Too few customers."));
-			few->SetHighColor(make_color(210, 60, 44));
+			few->SetInk(kBadInk);
 			GroupLayout()->AddView(few);
 		}
 		return;
@@ -1962,7 +1964,7 @@ InfoPanel::_RefreshRoom(const World& world, const Room& room)
 		_SetLine(kLineWaiting, number_text(waiting));
 		if (fBar != NULL) {
 			fBar->Set(patients / (float)World::kPatients,
-				make_color(70, 166, 92));
+				good_color());
 		}
 	}
 	if (room.kind == kRecycling) {
@@ -1987,10 +1989,10 @@ InfoPanel::_RefreshRoom(const World& world, const Room& room)
 		float noise = 0;
 		float access = 0;
 		world.Quality(room, &noise, &access);
-		_SetLine(kLineMood, mood >= 0.65f ? B_TRANSLATE("Good")
+		_SetLine(kLineMood, mood >= kGoodMood ? B_TRANSLATE("Good")
 			: access > noise && access > 0.1f ? B_TRANSLATE("Long waits")
 			: noise > 0.1f ? B_TRANSLATE("Too noisy")
-			: mood >= 0.45f ? B_TRANSLATE("Fair")
+			: mood >= kPoorMood ? B_TRANSLATE("Fair")
 			: room.rent > 1 ? B_TRANSLATE("Too expensive")
 			: B_TRANSLATE("Poor"));
 	}
@@ -2003,7 +2005,10 @@ InfoPanel::_RefreshRoom(const World& world, const Room& room)
 	}
 	if (room.kind == kCinema || room.kind == kTheater) {
 		const float pull = world.FilmPull(room);
-		_SetLine(kLineFilm, room.kind == kTheater && world.Day() == room.since
+		_SetLine(kLineFilm, !fTower->TheWorld().IsReached(room)
+				|| room.today + room.yesterday == 0
+				? B_TRANSLATE_COMMENT("Nobody yet", "the audience")
+			: room.kind == kTheater && world.Day() == room.since
 				? B_TRANSLATE_COMMENT("Still new", "a play or concert")
 			: pull >= 0.9f ? B_TRANSLATE("Full house")
 			: pull >= 0.5f ? B_TRANSLATE("Getting smaller")
@@ -2031,12 +2036,12 @@ InfoPanel::_RefreshRoom(const World& world, const Room& room)
 		text.ReplaceFirst("%money%", money_text(World::PlayCost()));
 		if (text != fPlay->Label())
 			fPlay->SetLabel(text);
-		fPlay->SetEnabled(world.Money() >= World::PlayCost());
+		fPlay->SetEnabled(world.CanPay(World::PlayCost()));
 	}
 	if (fMove != NULL) {
 		BString text(B_TRANSLATE("Move, %money%"));
 		text.ReplaceFirst("%money%",
-			money_text(World::RoomCost(room.kind, room.floor) / 10));
+			money_text(World::MoveCost(room, room.floor)));
 		if (text != fMove->Label())
 			fMove->SetLabel(text);
 		fMove->SetEnabled(world.CanMove(room));
@@ -2058,7 +2063,7 @@ InfoPanel::_RefreshRoom(const World& world, const Room& room)
 		if (text != fUse->Label())
 			fUse->SetLabel(text);
 		fUse->SetEnabled(fLook != room.look
-			&& world.Money() >= World::LookCost(room.kind));
+			&& world.CanPay(World::LookCost(room.kind)));
 	}
 }
 
@@ -2147,11 +2152,11 @@ InfoPanel::_BuildLift(const Lift& lift)
 	GroupLayout()->AddView(cars);
 
 	_AddTitle(B_TRANSLATE("Cars in service"));
-	fDays = new BSegmentedControl("days", new BMessage(kMsgDays));
+	fDays = new PanelChoice("days", new BMessage(kMsgDays));
 	fDays->AddSegment(B_TRANSLATE("Workdays"));
 	fDays->AddSegment(B_TRANSLATE("Weekend"));
 	fDays->SetEqualWidths(true);
-	fDays->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET));
+	fDays->SetLeast(panel_width());
 	fDays->SetValue(fTower->TheWorld().IsWeekend() ? 1 : 0);
 	fDays->SetTarget(this);
 	GroupLayout()->AddView(fDays);
@@ -2210,7 +2215,7 @@ InfoPanel::_RefreshLift(const Lift& lift)
 {
 	const World& world = fTower->TheWorld();
 	const int seasons = (world.Day() - lift.served) / kQuarterDays;
-	static BStringFormat ago(B_TRANSLATE("{0, plural, =0{This season} "
+	static CountFormat ago(B_TRANSLATE("{0, plural, =0{This season} "
 		"one{# season ago} other{# seasons ago}}"));
 	BString served;
 	if (ago.Format(served, std::max(0, seasons)) != B_OK)
@@ -2319,11 +2324,15 @@ InfoPanel::_BuildPerson(const World& world, const Person& person)
 static BString
 mood_text(const Person& person, float& calm)
 {
+	// The word goes with the color that _SetBar() gives this: who has stress is
+	// never green.
 	calm = std::max(0.0f, std::min(1.0f, person.mood
-		* (1 - 0.5f * person.stress)));
+		* (1 - person.stress)));
 	return person.stress > 0.7f ? B_TRANSLATE("Furious")
 		: person.stress > 0.35f ? B_TRANSLATE("Stressed")
-		: calm > 0.6f ? B_TRANSLATE("Happy") : B_TRANSLATE("Relaxed");
+		: calm >= kGoodMood ? B_TRANSLATE("Happy")
+		: calm >= kPoorMood ? B_TRANSLATE("Relaxed")
+		: B_TRANSLATE_COMMENT("Unhappy", "a person");
 }
 
 
@@ -2453,16 +2462,18 @@ InfoPanel::_BuildPeople()
 	fSearch = new BTextField("search");
 	fSearch->SetPlaceholder(B_TRANSLATE("Search for a name"));
 	fSearch->SetModificationMessage(new BMessage(kMsgSearch));
+	fSearch->SetMessage(new BMessage(kMsgSearched));
 	fSearch->SetTarget(this);
 	fSearch->TextView()->SetMaxBytes(40);
 	GroupLayout()->AddView(fSearch);
-	fList = new BGroupView(B_VERTICAL, 2);
-	GroupLayout()->AddView(fList);
+	// Above the list: that can be longer than the panel.
 	fShow = _MakeButton(B_TRANSLATE_COMMENT("Show", "someone"),
 		kMsgShowChosen, false);
 	fFollowButton = _MakeButton(B_TRANSLATE("Follow"), kMsgFollowChosen,
 		true);
 	GroupLayout()->AddView(_MakePair(fShow, fFollowButton));
+	fList = new BGroupView(B_VERTICAL, 2);
+	GroupLayout()->AddView(fList);
 }
 
 
@@ -2569,7 +2580,7 @@ InfoPanel::_RefreshPeople(const World& world, bool always)
 		}
 		BString note;
 		if (more > 0) {
-			static BStringFormat format(B_TRANSLATE("{0, plural, "
+			static CountFormat format(B_TRANSLATE("{0, plural, "
 				"one{# more. Type more of the name.} "
 				"other{# more. Type more of the name.}}"));
 			format.Format(note, (int64)more);
@@ -2659,6 +2670,23 @@ InfoPanel::ShowTasks()
 }
 
 
+// As a double click on the person that is chosen; without one on the first
+bool
+InfoPanel::OpenChosen(bool first)
+{
+	if (fWhat != kPeoplePage || fEntries.empty())
+		return false;
+	if (fChosen < 0 && fChosenGuest < 0) {
+		if (!first)
+			return false;
+		fChosen = fEntries[0].person;
+		fChosenGuest = fEntries[0].known;
+	}
+	BMessenger(this).SendMessage(kMsgShowChosen);
+	return true;
+}
+
+
 uint32
 InfoPanel::_TasksMark(const World& world)
 {
@@ -2688,7 +2716,7 @@ InfoPanel::_BuildTasks(const World& world)
 		fTasks.push_back(card);
 	}
 	if (world.FreeCars() > 0) {
-		static BStringFormat format(B_TRANSLATE("{0, plural, "
+		static CountFormat format(B_TRANSLATE("{0, plural, "
 			"one{You have # free elevator car. Add it on the page of an "
 			"elevator.} other{You have # free elevator cars. Add them on "
 			"the page of an elevator.}}"));
@@ -3076,6 +3104,10 @@ InfoPanel::MessageReceived(BMessage* message)
 		case kMsgChosen:
 			_ChoosePerson(*message);
 			return;
+
+		case kMsgSearched:
+			OpenChosen(true);
+			break;
 
 		case kMsgShowChosen:
 		case kMsgFollowChosen:

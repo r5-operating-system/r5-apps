@@ -28,6 +28,8 @@ public:
 	virtual	BSize				MinSize();
 	virtual	BSize				PreferredSize();
 	virtual	BSize				MaxSize();
+	virtual	void				MouseMoved(BPoint where, uint32 transit,
+									const BMessage* drag);
 	virtual	bool				GetToolTipAt(BPoint point, BToolTip** _tip);
 
 	static	const int32			kSpeeds = 4;	// pause and three speeds
@@ -39,6 +41,7 @@ private:
 
 			std::unique_ptr<BBitmap> fPictures[kSpeeds];
 			float				fScale;
+			int32				fTip;	// of which speed
 };
 
 

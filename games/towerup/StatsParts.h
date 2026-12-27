@@ -18,6 +18,7 @@
 #include <vector>
 
 #include "IconButton.h"
+#include "World.h"
 
 
 class BBitmap;
@@ -93,7 +94,7 @@ public:
 			void				SetUnit(Unit unit) { fUnit = unit; }
 			// The first one is of season `first`, counted from the start.
 			void				Set(const std::vector<double>& values,
-									int first);
+									int first, const World& world);
 
 	virtual	void				AttachedToWindow();
 	virtual	void				Draw(BRect updateRect);
@@ -113,6 +114,7 @@ private:
 			Unit				fUnit;
 			std::vector<double>	fValues;
 			int					fFirst;
+			Season				fSeasons[4];	// of each quarter here
 			int					fAt;		// under the pointer, or -1
 };
 

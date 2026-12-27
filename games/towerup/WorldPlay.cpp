@@ -781,18 +781,21 @@ World::SetTask(int index, TaskKind kind, int goal)
 // #pragma mark - the explanation
 
 
+static const int kGuideLobby = 24;
+
+
 bool
 World::CheckGuide()
 {
 	bool done = false;
 	switch (fGuide) {
 		case 1:
-			// A lobby that is wide enough to build on
+			// A lobby that is wide enough for all that comes next
 		{
 			int cells = 0;
 			for (int x = 0; x < kCells; x++)
 				cells += GroundAt(0, x) == kLobby;
-			done = cells >= 16;
+			done = cells >= kGuideLobby;
 			break;
 		}
 		case 2:
@@ -818,7 +821,9 @@ World::CheckGuide()
 }
 
 
-// Near the middle of the lobby, where this step can be done
+// Where this step can be done, as low and as far to the left as it goes: then
+// the rest of the lobby stays free for the next steps. Of the rooms that a
+// step offers the widest that fits, so that the others fit too.
 GuideSpot
 World::TheGuideSpot()
 {
@@ -830,28 +835,48 @@ World::TheGuideSpot()
 			right = x;
 		}
 	}
-	const int lobby = 24;
+	const int lobby = kGuideLobby;
 	if (fGuide == 1) {
 		const int x = right < 0 ? (kCells - lobby) / 2
 			: std::min(left, kCells - lobby);
 		return { 0, 0, x, lobby };
 	}
-	const RoomKind kind = fGuide == 2 ? kOffice : fGuide == 3 ? kStairs
-		: fGuide == 4 ? kHomeSmall : fGuide == 5 ? kFastFood : kRoomKinds;
-	if (kind == kRoomKinds || right < 0)
-		return { 0, 0, 0, 0 };
-	const RoomType& type = room_type(kind);
-	const int middle = (left + right + 1 - type.cells) / 2;
-	for (int floor = kind == kStairs ? 0 : 1; floor < 8; floor++) {
-		for (int step = 0; step < 2 * kCells; step++) {
-			const int x = middle + (step % 2 == 0 ? step / 2
-				: -(step / 2) - 1);
-			if (x < left || x + type.cells > right + 1)
-				continue;
-			const BuildResult result = Build(kind, floor, x, true);
-			if (result == kBuilt || result == kNoMoney)
-				return { floor, floor + type.floors - 1, x, type.cells };
+	const GuideSpot none = { 0, 0, 0, 0 };
+	if (right < 0)
+		return none;
+	const auto fits = [](BuildResult result) {
+		return result == kBuilt || result == kNoMoney;
+	};
+	if (fGuide == 3) {
+		// Stairs or an elevator, the player chooses.
+		const int cells = std::max(room_type(kStairs).cells,
+			lift_type(kNormalLift).cells);
+		for (const bool both : { true, false }) {
+			for (int x = left; x + cells <= right + 1; x++) {
+				if (fits(Build(kStairs, 0, x, true)) && (!both
+						|| fits(BuildLift(kNormalLift, 0, 1, x, true)))) {
+					return { 0, 1, x, cells };
+				}
+			}
+		}
+		return none;
+	}
+	static const RoomKind kOffers[][3] = {
+		{ kOffice, kRoomKinds, kRoomKinds },
+		{ kHomeMedium, kHomeSmall, kRoomKinds },
+		{ kFastFood, kCoffeeBar, kRoomKinds }
+	};
+	if (fGuide != 2 && fGuide != 4 && fGuide != 5)
+		return none;
+	const RoomKind* const offers = kOffers[fGuide == 2 ? 0 : fGuide - 3];
+	for (int i = 0; offers[i] != kRoomKinds; i++) {
+		const RoomType& type = room_type(offers[i]);
+		for (int floor = 1; floor < 8; floor++) {
+			for (int x = left; x + type.cells <= right + 1; x++) {
+				if (fits(Build(offers[i], floor, x, true)))
+					return { floor, floor + type.floors - 1, x, type.cells };
+			}
 		}
 	}
-	return { 0, 0, 0, 0 };
+	return none;
 }

@@ -26,12 +26,13 @@ class FirstView;
 class BitmapView;
 class FloorGrid;
 class PersonRow;
+class GlassLabel;
 class PlanView;
 class TaskCard;
 class TowerView;
+class PanelChoice;
 
 namespace BAppearanceKit {
-	class BSegmentedControl;
 	class BTextField;
 	class BToolButton;
 }
@@ -72,6 +73,8 @@ public:
 			// Everyone, with a field to search in
 			void				ShowPeople();
 			void				ShowTasks();
+			// Whether there was someone to open on the page with people
+			bool				OpenChosen(bool first);
 			void				SetTowerName(const BString& name);
 			// For high contrast: the same page with other colors
 			bool				ShowsTower() const { return fWhat == kTower; }
@@ -104,7 +107,7 @@ private:
 		BString			note;
 	};
 	struct Line {
-		BStringView*	value;
+		GlassLabel*		value;
 		int				which;
 	};
 
@@ -137,7 +140,7 @@ private:
 			void				_AddPeople(const std::vector<int>& people);
 			void				_AddPatients(const Room& room);
 			// Of two or more, each as wide as the others
-			BAppearanceKit::BSegmentedControl* _AddChoice(
+			PanelChoice*		_AddChoice(
 									std::initializer_list<const char*> names,
 									uint32 what, int value);
 
@@ -199,10 +202,10 @@ private:
 			BButton*			fRent;
 			BButton*			fMove;		// to another place
 			BButton*			fPlay;		// a new one
-			BAppearanceKit::BSegmentedControl* fClass;
-			BAppearanceKit::BSegmentedControl* fProgram;
+			PanelChoice*		fClass;
+			PanelChoice*		fProgram;
 			DaysView*			fCustomers;
-			BAppearanceKit::BSegmentedControl* fDays;
+			PanelChoice*		fDays;
 			BAppearanceKit::BToolButton* fFollow;
 			BAppearanceKit::BTextField* fName;
 			bool				fShowsName;	// scroll to it

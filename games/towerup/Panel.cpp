@@ -16,11 +16,13 @@
 #include <TextView.h>
 
 #include <algorithm>
+#include <atomic>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 
 #include <ChromeView.h>
+#include <R5Icons.h>
 #include <R5UI.h>
 #include <Themes.h>
 #include <WindowEffects.h>
@@ -29,7 +31,8 @@
 using namespace BAppearanceKit;
 
 
-static bool sHighContrast = false;
+// Also read by the threads of the panels
+static std::atomic<bool> sHighContrast(false);
 
 
 void
@@ -97,6 +100,15 @@ bad_color()
 	return sHighContrast ? make_color(255, 150, 140)
 		: ui_color(B_PANEL_BACKGROUND_COLOR).IsLight()
 			? make_color(190, 40, 28) : make_color(255, 134, 118);
+}
+
+
+rgb_color
+star_color()
+{
+	return sHighContrast ? panel_accent_color()
+		: ui_color(B_PANEL_BACKGROUND_COLOR).IsLight()
+			? make_color(166, 108, 0) : make_color(240, 180, 40);
 }
 
 
@@ -171,7 +183,7 @@ quiet_text_color()
 GlassLabel::GlassLabel(const char* text, bool quiet)
 	:
 	BStringView("label", text),
-	fQuiet(quiet)
+	fInk(quiet ? kQuietInk : kPlainInk)
 {
 }
 
@@ -197,24 +209,151 @@ GlassLabel::MessageReceived(BMessage* message)
 void
 GlassLabel::_SetColor()
 {
-	if (fQuiet)
-		SetHighColor(quiet_text_color());
-	else if (sHighContrast)
-		SetHighColor(panel_text_color());
-	else
-		SetHighUIColor(B_PANEL_TEXT_COLOR);
+	switch (fInk) {
+		case kPlainInk:
+			if (sHighContrast)
+				SetHighColor(panel_text_color());
+			else
+				SetHighUIColor(B_PANEL_TEXT_COLOR);
+			break;
+		case kQuietInk:
+			SetHighColor(quiet_text_color());
+			break;
+		case kGoodInk:
+			SetHighColor(good_color());
+			break;
+		case kBadInk:
+			SetHighColor(bad_color());
+			break;
+		case kStarInk:
+			SetHighColor(star_color());
+			break;
+	}
 	Invalidate();
+}
+
+
+void
+GlassLabel::SetInk(Ink ink)
+{
+	if (ink == fInk)
+		return;
+	fInk = ink;
+	_SetColor();
+}
+
+
+// #pragma mark - PanelChoice
+
+
+PanelChoice::PanelChoice(const char* name, BMessage* message)
+	:
+	BSegmentedControl(name, message),
+	fLeast(0)
+{
+}
+
+
+void
+PanelChoice::SetLeast(float width)
+{
+	fLeast = width;
+	InvalidateLayout();
+}
+
+
+BSize
+PanelChoice::MinSize()
+{
+	return PreferredSize();
+}
+
+
+BSize
+PanelChoice::PreferredSize()
+{
+	BSize size = BSegmentedControl::PreferredSize();
+	size.width = std::max(size.width, fLeast);
+	return size;
+}
+
+
+BSize
+PanelChoice::MaxSize()
+{
+	return PreferredSize();
+}
+
+
+// #pragma mark - PanelToolButton
+
+
+PanelToolButton::PanelToolButton(const char* name, int32 glyph,
+	BMessage* message)
+	:
+	BToolButton(name, glyph, message)
+{
+}
+
+
+PanelToolButton::PanelToolButton(const char* name, const char* label,
+	BMessage* message)
+	:
+	BToolButton(name, label, message)
+{
+}
+
+
+// BToolButton draws with the colors of the theme.
+void
+PanelToolButton::Draw(BRect updateRect)
+{
+	if (!sHighContrast) {
+		BToolButton::Draw(updateRect);
+		return;
+	}
+	const BRect bounds = Bounds();
+	const bool on = IsEnabled() && Value() == B_CONTROL_ON;
+	if (on) {
+		SetHighColor(panel_accent_color());
+		FillRect(bounds);
+	}
+	const rgb_color ink = on ? make_color(0, 0, 0)
+		: IsEnabled() ? panel_text_color() : make_color(128, 128, 128);
+	if (Label() != NULL && Label()[0] != '\0') {
+		font_height height;
+		GetFontHeight(&height);
+		SetHighColor(ink);
+		SetDrawingMode(B_OP_OVER);
+		DrawString(Label(), BPoint(roundf((bounds.Width()
+			- StringWidth(Label())) / 2), roundf((bounds.Height()
+				+ height.ascent - height.descent) / 2)));
+		SetDrawingMode(B_OP_COPY);
+		return;
+	}
+	const float side = roundf(16 * be_plain_font->Size() / 12);
+	BRect frame(0, 0, side, side);
+	frame.OffsetTo(floorf((bounds.Width() - side) / 2),
+		floorf((bounds.Height() - side) / 2));
+	r5_glyph_draw(this, (r5_glyph)Glyph(), frame, ink);
 }
 
 
 void
 draw_ring(BView* view, BRect frame, float radius)
 {
+	draw_ring(view, frame, radius, sHighContrast ? panel_accent_color()
+		: ui_color(B_KEYBOARD_NAVIGATION_COLOR));
+}
+
+
+void
+draw_ring(BView* view, BRect frame, float radius, rgb_color color)
+{
 	view->PushState();
 	view->SetDrawingMode(B_OP_ALPHA);
 	view->SetBlendingMode(B_PIXEL_ALPHA, B_ALPHA_COMPOSITE);
-	view->SetHighColor(sHighContrast ? panel_accent_color()
-		: ui_color(B_KEYBOARD_NAVIGATION_COLOR));
+	view->SetHighColor(color);
 	view->SetPenSize(2);
 	frame.InsetBy(1, 1);
 	if (radius > 0)

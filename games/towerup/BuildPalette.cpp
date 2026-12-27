@@ -42,17 +42,17 @@ static const struct {
 	int			kinds[14];
 } kGroups[] = {
 	{ B_TRANSLATE_MARK("Lobby & elevators"),
-		{ kLobby, kFloor, kArt, kArt + 1, kArt + 2, kArt + 3,
-			kLift + kNormalLift, kStairs, kEscalator,
-			kLift + kServiceLift, kLift + kExpressLift, kEnd } },
+		{ kLobby, kFloor, kLift + kNormalLift, kStairs, kEscalator,
+			kLift + kServiceLift, kLift + kExpressLift, kArt, kArt + 1,
+			kArt + 2, kArt + 3, kEnd } },
 	{ B_TRANSLATE_MARK("Offices & condos"),
 		{ kOffice, kSharedOffice, kConference, kHomeSmall, kHomeMedium,
 			kHomeLarge, kEnd } },
 	{ B_TRANSLATE_MARK("Hotel"),
 		{ kHotelSingle, kHotelDouble, kHotelSuite, kHousekeeping, kEnd } },
 	{ B_TRANSLATE_MARK("Shops & food"),
-		{ kShop, kCinema, kPartyHall, kTheater, kDisco, kLibrary,
-			kArtGallery, kFastFood, kCoffeeBar, kPub, kRestaurant, kEnd } },
+		{ kFastFood, kCoffeeBar, kPub, kRestaurant, kShop, kCinema, kLibrary,
+			kArtGallery, kPartyHall, kTheater, kDisco, kEnd } },
 	{ B_TRANSLATE_MARK("Services"),
 		{ kSecurity, kMedical, kRecycling, kRamp, kParking, kGarage,
 			kTramStop, kEnd } },
@@ -91,6 +91,26 @@ BuildPalette::GroupIcon(int group)
 }
 
 
+// What needs the fewest stars comes first, so that a new player sees what can
+// be built; art comes after everything that people walk on.
+static std::vector<int>
+kinds_of(int group)
+{
+	const auto stars = [](int which) {
+		return which >= kArt ? 6 : which >= kLift
+			? lift_type((LiftKind)(which - kLift)).stars
+			: room_type((RoomKind)which).stars;
+	};
+	const int* const first = kGroups[group].kinds;
+	std::vector<int> kinds(first, std::find(first,
+		first + sizeof(kGroups[group].kinds) / sizeof(int), kEnd));
+	std::stable_sort(kinds.begin(), kinds.end(), [&](int one, int other) {
+		return stars(one) < stars(other);
+	});
+	return kinds;
+}
+
+
 BuildPalette::BuildPalette()
 	:
 	BGroupView(B_VERTICAL, 0),
@@ -103,9 +123,8 @@ BuildPalette::BuildPalette()
 {
 	for (int group = 0; group < kGroupCount; group++) {
 		MarkGroup* const row = new MarkGroup(B_HORIZONTAL, 8);
-		for (int at = 0; kGroups[group].kinds[at] != kEnd; at++) {
+		for (const int which : kinds_of(group)) {
 			Entry entry;
-			const int which = kGroups[group].kinds[at];
 			const bool art = which >= kArt;
 			entry.lift = which >= kLift && !art;
 			entry.kind = art ? kLobbyArt : which % kLift;

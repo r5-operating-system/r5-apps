@@ -581,8 +581,10 @@ public:
 			bool				CanRedo() const
 									{ return !fRedo.empty()
 										&& fTick <= fRedo.back().until; }
-			bool				Undo() { return _TakeStep(fUndo, fRedo); }
-			bool				Redo() { return _TakeStep(fRedo, fUndo); }
+			bool				Undo(BuildResult* why = NULL)
+									{ return _TakeStep(fUndo, fRedo, why); }
+			bool				Redo(BuildResult* why = NULL)
+									{ return _TakeStep(fRedo, fUndo, why); }
 			// The rent, or what visitors pay. Not for a home that is sold:
 			// its price was paid.
 			bool				SetRent(int room, int rent);
@@ -663,6 +665,10 @@ public:
 			// season earlier.
 			Season				TheSeason() const
 									{ return _SeasonOf(Day()); }
+			// Counted from the start
+			Season				SeasonOfQuarter(int quarter) const
+									{ return _SeasonOf(quarter
+										* kQuarterDays); }
 			// What a day costs, and what the sun saves or brings
 			struct Energy {
 				int64_t			gas;
@@ -673,7 +679,9 @@ public:
 			// How wide a tower can be at a floor, what a room costs there,
 			// and how much more is paid for the view
 	static	int					MostCells(int floor);
-	static	int64_t				RoomCost(RoomKind kind, int floor);
+	static	int64_t				RoomCost(RoomKind kind, int floor,
+									int look = 0);
+	static	int64_t				MoveCost(const Room& room, int floor);
 	static	float				ViewOf(int floor);
 			// What a home, office or hotel room brings: once, a quarter or a
 			// night
@@ -860,6 +868,9 @@ public:
 
 			// #pragma mark - keeping it
 			std::string			Save() const;
+			// What the file of a tower begins with in this version, from 1;
+			// NULL after the last one
+	static	const char*			Magic(int version);
 			// Fails for a file with numbers that cannot be, and mends one
 			// in which people are in rooms or lifts that are not there.
 			// "_mended" tells whether the file was not as it should be.
@@ -932,14 +943,14 @@ private:
 
 			void				_Note(const Change& change);
 			bool				_TakeStep(std::vector<Done>& from,
-									std::vector<Done>& to);
+									std::vector<Done>& to, BuildResult* _why);
 			// "back" is what would do it again.
 			bool				_TakeBack(const Change& change, Change& back);
 			Change				_Gone(const Room& room) const;
 			void				_Place(Room& room, int floor, int x);
 			void				_Reroute(int room, bool isGone);
 			void				_Dress(Room& room, int look, bool fine);
-			void				_BuildFloors(RoomKind kind, int floor, int x);
+			bool				_BuildFloors(RoomKind kind, int floor, int x);
 			BuildResult			_Check(RoomKind kind, int floor, int x,
 									int64_t& cost) const;
 			bool				_ReturnRoom(const Change& change);

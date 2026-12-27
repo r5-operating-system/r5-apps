@@ -27,7 +27,6 @@ float			page_width();
 BString			wrapped_text(const char* text, float width,
 					const BFont* font = NULL);
 // Yellow, dark enough to read on a light panel
-rgb_color		star_color();
 
 
 // Something in a list, or a card, that can be chosen: a click or Space sends

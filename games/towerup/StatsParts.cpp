@@ -266,6 +266,7 @@ Chart::Chart(const char* title, bool bars)
 	fFirst(0),
 	fAt(-1)
 {
+	std::fill(fSeasons, fSeasons + kSeasons, kSpring);
 }
 
 
@@ -278,9 +279,15 @@ Chart::AttachedToWindow()
 
 
 void
-Chart::Set(const std::vector<double>& values, int first)
+Chart::Set(const std::vector<double>& values, int first, const World& world)
 {
-	if (values == fValues && first == fFirst)
+	// Another place may have other seasons.
+	bool same = values == fValues && first == fFirst;
+	for (int i = 0; i < kSeasons; i++) {
+		same = same && fSeasons[i] == world.SeasonOfQuarter(i);
+		fSeasons[i] = world.SeasonOfQuarter(i);
+	}
+	if (same)
 		return;
 	fValues = values;
 	fFirst = first;
@@ -372,8 +379,8 @@ Chart::Draw(BRect updateRect)
 		BString text(B_TRANSLATE_COMMENT("%season%, year %year%: %value%",
 			"what a season brought"));
 		const int season = fFirst + fAt;
-		text.ReplaceFirst("%season%", season_name((Season)(season
-			% kSeasons)));
+		text.ReplaceFirst("%season%", season_name(fSeasons[season
+			% kSeasons]));
 		text.ReplaceFirst("%year%", number_text(season / kSeasons + 1));
 		text.ReplaceFirst("%value%", _Text(fValues[fAt]));
 		draw_text(this, be_plain_font, text, bounds.right + 1 - edge,

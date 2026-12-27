@@ -59,6 +59,8 @@ public:
 								NewTowerView();
 
 			void				SetSizes();
+			// What there is for it on the screen
+			void				SetRoom(BSize most);
 			// Everything as it is offered for a tower with this name
 			void				Start(const BString& name, bool tasks,
 									bool guide);
@@ -76,6 +78,9 @@ private:
 	static	int					_Chosen(const Cards& cards);
 
 			BAppearanceKit::BTextField* fName;
+			BGroupView*			fPage;		// scrolls
+			BView*				fScroll;
+			float				fWide;
 			BGroupView*			fRows[2];
 			Cards				fSites;
 			Cards				fGames;
