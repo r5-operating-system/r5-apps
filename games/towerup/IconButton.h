@@ -46,7 +46,11 @@ enum IconName {
 	kIconWish,
 	kIconUnreachable,
 	kIconUnderground,
-	kIconWait
+	kIconWait,
+	kIconPause = 240,
+	kIconSpeed1,
+	kIconSpeed2,
+	kIconSpeed3
 };
 
 
