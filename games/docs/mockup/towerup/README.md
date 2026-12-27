@@ -74,3 +74,46 @@ The ideas come in three phases. This is the whole of the first one. The new room
 - The machine room now does two things: it lowers the cost of gas and power, and it keeps elevators in good condition. How many elevators one room can handle is not decided.
 - All towers of earlier versions have to keep opening. The metro station in them stays as it is, with one platform and one track.
 - Size: ten sketch rooms, by day and in both sizes, take 0.54 MB. With more styles and the pictures for the evening, 1 to 2 MB is an estimate, so the package would go from 28 to about 30 MB.
+
+# Phase 2: rooms and building (version 1.3)
+
+This is the whole of the second phase. Every room, picture and name is our own. The rooms are first drawings, and prices and numbers are proposals. Nothing of this is in the game yet.
+
+| Picture | Shows | Window |
+|---|---|---|
+| `p2-together` | all new rooms in one tower | sketch |
+| `p2-pages` | the pages of a shop, the medical center, a condo of the finer class and the theater | R5 |
+| `p2-rented-homes` | condos for rent, and the buttons for undo and redo | 1280 by 800, R5 |
+| `p2-cards` | the cards for going out and for the roof (in the game one row at a time) | 1280 by 800, R5 |
+| `p2-moving` | moving a room | 980 by 600, the smallest, R5 Modern |
+| `p2-lobby` | art in the lobby | R5 |
+| `p2-photo` | a picture of the tower | 980 by 600, R5 Modern dark |
+
+| No. | Part | There already | New | Pictures and sounds | In the save file |
+|---|---|---|---|---|---|
+| N4 | Theater | cinema with a program | a room of two floors with a play or a concert, chosen on its page | 2 pictures; soft music through the wall | the room, its program |
+| N4 | Disco | pub, noise for the neighbors | open in the evening, loud | 2 pictures; a beat | the room |
+| N5 | Library | mood of the people who live near | free, makes condos nearby happier | 2 pictures | the room |
+| N5 | Art gallery (`kArtGallery`) | tickets, as in the museum | a quiet room with tickets | 2 pictures | the room |
+| N6 | Conference center | visitors, hotel | guests on workdays, some of them stay in the hotel | 2 pictures | the room |
+| N6 | Shared office | offices | different people each day, paid by the day | 2 pictures | the room |
+| N7 | Observatory | roof garden, crown | on the roof, open on clear evenings | 1 picture, by day and in the evening | the room |
+| N7 | Panorama bar | pub, roof | on the roof, earns more on a higher floor | 1 picture, by day and in the evening | the room |
+| N7 | Wind turbine | solar panels | power in every season, more on a higher roof | mast, and blades that turn | the room |
+| N9 | Move a room | placing a room, undo | the room goes with its people, for a tenth of its price | none | nothing |
+| N10 | Finer class | styles of a room, rent, renovating | Normal and Luxury for condos, offices and hotel rooms | 14 pictures, by day and in the evening | the class of a room |
+| N11 | Art in the lobby | styles of a lobby | four pieces, and people like a lobby with one more | 4 pictures; the fountain | the pieces |
+| N12 | Prices | the four steps of a rent | the same four steps for shops, food and going out | none | the price |
+| N13 | Undo, redo | one step, for one day | 50 steps back and forth, two buttons | 2 signs, drawn | nothing |
+| C10 | Medical center with patients | the room | stressed people go there, room for four | none | who is there |
+| C12 | Shops that do well or badly | customers per day | too few customers for three days: a warning; after six the shop leaves | a sign | days with too few |
+| C19 | Homes for rent | condos, rent of an office | the same condos for a rent each season | none | sold or rented |
+| C20 | Picture of the tower | the drawing itself | save the tower as a picture, by day or in the evening | none | nothing |
+
+## To settle in the code
+
+- One new number for the saved tower, `TowerUp4 `. Towers of 1.0, 1.1 and 1.2 keep opening. In those a condo is sold, a room is of the normal class and a price is normal. A test opens one of each version.
+- Shops of older towers get a full year before they can leave.
+- The new rooms go into the groups that are there, so the bar keeps its eight buttons.
+- Moving is one step for undo. A room on fire, a station and an elevator cannot be moved.
+- Size: ten kinds of rooms, the finer class and the art are about 45 pictures. The 23 of phase 1 made the package 2 MB larger, so 3 to 5 MB is an estimate: from 31 to about 35 MB.
