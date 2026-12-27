@@ -92,6 +92,8 @@ public:
 
 			// It stays on after a click, until the next.
 			void				SetToggle(bool toggle);
+			// The explanation is about it: it looks as if it is on.
+			void				SetHinted(bool hinted);
 			// Less room beside a label, 1 to 0, when the bar would not fit;
 			// below 0 the label itself is cut off.
 			void				SetRoom(float room);
@@ -126,6 +128,7 @@ private:
 			std::unique_ptr<BBitmap> fPicture;
 			float				fScale;
 			bool				fToggles;
+			bool				fHinted = false;
 			bool				fInside;
 			bool				fPressed;
 			bool				fNoTip;

@@ -32,6 +32,9 @@ class IconButton;
 class IconView;
 class InfoPanel;
 class MapView;
+class FeastView;
+class GuideView;
+class KeyBar;
 class MarkGroup;
 class NewTowerView;
 class Panel;
@@ -91,6 +94,11 @@ private:
 		kPhotoPanel,
 		kStatsPanel,
 		kNewPanel,
+		kDonePanel,
+		kFeastPanel,
+		kKeysPanel,
+		kHintPanel,
+		kGuidePanel,
 		kPanels
 	};
 	enum Sound {
@@ -103,6 +111,7 @@ private:
 		kSoundNews,
 		kSoundPick,
 		kSoundStopped,
+		kSoundFeast,
 		kSoundCount
 	};
 	struct OldNews {
@@ -141,6 +150,14 @@ private:
 			bool				_TakeFrontKey(int8 byte);
 			void				_ShowStatistics();
 			void				_ShowNewTower();
+			void				_ShowKeys(const BMessage& about);
+			void				_ShowDone(const BString& text,
+									int64_t money);
+			void				_ShowFeast();
+			void				_UpdateGuide();
+			void				_PlaceGuide(const BSize* sizes,
+									BPoint* places, float under);
+			void				_SetContrast(bool on);
 			void				_ShowPage(uint32 what);
 			BPoint				_MovedPlace(int which, BPoint place,
 									BSize size);
@@ -218,6 +235,19 @@ private:
 			PhotoView*			fPhoto;
 			StatsView*			fStats;
 			NewTowerView*		fNew;
+			BStringView*		fDoneText;
+			BStringView*		fDoneNote;
+			BButton*			fDoneButton;
+			bigtime_t			fDoneUntil;
+			FeastView*			fFeast;
+			bool				fFeastWaits;
+			KeyBar*				fKeyBar;
+			BStringView*		fHintName;
+			BStringView*		fHintLine;
+			bool				fByKeys;	// a card was chosen with Enter
+			GuideView*			fGuide;
+			int					fGuideStep;	// that shows, or 0
+			bool				fContrast;
 			BFilePanel*			fSavePanel;
 			BAppearanceKit::BToolButton* fCardsBack;
 			BAppearanceKit::BToolButton* fCardsForward;

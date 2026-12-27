@@ -29,7 +29,9 @@ enum {
 	kMsgBuilt = 'bilt',			// "result", "removed", "money", "moved"
 	kMsgCutOff = 'cuto',			// it would cut off "rooms": "lift" with
 								// "bottom" and "top", or without "floor"
-	kMsgHover = 'hovr',			// "text": what it costs, or why not
+	kMsgHover = 'hovr',			// "text": what it costs, or why not; from the
+								// keys also "name", "line", "enter" and
+								// "sideways", "upward"
 	kMsgState = 'stat',			// a few times a second
 	kMsgNews = 'news',			// "index" in TakeNews()
 	kMsgToolDone = 'tdon',		// Escape
@@ -102,6 +104,15 @@ public:
 			void				SetTool(Tool tool, int kind = 0, int look = -1,
 									bool rented = false);
 			Tool				CurrentTool() const { return fTool; }
+			// The arrows and Enter build, from here on.
+			void				StartKeys();
+			// Black and yellow lines round what is built
+			void				SetContrast(bool on);
+			// What the explanation is about, and the point of its panel:
+			// where, in this view, and how high, below 0 when it points up
+			void				SetSpot(const GuideSpot& spot);
+			void				SetTip(BPoint where, float height,
+									rgb_color color);
 			int					ToolKind() const { return fToolKind; }
 			void				SetShows(Shows shows);
 			// While the world is locked
@@ -138,6 +149,14 @@ private:
 			void				_KeepInside(View& view) const;
 			float				_LeastZoom() const;
 			void				_ZoomAt(float factor, BPoint where);
+			void				_Press(BPoint where);
+			void				_Release(BPoint where);
+			bool				_TakeToolKey(int8 key);
+			int					_KeyCells() const;
+			void				_PlaceKeys();
+			void				_StopKeys();
+			void				_AddKeys(BMessage& message, BuildResult result,
+									int64_t cost);
 			void				_Place(BPoint where);
 			void				_Try();
 			void				_Do();
@@ -196,6 +215,10 @@ private:
 			int					fToolLook;
 			bool				fToolRented;
 			Hand				fHand;
+			bool				fKeys;		// the hand goes with the arrows
+			int					fKeyX;
+			int					fKeyFloor;
+			BPoint				fMouse;		// where it was lately
 			int					fFollowed;
 			bool				fPressed;
 			bool				fPans;

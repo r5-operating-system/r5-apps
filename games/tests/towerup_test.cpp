@@ -2100,6 +2100,23 @@ test_play()
 	CHECK(first.CheckGuide() && first.GuideStep() == 6);
 	CHECK(!first.CheckGuide());
 	check_kept(first);
+
+	// Where it points at, the step can be done, up to the end.
+	World second(4);
+	second.SetGuide(1);
+	for (int step = 1; step < kGuideSteps; step++) {
+		CHECK(second.GuideStep() == step);
+		const GuideSpot spot = second.TheGuideSpot();
+		CHECK(spot.cells > 0 && spot.top >= spot.floor);
+		const BuildResult result = step == 1
+			? second.BuildGround(kLobby, spot.floor, spot.x, spot.cells)
+			: second.Build(step == 2 ? kOffice : step == 3 ? kStairs
+				: step == 4 ? kHomeSmall : kFastFood, spot.floor, spot.x);
+		CHECK(result == kBuilt);
+		CHECK(second.CheckGuide());
+	}
+	CHECK(second.TheGuideSpot().cells == 0);
+	check_kept(second);
 }
 
 

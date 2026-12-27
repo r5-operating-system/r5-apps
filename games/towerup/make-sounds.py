@@ -81,6 +81,22 @@ def star():
 	return out
 
 
+def feast():
+	"""The building is a true Tower: a call, its answer, and a long chord"""
+	out = silence(5.4)
+	beat = 0.21
+	for at, note in ((0, 3), (1, 7), (2, 10), (3, 15), (5, 10), (6, 15),
+			(8, 12), (9, 15), (10, 19), (12, 17), (13, 15), (14, 17)):
+		bell(out, at * beat, note, 1.0, 0.2)
+	for at, chord in ((0, (-9, -2)), (4, (-9, -2)), (8, (-12, -5)),
+			(12, (-7, 0))):
+		for note in chord:
+			bell(out, at * beat, note, 1.2, 0.13)
+	for i, note in enumerate((-9, -2, 3, 7, 10, 15, 19, 22)):
+		bell(out, 16 * beat + i * 0.035, note, 1.9, 0.11)
+	return out
+
+
 def alarm():
 	out = silence(1.3)
 	for i in range(3):
@@ -591,7 +607,8 @@ def lift():
 	return [out]
 
 
-SHORT = (build, remove, no, money, star, alarm, news, pick, stopped)
+SHORT = (build, remove, no, money, star, alarm, news, pick, stopped,
+	feast)
 # and how loud the loudest moment is
 LASTING = ((evening, 0.85), (morning, 0.85), (city, 0.6), (night, 0.4),
 	(rain, 0.5), (wind, 0.6), (crowd, 0.6), (train, 0.8), (helicopter, 0.8),

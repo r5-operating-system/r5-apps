@@ -273,7 +273,7 @@ public:
 		:
 		BView("bar", B_WILL_DRAW),
 		fValue(0),
-		fColor(ui_color(B_CONTROL_HIGHLIGHT_COLOR))
+		fColor(panel_accent_color())
 	{
 		SetViewUIColor(B_PANEL_BACKGROUND_COLOR);
 		SetExplicitSize(BSize(panel_width(),
@@ -296,7 +296,7 @@ public:
 		const float radius = BAppearanceKit::theme_corner_radius(
 				BAppearanceKit::B_THEME_CORNER_CONTROL) > 0
 			? (bounds.Height() + 1) / 2 : 0;
-		rgb_color ground = ui_color(B_PANEL_TEXT_COLOR);
+		rgb_color ground = panel_text_color();
 		ground.alpha = 40;
 		SetHighColor(ground);
 		r5_fill_round_rect(this, bounds, radius, radius);
@@ -363,12 +363,12 @@ public:
 			const bool few = fValues[i] < World::kFewCustomers
 				&& (i < kDays - 1 || fEnded);
 			SetHighColor(few ? make_color(210, 60, 44)
-				: ui_color(B_CONTROL_HIGHLIGHT_COLOR));
+				: panel_accent_color());
 			r5_fill_round_rect(this, BRect(left, high - 1 - std::max(
 				roundf(2 * unit), roundf((high - 2) * fValues[i] / most)),
 				right, high - 1), radius, radius);
 			const BString number(number_text(fValues[i]));
-			SetHighColor(ui_color(B_PANEL_TEXT_COLOR));
+			SetHighColor(panel_text_color());
 			DrawString(number, BPoint(roundf((left + right
 				- StringWidth(number)) / 2), Bounds().bottom
 					- roundf(3 * unit)));
@@ -461,14 +461,14 @@ public:
 
 	virtual void Draw(BRect updateRect)
 	{
-		const rgb_color accent = ui_color(B_CONTROL_HIGHLIGHT_COLOR);
+		const rgb_color accent = panel_accent_color();
 		font_height height;
 		GetFontHeight(&height);
 		SetDrawingMode(B_OP_OVER);
 		for (size_t i = 0; i < fFloors.size(); i++) {
 			const bool on = fStops.count(fFloors[i]) > 0;
 			const BRect frame = _Frame(i);
-			rgb_color face = on ? accent : ui_color(B_PANEL_TEXT_COLOR);
+			rgb_color face = on ? accent : panel_text_color();
 			face.alpha = on ? 255 : 24;
 			SetHighColor(face);
 			const float corner = BAppearanceKit::theme_corner_radius(
@@ -614,7 +614,7 @@ public:
 
 	virtual void Draw(BRect updateRect)
 	{
-		const rgb_color accent = ui_color(B_CONTROL_HIGHLIGHT_COLOR);
+		const rgb_color accent = panel_accent_color();
 		const float wide = (panel_width() + 1) / kDayParts;
 		SetBlendingMode(B_PIXEL_ALPHA, B_ALPHA_COMPOSITE);
 		font_height height;
@@ -623,7 +623,7 @@ public:
 			for (int car = 0; car < kMostCars; car++) {
 				const bool works = car < std::min(fCars, (int)fPlan[part]);
 				rgb_color color = works ? accent
-					: ui_color(B_PANEL_TEXT_COLOR);
+					: panel_text_color();
 				color.alpha = works ? 255 : car < fCars ? 48 : 16;
 				SetDrawingMode(B_OP_ALPHA);
 				SetHighColor(color);
@@ -632,7 +632,7 @@ public:
 					roundf((part + 1) * wide) - 4, bottom - 1));
 			}
 			SetDrawingMode(B_OP_OVER);
-			SetHighColor(part == fNow ? ui_color(B_PANEL_TEXT_COLOR)
+			SetHighColor(part == fNow ? panel_text_color()
 				: quiet_text_color());
 			// The start of the part
 			static const char* const kStarts[] = { "0", "6:30", "9:30",
@@ -758,14 +758,14 @@ public:
 		const float unit = be_plain_font->Size() / 12;
 		const float corner = BAppearanceKit::theme_corner_radius(
 			BAppearanceKit::B_THEME_CORNER_CONTROL);
-		const rgb_color accent = ui_color(B_CONTROL_HIGHLIGHT_COLOR);
+		const rgb_color accent = panel_accent_color();
 		SetDrawingMode(B_OP_ALPHA);
 		SetBlendingMode(B_PIXEL_ALPHA, B_ALPHA_COMPOSITE);
 		for (int part = 0; part < kDayParts; part++) {
 			const BRect frame = _Frame(part);
 			const int way = fWays[part];
 			rgb_color line = way != 0 ? accent
-				: ui_color(B_PANEL_TEXT_COLOR);
+				: panel_text_color();
 			line.alpha = way != 0 ? 255 : 90;
 			SetHighColor(line);
 			r5_fill_round_rect(this, frame, corner, corner);
@@ -1160,7 +1160,7 @@ void
 InfoPanel::_SetBar(BarView* bar, float value, bool mood)
 {
 	if (bar != NULL) {
-		bar->Set(value, !mood ? ui_color(B_CONTROL_HIGHLIGHT_COLOR)
+		bar->Set(value, !mood ? panel_accent_color()
 			: value < 0.45f ? make_color(210, 60, 44)
 			: value < 0.65f ? make_color(226, 160, 36)
 			: make_color(70, 166, 92));

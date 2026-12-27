@@ -335,6 +335,9 @@ private:
 static void
 invalidate_all(BView* view)
 {
+	GlassLabel* const label = dynamic_cast<GlassLabel*>(view);
+	if (label != NULL)
+		label->Refresh();
 	view->Invalidate();
 	for (BView* child = view->ChildAt(0); child != NULL;
 			child = child->NextSibling()) {
