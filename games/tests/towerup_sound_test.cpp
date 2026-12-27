@@ -2,13 +2,16 @@
  * SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
  * SPDX-License-Identifier: MIT
  *
- * What there is to hear in TowerUp, and the mixer. Run by run.sh.
+ * What there is to hear in TowerUp, the mixer, and the portraits of people.
+ * Run by run.sh.
  */
 
 
 #include "../towerup/Atmosphere.h"
 #include "../towerup/DemoTower.h"
 #include "../towerup/Mixer.h"
+#include "../towerup/People.h"
+#include "../towerup/Shelf.h"
 
 #include <algorithm>
 #include <math.h>
@@ -251,9 +254,48 @@ test_places()
 }
 
 
+// Everyone has a head in the portrait, however tall, in both sizes of the
+// sheet: on a page, in a list and in a shape that is higher than it is wide.
+static void
+test_portraits()
+{
+	for (const int scale : { 0, 2 }) {
+		const int width = (192 * kPictures) >> scale;
+		const int height = 272 >> scale;
+		const int one = width / kPictures;
+		for (int head = 40 >> scale; head < 120 >> scale; head++) {
+			// The others are lower or higher, and must not count.
+			std::vector<uint32_t> pixels(width * height, 0);
+			for (int pose = 0; pose < kPictures; pose++) {
+				const int top = pose == picture_of(kStand) ? head
+					: pose % 2 == 0 ? 2 : height - 10;
+				for (int y = top; y < height; y++) {
+					for (int x = one / 3; x < one * 2 / 3; x++)
+						pixels[y * width + pose * one + x] = 0xff808080;
+				}
+			}
+			const PictureRef sheet = make_picture(pixels.data(), width, height,
+				width * 4, true, scale, 0);
+			for (const float shape : { 289.0f / 104, 1.0f, 0.5f, 6.0f }) {
+				const Frame frame = portrait_frame(*sheet, shape);
+				const float wide = frame.right - frame.left;
+				const float high = frame.bottom - frame.top;
+				CHECK(fabsf(wide / high - shape) < 0.01f);
+				CHECK(frame.left >= 192 * picture_of(kStand) - 0.01f);
+				CHECK(frame.right <= 192 * (picture_of(kStand) + 1) + 0.01f);
+				const float top = (float)(head << scale);
+				CHECK(top > frame.top && top < frame.top + high / 4);
+				CHECK(frame.bottom <= 272);
+			}
+		}
+	}
+}
+
+
 int
 main()
 {
+	test_portraits();
 	test_mixer();
 	test_files();
 	test_places();

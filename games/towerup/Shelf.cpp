@@ -21,6 +21,10 @@
 static const size_t kMostBytes = 160 << 20;
 	// of the large pictures
 static const int kLongAgo = 90;
+// Of a portrait: how much of the height of a sheet it shows, and which part
+// of it is above the head
+static const float kPortrait = 0.25f;
+static const float kOverHead = 0.12f;
 	// images
 
 
@@ -127,6 +131,32 @@ Shelf::Names()
 		add(name, true);
 	}
 	return names;
+}
+
+
+Frame
+portrait_frame(const Picture& sheet, float shape)
+{
+	const Picture::Level& level = sheet.levels[0];
+	const int pose = picture_of(kStand);
+	const int first = level.width * pose / kPictures;
+	const int last = level.width * (pose + 1) / kPictures;
+	int head = 0;
+	for (bool found = false; !found && head < level.height; head++) {
+		const uint32_t* const row = &level.pixels[(size_t)head * level.width];
+		for (int x = first; !found && x < last; x++)
+			found = row[x] >> 24 > 128;
+	}
+	const float one = sheet.width / kPictures;
+	const float wide = std::min(one, sheet.height * kPortrait * shape);
+	const float high = wide / shape;
+	Frame frame;
+	frame.left = one * pose + (one - wide) / 2;
+	frame.right = frame.left + wide;
+	frame.top = std::max(0.0f, (head - 1) * sheet.height / level.height
+		- high * kOverHead);
+	frame.bottom = frame.top + high;
+	return frame;
 }
 
 

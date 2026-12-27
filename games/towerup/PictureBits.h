@@ -22,7 +22,7 @@ BBitmap*	room_bitmap(Shelf& shelf, RoomKind kind, int look, bool fine,
 				int season, int width, int height, bool* _sharp = NULL);
 BBitmap*	lift_bitmap(Shelf& shelf, LiftKind kind, int width, int height,
 				bool* _sharp = NULL);
-// Standing, the upper part
+// Standing: the head and the shoulders
 BBitmap*	person_bitmap(Shelf& shelf, int look, int width, int height,
 				bool* _sharp = NULL);
 

@@ -353,6 +353,36 @@ TowerWindow::_MakeFigure(int which)
 }
 
 
+// A figure has its usual width, or more when its texts need that. It does not
+// get narrower again, so the others stay where they are. True when it changed.
+bool
+TowerWindow::_WidenFigure(int which)
+{
+	float width = roundf(be_plain_font->Size()
+		* (which == kStarsFigure ? 5.5f : 10.5f));
+	for (BStringView* const view : { fValues[which], fNotes[which] }) {
+		// With the same room for each digit it does not grow all the time.
+		BString text(view->Text());
+		for (int32 i = 0; i < text.Length(); i++) {
+			if (text[i] >= '0' && text[i] <= '9')
+				text.SetByteAt(i, '8');
+		}
+		width = std::max(width, ceilf(view->StringWidth(text)) + 2);
+	}
+	if (width <= fFigureWidths[which])
+		return false;
+	fFigureWidths[which] = width;
+	for (BStringView* const view : { fValues[which], fNotes[which] }) {
+		// In a narrow window they are cut off, but not an amount of money.
+		view->SetExplicitMinSize(BSize(which == kMoneyFigure ? width
+			: roundf(width / 2), B_SIZE_UNSET));
+		view->SetExplicitPreferredSize(BSize(width, B_SIZE_UNSET));
+		view->SetExplicitMaxSize(BSize(width, B_SIZE_UNSET));
+	}
+	return true;
+}
+
+
 // Everything that follows the font and the screen: at the start, and again
 // when one of them is another
 void
@@ -397,15 +427,8 @@ TowerWindow::_SetSizes()
 		small.SetSize(roundf(small.Size() * 0.92f));
 		for (int i = 0; i < kFigures; i++) {
 			fNotes[i]->SetFont(&small);
-			const float width = roundf(be_plain_font->Size()
-				* (i == kStarsFigure ? 5.5f : 10.5f));
-			for (BStringView* const view : { fValues[i], fNotes[i] }) {
-				// In a narrow window they are cut off.
-				view->SetExplicitMinSize(BSize(roundf(width / 2),
-					B_SIZE_UNSET));
-				view->SetExplicitPreferredSize(BSize(width, B_SIZE_UNSET));
-				view->SetExplicitMaxSize(BSize(width, B_SIZE_UNSET));
-			}
+			fFigureWidths[i] = 0;
+			_WidenFigure(i);
 		}
 	}
 
@@ -848,7 +871,7 @@ void
 TowerWindow::_SetFigures(int fit)
 {
 	const float unit = be_plain_font->Size() / 12;
-	fPanels[kFiguresPanel]->SetSizes(fit == 1 ? 8 : 16, fit == 1 ? 12 : 24, 7);
+	fPanels[kFiguresPanel]->SetSizes(fit > 0 ? 8 : 16, fit > 0 ? 12 : 24, 7);
 	for (IconView* const icon : fFigureIcons) {
 		BGroupView* const row = dynamic_cast<BGroupView*>(icon->Parent());
 		row->GroupLayout()->SetSpacing(roundf((fit == 1 ? 4 : 8) * unit));
@@ -2384,11 +2407,17 @@ TowerWindow::_Update()
 	{
 		BAutolock lock(fPanels[kFiguresPanel]);
 		fFigureIcons[kStarsFigure]->SetIcon(weather);
+		bool wider = false;
 		for (int i = 0; i < kFigures; i++) {
 			if (values[i] != fValues[i]->Text())
 				fValues[i]->SetText(values[i]);
 			if (notes[i] != fNotes[i]->Text())
 				fNotes[i]->SetText(notes[i]);
+			wider = _WidenFigure(i) || wider;
+		}
+		if (wider) {
+			fFigureRoom = -1;
+			PostMessage(kMsgPanelSized);
 		}
 	}
 	{
