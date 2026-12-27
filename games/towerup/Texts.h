@@ -18,6 +18,8 @@ BString		money_text(int64 money);
 BString		floor_text(int floor);
 BString		people_text(int people);
 BString		time_text(int minute);
+// How long it takes: "4 min"
+BString		minutes_text(float ticks);
 BString		day_text(const World& world);
 	// "Tue, spring, year 2"
 const char*	season_name(Season season);

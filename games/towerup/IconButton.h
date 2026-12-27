@@ -46,7 +46,14 @@ enum IconName {
 	kIconWish,
 	kIconUnreachable,
 	kIconUnderground,
-	kIconWait
+	kIconWait,
+	kIconHomes,
+	kIconFood,
+	kIconFun,
+	kIconBuilding,
+	kIconUpkeep,
+	kIconEnergy,
+	kIconFigures
 };
 
 

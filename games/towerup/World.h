@@ -797,6 +797,7 @@ public:
 			int					FindKnown(KnownGuest guest) const;
 			// What the next step of a story needs, or kRoomKinds
 	static	RoomKind			StoryPlace(KnownGuest guest, int step);
+	static	int					KnownLook(KnownGuest guest);
 			// What visitors say most of a room, or -1
 	static	int					MostSaid(const Room& room);
 

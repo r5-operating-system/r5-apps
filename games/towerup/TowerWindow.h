@@ -33,9 +33,11 @@ class IconView;
 class InfoPanel;
 class MapView;
 class MarkGroup;
+class NewTowerView;
 class Panel;
 class PhotoView;
 class SpeedControl;
+class StatsView;
 class TowerView;
 
 namespace BAppearanceKit {
@@ -87,6 +89,8 @@ private:
 		kUndoPanel,
 		kMovePanel,
 		kPhotoPanel,
+		kStatsPanel,
+		kNewPanel,
 		kPanels
 	};
 	enum Sound {
@@ -126,10 +130,20 @@ private:
 			bool				_IsActive() const;
 			bool				_TakeKey(const BMessage& message);
 			bool				_TakeStartKey(int8 byte);
-			// The start screen has only its own panel.
+			// A panel in front is there alone, and so is the start screen.
 			bool				_IsShown(int which) const
-									{ return which == kStartPanel ? fAtStart
-										: fShows[which] && !fAtStart; }
+									{ return fFront >= 0 ? which == fFront
+										: fAtStart ? which == kStartPanel
+										: fShows[which]
+											&& which != kStartPanel; }
+			void				_SetFront(int which);
+				// or -1
+			bool				_TakeFrontKey(int8 byte);
+			void				_ShowStatistics();
+			void				_ShowNewTower();
+			void				_ShowPage(uint32 what);
+			BPoint				_MovedPlace(int which, BPoint place,
+									BSize size);
 			void				_UpdatePanels(const bool* before);
 			void				_ShowStart();
 			void				_LeaveStart();
@@ -158,7 +172,7 @@ private:
 			void				_CloseName();
 			void				_OpenFile(const entry_ref& ref);
 			bool				_Open(const BString& name);
-			void				_StartNew();
+			void				_StartNew(const BMessage& how);
 			void				_Rename(const BString& name);
 			void				_ShowMore();
 			void				_ShowNews();
@@ -202,6 +216,8 @@ private:
 			BStringView*		fMoveText;
 			int					fMoving;	// room, or -1
 			PhotoView*			fPhoto;
+			StatsView*			fStats;
+			NewTowerView*		fNew;
 			BFilePanel*			fSavePanel;
 			BAppearanceKit::BToolButton* fCardsBack;
 			BAppearanceKit::BToolButton* fCardsForward;
@@ -234,6 +250,10 @@ private:
 			BButton*			fQuitButton;
 			MarkGroup*			fStartGroup;
 			bool				fAtStart;
+			int					fFront;		// a panel, or -1
+			int					fFrontSpeed;	// that comes back after it
+			bool				fWantsTasks;	// for a new tower
+			bool				fWantsGuide;
 			View				fLastView;	// of the last tower
 
 			GameSounds			fSounds;
