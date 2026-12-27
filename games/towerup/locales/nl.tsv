@@ -5,10 +5,12 @@
 %money% this season	%money% dit seizoen
 %money%. It can go here.	%money%. Hier kan het.
 %number% / %most% people	%number% / %most% mensen
+%number% feet	%number% voet
 %number% less than last season	%number% minder dan vorig seizoen
 %number% meters	%number% meter
 %number% more than last season	%number% meer dan vorig seizoen
 %number% people in the tower. Party tonight!	%number% mensen in de toren. Vanavond feest!
+%number% per sec	%number% per sec
 %number%%	%number%%
 %person% moved in with a partner %place%.	%person% woont nu samen %place%.
 %person% wants: %wish%	%person% wil: %wish%
@@ -19,9 +21,14 @@
 %season%, year %year%: %value%	%season%, jaar %year%: %value%
 %step% of %steps%	%step% van %steps%
 %tower% is a true Tower	%tower% is een echte Toren
+1 euro is	1 euro is
 1 to 7 open a group. The arrow keys pick a card and Enter takes it. Then the arrow keys move it through the tower and Enter builds it. For a lobby or an elevator, press Enter at both ends. Delete demolishes and Esc puts the tool away. Space is pause, comma slower and period faster. F shows the statistics, P people, A assignments, N the news, S satisfaction, R rents, W where people wait and F10 the menu. Tab goes to the panel on the right.	1 tot en met 7 openen een groep. Met de pijltjes kies je een kaart en met Enter pak je die. Daarna schuif je ermee door de toren en Enter bouwt. Bij een lobby of lift druk je op Enter aan beide uiteinden. Delete sloopt en Esc legt het gereedschap weg. Spatie is pauze, komma langzamer en punt sneller. F toont de statistieken, P de mensen, A de opdrachten, N het nieuws, S de tevredenheid, R de huren, W waar mensen wachten en F10 het menu. Tab gaat naar het vak rechts.
 10 times as fast	10 keer zo snel
+12 hours	12 uur
+2 times as fast	2 keer zo snel
+24 hours	24 uur
 3 times as fast	3 keer zo snel
+5 times as fast	5 keer zo snel
 A big stage	Een groot podium
 A couple	Een stel
 A family	Een gezin
@@ -37,14 +44,18 @@ A true Tower	Een echte Toren
 About TowerUp…	Over TowerUp…
 Add a car, %money%	Cabine erbij, %money%
 Afternoon	Middag
+All power from sun and wind, {0, plural, one{# summer day} other{# summer days}} in a row	Alle stroom uit zon en wind, {0, plural, one{# zomerdag} other{# zomerdagen}} achter elkaar
 Almost empty	Bijna leeg
 Almost full. Build another one.	Bijna vol. Bouw er nog een.
 Also needed: %room%	Ook nodig: %room%
+Always warm, no metro	Altijd warm, geen metro
+An office costs %money%.	Een kantoor kost %money%.
 Aquarium	Aquarium
 Archive	Archief
 Art	Kunst
 Art gallery	Kunstgalerie
 As last season	Zelfde als vorig seizoen
+Ask before demolishing	Vragen voor sloop
 Assignments	Opdrachten
 Assignments and guests	Opdrachten en gasten
 Astronomer	Sterrenkundige
@@ -56,8 +67,10 @@ Autumn	Herfst
 Average wait	Wachttijd
 Baby %place%: %person%!	Baby %place%: %person%!
 Basement %number%	Kelder %number%
+Beach hotel	Strandhotel
 Beautiful place.	Mooi hier.
 Before	Vorig
+Behind	Achter
 Best room	Beste ruimte
 Binoculars are fine. But an observatory...	Een verrekijker is leuk. Maar een sterrenwacht...
 Blockbuster, %money%	Kaskraker, %money%
@@ -120,6 +133,7 @@ Click the numbers at the top. They show what the next star needs.	Klik op de cij
 Click to change	Klik om te wijzigen
 Click to demolish	Klik om te slopen
 Click to jump there	Klik om erheen te springen
+Clock	Klok
 Close	Sluiten
 Closed	Gesloten
 Closer to the stars	Dichter bij de sterren
@@ -135,16 +149,25 @@ Connects two floors, even when it's busy	Verbindt twee verdiepingen, ook als het
 Connects two towers. Drag from one to the other	Verbindt twee torens. Sleep van de ene naar de andere
 Construction	Bouwen
 Continue with %name%	Verder met %name%
+Controls	Bediening
+Cool in summer	Koel in de zomer
 Couples, families, roommates. You sell it once	Stellen, gezinnen, huisgenoten. Je verkoopt hem één keer
 Crown	Kroon
+Currency	Valuta
 Customers per day	Klanten per dag
 Customers today	Klanten vandaag
+Date	Datum
 Day	Dag
+Day and night	Dag en nacht
 Deep underground. Lots of visitors	Diep onder de grond. Veel bezoekers
+Defaults	Standaard
 Delete	Delete
 Demolish	Slopen
+Demolish %name%?	%name% slopen?
 Did something just fly over the roof?	Vloog daar iets over het dak?
 Disco	Discotheek
+Display	Beeld
+Dollar	Dollar
 Don't save	Niet bewaren
 Done	Klaar
 Done again.	Opnieuw gedaan.
@@ -153,6 +176,8 @@ Drag a lobby along the street. Put offices and condos above it. Then add stairs 
 Drag the top or the bottom	Sleep aan de boven- of onderkant
 Drag to look around, scroll to zoom. Click anything to see how it is doing. You can follow a person all day long.	Slepen is rondkijken, scrollen is zoomen. Klik ergens op en je ziet hoe het gaat. Je kunt iemand de hele dag volgen.
 Drag to make a floor longer	Sleep om een verdieping langer te maken
+Drinks at sunset	Borrelen bij zonsondergang
+Earlier saves	Eerdere versies
 Early	Vroeg
 Earn stars	Sterren verdienen
 Earned	Verdiend
@@ -175,17 +200,24 @@ Enter takes this away.	Enter haalt dit weg.
 Entertainment	Uitgaan
 Esc	Esc
 Escalator	Roltrap
+Euro	Euro
 Evening	Avond
 Evening of lights! The tree on the street goes on tonight.	Lichtjesavond! Vanavond gaat de boom op straat aan.
 Evenings only. Plays or concerts, you choose	Alleen 's avonds. Toneel of concerten, jij kiest
+Every 10 min	Elke 10 min
+Every 30 min	Elke 30 min
+Every 5 min	Elke 5 min
 Every hotel room clean at the end of the day, {0, plural, one{# day} other{# days}} in a row	Elke hotelkamer schoon aan het eind van de dag, {0, plural, one{# dag} other{# dagen}} achter elkaar
+Every minute	Elke minuut
 Everyone is coming	Iedereen komt langs
+Everything	Alles
 Express elevator	Snellift
 Extras	Extra's
 Fair	Redelijk
 Family condo	Gezinswoning
 Fast food	Snackbar
 Fast. Stops only at lobbies and basements	Snel. Stopt alleen bij lobby's en kelders
+Feet	Voet
 Files of 6 offices. They pay for it	Dossiers van 6 kantoren. Ze betalen ervoor
 Fire %place%!	Brand %place%!
 Fire in the tower!	Brand in de toren!
@@ -205,17 +237,20 @@ For sale	Te koop
 For the rich. On a roof from floor 100	Voor de rijken. Op een dak vanaf verdieping 100
 For the trash of a big tower	Voor het afval van een grote toren
 Fountain	Fontein
+Franc	Frank
 Free building	Vrij bouwen
 Free elevator car	Gratis liftcabine
 Free. Residents within 10 floors are happier	Gratis. Bewoners tot 10 verdiepingen verderop zijn blijer
 Full house	Volle zaal
 Full house tonight	Volle bak
+Full screen	Volledig scherm
 Furious	Woedend
 G	BG
 Game	Spel
 Gas	Gas
 Getting smaller	Wordt minder
 Getting started	Aan de slag
+Go back to	Terug naar
 Goes on the very top, from floor 60	Komt helemaal bovenop, vanaf verdieping 60
 Goes on top of the metro station.	Hoort boven op het metrostation.
 Going home	Gaat naar huis
@@ -227,11 +262,13 @@ Good, and not expensive.	Goed, en nog betaalbaar ook.
 Good, but pricey.	Goed, maar je betaalt je blauw.
 Got a pub I can play in? I'll do it for a beer.	Heb je een kroeg waar ik mag spelen? Voor een biertje doe ik het al.
 Grand lobby	Hoge lobby
+Graphics card	Grafische kaart
 Great movie!	Goeie film!
 Green power	Groene stroom
 Green: happy. Red: unhappy. Blue: needs cleaning.	Groen: tevreden. Rood: ontevreden. Blauw: moet schoon.
 Green: short wait. Red: long wait.	Groen: kort wachten. Rood: lang wachten.
 Ground floor	Begane grond
+Guest %number%	Gast %number%
 Guests	Gasten
 Guests pay per night	Gasten betalen per nacht
 Happier residents. One for every 8 condos	Blijere bewoners. Eén per 8 woningen
@@ -240,14 +277,18 @@ Happy people	Tevreden mensen
 Hard at work	Hard aan het werk
 Harvest dinner! One long table in the lobby tonight.	Oogstdiner! Vanavond één lange tafel in de lobby.
 Has a wish	Heeft een wens
+Have {0, plural, one{# hotel room} other{# hotel rooms}} in the tower	Heb {0, plural, one{# hotelkamer} other{# hotelkamers}} in de toren
+Have {0, plural, one{# roof garden, spa or aquarium} other{# roof gardens, spas or aquariums}}	Heb {0, plural, one{# daktuin, spa of aquarium} other{# daktuinen, spa's of aquariums}}
 Have {0, plural, one{# shop} other{# shops}} in the tower	Heb {0, plural, one{# winkel} other{# winkels}} in de toren
 Heating costs money in winter, cooling in summer. Solar panels do best in summer, wind turbines in winter. You sell what is left over.	In de winter kost verwarmen geld, in de zomer koelen. Zonnepanelen doen het 's zomers het best, windmolens 's winters. Wat over is, verkoop je.
+Height	Hoogte
 Helipad	Helikopterdek
 Help	Hulp
 Help at the start	Uitleg bij het begin
 Help is coming.	Er komt hulp aan.
 High	Hoog
 High contrast	Hoog contrast
+Hot, and lots of sun	Heet, met veel zon
 Hotel	Hotel
 Hotel guest %place%	Hotelgast %place%
 Hotel guest: %room%	Hotelgast: %room%
@@ -261,10 +302,13 @@ I see something. Don't tell anyone yet. A few more nights.	Ik zie iets. Nog niks
 I would live here. If it's quiet.	Hier zou ik best willen wonen. Als het maar stil is.
 I'll be back.	Ik kom terug.
 Idle cars wait on	Lege cabines wachten op
+Images	Beelden
 In an elevator	In de lift
+In front	Voor
 In hand	In kas
 In the cars	In de cabines
 In the city	In de stad
+In the desert	In de woestijn
 In the mountains	In de bergen
 In the picture	Op de foto
 In use	In gebruik
@@ -280,16 +324,21 @@ Keep building	Verder bouwen
 Keep everyone happy	Houd iedereen tevreden
 Keep playing	Verder spelen
 Keyboard	Toetsen
+Keys	Toetsen
 Known guests	Bekende gasten
+Krone	Kroon
 Large families. You sell it once	Grote gezinnen. Je verkoopt hem één keer
 Last maintenance	Laatste onderhoud
 Last night the whole pub sang along!	Gisteren zong de hele kroeg mee!
 Last season	Vorig seizoen
 Leaving the tower	Verlaat de toren
+Less motion	Minder beweging
 Lets cars in. Start in basement 1	Laat auto's binnen. Begin in kelder 1
 Library	Bibliotheek
 License	Licentie
 Light	Licht
+Lightning	Bliksem
+Lira	Lira
 Lives %place%	Woont %place%
 Lives alone	Woont alleen
 Lobby	Lobby
@@ -317,6 +366,7 @@ Many travelers	Veel reizigers
 Map	Kaart
 Mechanic	Monteur
 Medical center	Dokterspost
+Meters	Meter
 Metro platform	Metroperron
 Metro station	Metrostation
 Mobile	Mobile
@@ -328,6 +378,7 @@ More travelers at the metro station	Meer reizigers op het metrostation
 Morning	Ochtend
 Move	Schuif
 Move %room%, %money%	%room% verplaatsen, %money%
+Move at the edge	Schuiven aan de rand
 Move something	Iets verplaatsen
 Move, %money%	Verplaatsen, %money%
 Movie theater	Bioscoop
@@ -338,6 +389,7 @@ My tower	Mijn toren
 Name	Naam
 Name and year below it	Naam en jaar eronder
 Name of the tower	Naam van de toren
+Names of people	Namen van mensen
 Names you gave	Namen van jou
 Needs a new movie now and then	Heeft af en toe een nieuwe film nodig
 Needs a parking ramp on the floor above.	Heeft een parkeerinrit op de verdieping erboven nodig.
@@ -371,7 +423,9 @@ No room for a second track.	Geen plek voor een tweede spoor.
 No way to walk here	Niet te bereiken
 Nobody can get there	Niemand kan er komen
 Nobody here by that name.	Zo heet hier niemand.
+Nobody yet	Nog niemand
 Noisy neighbors.	Wat een herrie hiernaast.
+None	Geen
 Normal	Normaal
 Normal speed	Gewone snelheid
 Not enough money.	Te weinig geld.
@@ -388,6 +442,7 @@ Now	Nu
 Now it's your tower	Nu is het jouw toren
 Now put an office or a condo above the lobby.	Zet nu een kantoor of appartement boven de lobby.
 OK	OK
+Oasis	Oase
 Observatory	Sterrenwacht
 Office	Kantoor
 Offices	Kantoren
@@ -398,8 +453,10 @@ On a roof. Open on clear evenings	Op een dak. Open op heldere avonden
 On a roof. Power all year round	Op een dak. Het hele jaar stroom
 On a roof. Residents love it	Op een dak. Bewoners willen er graag een
 On a roof. The higher, the better it earns	Op een dak. Hoe hoger, hoe meer omzet
+On an island	Op een eiland
 On fire!	Brand!
 On floors 1 to 9. Needs a parking ramp on the same floor	Op verdieping 1 tot en met 9. Heeft een parkeerinrit op dezelfde verdieping nodig
+On quit	Bij stoppen
 On the ground floor and every 15th floor	Op de begane grond en elke 15e verdieping
 On the stairs	Op de trap
 On the street next to the tower	Op straat, naast de toren
@@ -412,6 +469,7 @@ Only in a lobby.	Alleen in een lobby.
 Open	Open
 Open Lobby & elevators, pick Lobby and drag along the street.	Open Lobby en liften, kies Lobby en sleep over de straat.
 Open at night. Very noisy	's Nachts open. Heel veel lawaai
+Open the last tower	Laatste toren openen
 Open tower	Toren openen
 Open tower…	Toren openen…
 Open until midnight. Noisy	Open tot middernacht. Veel lawaai
@@ -421,6 +479,8 @@ Out in the city	In de stad
 Out of money. Wait for income.	Je geld is op. Wacht op inkomsten.
 Out of order	Buiten gebruik
 Overview	Overzicht
+Own	Eigen
+Own currency	Eigen valuta
 Paid per day. Closed at weekends	Betaald per dag. In het weekend dicht
 Panorama bar	Panoramabar
 Parking garage	Parkeergarage
@@ -429,6 +489,8 @@ Parking space	Parkeerplaats
 Party hall	Feestzaal
 Patients today	Patiënten vandaag
 Pause (Space)	Pauze (spatie)
+Pause at a fire	Pauze bij brand
+Pause in the background	Pauze op achtergrond
 Pay %money%	Betaal %money%
 Pays rent every season	Betaalt elk seizoen huur
 People	Mensen
@@ -446,9 +508,11 @@ Picture of the tower	Foto van de toren
 Picture of the tower…	Foto van de toren…
 Pictures	Beelden
 Place	Plek
+Place of the sign	Plaats van het teken
 Platform	Perron
 Play	Toneel
 Poor	Slecht
+Pound	Pond
 Power	Stroom
 Previous style	Vorige stijl
 Price	Prijs
@@ -463,7 +527,9 @@ Putting out the fire.	Er wordt geblust.
 Quick ride up	Vlot omhoog
 Quit	Stoppen
 Rain	Regen
+Rain and snow	Regen en sneeuw
 Rating	Beoordeling
+Real	Real
 Recycling center	Afvalstation
 Recycling center almost full. Build another one.	Afvalstation bijna vol. Bouw er nog een.
 Redo	Opnieuw
@@ -484,6 +550,7 @@ Residents left: %room% · %floor%	Bewoners weg: %room% · %floor%
 Restaurant	Restaurant
 Restaurants and pubs	Restaurants en cafés
 Restaurants and pubs earn more. One for every 4	Restaurants en kroegen verdienen meer. Eén per 4 zaken
+Reverse dragging	Slepen omkeren
 Reward	Beloning
 Roof garden	Daktuin
 Room	Ruimte
@@ -491,9 +558,11 @@ Roommates	Huisgenoten
 Rooms	Ruimtes
 Rooms to clean	Kamers schoon te maken
 Runs again at	Doet het weer om
+Rupee	Roepie
 Satisfaction	Tevredenheid
 Satisfaction in each season	Tevredenheid per seizoen
 Satisfied	Tevreden
+Save	Bewaren
 Saves energy and keeps the elevators running	Bespaart energie en houdt de liften aan de gang
 Save…	Bewaren…
 Search for a name	Zoek een naam
@@ -506,6 +575,8 @@ Sells tickets. No noise	Verkoopt kaartjes. Geen lawaai
 Seniors	Senioren
 Service elevator	Dienstlift
 Services	Voorzieningen
+Settings	Instellingen
+Settings…	Instellingen…
 Shared office	Flexkantoor
 Shift Enter	Shift Enter
 Shop	Winkel
@@ -522,7 +593,10 @@ Show office	Toon kantoor
 Show rents	Toon huren
 Show room	Toon kamer
 Show satisfaction	Toon tevredenheid
+Show what rooms earn	Bedragen in beeld
 Show where people wait	Toon waar mensen wachten
+Sign	Teken
+Silent in the background	Stil op de achtergrond
 Single parent	Alleenstaande ouder
 Single room	1-persoonskamer
 Six short steps	Zes korte stappen
@@ -537,7 +611,10 @@ Sold out! I'm still shaking.	Uitverkocht! Ik tril nog.
 Something is already here.	Hier staat al iets.
 Something to look at	Iets om naar te kijken
 Sound	Geluid
+Sound with a message	Geluid bij een melding
+Sounds of the tower	Geluiden van de toren
 Spa	Spa
+Speed	Snelheid
 Spent	Uitgaven
 Spotless	Brandschoon
 Spring	Lente
@@ -570,8 +647,10 @@ Summer	Zomer
 Summer party in the roof garden tonight!	Vanavond zomerfeest in de daktuin!
 Take a picture	Maak een foto
 Takes travelers past the shops on this floor	Leidt reizigers langs de winkels op deze verdieping
+Temperature	Temperatuur
 Tenants left: %room% · %floor%	Huurders weg: %room% · %floor%
 That pub is getting small. Now a theater, with concerts!	Die kroeg wordt me te klein. Nu een theater, met concerten!
+That save can't be opened.	Die versie kan niet worden geopend.
 The VIP hated the suite, but will be back.	De VIP vond de suite niks, maar komt terug.
 The VIP loved it!	De VIP vond het geweldig!
 The VIP waited too long, but will be back.	De VIP moest te lang wachten, maar komt terug.
@@ -601,6 +680,7 @@ The version for R5	De versie voor R5
 The way up	Naar boven
 Theater	Theater
 There is a problem with the disk (%error%).	Er is iets mis met de schijf (%error%).
+There is no metro here.	Hier rijdt geen metro.
 There is not enough memory.	Er is te weinig geheugen.
 Third table, by the window. That's me, every day.	Derde tafel, bij het raam. Daar zit ik, elke dag.
 This season	Dit seizoen
@@ -617,6 +697,7 @@ Too late to undo this.	Dit kan niet meer terug.
 Too much trash! Build another recycling center.	Te veel afval! Bouw nog een afvalstation.
 Too much. Build another one.	Te veel. Bouw er nog een.
 Too noisy	Te veel lawaai
+Too wet to dig this deep.	Te nat om zo diep te graven.
 Too wide for this height.	Te breed voor deze hoogte.
 Total	Totaal
 TowerUp tower	TowerUp-toren
@@ -629,13 +710,16 @@ Tree with bench	Boom met bank
 Twin room	2-persoonskamer
 Two parties a day. Noisy	Twee feesten per dag. Veel lawaai
 Type a name.	Typ een naam.
+Type a number above 0.	Vul een getal boven 0 in.
+Type a sign.	Vul een teken in.
 Under the sky	Onder de sterren
 Underground	Ondergronds
 Undo	Ongedaan maken
 Undone.	Ongedaan gemaakt.
+Unhappy	Ontevreden
 Up to 30 floors. Drag up from the lobby	Tot 30 verdiepingen. Sleep vanaf de lobby omhoog
 Upkeep	Onderhoud
-Use graphics card	Videokaart gebruiken
+Use	Gebruiken
 Use this style, %money%	Kies deze stijl, %money%
 VIP	VIP
 VIP in the hotel tonight!	Vannacht een VIP in het hotel!
@@ -656,6 +740,7 @@ Waiting for housekeeping	Wachten op schoonmaak
 Waiting now	Wachten nu
 Way too crowded.	Veel te druk.
 Weakest room	Slechtste ruimte
+Weather and street	Weer en straat
 Weekend	Weekend
 What I see	Wat ik zie
 What a night!	Wat een avond!
@@ -671,12 +756,14 @@ Winter	Winter
 Wish granted! You get %money%.	Wens vervuld! Je krijgt %money%.
 Wishes	Wensen
 With the doctor	Bij de dokter
+Won	Won
 Workday	Werkdag
 Workdays	Werkdagen
 Works %place%	Werkt %place%
 Works at: %room%	Werkt bij: %room%
 Writer	Schrijfster
 Year %number%	Jaar %number%
+Yen	Yen
 Yesterday	Gisteren
 You already used that name.	Die naam heb je al gebruikt.
 You always have three assignments, and all of them pay. Some guests come back and want something from you. Read the reviews on the page of a room.	Je hebt steeds drie opdrachten, en ze leveren allemaal iets op. Sommige gasten komen terug en willen iets van je. Lees de beoordelingen op de pagina van een ruimte.
@@ -688,6 +775,8 @@ You get a free elevator car.	Je krijgt een gratis liftcabine.
 You'll see.	Dat zie je later wel.
 You're open! Let the clock run.	Je bent open! Laat de tijd lopen.
 Your metro station can get a hall, a longer platform and a second track. A shopping passage takes travelers past your shops. Elevators can break down after a year, unless you have a machine room.	Je metrostation kan een hal, een langer perron en een tweede spoor krijgen. Een winkelpassage leidt reizigers langs je winkels. Liften kunnen na een jaar kapotgaan, behalve met een technische ruimte.
+Zloty	Zloty
+Zoom at the mouse	Inzoomen bij de muis
 Zoom in	Inzoomen
 Zoom out	Uitzoomen
 an impressed VIP	een tevreden VIP
@@ -699,6 +788,7 @@ on the ground floor	op de begane grond
 {0, plural, one{# condo} other{# condos}} with residents	{0, plural, one{# woning} other{# woningen}} met bewoners
 {0, plural, one{# day with too few customers} other{# days with too few customers}}	{0, plural, one{# dag te weinig klanten} other{# dagen te weinig klanten}}
 {0, plural, one{# different artwork} other{# different artworks}} in your lobbies	{0, plural, one{# kunstwerk} other{# verschillende kunstwerken}} in je lobby's
+{0, plural, one{# guest} other{# guests}} in your roof gardens in one day	{0, plural, one{# gast} other{# gasten}} in je daktuinen op één dag
 {0, plural, one{# hotel guest} other{# hotel guests}} in one night	{0, plural, one{# hotelgast} other{# hotelgasten}} in één nacht
 {0, plural, one{# hotel room} other{# hotel rooms}}	{0, plural, one{# hotelkamer} other{# hotelkamers}}
 {0, plural, one{# is empty} other{# are empty}}	{0, plural, one{# staat leeg} other{# staan leeg}}

@@ -21,11 +21,13 @@ TowerUp is a game about a city tower and the people in it, seen from the side. Y
 | `Mixer`, `Speaker` | mix the music and the sounds, and give them to the Media Kit |
 | `BuildPalette`, `InfoPanel`, `MapView`, `PhotoView` | what is in the panels |
 | `NewTowerView`, `StatsView`, `StatsParts` | a new tower, and the statistics with their charts and tables |
+| `SettingsView`, `SettingRows` | the settings, and their switches, sliders and menus |
+| `Preferences` | what was chosen there, with the currencies and their rates |
 | `PageViews`, `PlayPanels` | the rows and cards on a page; the keys, the tour and the celebration |
 | `PlayTexts` | the words for sites, assignments, guests and reviews |
 | `Photo` | draws a picture of the tower to keep |
 
-`World`, `Shelf`, `Scene`, `Photo`, `Canvas`, `VulkanPainter`, `DemoTower`, `Atmosphere` and `Mixer` are plain C++17, so `tests/` runs them on the build computer.
+`World`, `Preferences`, `Shelf`, `Scene`, `Photo`, `Canvas`, `VulkanPainter`, `DemoTower`, `Atmosphere` and `Mixer` are plain C++17, so `tests/` runs them on the build computer.
 
 `TowerView` holds one lock while the time runs and the list is made, and draws without it. Whoever locks more than one thing does it in this order: the game's window, a panel, the world.
 
@@ -153,7 +155,7 @@ Everyone has a name, a home or a job, a day and a mood. You can click someone, g
 
 Every picture was made beforehand in Blender (`towerup/art`), by day and in the evening, in two sizes. The game mixes the two by the hour, and reads the large size when you come close. A portrait is the head and the shoulders of the standing picture; `portrait_frame()` looks for the head, because not everyone is as tall.
 
-With Vulkan and a real graphics card the card draws. Without one the processor draws the same list; that is also what happens when Vulkan stops working. "Use graphics card" in the menu More turns the card off, and tries again a card that stopped. `tests/towerup_picture.cpp` compares the two.
+With Vulkan and a real graphics card the card draws. Without one the processor draws the same list; that is also what happens when Vulkan stops working. "Graphics card" in the settings turns the card off; off and on again tries a card that stopped. `tests/towerup_picture.cpp` compares the two.
 
 Nothing is drawn while the list of images is the same as the one on the screen, or while the window is minimized or on another workspace. The time goes on there. Sizes in pixels follow the scale of the screen (`Scene::SetScale()`), and the view is saved as it is at a scale of 1. The painter makes its images again when the window or the scale changed, never because a size that it was given differs by a pixel.
 
@@ -171,9 +173,9 @@ Nothing is drawn while the list of images is the same as the one on the screen, 
 
 The tower fills the window. Each panel is a window of its own without a border, so the compositor blurs the tower behind it. Without a compositor it is a plain panel. The bar at the bottom has the groups of things to build, each an icon with its name below it; a group shows its cards. The panel at the top has an icon beside each figure, and the one of the weather changes with it. The icons are in `GameIcons.rdef`, drawn on the axes of the Haiku icons.
 
-The page at the right, the statistics and "New tower" have the tab of the theme with their name in it. The player can move them, and the box in the tab closes them (`Panel` with a message to `close`). The statistics, "New tower" and the celebration are there alone: `TowerWindow::_SetFront()` hides the other panels as long as they are open.
+The page at the right, the statistics and "New tower" have the tab of the theme with their name in it. The player can move them, and the box in the tab closes them (`Panel` with a message to `close`). The statistics, "New tower", the settings and the celebration are there alone: `TowerWindow::_SetFront()` hides the other panels as long as they are open.
 
-"High contrast" in the menu More makes the panels black, with white text and lines and yellow for what is chosen. Every color in a panel comes from the calls in `Panel.h`, such as `panel_text_color()`, so a new view must use those too.
+"High contrast" in the settings makes the panels black, with white text and lines and yellow for what is chosen. Every color in a panel comes from the calls in `Panel.h`, such as `panel_text_color()`, so a new view must use those too.
 
 The tour has six steps (`World::GuideStep()`). `CheckGuide()` goes on when the tower has what a step asks for, and `TheGuideSpot()` finds a place where it can be done.
 
@@ -189,6 +191,16 @@ A page begins below a message with buttons when the two would meet, and it gets 
 
 `Panel::WantedSize()` counts the size of a panel itself. `BLayout::PreferredSize()` gives the sum of the smallest sizes as soon as there is more than one view in a group, because `SimpleLayouter::AddConstraints()` does not use the preferred ones. To see the sizes, start the game in Terminal with `TOWERUP_PANELS=1`: it writes a line for each panel when they change, with `CUT` when a panel got less than it wanted while there was room. At the start it also makes every kind of page with a font of 12 to 21 points and writes `TOO WIDE` for what needs more than the width of the panel and `CUT` for a value that does not fit on its line. This is for one language: start it again in another one.
 
+## The settings
+
+"Settings" (Command+comma, in the menu More and on the start screen) has four pages: game, sound, display and controls. A choice counts at once; "Defaults" puts the open page back. `Preferences` holds everything as numbers, with a table that says how each is saved, what it may be and on which page it is. Any thread asks `current_preferences()`. `TowerWindow::_UsePreferences()` compares them with the ones before and changes what is different.
+
+- The game counts in euros. `money_text()` is the only place that turns them into another currency, at a fixed rate, so saved towers and prices stay the same. With "Own" the player gives a sign, its place and what one euro is.
+- `World::Temperature()` follows from the place, the season, the hour and the weather. Nothing in the rules depends on it.
+- "Pause at a fire" stops the time at a fire or a threat until something is chosen. "Pause in the background" and "Silent in the background" look at the active program, not at the window, because every panel is a window.
+- "Less motion" goes straight to a place, without rain, moving clouds or a view that rolls on. Lightning is off until someone wants it: one soft flash, never two within four seconds.
+- "Show what rooms earn" shows the amount over a room where someone paid. Those labels are pictures that the view draws when the scene asks for them (`Scene::WantsAmount()`).
+
 ## The start screen
 
 The game opens with a tower of its own in the evening. People live in it, and the view goes slowly up and down along it. The letters of the name are buildings with lit windows (`title` in `art/rooms.py`). The panel below them continues with the last tower, starts a new one or opens another. "Start screen" in the menu More comes back to it, after saving the tower.
@@ -201,9 +213,9 @@ Nothing is recorded: `make-sounds.py` calculates every sound while the package i
 
 - Two pieces of music: a slow one for the start screen and the evening, a faster one for the day.
 - The city by day, crickets on warm nights, rain, wind high up, people talking, the metro and its gates, the water of a spa or a fountain, a concert, a disco and the helicopter. The concert and the disco sound as through a wall, and the music of the game gives way to them. They go round, and `listen()` decides four times a second how loud each is: from far away you hear the city, from near the people.
-- A lift that opens its doors in view gives a soft bell. Building, removing, money, news, a star, an elevator that stops and an alarm have a short sound (`GameSounds`, shared with R5's other games).
+- A lift that opens its doors in view gives a soft bell. Building, removing, money, news, a star, an elevator that stops and an alarm have a short sound (`Speaker::PlayOnce()`).
 
-Music and Sound are two items in the menu More. The files are read and the player is made in a thread of its own; without a media server it tries again every ten seconds, and the player stops when there is nothing to hear. A window that is minimized is silent, and a tower that is paused only has music. `Mixer` exists because `BFileGameSound` ignores the volume of a sound with one channel.
+The settings have a slider for the music, the tower, the weather and the street, and one for everything. The files are read and the player is made in a thread of its own; without a media server it tries again every ten seconds, and the player stops when there is nothing to hear. A window that is minimized is silent, and a tower that is paused only has music. `Mixer` exists because `BFileGameSound` ignores the volume of a sound with one channel.
 
 | Key | What it does |
 |---|---|
@@ -214,21 +226,24 @@ Music and Sound are two items in the menu More. The files are read and the playe
 | Delete | demolish |
 | Command+Z | undo; in the field of a name, of what was typed |
 | Shift+Command+Z | redo |
-| Space, comma, period | pause, slower, faster |
+| Space, comma, period | pause, slower, faster: 1, 2, 3, 5 or 10 times |
+| Command+comma | the settings |
 | N, S, R, W, F10 | news, satisfaction, rents, where people wait, the menu More |
 | F, P, A | statistics, people, assignments |
 | Tab | to the page at the right, and along it; Esc goes back |
 | Esc | let go of the end of a lobby or an elevator, put away the tool, then the cards, then the page |
 
-On the start screen up, down and Enter choose a button. The keys work in `TowerView::_TakeToolKey()`, which goes the same way as the mouse. The page, the statistics and "New tower" can have the keyboard: the others avoid the focus, and `TowerWindow::_TakeKey()` gives them their keys.
+On the start screen up, down and Enter choose a button. The keys work in `TowerView::_TakeToolKey()`, which goes the same way as the mouse. The page, the statistics, "New tower" and the settings can have the keyboard: the others avoid the focus, and `TowerWindow::_TakeKey()` gives them their keys.
 
 ## Saving
 
-A tower saves itself, in the settings folder of the person. Several towers can exist beside each other. The file starts with `TowerUp5 `; those of version 1.3 with `TowerUp4 `, of 1.2 with `TowerUp3 `, of 1.1 with `TowerUp2 ` and older ones with `TowerUp1 `. New versions must keep reading it:
+A tower saves itself, in the settings folder of the person. Several towers can exist beside each other. The file starts with `TowerUp6 `; those of version 1.4 with `TowerUp5 `, of 1.3 with `TowerUp4 `, of 1.2 with `TowerUp3 `, of 1.1 with `TowerUp2 ` and older ones with `TowerUp1 `. New versions must keep reading it:
 
 - add a new `RoomKind` only at the end of the list, and raise the number: an older version does not open a kind that it does not know;
 - never give a picture another number;
 - raise the number in the first word when the fields change, and keep the code that reads the older ones. `Version()` of the reader and the writer says which one it is, and `Load()` compares an older file with what that version would have written.
+
+Each time a tower is saved a copy goes to `TowerUp/copies/<name>`, named by its time in seconds. The settings say how often that is and how many stay. "Go back to" in the menu More opens one; the tower of that moment becomes a copy itself first.
 
 A file that cannot be read stays as it is. `Load()` refuses numbers that cannot be: an unknown kind, two rooms in one place, the same id twice, or more or less than the whole file. It mends people who point at something that is gone. A guest or a VIP without a room goes outside; a resident or a worker without one is left out; and everyone is in one room, queue or car at most. Versions 1.0 and 1.0.1 could write such files, when a room was demolished while the game was paused or after its guest had checked out.
 
