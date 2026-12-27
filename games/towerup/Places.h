@@ -923,6 +923,157 @@ static const Place kMetro0[] = {
 	{ 25.1f, 2.8f, kStand, 1, 0.0f, false, 1.05f }
 };
 
+static const Place kStationHall0[] = {
+	{ 1.7f, 2.3f, kBack, 2, 0.0f, false, 0.0f },
+	{ 27.4f, 2.8f, kStand, 0, 1.0f, true, 0.0f },
+	{ 25.6f, 1.4f, kHold, 1, 0.0f, false, 0.0f },
+	{ 9.15f, 2.95f, kFront, 0, 0.0f, false, 0.0f },
+	{ 20.15f, 2.95f, kFront, 0, 0.0f, false, 0.0f }
+};
+
+static const Place kStationHall1[] = {
+	{ 1.7f, 2.3f, kBack, 2, 0.0f, false, 0.0f },
+	{ 27.4f, 2.8f, kStand, 0, 1.0f, true, 0.0f },
+	{ 25.6f, 1.4f, kHold, 1, 0.0f, false, 0.0f },
+	{ 9.15f, 2.95f, kFront, 0, 0.0f, false, 0.0f },
+	{ 20.15f, 2.95f, kFront, 0, 0.0f, false, 0.0f }
+};
+
+static const Place kPassage0[] = {
+	{ 1.6f, 2.85f, kFront, 0, 0.0f, false, 0.0f },
+	{ 5.6f, 2.85f, kFront, 0, 0.0f, false, 0.0f }
+};
+
+static const Place kPassage1[] = {
+	{ 1.6f, 2.85f, kFront, 0, 0.0f, false, 0.0f },
+	{ 5.6f, 2.85f, kFront, 0, 0.0f, false, 0.0f }
+};
+
+static const Place kPassage2[] = {
+	{ 1.6f, 2.85f, kFront, 0, 0.0f, false, 0.0f },
+	{ 5.6f, 2.85f, kFront, 0, 0.0f, false, 0.0f }
+};
+
+static const Place kMuseum0[] = {
+	{ 3.0f, 1.0f, kBack, 2, 0.0f, false, 0.0f },
+	{ 5.4f, 1.0f, kBack, 2, 0.0f, false, 0.0f },
+	{ 8.6f, 1.0f, kBack, 2, 0.0f, false, 0.0f },
+	{ 11.8f, 1.0f, kBack, 2, 0.0f, false, 0.0f },
+	{ 14.2f, 1.0f, kBack, 2, 0.0f, false, 0.0f },
+	{ 16.6f, 1.0f, kBack, 2, 0.0f, false, 0.0f },
+	{ 6.6f, 1.1f, kHold, 1, 0.0f, false, 0.0f },
+	{ 13.0f, 1.1f, kHold, 1, 0.0f, false, 0.0f }
+};
+
+static const Place kMuseum1[] = {
+	{ 3.0f, 1.0f, kBack, 2, 0.0f, false, 0.0f },
+	{ 5.4f, 1.0f, kBack, 2, 0.0f, false, 0.0f },
+	{ 8.6f, 1.0f, kBack, 2, 0.0f, false, 0.0f },
+	{ 11.8f, 1.0f, kBack, 2, 0.0f, false, 0.0f },
+	{ 14.2f, 1.0f, kBack, 2, 0.0f, false, 0.0f },
+	{ 16.6f, 1.0f, kBack, 2, 0.0f, false, 0.0f },
+	{ 6.6f, 1.1f, kHold, 1, 0.0f, false, 0.0f },
+	{ 13.0f, 1.1f, kHold, 1, 0.0f, false, 0.0f }
+};
+
+static const Place kMuseum2[] = {
+	{ 3.0f, 1.0f, kBack, 2, 0.0f, false, 0.0f },
+	{ 5.4f, 1.0f, kBack, 2, 0.0f, false, 0.0f },
+	{ 8.6f, 1.0f, kBack, 2, 0.0f, false, 0.0f },
+	{ 11.8f, 1.0f, kBack, 2, 0.0f, false, 0.0f },
+	{ 14.2f, 1.0f, kBack, 2, 0.0f, false, 0.0f },
+	{ 16.6f, 1.0f, kBack, 2, 0.0f, false, 0.0f },
+	{ 6.6f, 1.1f, kHold, 1, 0.0f, false, 0.0f },
+	{ 13.0f, 1.1f, kHold, 1, 0.0f, false, 0.0f }
+};
+
+static const Place kAquarium0[] = {
+	{ 3.65f, 1.7f, kBack, 2, 0.0f, false, 0.0f },
+	{ 8.65f, 1.7f, kBack, 2, 0.0f, false, 0.0f },
+	{ 13.65f, 1.7f, kBack, 2, 0.0f, false, 0.0f },
+	{ 1.9f, 1.2f, kBack, 2, 0.0f, false, 0.0f },
+	{ 6.4f, 1.2f, kBack, 2, 0.0f, false, 0.0f },
+	{ 7.3f, 1.2f, kBack, 2, 0.0f, false, 0.0f },
+	{ 11.2f, 1.2f, kBack, 2, 0.0f, false, 0.0f },
+	{ 12.0f, 1.2f, kBack, 2, 0.0f, false, 0.0f },
+	{ 16.2f, 1.2f, kBack, 2, 0.0f, false, 0.0f }
+};
+
+static const Place kAquarium1[] = {
+	{ 3.65f, 1.7f, kBack, 2, 0.0f, false, 0.0f },
+	{ 8.65f, 1.7f, kBack, 2, 0.0f, false, 0.0f },
+	{ 13.65f, 1.7f, kBack, 2, 0.0f, false, 0.0f },
+	{ 1.9f, 1.2f, kBack, 2, 0.0f, false, 0.0f },
+	{ 6.4f, 1.2f, kBack, 2, 0.0f, false, 0.0f },
+	{ 7.3f, 1.2f, kBack, 2, 0.0f, false, 0.0f },
+	{ 11.2f, 1.2f, kBack, 2, 0.0f, false, 0.0f },
+	{ 12.0f, 1.2f, kBack, 2, 0.0f, false, 0.0f },
+	{ 16.2f, 1.2f, kBack, 2, 0.0f, false, 0.0f }
+};
+
+static const Place kSpa0[] = {
+	{ 1.75f, 1.35f, kFront, 0, 0.0f, false, 0.0f },
+	{ 12.35f, 1.35f, kFront, 0, 0.0f, false, 0.0f },
+	{ 3.0f, 1.0f, kHold, 1, 0.0f, false, 0.0f },
+	{ 11.4f, 0.9f, kStand, -1, 0.0f, false, 0.0f },
+	{ 5.4f, 0.75f, kFront, 0, 0.0f, false, 0.06f },
+	{ 7.4f, 0.75f, kFront, 0, 0.0f, false, 0.06f },
+	{ 9.6f, 0.75f, kFront, 0, 0.0f, false, 0.06f }
+};
+
+static const Place kSpa1[] = {
+	{ 1.75f, 1.35f, kFront, 0, 0.0f, false, 0.0f },
+	{ 12.35f, 1.35f, kFront, 0, 0.0f, false, 0.0f },
+	{ 3.0f, 1.0f, kHold, 1, 0.0f, false, 0.0f },
+	{ 11.4f, 0.9f, kStand, -1, 0.0f, false, 0.0f },
+	{ 5.4f, 0.75f, kFront, 0, 0.0f, false, 0.06f },
+	{ 7.4f, 0.75f, kFront, 0, 0.0f, false, 0.06f },
+	{ 9.6f, 0.75f, kFront, 0, 0.0f, false, 0.06f }
+};
+
+static const Place kSpa2[] = {
+	{ 1.75f, 1.35f, kFront, 0, 0.0f, false, 0.0f },
+	{ 12.35f, 1.35f, kFront, 0, 0.0f, false, 0.0f },
+	{ 3.0f, 1.0f, kHold, 1, 0.0f, false, 0.0f },
+	{ 11.4f, 0.9f, kStand, -1, 0.0f, false, 0.0f },
+	{ 5.4f, 0.75f, kFront, 0, 0.0f, false, 0.06f },
+	{ 7.4f, 0.75f, kFront, 0, 0.0f, false, 0.06f },
+	{ 9.6f, 0.75f, kFront, 0, 0.0f, false, 0.06f }
+};
+
+static const Place kArchive0[] = {
+	{ 8.45f, 1.55f, kBack, 2, 0.0f, true, 0.0f }
+};
+
+static const Place kArchive1[] = {
+	{ 1.4f, 1.55f, kBack, 2, 0.0f, true, 0.0f }
+};
+
+static const Place kWineCellar0[] = {
+	{ 8.35f, 1.7f, kHold, 1, 0.0f, true, 0.0f }
+};
+
+static const Place kWineCellar1[] = {
+	{ 4.15f, 1.7f, kHold, 1, 0.0f, true, 0.0f }
+};
+
+static const Place kStorage0[] = {
+	{ 3.6f, 2.4f, kBack, 2, 0.0f, false, 0.0f }
+};
+
+static const Place kStorage1[] = {
+	{ 6.15f, 2.4f, kBack, 2, 0.0f, false, 0.0f }
+};
+
+static const Place kStorage2[] = {
+	{ 1.05f, 2.4f, kBack, 2, 0.0f, false, 0.0f }
+};
+
+static const Place kMachineRoom0[] = {
+	{ 9.4f, 2.4f, kBack, 2, 0.0f, true, 0.0f },
+	{ 6.1f, 2.6f, kWork, -1, 0.0f, true, 0.0f }
+};
+
 static const Place kRoofGarden0[] = {
 	{ 4.5f, 2.6f, kFront, 0, 0.0f, false, 0.02f },
 	{ 5.5f, 2.6f, kFront, 0, 0.0f, false, 0.02f },
@@ -1066,6 +1217,27 @@ static const struct {
 	{ "medical", 0, kMedical0, 5 },
 	{ "recycling", 0, kRecycling0, 2 },
 	{ "metro", 0, kMetro0, 15 },
+	{ "station-hall", 0, kStationHall0, 5 },
+	{ "station-hall", 1, kStationHall1, 5 },
+	{ "passage", 0, kPassage0, 2 },
+	{ "passage", 1, kPassage1, 2 },
+	{ "passage", 2, kPassage2, 2 },
+	{ "museum", 0, kMuseum0, 8 },
+	{ "museum", 1, kMuseum1, 8 },
+	{ "museum", 2, kMuseum2, 8 },
+	{ "aquarium", 0, kAquarium0, 9 },
+	{ "aquarium", 1, kAquarium1, 9 },
+	{ "spa", 0, kSpa0, 7 },
+	{ "spa", 1, kSpa1, 7 },
+	{ "spa", 2, kSpa2, 7 },
+	{ "archive", 0, kArchive0, 1 },
+	{ "archive", 1, kArchive1, 1 },
+	{ "wine-cellar", 0, kWineCellar0, 1 },
+	{ "wine-cellar", 1, kWineCellar1, 1 },
+	{ "storage", 0, kStorage0, 1 },
+	{ "storage", 1, kStorage1, 1 },
+	{ "storage", 2, kStorage2, 1 },
+	{ "machine-room", 0, kMachineRoom0, 2 },
 	{ "roof-garden", 0, kRoofGarden0, 5 },
 	{ "roof-garden", 1, kRoofGarden1, 5 },
 	{ "roof-garden", 2, kRoofGarden2, 5 },
