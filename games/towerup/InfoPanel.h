@@ -20,6 +20,7 @@ class BButton;
 class BStringView;
 class BTextView;
 class BarView;
+class FirstView;
 class BitmapView;
 class FloorGrid;
 class PlanView;
@@ -50,6 +51,8 @@ public:
 
 			// The same page, made again
 			void				ShowAgain();
+			void				SetBarRoom(float room);
+			float				BarRoom() const { return fBarRoom; }
 
 			void				ShowTower();
 			void				ShowRoom(int id);
@@ -90,7 +93,10 @@ private:
 			BarView*			_AddBar();
 			void				_SetBar(BarView* bar, float value,
 									bool mood);
-			BButton*			_AddButton(const char* label, uint32 what);
+			// How much of what there is is used; red when it is too much
+			void				_SetLoad(float load);
+			BButton*			_AddButton(const char* label, uint32 what,
+									bool accent = false);
 			void				_AddPicture();
 			void				_ShowPicture();
 			void				_AddName(const BString& name);
@@ -100,12 +106,19 @@ private:
 			void				_BuildTower(const World& world);
 			void				_BuildRoom(const World& world,
 									const Room& room);
+			void				_BuildStation();
 			void				_BuildLift(const Lift& lift);
+			void				_BuildCondition(const Lift& lift);
 			void				_BuildPerson(const World& world,
 									const Person& person);
 			void				_SetName(const BString& text);
 			void				_RefreshTower(const World& world);
 			void				_RefreshRoom(const World& world,
+									const Room& room);
+			void				_RefreshStation();
+			void				_RefreshFlow(const World& world,
+									const Room& room);
+	static	int					_CountOf(const World& world,
 									const Room& room);
 			void				_RefreshLift(const Lift& lift);
 			void				_RefreshPerson(const World& world,
@@ -115,6 +128,7 @@ private:
 
 			TowerView*			fTower;
 			BStringView*		fTitle;
+			float				fBarRoom;
 			bool				fNamed;		// the title has been set
 			What				fWhat;
 			int					fId;
@@ -138,6 +152,10 @@ private:
 			BString				fTyped;
 			int32				fSelected[2];	// in it
 			PlanView*			fPlan;
+			FirstView*			fFirst;
+			BButton*			fLonger;	// platform
+			BButton*			fSecond;	// track
+			BStringView*		fNote;		// why not, or that it is full
 			std::vector<BAppearanceKit::BToolButton*> fRiders;
 									// who is in each car
 			FloorGrid*			fFloors;

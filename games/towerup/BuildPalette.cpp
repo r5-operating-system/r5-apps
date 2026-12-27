@@ -38,7 +38,7 @@ static const float kCardWidth = 124;
 
 static const struct {
 	const char*	name;
-	int			kinds[8];
+	int			kinds[12];
 } kGroups[] = {
 	{ B_TRANSLATE_MARK("Lobby & elevators"),
 		{ kLobby, kFloor, kLift + kNormalLift, kStairs, kEscalator,
@@ -51,8 +51,11 @@ static const struct {
 		{ kFastFood, kCoffeeBar, kPub, kRestaurant, kShop, kCinema,
 			kPartyHall, kEnd } },
 	{ B_TRANSLATE_MARK("Services"),
-		{ kSecurity, kMedical, kRecycling, kRamp, kParking, kTramStop,
-			kMetro, kEnd } },
+		{ kSecurity, kMedical, kRecycling, kRamp, kParking, kGarage,
+			kTramStop, kEnd } },
+	{ B_TRANSLATE_MARK("Underground"),
+		{ kMetro, kStationHall, kPassage, kMuseum, kAquarium, kSpa, kArchive,
+			kWineCellar, kStorage, kMachines, kEnd } },
 	{ B_TRANSLATE_MARK("Extras"),
 		{ kGallery, kBridge, kRoofGarden, kSolar, kCrown, kHelipad, kEnd } }
 };
@@ -77,7 +80,7 @@ IconName
 BuildPalette::GroupIcon(int group)
 {
 	static const IconName kIcons[] = { kIconLobby, kIconOffices, kIconHotel,
-		kIconShops, kIconServices, kIconExtras };
+		kIconShops, kIconServices, kIconUnderground, kIconExtras };
 	static_assert(sizeof(kIcons) / sizeof(kIcons[0]) == kGroupCount,
 		"an icon for each group");
 	return kIcons[group];

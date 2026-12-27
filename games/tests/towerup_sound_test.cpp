@@ -177,9 +177,9 @@ test_places()
 	CHECK(hear(sky).loud[kWindSound] > 0.3f);
 
 	// With one: the train comes and goes, loudest from near.
-	world.BuildGround(kFloor, -4, 68, 72);
-	world.BuildGround(kFloor, -5, 68, 72);
-	CHECK(world.Build(kMetro, -5, 68) == kBuilt);
+	for (int floor = -4; floor >= -6; floor--)
+		world.BuildGround(kFloor, floor, 68, 72);
+	CHECK(world.Build(kMetro, -6, 68) == kBuilt);
 	float quiet = 1;
 	float away = 0;
 	for (int i = 0; i < 600; i++) {
@@ -190,6 +190,31 @@ test_places()
 		away = std::max(away, hear(sky).loud[kTrainSound]);
 	}
 	CHECK(train > 0.2f && quiet == 0 && away < 0.01f);
+
+	// The gates are heard when a train has come, water while a spa is open.
+	CHECK(world.Build(kStationHall, -4, 68) == kBuilt);
+	const View hall = { 40, 66, -5 };
+	float gates = 0;
+	quiet = 1;
+	CHECK(hear(hall).loud[kWaterSound] == 0);
+	for (int i = 0; i < 600; i++) {
+		world.Tick();
+		const float loud = hear(hall).loud[kGateSound];
+		gates = std::max(gates, loud);
+		quiet = std::min(quiet, loud);
+	}
+	CHECK(gates > 0.1f && quiet == 0);
+	CHECK(world.Build(kSpa, -4, 98) == kBuilt);
+	const View pool = { 40, 90, -5 };
+	int hours = 0;
+	for (int i = 0; i < kDayTicks; i += 25) {
+		for (int j = 0; j < 25; j++)
+			world.Tick();
+		const bool open = world.IsOpen(*world.RoomAt(-4, 98));
+		CHECK((hear(pool).loud[kWaterSound] > 0.1f) == open);
+		hours += open;
+	}
+	CHECK(hours > 20 && hours < kDayTicks / 25);
 }
 
 

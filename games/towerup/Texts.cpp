@@ -92,7 +92,38 @@ static const KindTexts kRooms[kRoomKinds] = {
 	{ B_TRANSLATE_MARK("Solar panels"),
 		B_TRANSLATE_MARK("On a roof. Makes the most power in summer") },
 	{ B_TRANSLATE_MARK("Helipad"),
-		B_TRANSLATE_MARK("For wealthy visitors. On a roof from floor 100") }
+		B_TRANSLATE_MARK("For wealthy visitors. On a roof from floor 100") },
+	{ B_TRANSLATE_MARK("Shopping passage"),
+		B_TRANSLATE_MARK("Leads travelers from the station past the shops on "
+			"the same floor") },
+	{ B_TRANSLATE_MARK("Museum"),
+		B_TRANSLATE_MARK("Sells tickets. Below the street, two floors high") },
+	{ B_TRANSLATE_MARK("Aquarium"),
+		B_TRANSLATE_MARK("Sells tickets. Below the street, two floors high") },
+	{ B_TRANSLATE_MARK("Spa"),
+		B_TRANSLATE_MARK("For residents, hotel guests and visitors") },
+	{ B_TRANSLATE_MARK("Archive"),
+		B_TRANSLATE_MARK("Offices pay to keep their files here. One is "
+			"enough for 6 offices") },
+	{ B_TRANSLATE_MARK("Wine cellar"),
+		B_TRANSLATE_MARK("Restaurants and pubs earn more. One is enough for "
+			"4 of them") },
+	{ B_TRANSLATE_MARK("Storage units"),
+		B_TRANSLATE_MARK("Residents are happier. One is enough for 8 "
+			"condos") },
+	{ B_TRANSLATE_MARK("Machine room"),
+		B_TRANSLATE_MARK("Saves gas and power, and keeps elevators "
+			"running") },
+	{ B_TRANSLATE_MARK("Station hall"),
+		B_TRANSLATE_MARK("Goes on top of the metro station. Brings more "
+			"travelers") },
+	{ B_TRANSLATE_MARK("Metro platform"),
+		B_TRANSLATE_MARK("Makes the metro station longer") },
+	{ B_TRANSLATE_MARK("Second track"),
+		B_TRANSLATE_MARK("Brings more travelers to the metro station") },
+	{ B_TRANSLATE_MARK("Parking garage"),
+		B_TRANSLATE_MARK("On floors 1 to 9. Needs a parking ramp on the same "
+			"floor") }
 };
 
 static const KindTexts kLifts[kLiftKinds] = {
@@ -336,6 +367,11 @@ result_text(BuildResult result)
 		case kNeedsRampAbove:
 			return B_TRANSLATE("Build a parking ramp on the floor above "
 				"first.");
+		case kNeedsRampBelow:
+			return B_TRANSLATE("Build a parking ramp on the floor below "
+				"first.");
+		case kNeedsStation:
+			return B_TRANSLATE("This goes on top of the metro station.");
 		default:
 			return "";
 	}
@@ -364,7 +400,8 @@ bool
 can_have_name(RoomKind kind)
 {
 	return kind == kOffice || kind == kShop || kind == kPub || kind == kCinema
-		|| kind == kPartyHall || is_food(kind) || is_hotel(kind);
+		|| kind == kPartyHall || kind == kMuseum || kind == kAquarium
+		|| kind == kSpa || is_food(kind) || is_hotel(kind);
 }
 
 
@@ -551,6 +588,19 @@ news_text(const World& world, const News& news, BString& text)
 			break;
 		case kNewsSeason:
 			text = season_name((Season)news.value);
+			break;
+		case kNewsTrash:
+			text = news.value == 1
+				? B_TRANSLATE("The recycling center is almost full. Build "
+					"another one in time.")
+				: B_TRANSLATE("There is more trash than the recycling center "
+					"can handle.");
+			break;
+		case kNewsLiftStopped:
+			text = B_TRANSLATE("An elevator has stopped.");
+			break;
+		case kNewsLiftRuns:
+			text = B_TRANSLATE("The elevator is running again.");
 			break;
 		default:
 			return false;

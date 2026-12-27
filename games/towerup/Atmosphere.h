@@ -23,6 +23,8 @@ enum Sounding {
 	kCrowdSound,
 	kTrainSound,
 	kHelicopterSound,
+	kWaterSound,		// of a spa or an aquarium
+	kGateSound,			// people go through the gates of the station
 	kSoundings
 };
 
