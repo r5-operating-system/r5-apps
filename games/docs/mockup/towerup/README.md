@@ -210,3 +210,14 @@ A calmer screen:
 - Amounts are converted at a fixed rate. For an own currency the player says what one euro is.
 - Direction A: one bar at the top and one at the bottom. The map is always there, at half its size. Each row of rooms has one label, and messages go away by themselves.
 - Texts are short and direct. Guests talk in their own words.
+
+## The bar of 1.5 (owner, 27 Dec 2026)
+
+One bar at the bottom replaces the two bars. The owner chose it from eleven drawings, in four rounds:
+
+- The bar is as wide as the window. The figures are at the left, the groups of things to build in the middle, then the views, the news and the menu, and the map at the right.
+- The yellow tab on the bar has the name of the tower.
+- The speed is not in the bar. It is a button at the top left that opens a menu.
+- The groups have no names in the bar. The name is above the cards.
+
+`p6-bar.webp` shows the bar, `p6-bar-building.webp` the cards and the open menu, and `p6-bar-modern-dark.webp` R5 Modern in the dark with a long name.
