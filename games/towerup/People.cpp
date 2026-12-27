@@ -12,24 +12,31 @@
 
 
 const std::vector<Place>&
-places_of(RoomKind kind, int look)
+places_of(const Room& room)
 {
 	static const std::vector<Place> kNone;
 	static const std::vector<std::vector<std::vector<Place>>> kAll = [] {
 		std::vector<std::vector<std::vector<Place>>> all(kRoomKinds);
 		for (int i = 0; i < kRoomKinds; i++) {
 			const RoomType& type = room_type((RoomKind)i);
-			all[i].resize(type.looks);
+			// Those of the finer class come after the usual ones.
+			const int usual = type.looks;
+			const int looks = usual + (can_be_fine((RoomKind)i)
+				? looks_of((RoomKind)i, true) : 0);
+			const std::string fine = std::string(type.picture) + "-fine";
+			all[i].resize(looks);
 			for (const auto& list : kPlaceLists) {
-				if (strcmp(list.picture, type.picture) == 0
-					&& list.look < type.looks) {
-					all[i][list.look].assign(list.places,
-						list.places + list.count);
+				const int look = list.look + (list.picture == fine ? usual : 0);
+				if ((list.picture == fine || strcmp(list.picture,
+						type.picture) == 0) && look < looks) {
+					all[i][look].assign(list.places, list.places + list.count);
 				}
 			}
 		}
 		return all;
 	}();
+	const RoomKind kind = room.kind;
+	const int look = room.look + (room.fine ? room_type(kind).looks : 0);
 	return look >= 0 && look < (int)kAll[kind].size() ? kAll[kind][look]
 		: kNone;
 }
