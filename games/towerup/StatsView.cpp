@@ -641,8 +641,8 @@ StatsView::_FillRooms(World& world)
 			rated++;
 			reviews += room.rated;
 		}
-		if (is_home(room.kind) || is_hotel(room.kind)
-			|| room.kind == kOffice) {
+		if (room.IsReady() && (is_home(room.kind) || is_hotel(room.kind)
+				|| room.kind == kOffice)) {
 			all++;
 			let += room.state == kUsed;
 		}
@@ -689,7 +689,7 @@ StatsView::_FillRooms(World& world)
 	const Room* best = NULL;
 	const Room* worst = NULL;
 	for (const Room* const room : rooms) {
-		if (!has_price(room->kind))
+		if (!has_price(room->kind) || !room->IsReady())
 			continue;
 		if (best == NULL)
 			best = room;
@@ -750,6 +750,8 @@ StatsView::_FillLooks(World& world)
 		}
 		if (dirty == NULL && is_hotel(room.kind) && room.state == kDirty)
 			dirty = &room;
+		if (!room.IsReady())
+			continue;
 		if (!world.IsReached(room)) {
 			if (apart == NULL)
 				apart = &room;

@@ -32,7 +32,7 @@ static const bigtime_t kTryEvery = 10000000;
 static const char* const kFiles[] = { "evening", "morning", "city", "night",
 	"rain", "wind", "crowd", "train", "helicopter", "water",
 	"gates", "stage",
-	"dance", "lift",
+	"dance", "works", "lift",
 	"build", "remove", "no", "money", "star", "alarm", "news", "pick",
 	"stopped", "feast" };
 

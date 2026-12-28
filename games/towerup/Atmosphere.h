@@ -27,6 +27,7 @@ enum Sounding {
 	kGateSound,			// people go through the gates of the station
 	kStageMusic,		// a concert
 	kDanceMusic,		// a disco
+	kWorksSound,		// builders
 	kSoundings
 };
 

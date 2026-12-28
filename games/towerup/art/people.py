@@ -108,6 +108,20 @@ POSES = {
             'upperleg01.L': [('x', -86)], 'lowerleg01.L': [('x', 84)],
             'upperleg01.R': [('x', -86)], 'lowerleg01.R': [('x', 84)],
             'head': [('x', 8)]},
+    # Of the builders
+    'strike': {**_arm('L', 47, 100, 70, 6), **_arm('R', 47, 34, 40, 10),
+               'head': [('x', -4)]},
+    'struck': {**_arm('L', 47, 62, 18, 6), **_arm('R', 47, 34, 40, 10),
+               'head': [('x', 4)]},
+    'kneel': {**_arm('L', 47, 44, 40, 16), **_arm('R', 47, 50, 30, 18),
+              'upperleg01.L': [('x', -88)], 'lowerleg01.L': [('x', 92)],
+              'upperleg01.R': [('x', 4)], 'lowerleg01.R': [('x', 86)],
+              'foot.R': [('x', 40)], 'head': [('x', 24)]},
+    'carry': {**_arm('L', 47, 10, 82, 8), **_arm('R', 47, 10, 82, 8)},
+    'signal': {**_arm('L', 47, 150, 10, 0), **_arm('R', 47, -6, 20, 0),
+               'head': [('x', -14)]},
+    'reach': {**_arm('L', 47, 128, 18, 4), **_arm('R', 47, 128, 18, 4),
+              'head': [('x', -22)]},
 }
 
 
@@ -251,11 +265,121 @@ FOOT = ('foot', 'toe')
 HAND = ('wrist', 'finger', 'metacarpal')
 
 
+# A cloth with bands that shine, between these heights in meters
+def _striped(name, color, bands):
+    m = bpy.data.materials.get(name)
+    if m:
+        return m
+    m = material(name, rgb(color), 0.7)
+    t = m.node_tree
+    where = t.nodes.new('ShaderNodeSeparateXYZ')
+    t.links.new(t.nodes.new('ShaderNodeTexCoord').outputs['Object'],
+                where.inputs[0])
+    all_ = None
+    for low, high in bands:
+        near = t.nodes.new('ShaderNodeMath')
+        near.operation = 'COMPARE'
+        near.inputs[1].default_value = (low + high) / 2
+        near.inputs[2].default_value = (high - low) / 2
+        t.links.new(where.outputs['Z'], near.inputs[0])
+        if all_ is not None:
+            both = t.nodes.new('ShaderNodeMath')
+            both.operation = 'MAXIMUM'
+            t.links.new(all_.outputs[0], both.inputs[0])
+            t.links.new(near.outputs[0], both.inputs[1])
+            near = both
+        all_ = near
+    mix = t.nodes.new('ShaderNodeMix')
+    mix.data_type = 'RGBA'
+    mix.inputs['A'].default_value = (*rgb(color), 1)
+    mix.inputs['B'].default_value = (*rgb('e4e8ec'), 1)
+    b = t.nodes['Principled BSDF']
+    t.links.new(all_.outputs[0], mix.inputs['Factor'])
+    t.links.new(mix.outputs['Result'], b.inputs['Base Color'])
+    b.inputs['Emission Color'].default_value = (*rgb(color), 1)
+    b.inputs['Emission Strength'].default_value = 0.12
+    return m
+
+
+# On the head, however it is turned
+def _helmet(rest, posed, eye, color, parent):
+    main = _cache['main']
+    body = sorted({i for f in _cache['faces']['body'] for i in f})
+    head = [i for i in body if main[i] == 'head' and rest[i][1] > eye[1]]
+    a, b = rest[head], posed[head]
+    ma, mb = a.mean(0), b.mean(0)
+    u, _, vt = np.linalg.svd((a - ma).T @ (b - mb))
+    turn = (vt.T @ np.diag([1, 1, np.sign(np.linalg.det(vt.T @ u.T))]) @ u.T)
+    low, high = a.min(0), a.max(0)
+    mid = (low + high) / 2
+    wide = (high[0] - low[0]) / 2 + 0.2
+    deep = (high[2] - low[2]) / 2 + 0.22
+    foot = eye[1] + 0.42
+    tall = high[1] - foot + 0.3
+    verts, faces = [], []
+    around, up = 28, 8
+    # The brim, a peak at the front, then the shell
+    rows = [(1.1, -0.03), (1.0, 0.0)] + [
+        (math.cos(i / up * math.pi / 2), math.sin(i / up * math.pi / 2))
+        for i in range(1, up + 1)]
+    for k, (r, y) in enumerate(rows):
+        for i in range(around):
+            t = i / around * 2 * math.pi
+            peak = 0.3 * max(0, math.cos(t)) ** 2 if k == 0 else 0
+            verts.append((mid[0] + wide * r * math.sin(t), foot + tall * y
+                          - peak * 0.25,
+                          mid[2] + (deep * r + peak) * math.cos(t)))
+    for k in range(len(rows) - 1):
+        for i in range(around):
+            j = (i + 1) % around
+            faces.append([k * around + i, k * around + j,
+                          (k + 1) * around + j, (k + 1) * around + i])
+    verts = (turn @ (np.array(verts) - ma).T).T + mb
+    _mesh('helmet', verts, faces, material('helmet ' + color, rgb(color),
+                                           0.25), parent, 0.004, 1)
+
+
+# In the left hand, the one that is nearest to us
+def _tool(posed, main, tool, parent):
+    hand = posed[[i for i in range(len(main))
+                  if main[i].endswith('.L') and main[i].startswith(
+                      ('metacarpal', 'finger'))]].mean(0)
+    elbow = posed[main == 'lowerarm01.L'].mean(0)
+    along = (hand - elbow) / np.linalg.norm(hand - elbow)
+    across = np.cross((1, 0, 0), along)
+
+    def rod(a, b, r, mat):
+        n = 10
+        d = (b - a) / np.linalg.norm(b - a)
+        u = np.cross(d, (0.3, 0.9, 0.1))
+        u /= np.linalg.norm(u)
+        w = np.cross(d, u)
+        verts = [p + r * (math.cos(i / n * 2 * math.pi) * u
+                          + math.sin(i / n * 2 * math.pi) * w)
+                 for p in (a, b) for i in range(n)]
+        faces = [[i, (i + 1) % n, n + (i + 1) % n, n + i] for i in range(n)]
+        faces += [list(range(n))[::-1], list(range(n, 2 * n))]
+        _mesh('tool', np.array(verts), faces, mat, parent, 0, 0)
+    steel = material('tool steel', (0.45, 0.47, 0.5), 0.3, Metallic=1.0)
+    grip = material('tool grip', rgb('b06a2c'), 0.6)
+    if tool == 'hammer':
+        rod(hand + across * 0.5, hand - across * 2.4, 0.13, grip)
+        top = hand - across * 2.4
+        rod(top - along * 0.55, top + along * 0.75, 0.27, steel)
+    elif tool == 'drill':
+        rod(hand + along * 0.2, hand + along * 1.6, 0.4,
+            material('drill', rgb('e8b400'), 0.4))
+        rod(hand + along * 1.6, hand + along * 3.0, 0.1, steel)
+    elif tool == 'torch':
+        rod(hand, hand + along * 1.7 + np.array((0, -0.5, 0)), 0.12, steel)
+
+
 # One person, with the feet on the floor at "at", turned by "turn" degrees.
 def person(at, turn=0, sex='female', age='young', origin='caucasian',
            heavy=0.0, pose='stand', top='3d5a80', bottom='2b2f3a',
            hair='2b1d18', style='short', skirt=False, sleeves=True,
-           shoes='1c1c20', jacket=None, skin=0, size=1.0, seat=0.0):
+           shoes='1c1c20', jacket=None, skin=0, size=1.0, seat=0.0,
+           helmet=None, vest=None, tool=None):
     d = _load()
     v = d['verts'].copy()
     for name, amount in (
@@ -400,6 +524,16 @@ def person(at, turn=0, sex='female', age='young', origin='caucasian',
              lambda f, c: is_top(f, c) and not (abs(c[0]) < 0.42
                                                 and c[2] > 0.3),
              0.30, 4, 0.008)
+    if vest:
+        wear('vest', _striped('vest ' + vest, vest,
+                              ((waist / 10 - 0.02, waist / 10 + 0.035),
+                               (waist / 10 + 0.13, waist / 10 + 0.185))),
+             lambda f, c: is_top(f, c) and not of(f, ('upperarm', 'lowerarm'))
+             and c[1] < neck - 0.1, 0.27, 4, 0.006)
+    if helmet:
+        _helmet(rest, posed, eye, helmet, o)
+    if tool:
+        _tool(posed, main, tool, o)
     if skirt:
         faces = d['faces']['helper-skirt']
         low = rest[main == 'lowerleg01.L'][:, 1].max() - 0.4

@@ -8,7 +8,8 @@ The rooms and the people are made with Blender 4.5 from these scripts. The game 
 |---|---|
 | `rooms.py` | the rooms, lifts, streets, roofs and what is behind the tower. With `--places` it writes `../Places.h`: where people can stand and sit |
 | `parts.py` | furniture, lamps, plants and walls |
-| `figures.py`, `people.py` | the people, each as a sheet of 14 pictures |
+| `works.py` | the scaffold, the walls of a room that is being built, the crane with its loads, and the cradle of the window cleaners |
+| `figures.py`, `people.py` | the people, each as a sheet of 14 pictures. The four builders have 20 |
 | `pack.py` | makes the WebP files, large and a quarter of that size |
 
 A meter is 128 pixels, and a floor is 432 pixels high. A room is named `<kind>-<look>-<day or evening>`. Outside there is a picture for each season: `<kind>-<look>-<season>-<day or evening>`, and spring is 0.

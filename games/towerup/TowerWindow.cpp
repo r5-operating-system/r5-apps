@@ -145,6 +145,12 @@ static const float kMapWidth = 150;
 static const float kNarrowMap = 110;
 static const float kLeastMap = 72;
 static const float kLeastFigure = 48;	// of a column
+// From this width of the window the icons to build with are large, with their
+// names. Small again takes a little less: nothing jumps at the edge.
+static const float kWideBar = 1500;
+static const float kWideSlack = 40;
+static const float kLargeIcon = 40;
+static const float kWideGap = 20;	// at both sides of a line, at most
 static const float kMapHeight = 66;
 
 // The name of a tower
@@ -445,6 +451,7 @@ TowerWindow::_SetSizes()
 	}
 
 	fFigureRoom = -1;
+	fLargeNeeds = 0;
 	{
 		// As wide as the button above it, so that their middles agree
 		BAutolock lock(fPanels[kDockPanel]);
@@ -672,12 +679,14 @@ TowerWindow::_MakePanels()
 		button->SetEnabled(false);
 		button->SetTarget(this);
 	}
-	std::vector<BView*> upper(fGroups.begin(), fGroups.begin() + 4);
-	std::vector<BView*> lower(fGroups.begin() + 4, fGroups.end());
-	upper.push_back(fUndo);
-	lower.push_back(fRemove);
-	lower.push_back(fRedo);
-	add_part(add_rows(upper, lower));
+	fBuild = add_rows({}, {});
+	fBuildRows[0] = fRows[0];
+	fBuildRows[1] = fRows[1];
+	fUndoBox = new BGroupView(B_VERTICAL, 2);
+	fColumns.push_back(fUndoBox);
+	fBuildRows[0]->GroupLayout()->AddView(fUndoBox);
+	_ArrangeBuild(false);
+	add_part(fBuild);
 
 	for (BControl* const button : { (BControl*)fMood, (BControl*)fRent,
 			(BControl*)fWait, (BControl*)fNewsButton, (BControl*)fMore }) {
@@ -949,10 +958,86 @@ TowerWindow::_PutMap(bool there)
 }
 
 
+// In two rows, or large in one row with their names
+void
+TowerWindow::_ArrangeBuild(bool large)
+{
+	std::vector<IconButton*> buttons(fGroups);
+	buttons.push_back(fRemove);
+	std::vector<BString> names;
+	float width = 0;
+	for (size_t i = 0; i < buttons.size(); i++) {
+		names.push_back(i < fGroups.size() ? BuildPalette::GroupShortName(i)
+			: B_TRANSLATE("Demolish"));
+		width = std::max(width, IconButton::WidthForName(names[i]));
+	}
+	for (size_t i = 0; i < buttons.size(); i++) {
+		buttons[i]->SetSize(large ? kLargeIcon : 24, large ? names[i] : "",
+			width);
+	}
+	if (fUndo->Parent() != NULL && large == fLarge)
+		return;
+	fLarge = large;
+	for (IconButton* const button : buttons)
+		button->RemoveSelf();
+	fUndo->RemoveSelf();
+	fRedo->RemoveSelf();
+	const int half = buttons.size() / 2;
+	for (int i = 0; i < (int)buttons.size(); i++) {
+		// Before the box of Undo and Redo
+		if (large || i < half)
+			fBuildRows[0]->GroupLayout()->AddView(i, buttons[i]);
+		else
+			fBuildRows[1]->GroupLayout()->AddView(buttons[i]);
+	}
+	(large ? fUndoBox : fBuildRows[0])->GroupLayout()->AddView(fUndo);
+	(large ? fUndoBox : fBuildRows[1])->GroupLayout()->AddView(fRedo);
+	// Hide() and Show() count, so a second Hide() would need two of Show().
+	for (BView* const view : { fUndoBox, fBuildRows[1] }) {
+		const bool shows = (view == fUndoBox) == large;
+		if (shows && view->IsHidden(view))
+			view->Show();
+		else if (!shows && !view->IsHidden(view))
+			view->Hide();
+	}
+	// A view that is attached again has a solid ground, not glass.
+	if (fBuild->Window() != NULL)
+		dress_views(fBuild);
+}
+
+
+// The buttons to build with are in the middle of the bar, the figures and the
+// map close to them. The bar has the room that is left at its ends.
+void
+TowerWindow::_StartFromMiddle(float room)
+{
+	Panel* const bar = fPanels[kDockPanel];
+	const float unit = be_plain_font->Size() / 12;
+	const float left = roundf(12 * unit);
+	const float gap = roundf(kWideGap * unit);
+	const float all = room + 1;
+	const float wanted = bar->WantedSize(BSize(1e6f, 1e6f)).width + 1;
+	// Two of the gaps are at each of the three lines.
+	const float ends = floorf(all - wanted - 6 * gap);
+	if (ends <= 0)
+		return;
+	const float spacing = bar->Content()->Spacing();
+	const float before = left + wanted_size(fFigureGroup).width + 1
+		+ wanted_size(fMapLine).width + 1 + 4 * spacing + 2 * gap;
+	const float build = wanted_size(fBuild).width + 1;
+	const float extra = std::max(0.0f, std::min(ends,
+		roundf((all - build) / 2 - before)));
+	const float high = roundf(8 * unit);
+	bar->Content()->SetInsets(left + extra, high, left + ends - extra, high);
+	bar->Renew();
+}
+
+
 // False if the bar is too wide with the map. Without it the last step fits, as
-// long as the window has room for the buttons themselves.
+// long as the window has room for the buttons themselves. With `whole` false if
+// anything has to be smaller.
 bool
-TowerWindow::_FitBar(float room, bool map)
+TowerWindow::_FitBar(float room, bool map, bool whole)
 {
 	Panel* const bar = fPanels[kDockPanel];
 	const float unit = be_plain_font->Size() / 12;
@@ -976,20 +1061,24 @@ TowerWindow::_FitBar(float room, bool map)
 	float excess = 0;
 	// Only what does not fit may be narrower: a layout shares the room
 	// between all that can grow, also while there is enough.
-	for (const bool whole : { true, false }) {
-		const auto least = [this, whole](int which) {
-			return whole || which == kMoneyFigure ? fFigureWidths[which]
+	for (const bool full : { true, false }) {
+		const auto least = [this, full](int which) {
+			return full || which == kMoneyFigure ? fFigureWidths[which]
 				: roundf(fFigureWidths[which] * 0.6f);
 		};
 		for (int i = 0; i < 2; i++) {
 			widths[i] = std::max(least(kFigureColumns[i][0]),
 				least(kFigureColumns[i][1]));
 		}
-		for (int fit = whole ? 0 : 2; fit <= 2; fit++) {
+		for (int fit = full ? 0 : 2; fit <= 2; fit++) {
 			_SetFigures(fit);
 			excess = too_wide();
 			if (excess <= 0)
 				return true;
+			if (whole) {
+				fLargeNeeds = room + excess;
+				return false;
+			}
 		}
 		// A narrower map comes before shorter texts.
 		const float narrow = floorf(roundf(kNarrowMap * unit) - excess);
@@ -1021,6 +1110,20 @@ TowerWindow::_FitFigures(float room)
 	if (room == fFigureRoom)
 		return;
 	fFigureRoom = room;
+	const float unit = be_plain_font->Size() / 12;
+	const float slack = roundf(kWideSlack * unit);
+	const float wide = roundf(kWideBar * unit);
+	const float from = std::max(wide,
+		fLargeNeeds > 0 ? fLargeNeeds + slack : 0);
+	if (room + 1 >= (fLarge ? wide - slack : from)) {
+		_ArrangeBuild(true);
+		if (_FitBar(room, fShowsMap, true)) {
+			fMapFits = true;
+			_StartFromMiddle(room);
+			return;
+		}
+	}
+	_ArrangeBuild(false);
 	fMapFits = !fShowsMap || _FitBar(room, true);
 	if (!fShowsMap || !fMapFits)
 		_FitBar(room, false);
@@ -3315,8 +3418,8 @@ TowerWindow::_ShowHelp(int part)
 		{ B_TRANSLATE_MARK("Start building"),
 			B_TRANSLATE_MARK("Drag a lobby along the street. Put offices and "
 				"condos above it. Then add stairs and elevators, so people "
-				"can get there. An elevator can get longer later: drag its "
-				"top or bottom.") },
+				"can get there. The builders need a few hours for a room. An "
+				"elevator can get longer later: drag its top or bottom.") },
 		{ B_TRANSLATE_MARK("Move something"),
 			B_TRANSLATE_MARK("Click a room, then Move. It costs a tenth of "
 				"the price. The people and the name come along.") },

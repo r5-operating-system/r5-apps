@@ -50,6 +50,8 @@ public:
 	static	int					CountGroups();
 	static	const char*			GroupName(int group);
 	static	IconName			GroupIcon(int group);
+	// Below its large icon in the bar
+	static	const char*			GroupShortName(int group);
 			void				ShowGroup(int group);
 
 			// For the keyboard: a ring round one of the cards

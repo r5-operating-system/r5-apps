@@ -123,7 +123,10 @@ private:
 			bool				_WidenFigure(int which);
 			void				_SetFigures(int fit);
 			void				_PutMap(bool there);
-			bool				_FitBar(float room, bool map);
+			bool				_FitBar(float room, bool map,
+									bool whole = false);
+			void				_ArrangeBuild(bool large);
+			void				_StartFromMiddle(float room);
 			void				_FitFigures(float room);
 			void				_ShowMap(bool shows);
 			void				_OpenMenu(BPopUpMenu* menu, BRect button);
@@ -283,6 +286,11 @@ private:
 			bool				fShowsMap;
 			bool				fMapFits = true;	// in the bar
 			std::vector<IconButton*> fGroups;
+			BGroupView*			fBuildRows[2];	// both in fBuild
+			BGroupView*			fUndoBox;	// Undo and Redo, when large
+			BGroupView*			fBuild;
+			bool				fLarge = false;	// the icons to build with
+			float				fLargeNeeds = 0;	// when that did not fit
 			IconButton*			fRemove;
 			IconView*			fFigureIcons[kFigures];
 			float				fFigureRoom; // that they were fitted in, or -1
