@@ -693,8 +693,7 @@ TowerWindow::_MakePanels()
 	panel->SetFlat();
 	panel->SetNoShadow();
 	panel->SetPressMessage(kMsgTowerPage);
-	fNameTab = new NameTab();
-	panel->Content()->AddView(fNameTab);
+	panel->Content()->AddView(new NameTab());
 
 	// The last message, for a while, or what something costs
 	panel = fPanels[kNewsPanel] = new Panel(this, "news", B_HORIZONTAL,
@@ -1041,8 +1040,6 @@ TowerWindow::_PlacePanels()
 			fInfoScroll->SetExplicitPreferredSize(wanted_size(fInfo));
 		} else if (i == kCardsPanel)
 			_FitCards(most);
-		else if (i == kNamePanel)
-			fNameTab->SetMost(roundf(area.Width() * 0.4f));
 		else if (i == kNewPanel) {
 			fNew->SetRoom(BSize(area.Width() - 2 * roundf(18 * unit),
 				area.Height() - tabs[i] - 2 * roundf(16 * unit)));
@@ -2675,11 +2672,6 @@ TowerWindow::_Rename(const BString& name)
 		BAutolock lock(fPanels[kInfoPanel]);
 		fInfo->SetTowerName(name);
 	}
-	{
-		BAutolock lock(fPanels[kNamePanel]);
-		fNameTab->SetName(name);
-	}
-	PostMessage(kMsgPanelSized);
 	BAutolock lock(fPanels[kStatsPanel]);
 	fPanels[kStatsPanel]->SetTitle(name);
 }
