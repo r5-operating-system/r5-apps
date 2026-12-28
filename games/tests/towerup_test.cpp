@@ -2732,6 +2732,26 @@ test_chosen()
 	CHECK(chosen_row(entries, person, -1) == 2 && person == 9);
 	person = 30;
 	CHECK(chosen_row(entries, person, -1) == -1 && person == 30);
+
+	// Enter after a search in which the one of before is not: the first
+	int guest = -1;
+	CHECK(row_to_open(entries, person, guest, false) == -1 && person == 30);
+	CHECK(row_to_open(entries, person, guest, true) == 0 && person == -1
+		&& guest == 0);
+	person = 30;
+	guest = 5;
+	CHECK(row_to_open(entries, person, guest, false) == -1 && guest == 5);
+	CHECK(row_to_open(entries, person, guest, true) == 0 && guest == 0);
+	// The one that is chosen comes before the first, also with a new list.
+	person = 9;
+	guest = -1;
+	CHECK(row_to_open(entries, person, guest, true) == 2 && person == 9);
+	// Nothing chosen, and nobody found
+	person = guest = -1;
+	CHECK(row_to_open(entries, person, guest, false) == -1);
+	person = 9;
+	entries.clear();
+	CHECK(row_to_open(entries, person, guest, true) == -1 && person == 9);
 }
 
 

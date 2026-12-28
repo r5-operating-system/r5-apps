@@ -34,7 +34,6 @@ class IconView;
 class InfoPanel;
 class BPopUpMenu;
 class MapView;
-class NameTab;
 class FeastView;
 class GuideView;
 class KeyBar;
@@ -82,6 +81,11 @@ private:
 		kStarsFigure,
 		kFigures
 	};
+	// Above each other, from the left
+	static constexpr int kFigureColumns[2][2] = {
+		{ kMoneyFigure, kPeopleFigure },
+		{ kStarsFigure, kTimeFigure }
+	};
 	enum {
 		kTopPanel = 0,	// the speed
 		kInfoPanel,
@@ -118,6 +122,8 @@ private:
 			void				_PlacePanels();
 			bool				_WidenFigure(int which);
 			void				_SetFigures(int fit);
+			void				_PutMap(bool there);
+			bool				_FitBar(float room, bool map);
 			void				_FitFigures(float room);
 			void				_ShowMap(bool shows);
 			void				_OpenMenu(BPopUpMenu* menu, BRect button);
@@ -275,7 +281,7 @@ private:
 			GlassLabel*			fGroupName;
 			BView*				fMapLine;	// before the map
 			bool				fShowsMap;
-			NameTab*			fNameTab;
+			bool				fMapFits = true;	// in the bar
 			std::vector<IconButton*> fGroups;
 			IconButton*			fRemove;
 			IconView*			fFigureIcons[kFigures];
@@ -309,6 +315,11 @@ private:
 			Speaker				fSpeaker;
 			Preferences			fPreferences;	// that count now
 			BRect				fNormalFrame;	// without the full screen
+			bool				fKnowsCorners = false;	// of the frame
+			// From the frame of the tab on the bar to the top of the tab
+			float				fTabAbove = 0;
+			float				fLeftCorner = 0;
+			float				fRightCorner = 0;
 			bool				fAway;
 			int					fAwaySpeed;	// that comes back, or 0
 			int					fTaskSpeed;	// the same, after a fire
