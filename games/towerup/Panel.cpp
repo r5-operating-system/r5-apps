@@ -27,6 +27,8 @@
 #include <Themes.h>
 #include <WindowEffects.h>
 
+#include "FrameCorners.h"
+
 
 using namespace BAppearanceKit;
 
@@ -588,7 +590,7 @@ Panel::ForgetPlace()
 float
 Panel::TabHeight()
 {
-	return fClose == 0 ? 0 : std::max(0.0f, Frame().top
+	return fClose == 0 && !fIsTab ? 0 : std::max(0.0f, Frame().top
 		- DecoratorFrame().top);
 }
 
@@ -615,6 +617,32 @@ Panel::SetNoShadow()
 {
 	// Without a border there is none by default.
 	set_window_shadow(this, B_WINDOW_SHADOW_DEFAULT);
+}
+
+
+bool
+Panel::BecomeTab(const char* title, uint32 what)
+{
+	const window_look look = Look();
+	const uint32 flags = Flags();
+	// With the close box, as the tab of a window has
+	SetLook(B_TITLED_WINDOW_LOOK);
+	SetFlags(flags & ~B_NOT_CLOSABLE);
+	fIsTab = set_tab_button(this, what);
+	if (fIsTab)
+		SetTitle(title);
+	else {
+		SetLook(look);
+		SetFlags(flags);
+	}
+	return fIsTab;
+}
+
+
+float
+Panel::Border() const
+{
+	return Frame().left - DecoratorFrame().left;
 }
 
 
@@ -715,6 +743,13 @@ Panel::Renew()
 BSize
 Panel::WantedSize(BSize most)
 {
+	if (fIsTab) {
+		// The theme makes the tab as wide as its title and the box need, at
+		// most as wide as this. The height does not show.
+		const float unit = be_plain_font->Size() / 12;
+		return BSize(ceilf(be_bold_font->StringWidth(Title()))
+			+ roundf(80 * unit), 20);
+	}
 	const BSize wanted = wanted_size(fView);
 	return BSize(ceilf(std::min(wanted.width, most.width)),
 		ceilf(std::min(wanted.height, most.height)));
@@ -757,7 +792,7 @@ Panel::Place(BPoint where, BSize size)
 	if (frame.Width() != size.width || frame.Height() != size.height)
 		ResizeTo(size.width, size.height);
 	// Its border and corners come with the tab.
-	if (fClose != 0)
+	if (fClose != 0 || fIsTab)
 		return;
 	// Square under R5, round under R5 Modern
 	float radius = fFlat ? 0 : theme_corner_radius(B_THEME_CORNER_PANEL);
@@ -765,9 +800,26 @@ Panel::Place(BPoint where, BSize size)
 		radius = std::min(64.0f, floorf((size.height + 1) / 2));
 	if (radius != fRadius) {
 		fRadius = radius;
-		set_window_corner_radius(this, radius);
-		set_window_edge_line(this, edge_color(), radius > 0 ? sHighContrast ? 2 : 1 : 0);
+		const bool lower = fFlat && (fLeftCorner > 0 || fRightCorner > 0);
+		if (lower)
+			set_lower_corners(this, fLeftCorner, fRightCorner);
+		else
+			set_window_corner_radius(this, radius);
+		set_window_edge_line(this, edge_color(), radius > 0 || lower
+			? sHighContrast ? 2 : 1 : 0);
 	}
+}
+
+
+void
+Panel::SetLowerCorners(float left, float right)
+{
+	if (left == fLeftCorner && right == fRightCorner)
+		return;
+	fLeftCorner = left;
+	fRightCorner = right;
+	// Place() sets them.
+	fRadius = -1;
 }
 
 

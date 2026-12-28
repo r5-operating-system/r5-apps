@@ -2682,13 +2682,9 @@ InfoPanel::ShowTasks()
 bool
 InfoPanel::OpenChosen(bool first)
 {
-	if (fWhat != kPeoplePage || fEntries.empty())
+	if (fWhat != kPeoplePage
+		|| row_to_open(fEntries, fChosen, fChosenGuest, first) < 0) {
 		return false;
-	if (fChosen < 0 && fChosenGuest < 0) {
-		if (!first)
-			return false;
-		fChosen = fEntries[0].person;
-		fChosenGuest = fEntries[0].known;
 	}
 	BMessenger(this).SendMessage(kMsgShowChosen);
 	return true;
@@ -3127,6 +3123,11 @@ InfoPanel::MessageReceived(BMessage* message)
 		case kMsgShowChosen:
 		case kMsgFollowChosen:
 		{
+			// It may have left the list since the click.
+			if (fWhat == kPeoplePage
+				&& chosen_row(fEntries, fChosen, fChosenGuest) < 0) {
+				return;
+			}
 			if (fChosen < 0) {
 				if (fChosenGuest >= 0)
 					ShowKnown(fChosenGuest);

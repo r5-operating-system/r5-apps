@@ -39,9 +39,11 @@
 #include <R5UI.h>
 #include <SegmentedControl.h>
 #include <TextField.h>
+#include <Themes.h>
 #include <ToolButton.h>
 
 #include "BuildPalette.h"
+#include "FrameCorners.h"
 #include "GameSettings.h"
 #include "GlassTiles.h"
 #include "HelpWindow.h"
@@ -140,6 +142,9 @@ static const float kBarRoom = 12;
 static const float kNear = 10;
 static const float kCardsEdge = 12;		// in the panel of the cards
 static const float kMapWidth = 150;
+static const float kNarrowMap = 110;
+static const float kLeastMap = 72;
+static const float kLeastFigure = 48;	// of a column
 static const float kMapHeight = 66;
 
 // The name of a tower
@@ -337,6 +342,7 @@ TowerWindow::_MakeFigure(int which)
 		kIconPeople, kIconClear };
 	BGroupView* const row = new BGroupView(B_HORIZONTAL, 7);
 	fFigureIcons[which] = new IconView(kIcons[which], 24);
+	fFigureIcons[which]->SetCentered();
 	row->GroupLayout()->AddView(fFigureIcons[which], 0);
 	BGroupView* const lines = new BGroupView(B_VERTICAL, 0);
 	GlassLabel* const value = new GlassLabel("");
@@ -378,9 +384,8 @@ TowerWindow::_WidenFigure(int which)
 	}
 	if (width <= fFigureWidths[which])
 		return false;
+	// _FitFigures() gives it to the column.
 	fFigureWidths[which] = width;
-	for (BStringView* const view : { fValues[which], fNotes[which] })
-		view->SetExplicitSize(BSize(width, B_SIZE_UNSET));
 	return true;
 }
 
@@ -440,6 +445,12 @@ TowerWindow::_SetSizes()
 	}
 
 	fFigureRoom = -1;
+	{
+		// As wide as the button above it, so that their middles agree
+		BAutolock lock(fPanels[kDockPanel]);
+		fMore->SetExplicitMinSize(BSize(IconButton::WidthFor(24) - 1,
+			B_SIZE_UNSET));
+	}
 
 	{
 		BAutolock lock(fPanels[kTaskPanel]);
@@ -625,9 +636,7 @@ TowerWindow::_MakePanels()
 	};
 
 	fFigureGroup = new BGroupView(B_HORIZONTAL, 16);
-	for (const auto& column : { std::vector<int>{ kMoneyFigure,
-				kPeopleFigure },
-			std::vector<int>{ kStarsFigure, kTimeFigure } }) {
+	for (const auto& column : kFigureColumns) {
 		BGroupView* const both = new BGroupView(B_VERTICAL, 2);
 		for (const int which : column)
 			both->GroupLayout()->AddView(_MakeFigure(which));
@@ -683,9 +692,12 @@ TowerWindow::_MakePanels()
 		false);
 	panel->SetFlat();
 	panel->SetNoShadow();
-	panel->SetPressMessage(kMsgTowerPage);
-	fNameTab = new NameTab();
-	panel->Content()->AddView(fNameTab);
+	const char* const tower = B_TRANSLATE_COMMENT("Tower", "on the tab of the "
+		"bar at the bottom; a click opens the page about the player's tower");
+	if (!panel->BecomeTab(tower, kMsgTowerPage)) {
+		panel->SetPressMessage(kMsgTowerPage);
+		panel->Content()->AddView(new NameTab(tower));
+	}
 
 	// The last message, for a while, or what something costs
 	panel = fPanels[kNewsPanel] = new Panel(this, "news", B_HORIZONTAL,
@@ -848,6 +860,19 @@ TowerWindow::_PlaceLower(const BSize* sizes, BPoint* places)
 	const float top = all.bottom - bar.height;
 	places[kDockPanel] = BPoint(all.left, top);
 	places[kNamePanel] = BPoint(all.left, top - name.height);
+	float high = name.height;
+	fTabAbove = 0;
+	{
+		Panel* const tab = fPanels[kNamePanel];
+		BAutolock lock(tab);
+		if (tab->IsTab()) {
+			// Its tab ends where the bar begins.
+			const float border = tab->Border();
+			places[kNamePanel] = BPoint(all.left + border, top + border);
+			fTabAbove = tab->TabHeight();
+			high = fTabAbove - border;
+		}
+	}
 	// Above their buttons; the bar is in its place already.
 	BRect button;
 	{
@@ -856,9 +881,9 @@ TowerWindow::_PlaceLower(const BSize* sizes, BPoint* places)
 	}
 	places[kCardsPanel] = BPoint(std::max(area.left, std::min(button.left,
 		area.right - cards.width)), top - near - cards.height);
-	// Not over the name
+	// Not over the tab
 	if (places[kCardsPanel].x < all.left + name.width + near)
-		places[kCardsPanel].y -= name.height;
+		places[kCardsPanel].y -= high;
 }
 
 
@@ -898,7 +923,7 @@ TowerWindow::_SetFigures(int fit)
 	fPanels[kDockPanel]->SetSizes(fit > 0 ? 1 : 4, fit > 0 ? 8 : 12, 8);
 	fFigureGroup->GroupLayout()->SetSpacing(roundf((fit > 0 ? 8 : 16)
 		* unit));
-	fMap->SetSize(BSize(roundf((fit > 0 ? 110 : kMapWidth) * unit) - 1,
+	fMap->SetSize(BSize(roundf((fit > 0 ? kNarrowMap : kMapWidth) * unit) - 1,
 		roundf(kMapHeight * unit) - 1));
 	for (IconView* const icon : fFigureIcons) {
 		const bool hidden = icon->IsHidden(icon);
@@ -910,34 +935,95 @@ TowerWindow::_SetFigures(int fit)
 }
 
 
-// As much as fits in the width of the window
+void
+TowerWindow::_PutMap(bool there)
+{
+	for (BView* const view : { (BView*)fMap, fMapLine }) {
+		if (view->IsHidden(view) != there)
+			continue;
+		if (there)
+			view->Show();
+		else
+			view->Hide();
+	}
+}
+
+
+// False if the bar is too wide with the map. Without it the last step fits, as
+// long as the window has room for the buttons themselves.
+bool
+TowerWindow::_FitBar(float room, bool map)
+{
+	Panel* const bar = fPanels[kDockPanel];
+	const float unit = be_plain_font->Size() / 12;
+	float widths[2];
+	const auto too_wide = [&]() {
+		// Both of a column are as wide as the widest: a layout puts a
+		// narrower one in the middle, and its icon and texts would not be
+		// under those of the other.
+		for (int i = 0; i < 2; i++) {
+			for (const int which : kFigureColumns[i]) {
+				for (BStringView* const view : { fValues[which],
+						fNotes[which] }) {
+					view->SetExplicitSize(BSize(widths[i], B_SIZE_UNSET));
+				}
+			}
+		}
+		bar->Renew();
+		return bar->WantedSize(BSize(1e6f, 1e6f)).width - room;
+	};
+	_PutMap(map);
+	float excess = 0;
+	// Only what does not fit may be narrower: a layout shares the room
+	// between all that can grow, also while there is enough.
+	for (const bool whole : { true, false }) {
+		const auto least = [this, whole](int which) {
+			return whole || which == kMoneyFigure ? fFigureWidths[which]
+				: roundf(fFigureWidths[which] * 0.6f);
+		};
+		for (int i = 0; i < 2; i++) {
+			widths[i] = std::max(least(kFigureColumns[i][0]),
+				least(kFigureColumns[i][1]));
+		}
+		for (int fit = whole ? 0 : 2; fit <= 2; fit++) {
+			_SetFigures(fit);
+			excess = too_wide();
+			if (excess <= 0)
+				return true;
+		}
+		// A narrower map comes before shorter texts.
+		const float narrow = floorf(roundf(kNarrowMap * unit) - excess);
+		if (map && narrow >= roundf(kLeastMap * unit)) {
+			fMap->SetSize(BSize(narrow - 1, roundf(kMapHeight * unit) - 1));
+			bar->Renew();
+			return true;
+		}
+	}
+	if (map)
+		return false;
+	// An amount of money is the last to be cut off.
+	for (const int i : { 1, 0 }) {
+		const float less = std::max(0.0f, std::min(excess,
+			widths[i] - roundf(kLeastFigure * unit)));
+		widths[i] -= less;
+		excess -= less;
+	}
+	too_wide();
+	return true;
+}
+
+
+// As much as fits in the width of the window. The map goes when there is no
+// room for it, and comes back.
 void
 TowerWindow::_FitFigures(float room)
 {
 	if (room == fFigureRoom)
 		return;
 	fFigureRoom = room;
-	const BSize any(1e6f, 1e6f);
-	const auto set_least = [this](bool whole) {
-		for (int i = 0; i < kFigures; i++) {
-			// An amount of money is never cut off.
-			const float width = whole || i == kMoneyFigure
-				? fFigureWidths[i] : roundf(fFigureWidths[i] * 0.6f);
-			for (BStringView* const view : { fValues[i], fNotes[i] })
-				view->SetExplicitSize(BSize(width, B_SIZE_UNSET));
-		}
-	};
-	// Only what does not fit may be narrower: a layout shares the room
-	// between all that can grow, also while there is enough.
-	set_least(true);
-	for (int fit = 0; fit <= 2; fit++) {
-		_SetFigures(fit);
-		fPanels[kDockPanel]->Renew();
-		if (fPanels[kDockPanel]->WantedSize(any).width <= room)
-			return;
-	}
-	set_least(false);
-	fPanels[kDockPanel]->Renew();
+	fMapFits = !fShowsMap || _FitBar(room, true);
+	if (!fShowsMap || !fMapFits)
+		_FitBar(room, false);
 }
 
 
@@ -971,8 +1057,6 @@ TowerWindow::_PlacePanels()
 			fInfoScroll->SetExplicitPreferredSize(wanted_size(fInfo));
 		} else if (i == kCardsPanel)
 			_FitCards(most);
-		else if (i == kNamePanel)
-			fNameTab->SetMost(roundf(area.Width() * 0.4f));
 		else if (i == kNewPanel) {
 			fNew->SetRoom(BSize(area.Width() - 2 * roundf(18 * unit),
 				area.Height() - tabs[i] - 2 * roundf(16 * unit)));
@@ -985,9 +1069,14 @@ TowerWindow::_PlacePanels()
 		}
 		sizes[i] = fPanels[i]->WantedSize(most);
 	}
+	if (!fKnowsCorners) {
+		ask_lower_corners(this, fLeftCorner, fRightCorner);
+		fKnowsCorners = true;
+	}
 	{
 		const BRect all = ConvertToScreen(Bounds());
 		BAutolock lock(fPanels[kDockPanel]);
+		fPanels[kDockPanel]->SetLowerCorners(fLeftCorner, fRightCorner);
 		_FitFigures(all.Width());
 		BSize& bar = sizes[kDockPanel];
 		bar = BSize(all.Width(), fPanels[kDockPanel]->WantedSize(
@@ -1147,7 +1236,7 @@ TowerWindow::_PlaceGuide(const BSize* sizes, BPoint* places, float under)
 		button = about->ConvertToScreen(about->Bounds());
 	}
 	const float at = roundf((button.left + button.right) / 2);
-	float top = places[kNamePanel].y;
+	float top = places[kNamePanel].y - fTabAbove;
 	if (fShows[kCardsPanel])
 		top = std::min(top, places[kCardsPanel].y);
 	place.y = std::max(area.top, top - near - tip - size.height - 1);
@@ -1478,7 +1567,7 @@ TowerWindow::_FreePlace(const BSize* sizes, const BPoint* places,
 	const float near = roundf(kNear * unit);
 	BRect free = ConvertToScreen(Bounds()).InsetByCopy(gap, gap);
 	free.top = under;
-	free.bottom = places[kNamePanel].y - near;
+	free.bottom = places[kNamePanel].y - fTabAbove - near;
 	if (fShows[kCardsPanel])
 		free.bottom = std::min(free.bottom, places[kCardsPanel].y - near);
 	if (fShows[kInfoPanel])
@@ -1945,8 +2034,12 @@ TowerWindow::WindowActivated(bool active)
 {
 	BWindow::WindowActivated(active);
 	// It may have come back in another way than with Minimize().
-	if (active)
+	if (active) {
 		fTower->SetHidden(false);
+		// Nobody tells of another decorator, chosen in Appearance.
+		fKnowsCorners = false;
+		_PlacePanels();
+	}
 }
 
 
@@ -2367,6 +2460,7 @@ TowerWindow::_SetFullScreen(bool on)
 		_SetLeastSize();
 		keep_game_window_on_screen(this);
 	}
+	fKnowsCorners = false;
 	_PlacePanels();
 }
 
@@ -2595,11 +2689,6 @@ TowerWindow::_Rename(const BString& name)
 		BAutolock lock(fPanels[kInfoPanel]);
 		fInfo->SetTowerName(name);
 	}
-	{
-		BAutolock lock(fPanels[kNamePanel]);
-		fNameTab->SetName(name);
-	}
-	PostMessage(kMsgPanelSized);
 	BAutolock lock(fPanels[kStatsPanel]);
 	fPanels[kStatsPanel]->SetTitle(name);
 }
@@ -2611,13 +2700,7 @@ TowerWindow::_ShowMap(bool shows)
 	if (shows == fShowsMap)
 		return;
 	fShowsMap = shows;
-	BAutolock lock(fPanels[kDockPanel]);
-	for (BView* const view : { (BView*)fMap, fMapLine }) {
-		if (shows)
-			view->Show();
-		else
-			view->Hide();
-	}
+	// _FitFigures() puts it there, if there is room.
 	fFigureRoom = -1;
 }
 
@@ -3186,7 +3269,8 @@ TowerWindow::_ShowMore()
 		new BMessage(kMsgZoomOut), '-'));
 	BMenuItem* const map = new BMenuItem(B_TRANSLATE("Map"),
 		new BMessage(kMsgMap), 'M');
-	map->SetMarked(fShowsMap);
+	map->SetMarked(fShowsMap && fMapFits);
+	map->SetEnabled(fMapFits);
 	menu->AddItem(map);
 	menu->AddSeparatorItem();
 	menu->AddItem(new BMenuItem(B_TRANSLATE("Statistics"),
@@ -3970,6 +4054,9 @@ TowerWindow::MessageReceived(BMessage* message)
 			break;
 
 		case kMsgMap:
+			// Without room for it there is nothing to see of the choice.
+			if (!fMapFits)
+				break;
 			_ShowMap(!fShowsMap);
 			_PlacePanels();
 			break;
@@ -4180,12 +4267,20 @@ TowerWindow::MessageReceived(BMessage* message)
 		case B_FONTS_UPDATED:
 			BWindow::MessageReceived(message);
 			_SetSizes();
+			fKnowsCorners = false;
+			_PlacePanels();
+			break;
+
+		case BAppearanceKit::B_THEME_CHANGED:
+			fKnowsCorners = false;
 			_PlacePanels();
 			break;
 
 		case B_COLORS_UPDATED:
 		{
 			BWindow::MessageReceived(message);
+			fKnowsCorners = false;
+			_PlacePanels();
 			BAutolock lock(fPanels[kDockPanel]);
 			if (lock.IsLocked())
 				fMap->Invalidate();

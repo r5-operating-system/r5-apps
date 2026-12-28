@@ -18,6 +18,7 @@
 
 #include <algorithm>
 #include <math.h>
+#include <string.h>
 
 #include <R5Icons.h>
 #include <R5UI.h>
@@ -41,6 +42,58 @@ icon_bitmap(IconName icon, float side)
 		'VICN', icon, &size);
 	return data == NULL ? NULL
 		: r5_vector_icon_bitmap((const uint8*)data, size, side);
+}
+
+
+// The same picture with its drawing in the middle of the width, `around`
+// pixels wider at each side. The shadow of an icon falls to the right and does
+// not count: icons with and without one stand under each other in the bar.
+static BBitmap*
+centered_picture(BBitmap* from, int32 around)
+{
+	if (from == NULL)
+		return NULL;
+	std::unique_ptr<BBitmap> picture(from);
+	const int32 width = from->Bounds().IntegerWidth() + 1;
+	const int32 height = from->Bounds().IntegerHeight() + 1;
+	// What can be seen at all, and what is not shadow
+	int32 left = width;
+	int32 right = -1;
+	int32 bodyLeft = width;
+	int32 bodyRight = -1;
+	for (int32 y = 0; y < height; y++) {
+		const uint8* const row = (const uint8*)from->Bits()
+			+ y * from->BytesPerRow();
+		for (int32 x = 0; x < width; x++) {
+			const uint8 alpha = row[x * 4 + 3];
+			if (alpha > 0) {
+				left = std::min(left, x);
+				right = std::max(right, x);
+			}
+			if (alpha >= 128) {
+				bodyLeft = std::min(bodyLeft, x);
+				bodyRight = std::max(bodyRight, x);
+			}
+		}
+	}
+	if (bodyRight < 0)
+		return picture.release();
+	// Whole pixels keep it sharp. Nothing may be cut off.
+	const int32 shift = std::max(-left - around, std::min(
+		(int32)floorf((width - 1 - bodyLeft - bodyRight) / 2.0f),
+		width - 1 - right + around));
+	std::unique_ptr<BBitmap> centered(new BBitmap(BRect(0, 0,
+		width + 2 * around - 1, height - 1), B_RGBA32));
+	if (centered->InitCheck() != B_OK)
+		return picture.release();
+	memset(centered->Bits(), 0, centered->BitsLength());
+	for (int32 y = 0; y < height; y++) {
+		memcpy((uint8*)centered->Bits() + y * centered->BytesPerRow()
+				+ (around + shift + left) * 4,
+			(const uint8*)from->Bits() + y * from->BytesPerRow() + left * 4,
+			(right - left + 1) * 4);
+	}
+	return centered.release();
 }
 
 
@@ -109,7 +162,8 @@ IconView::_MakePicture()
 		return;
 	if (r5_window_scale(Window(), &fScale) != B_OK || fScale <= 0)
 		fScale = 1;
-	fPicture.reset(icon_bitmap(fIcon, roundf(fSide * fScale)));
+	BBitmap* const picture = icon_bitmap(fIcon, roundf(fSide * fScale));
+	fPicture.reset(fCentered ? centered_picture(picture, 0) : picture);
 	Invalidate();
 }
 
@@ -219,7 +273,11 @@ IconButton::_MakePicture()
 		fScale = 1;
 	if (fIcon == kNoIcon)
 		return;
-	fPicture.reset(icon_bitmap(fIcon, roundf(fSide * fScale)));
+	const int32 side = (int32)roundf(fSide * fScale);
+	fPicture.reset(centered_picture(icon_bitmap(fIcon, side), side / 6));
+	// None if there was no memory for a wider one
+	fAround = fPicture == NULL ? 0
+		: (fPicture->Bounds().IntegerWidth() + 1 - side) / 2;
 	if (fPicture != NULL && !IsEnabled()) {
 		uint8* const bits = (uint8*)fPicture->Bits();
 		for (int32 i = 3; i < (int32)fPicture->BitsLength(); i += 4)
@@ -255,6 +313,13 @@ IconButton::SetEnabled(bool enabled)
 
 
 float
+IconButton::WidthFor(float side)
+{
+	return roundf(side * unit()) + roundf(10 * unit());
+}
+
+
+float
 IconButton::FullWidth()
 {
 	return roundf(LabelWidth() + 26 * unit());
@@ -264,8 +329,7 @@ IconButton::FullWidth()
 BSize
 IconButton::MinSize()
 {
-	const float around = roundf(10 * unit());
-	BSize size(fSide + around - 1, fSide + around - 1);
+	BSize size(WidthFor(fGivenSide) - 1, WidthFor(fGivenSide) - 1);
 	if (_HasLabel()) {
 		BFont bold;
 		GetFont(&bold);
@@ -327,7 +391,8 @@ IconButton::Draw(BRect updateRect)
 	const float top = roundf(6 * unit());
 	if (fPicture != NULL) {
 		PushState();
-		SetOrigin(floorf((bounds.Width() + 1 - fSide) / 2), _HasLabel() ? top
+		SetOrigin(floorf((bounds.Width() + 1 - fSide) / 2)
+				- fAround / fScale, _HasLabel() ? top
 			: floorf((bounds.Height() + 1 - fSide) / 2));
 		GlassTiles::draw_frame(this, fPicture.get(), fScale);
 		PopState();
