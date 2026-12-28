@@ -891,6 +891,7 @@ InfoPanel::InfoPanel(TowerView* tower)
 	fCustomers(NULL),
 	fDays(NULL),
 	fFollow(NULL),
+	fFollowing(NULL),
 	fName(NULL),
 	fShowsName(false),
 	fTyping(false),
@@ -1034,6 +1035,7 @@ InfoPanel::_Begin(What what, int id)
 	fCustomers = NULL;
 	fDays = NULL;
 	fFollow = NULL;
+	fFollowing = NULL;
 	fName = NULL;
 	fPlan = NULL;
 	fFirst = NULL;
@@ -2333,14 +2335,11 @@ InfoPanel::_BuildPerson(const World& world, const Person& person)
 	_AddLine(kLineMood, B_TRANSLATE("Satisfaction"));
 	fBar = _AddBar();
 
-	fFollow = new PageButton("follow", B_TRANSLATE("Follow"),
-		new BMessage(kMsgFollow));
-	fFollow->SetToggle(true);
-	fFollow->SetFilledWhenOn(true);
-	fFollow->SetValue(fTower->Followed() == person.id);
-	fFollow->SetTarget(this);
-	fFollow->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET));
-	GroupLayout()->AddView(fFollow);
+	// Two in one place, equally high: the blue one while she is followed
+	fFollow = _AddButton(B_TRANSLATE("Follow"), kMsgFollow);
+	fFollowing = _AddButton(B_TRANSLATE("Follow"), kMsgFollow, true);
+	fFollowing->Hide();
+	_ShowFollowed(fTower->Followed() == person.id);
 	const Room* const room = world.FindRoom(person.room);
 	if (room != NULL) {
 		BMessage* const message = new BMessage(kMsgShow);
@@ -2381,10 +2380,23 @@ InfoPanel::_RefreshPerson(const World& world, const Person& person)
 	float calm = 0;
 	_SetLine(kLineMood, mood_text(person, calm));
 	_SetBar(fBar, calm, true);
-	if (fFollow != NULL && (fTower->Followed() == person.id)
-			!= (fFollow->Value() == B_CONTROL_ON)) {
-		fFollow->SetValue(fTower->Followed() == person.id);
-	}
+	_ShowFollowed(fTower->Followed() == person.id);
+}
+
+
+void
+InfoPanel::_ShowFollowed(bool followed)
+{
+	if (fFollow == NULL || fFollow->IsHidden(fFollow) == followed)
+		return;
+	BButton* const before = followed ? fFollow : fFollowing;
+	BButton* const now = followed ? fFollowing : fFollow;
+	const bool focus = before->IsFocus();
+	before->Hide();
+	now->Show();
+	// The keyboard stays at it.
+	if (focus)
+		now->MakeFocus();
 }
 
 
@@ -3353,7 +3365,9 @@ InfoPanel::MessageReceived(BMessage* message)
 
 		case kMsgFollow:
 			if (person != NULL) {
-				fTower->Follow(fFollow->Value() == B_CONTROL_ON ? fId : -1);
+				const bool follows = fTower->Followed() != fId;
+				fTower->Follow(follows ? fId : -1);
+				_ShowFollowed(follows);
 			}
 			break;
 

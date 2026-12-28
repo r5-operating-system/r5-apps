@@ -172,6 +172,7 @@ private:
 			void				_RefreshTower(const World& world);
 			void				_RefreshButtons(const World& world,
 									const Room& room);
+			void				_ShowFollowed(bool followed);
 			void				_RefreshRoom(const World& world,
 									const Room& room);
 			void				_RefreshStation();
@@ -208,7 +209,8 @@ private:
 			PanelChoice*		fProgram;
 			DaysView*			fCustomers;
 			PanelChoice*		fDays;
-			BAppearanceKit::BToolButton* fFollow;
+			BButton*			fFollow;
+			BButton*			fFollowing;	// in its place
 			BAppearanceKit::BTextField* fName;
 			bool				fShowsName;	// scroll to it
 			bool				fTyping;	// a name, not given yet
