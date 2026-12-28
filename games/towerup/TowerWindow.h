@@ -34,7 +34,6 @@ class IconView;
 class InfoPanel;
 class BPopUpMenu;
 class MapView;
-class NameTab;
 class FeastView;
 class GuideView;
 class KeyBar;
@@ -286,7 +285,6 @@ private:
 			BView*				fMapLine;	// before the map
 			bool				fShowsMap;
 			bool				fMapFits = true;	// in the bar
-			NameTab*			fNameTab;
 			std::vector<IconButton*> fGroups;
 			BGroupView*			fBuildRows[2];	// both in fBuild
 			BGroupView*			fUndoBox;	// Undo and Redo, when large
@@ -326,6 +324,8 @@ private:
 			Preferences			fPreferences;	// that count now
 			BRect				fNormalFrame;	// without the full screen
 			bool				fKnowsCorners = false;	// of the frame
+			// From the frame of the tab on the bar to the top of the tab
+			float				fTabAbove = 0;
 			float				fLeftCorner = 0;
 			float				fRightCorner = 0;
 			bool				fAway;
