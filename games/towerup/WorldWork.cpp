@@ -71,9 +71,9 @@ World::PlanFor(int id) const
 	const auto has = [id](const std::vector<int>& rooms) {
 		return std::find(rooms.begin(), rooms.end(), id) != rooms.end();
 	};
-	for (const Plan& plan : fPlans) {
-		if (has(plan.busy) || has(plan.rest))
-			return &plan;
+	for (size_t i = 0; i < fPlans.size(); i++) {
+		if (has(fPlans[i].busy) || has(fPlans[i].rest))
+			return fPlans.data() + i;
 	}
 	return NULL;
 }

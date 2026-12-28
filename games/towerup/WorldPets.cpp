@@ -36,7 +36,7 @@ World::PetIn(int room) const
 {
 	for (const auto& pair : fPets) {
 		if (pair.second.room == room)
-			return &pair.second;
+			return FindPet(pair.first);
 	}
 	return NULL;
 }
