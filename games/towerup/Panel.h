@@ -190,6 +190,12 @@ public:
 			void				SetFlat() { fFlat = true; }
 			// For a flat one along the bottom of a window with round corners
 			void				SetLowerCorners(float left, float right);
+			// Only a tab of the theme, to stand on another panel. A click
+			// on it sends `what`. False if this R5 cannot do that.
+			bool				BecomeTab(const char* title, uint32 what);
+			// How wide its border is, which does not show either
+			float				Border() const;
+			bool				IsTab() const { return fIsTab; }
 			// For one that belongs to the panel it stands on
 			void				SetNoShadow();
 			// A click does not bring it before the others.
@@ -221,6 +227,7 @@ private:
 			PanelView*			fView;
 			bool				fRound;
 			bool				fFlat = false;
+			bool				fIsTab = false;
 			bool				fEnterGoesOn = false;
 			bool				fKeys;
 			bool				fGlass;
