@@ -102,6 +102,13 @@ public:
 
 			// How wide one without a label is, with the font of now
 	static	float				WidthFor(float side);
+			// With `name` below its icon, bold when it is on
+	static	float				WidthForName(const char* name);
+
+			// Another icon size, with the name below it or without one.
+			// `width` is for a name: buttons beside each other are as wide.
+			void				SetSize(float side, const char* name,
+									float width);
 
 			// It stays on after a click, until the next.
 			void				SetToggle(bool toggle);
@@ -109,12 +116,6 @@ public:
 			void				SetHinted(bool hinted);
 			// In a red dot at its corner; 0 shows none.
 			void				SetCount(int count);
-			// Less room beside a label, 1 to 0, when the bar would not fit;
-			// below 0 the label itself is cut off.
-			void				SetRoom(float room);
-			float				LabelWidth();
-			// With a label, and with room 1
-			float				FullWidth();
 
 	virtual	void				SetEnabled(bool enabled);
 	virtual	void				AttachedToWindow();
@@ -139,7 +140,7 @@ private:
 			IconName			fIcon;
 			float				fGivenSide;	// with a font of 12
 			float				fSide;
-			float				fRoom;
+			float				fNamed = 0;		// the width with a name
 			std::unique_ptr<BBitmap> fPicture;
 			int32				fAround = 0;	// pixels beside the picture
 			float				fScale;

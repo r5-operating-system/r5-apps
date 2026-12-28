@@ -88,7 +88,15 @@ Shelf::Names()
 		{ "skyline-desert", 2, true, true },
 		{ "street-desert", 2, true, true },
 		{ "feast", 4, true, true },
-		{ "blades", 6, true, false }
+		{ "blades", 6, true, false },
+		{ "site", 2, false, false },
+		{ "scaffold", 1, true, false },
+		{ "crane-mast", 1, true, false },
+		{ "crane-jib", 1, true, false },
+		{ "crane-back", 1, true, false },
+		{ "crane-head", 1, true, false },
+		{ "crane-load", 3, true, false },
+		{ "cradle", 1, true, false }
 	};
 	for (int kind = 0; kind < kRoomKinds; kind++) {
 		if (kind == kPlatform || kind == kTrack)
@@ -134,6 +142,8 @@ Shelf::Names()
 		snprintf(name, sizeof(name), "person-%02d", look);
 		add(name, true);
 	}
+	for (int i = 0; i < kBuilders; i++)
+		add("builder-" + std::to_string(i), true);
 	return names;
 }
 

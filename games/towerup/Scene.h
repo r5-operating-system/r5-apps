@@ -192,6 +192,24 @@ private:
 			void				_AddSky(const World& world);
 			void				_AddGround(const World& world);
 			void				_AddRooms(World& world);
+			// Rooms that are being built, and the builders
+			void				_AddWorks(const World& world, float part,
+									float ticks);
+			void				_AddWork(const World& world,
+									const Room& room, float done);
+			void				_AddBuilder(int who, int picture, float x,
+									float floor, float y, float z, int way,
+									float light);
+			void				_AddSparks(float x, float floor, float y,
+									float z, int seed);
+			void				_AddCranes(const World& world, float ticks);
+			void				_AddRope(float x, float top, float bottom);
+			void				_AddCradle(const World& world);
+			void				_FindFacade(const World& world);
+			bool				_Rises(const World& world, const Room* room)
+									const;
+			const int*			_ShownOf(const World& world,
+									const Room& room) const;
 			void				_AddLifts(World& world, float part);
 			void				_AddBlades(const Room& room);
 			void				_AddHelicopter(const World& world, float part);
@@ -251,7 +269,29 @@ private:
 			int					fSkyline[kSites][4][2][2];
 				// the near one and the far one
 			int					fFeasts[4][2];
-			int					fLooks[kLooks];
+			int					fLooks[kLooks + kBuilders];
+			int					fSites[2];		// bare, and with walls
+			int					fScaffold;
+			int					fMast;
+			int					fJib;
+			int					fBack;
+			int					fHead;
+			int					fLoads[3];
+			int					fCradle;
+			struct Crane {
+				float			x;
+				float			high;		// the floor of its arm
+				float			up;			// 0 gone to 1
+			};
+			std::vector<Crane>	fCranes;
+			int					fCraneImage = -1;	// drawn last
+			// Where the window cleaners hang
+			struct Facade {
+				int				side;		// -1 left, 1 right, 0 nowhere
+				int				x;
+				int				bottom;
+				int				top;
+			} fFacades[2] = {};
 			PictureRef			fClouds[3];
 			PictureRef			fRainbow;
 			PictureRef			fBeams[4];

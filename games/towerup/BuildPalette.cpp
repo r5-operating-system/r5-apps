@@ -91,6 +91,19 @@ BuildPalette::GroupIcon(int group)
 }
 
 
+const char*
+BuildPalette::GroupShortName(int group)
+{
+	static const char* const kNames[] = { B_TRANSLATE_MARK("Lobby"),
+		B_TRANSLATE_MARK("Offices"), B_TRANSLATE_MARK("Hotel"),
+		B_TRANSLATE_MARK("Shops"), B_TRANSLATE_MARK("Services"),
+		B_TRANSLATE_MARK("Underground"), B_TRANSLATE_MARK("Extras") };
+	static_assert(sizeof(kNames) / sizeof(kNames[0]) == kGroupCount,
+		"a name for each group");
+	return B_TRANSLATE_NOCOLLECT(kNames[group]);
+}
+
+
 // What needs the fewest stars comes first, so that a new player sees what can
 // be built; art comes after everything that people walk on.
 static std::vector<int>

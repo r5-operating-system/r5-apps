@@ -305,15 +305,16 @@ bool
 World::_ComesByAir() const
 {
 	const Room* const pad = _First(kHelipad);
-	return pad != NULL && fWeather < kRain;
+	return pad != NULL && pad->IsReady() && fWeather < kRain;
 }
 
 
 bool
-World::_HasReached(RoomKind kind)
+World::_HasReached(RoomKind kind, bool unready)
 {
 	for (const auto& pair : fRooms) {
 		if (pair.second.kind == kind && pair.second.fire == 0
+			&& (unready || pair.second.IsReady())
 			&& CanReach(pair.second.floor, pair.second.x)) {
 			return true;
 		}
@@ -377,6 +378,8 @@ World::_TaskNow(TaskKind kind) const
 	int number = 0;
 	for (const auto& pair : fRooms) {
 		const Room& room = pair.second;
+		if (!room.IsReady())
+			continue;
 		switch (kind) {
 			case kTaskGuests:
 				number += is_hotel(room.kind) && room.state == kUsed
@@ -688,6 +691,7 @@ World::_CheckStories()
 				const Room& room = pair.second;
 				// The musician waits for a concert.
 				there = there || (room.kind == place && room.fire == 0
+					&& room.IsReady()
 					&& (place != kTheater || room.look == 1)
 					&& CanReach(room.floor, room.x));
 			}
@@ -841,7 +845,7 @@ World::CheckGuide()
 			done = Count(kOffice) > 0;
 			break;
 		case 3:
-			done = _HasReached(kOffice);
+			done = _HasReached(kOffice, true);
 			break;
 		case 4:
 			done = Count(kHomeSmall) + Count(kHomeMedium)
