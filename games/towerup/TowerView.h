@@ -204,6 +204,7 @@ private:
 			bool				fCalm;
 			bool				fEdges;
 			float				fEdgeSpeed;	// pixels a second
+			bool				fToldEdge;	// for TOWERUP_PANELS
 			bool				fZoomsAtMouse;
 			bool				fPullsBack;
 			bool				fAsksFirst;
@@ -237,6 +238,7 @@ private:
 			int					fKeyX;
 			int					fKeyFloor;
 			BPoint				fMouse;		// where it was lately
+			BPoint				fEdgeMouse;	// also where a small move went
 			int					fFollowed;
 			bool				fPressed;
 			BMessage			fAsks;		// when the button goes up

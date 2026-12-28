@@ -79,6 +79,7 @@ TowerView::TowerView()
 	fCalm(false),
 	fEdges(false),
 	fEdgeSpeed(900),
+	fToldEdge(false),
 	fZoomsAtMouse(true),
 	fPullsBack(false),
 	fAsksFirst(true),
@@ -879,14 +880,26 @@ TowerView::SetTitle(bool shows)
 void
 TowerView::_MoveAtEdge(float seconds)
 {
-	if (!fEdges || !fInside || fAway || fPans || fHidden || fMouse.x < 0)
+	if (!fEdges || !fInside || fAway || fPans || fHidden
+		|| fEdgeMouse.x < 0) {
 		return;
+	}
 	const float edge = 14 * fScale;
-	const int across = fMouse.x < edge ? -1 : fMouse.x >= fWidth - edge;
-	const int upward = fMouse.y < edge ? 1 : fMouse.y >= fHeight - edge
-		? -1 : 0;
-	if (across == 0 && upward == 0)
+	const int across = fEdgeMouse.x < edge ? -1
+		: fEdgeMouse.x >= fWidth - edge;
+	const int upward = fEdgeMouse.y < edge ? 1
+		: fEdgeMouse.y >= fHeight - edge ? -1 : 0;
+	if (across == 0 && upward == 0) {
+		fToldEdge = false;
 		return;
+	}
+	if (!fToldEdge && getenv("TOWERUP_PANELS") != NULL) {
+		fToldEdge = true;
+		printf("tower: moves at the edge, the pointer is at %g, %g of %d x "
+			"%d\n", fEdgeMouse.x, fEdgeMouse.y, (int)fWidth,
+			(int)fHeight);
+		fflush(stdout);
+	}
 	const float step = fEdgeSpeed * fScale * seconds / fView.zoom;
 	fView.x += across * step;
 	fView.floor += upward * step / kFloorMeters;
@@ -1625,8 +1638,7 @@ TowerView::MouseMoved(BPoint where, uint32 transit, const BMessage* drag)
 		}
 	}
 	fInside = transit != B_EXITED_VIEW && transit != B_OUTSIDE_VIEW;
-	if (fEdges)
-		fMouse = at;
+	fEdgeMouse = at;
 	// It also comes when something else moves, below a pointer that lies
 	// still.
 	if (fKeys && !fPans) {
