@@ -8,6 +8,7 @@
 
 
 #include "../towerup/Atmosphere.h"
+#include "../towerup/Chase.h"
 #include "../towerup/DemoTower.h"
 #include "../towerup/Mixer.h"
 #include "../towerup/People.h"
@@ -16,6 +17,7 @@
 #include <algorithm>
 #include <math.h>
 #include <memory>
+#include <set>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -292,6 +294,98 @@ test_portraits()
 }
 
 
+// How far the middle of the view is from someone, in meters
+static float
+distance(const View& view, float x, float floor)
+{
+	return hypotf(view.x + 640 / view.zoom - x, (view.floor + 400 / view.zoom
+		/ kFloorMeters - floor - 0.4f) * kFloorMeters);
+}
+
+
+// The view comes to a person from far away and stays there: while he or she
+// walks, rides and is in a room, at each zoom that it may begin with.
+static void
+test_chase()
+{
+	const std::unique_ptr<World> demo(make_demo_tower());
+	World& world = *demo;
+	// Until someone goes with a lift
+	int who = -1;
+	for (int i = 0; i < kDayTicks && who < 0; i++) {
+		world.Tick();
+		for (const auto& pair : world.People()) {
+			if (pair.second.state == kWaiting && who < 0)
+				who = pair.first;
+		}
+	}
+	CHECK(who >= 0);
+	const float near = 1 - expf(-12 / 60.0f);
+	for (const float zoom : { 8.0f, 39.0f, 40.0f, 200.0f }) {
+		View view = { zoom, 20, 90 };
+		Chase chase;
+		chase.Start(zoom, 1);
+		float x;
+		float floor;
+		CHECK(place_in(world, who, x, floor));
+		CHECK(distance(view, x, floor) > 100);
+		// Two seconds of 60 images
+		for (int i = 0; i < 120; i++)
+			chase.Step(view, x, floor, 1280, 800, near);
+		CHECK(distance(view, x, floor) < 0.1f);
+		CHECK(fabsf(view.zoom - (zoom < 40 ? 60 : zoom)) < 0.5f);
+		// The player zooms: that stays.
+		chase.KeepZoom();
+		view.zoom = 100;
+		for (int i = 0; i < 120; i++)
+			chase.Step(view, x, floor, 1280, 800, near);
+		CHECK(view.zoom == 100 && distance(view, x, floor) < 0.1f);
+	}
+
+	View view = { 40, 20, 90 };
+	Chase chase;
+	chase.Start(view.zoom, 1);
+	std::set<int> states;
+	float rode = 0;
+	float lastX = 0;
+	float lastFloor = 0;
+	int calm = 0;
+	for (int i = 0; i < kDayTicks * 2 && world.FindPerson(who) != NULL; i++) {
+		world.Tick();
+		float x;
+		float floor;
+		const bool there = place_in(world, who, x, floor);
+		const Person* const person = world.FindPerson(who);
+		if (person == NULL)
+			break;
+		CHECK(there == (person->state != kOutside));
+		if (!there) {
+			calm = 0;
+			continue;
+		}
+		states.insert(person->state);
+		// Two seconds after a door or the like, where the place jumps
+		const float step = hypotf(x - lastX, (floor - lastFloor)
+			* kFloorMeters);
+		calm = step > 3 ? 0 : calm + 1;
+		if (person->state == kRiding)
+			rode += fabsf(floor - lastFloor);
+		lastX = x;
+		lastFloor = floor;
+		for (int j = 0; j < 6; j++)
+			chase.Step(view, x, floor, 1280, 800, near);
+		if (calm > 20)
+			CHECK(distance(view, x, floor) < 2);
+	}
+	CHECK(states.count(kRiding) > 0 && states.count(kInside) > 0
+		&& states.count(kWalking) > 0);
+	CHECK(rode > 1);
+	float x;
+	float floor;
+	CHECK(!place_in(world, 1 << 30, x, floor));
+}
+
+
 int
 main()
 {
@@ -299,6 +393,7 @@ main()
 	test_mixer();
 	test_files();
 	test_places();
+	test_chase();
 	printf("towerup_sound_test: ok\n");
 	return 0;
 }

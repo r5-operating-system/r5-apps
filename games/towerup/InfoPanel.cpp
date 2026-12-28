@@ -39,6 +39,7 @@
 #include <WindowEffects.h>
 #include <ChromeView.h>
 
+#include "Chosen.h"
 #include "GlassTiles.h"
 #include "PageViews.h"
 #include "Panel.h"
@@ -2611,14 +2612,10 @@ InfoPanel::_RefreshPeople(const World& world, bool always)
 	}
 
 	// The one that was chosen, as long as it is in the list
-	bool there = false;
-	for (size_t i = 0; i < fRows.size(); i++) {
-		const bool on = !there && (fChosen >= 0
-			? fEntries[i].person == fChosen
-			: fChosenGuest >= 0 && fEntries[i].known == fChosenGuest);
-		there = there || on;
-		fRows[i]->SetValue(on ? B_CONTROL_ON : B_CONTROL_OFF);
-	}
+	const int chosen = chosen_row(fEntries, fChosen, fChosenGuest);
+	const bool there = chosen >= 0;
+	for (size_t i = 0; i < fRows.size(); i++)
+		fRows[i]->SetValue((int)i == chosen ? B_CONTROL_ON : B_CONTROL_OFF);
 	const bool here = there && world.FindPerson(fChosen) != NULL;
 	if (fShow->IsEnabled() != there)
 		fShow->SetEnabled(there);

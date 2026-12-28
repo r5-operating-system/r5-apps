@@ -19,6 +19,7 @@
 #include <vector>
 
 #include "Preferences.h"
+#include "Chase.h"
 #include "Scene.h"
 
 
@@ -126,6 +127,9 @@ public:
 			Shows				CurrentShows() const { return fHand.shows; }
 			void				Pick(int room, int lift, int person);
 			void				Follow(int person);
+			// False when he or she is outside
+			bool				PlaceOf(int person, float& x,
+									float& floor);
 				// or -1
 			int					Followed() const { return fFollowed; }
 
@@ -240,6 +244,7 @@ private:
 			BPoint				fMouse;		// where it was lately
 			BPoint				fEdgeMouse;	// also where a small move went
 			int					fFollowed;
+			Chase				fChase;
 			bool				fPressed;
 			BMessage			fAsks;		// when the button goes up
 			bool				fPans;

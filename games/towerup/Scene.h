@@ -146,6 +146,7 @@ public:
 
 			// Who is at this place on the screen, or -1
 			int					PersonAt(float left, float top) const;
+			// Only who was drawn, or would be there, in the last Build()
 			bool				PlaceOf(int person, float& x,
 									float& floor) const;
 	static	float				Daylight(int minute, Season season);
