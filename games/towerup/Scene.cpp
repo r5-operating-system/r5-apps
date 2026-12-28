@@ -1469,7 +1469,7 @@ Scene::_DogWith(const World& world, const Person& person)
 		return NULL;
 	for (const auto& pair : world.Pets()) {
 		if (pair.second.out && pair.second.person == person.id)
-			return &pair.second;
+			return world.FindPet(pair.first);
 	}
 	return NULL;
 }
