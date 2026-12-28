@@ -50,11 +50,10 @@ line_height(const BFont* font)
 // #pragma mark - KeyBar
 
 
-NameTab::NameTab()
+NameTab::NameTab(const char* text)
 	:
 	BView("name", B_WILL_DRAW | B_FULL_UPDATE_ON_RESIZE),
-	fText(B_TRANSLATE_COMMENT("Tower", "on the tab of the bar at the bottom; "
-		"a click opens the page about the player's tower"))
+	fText(text)
 {
 	SetViewColor(B_TRANSPARENT_COLOR);
 }
