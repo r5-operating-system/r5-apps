@@ -74,6 +74,8 @@ public:
 	virtual						~IconView();
 
 			void				SetIcon(IconName icon);
+			// The drawing in the middle, not the picture with its empty edges
+			void				SetCentered() { fCentered = true; }
 
 	virtual	void				AttachedToWindow();
 	virtual	void				MessageReceived(BMessage* message);
@@ -84,6 +86,7 @@ private:
 			void				_MakePicture();
 
 			IconName			fIcon;
+			bool				fCentered = false;
 			float				fGivenSide;	// with a font of 12
 			float				fSide;
 			float				fScale;
@@ -96,6 +99,9 @@ public:
 								IconButton(IconName icon, float side,
 									const char* label, BMessage* message);
 	virtual						~IconButton();
+
+			// How wide one without a label is, with the font of now
+	static	float				WidthFor(float side);
 
 			// It stays on after a click, until the next.
 			void				SetToggle(bool toggle);
@@ -135,6 +141,7 @@ private:
 			float				fSide;
 			float				fRoom;
 			std::unique_ptr<BBitmap> fPicture;
+			int32				fAround = 0;	// pixels beside the picture
 			float				fScale;
 			bool				fToggles;
 			bool				fHinted = false;

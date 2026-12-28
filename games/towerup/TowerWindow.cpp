@@ -339,6 +339,7 @@ TowerWindow::_MakeFigure(int which)
 		kIconPeople, kIconClear };
 	BGroupView* const row = new BGroupView(B_HORIZONTAL, 7);
 	fFigureIcons[which] = new IconView(kIcons[which], 24);
+	fFigureIcons[which]->SetCentered();
 	row->GroupLayout()->AddView(fFigureIcons[which], 0);
 	BGroupView* const lines = new BGroupView(B_VERTICAL, 0);
 	GlassLabel* const value = new GlassLabel("");
@@ -380,9 +381,8 @@ TowerWindow::_WidenFigure(int which)
 	}
 	if (width <= fFigureWidths[which])
 		return false;
+	// _FitFigures() gives it to the column.
 	fFigureWidths[which] = width;
-	for (BStringView* const view : { fValues[which], fNotes[which] })
-		view->SetExplicitSize(BSize(width, B_SIZE_UNSET));
 	return true;
 }
 
@@ -442,6 +442,12 @@ TowerWindow::_SetSizes()
 	}
 
 	fFigureRoom = -1;
+	{
+		// As wide as the button above it, so that their middles agree
+		BAutolock lock(fPanels[kDockPanel]);
+		fMore->SetExplicitMinSize(BSize(IconButton::WidthFor(24) - 1,
+			B_SIZE_UNSET));
+	}
 
 	{
 		BAutolock lock(fPanels[kTaskPanel]);
@@ -627,9 +633,7 @@ TowerWindow::_MakePanels()
 	};
 
 	fFigureGroup = new BGroupView(B_HORIZONTAL, 16);
-	for (const auto& column : { std::vector<int>{ kMoneyFigure,
-				kPeopleFigure },
-			std::vector<int>{ kStarsFigure, kTimeFigure } }) {
+	for (const auto& column : kFigureColumns) {
 		BGroupView* const both = new BGroupView(B_VERTICAL, 2);
 		for (const int which : column)
 			both->GroupLayout()->AddView(_MakeFigure(which));
@@ -921,12 +925,22 @@ TowerWindow::_FitFigures(float room)
 	fFigureRoom = room;
 	const BSize any(1e6f, 1e6f);
 	const auto set_least = [this](bool whole) {
-		for (int i = 0; i < kFigures; i++) {
+		const auto least = [this, whole](int which) {
 			// An amount of money is never cut off.
-			const float width = whole || i == kMoneyFigure
-				? fFigureWidths[i] : roundf(fFigureWidths[i] * 0.6f);
-			for (BStringView* const view : { fValues[i], fNotes[i] })
-				view->SetExplicitSize(BSize(width, B_SIZE_UNSET));
+			return whole || which == kMoneyFigure ? fFigureWidths[which]
+				: roundf(fFigureWidths[which] * 0.6f);
+		};
+		// Both of a column are as wide as the widest: a layout puts a
+		// narrower one in the middle, and its icon and texts would not be
+		// under those of the other.
+		for (const auto& column : kFigureColumns) {
+			const float width = std::max(least(column[0]), least(column[1]));
+			for (const int which : column) {
+				for (BStringView* const view : { fValues[which],
+						fNotes[which] }) {
+					view->SetExplicitSize(BSize(width, B_SIZE_UNSET));
+				}
+			}
 		}
 	};
 	// Only what does not fit may be narrower: a layout shares the room

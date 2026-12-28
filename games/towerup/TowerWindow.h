@@ -82,6 +82,11 @@ private:
 		kStarsFigure,
 		kFigures
 	};
+	// Above each other, from the left
+	static constexpr int kFigureColumns[2][2] = {
+		{ kMoneyFigure, kPeopleFigure },
+		{ kStarsFigure, kTimeFigure }
+	};
 	enum {
 		kTopPanel = 0,	// the speed
 		kInfoPanel,
