@@ -2,9 +2,8 @@
  * SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
  * SPDX-License-Identifier: MIT
  *
- * Whether the pointer still holds what was pressed. A release can get lost,
- * and app_server also sends a move when only a window changed. Such a move
- * says that no button is down.
+ * Whether the pointer still holds what was pressed. A move says which buttons
+ * are down, so a press also ends without its release.
  */
 #ifndef GRIP_H
 #define GRIP_H
