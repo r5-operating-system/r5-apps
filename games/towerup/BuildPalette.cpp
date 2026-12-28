@@ -33,9 +33,11 @@ using BAppearanceKit::BChoiceCard;
 static const int kLift = 1000;		// before the number of a LiftKind
 static const int kArt = 2000;		// before the number of a piece of art
 static const int kEnd = -1;
-static const float kPictureWidth = 110;
-static const float kPictureHeight = 40;
-static const float kCardWidth = 124;
+static const float kPictureHeight = 41;
+static const float kCardWidth = 124;	// at least
+// What BChoiceCard has around a picture, and the size of its title
+static const float kCardInset = 6;
+static const float kCardTitle = 12.5f;
 
 static const struct {
 	const char*	name;
@@ -128,6 +130,7 @@ BuildPalette::BuildPalette()
 	:
 	BGroupView(B_VERTICAL, 0),
 	fRow(NULL),
+	fCardWidth(kCardWidth),
 	fStars(0),
 	fRented(false),
 	fHasPictures(false),
@@ -164,16 +167,33 @@ BuildPalette::BuildPalette()
 }
 
 
-// The cards have their final size before the pictures are read.
+int
+BuildPalette::_PictureWidth(float scale) const
+{
+	return (int)roundf((fCardWidth
+		- 2 * roundf(kCardInset * be_plain_font->Size() / 12)) * scale);
+}
+
+
+// The cards have their final size before the pictures are read. All are as
+// wide as the longest name needs.
 void
 BuildPalette::_SetSizes()
 {
 	const float unit = be_plain_font->Size() / 12;
-	const int width = (int)roundf(kPictureWidth * unit);
+	BFont title(be_bold_font);
+	title.SetSize(kCardTitle * unit);
+	fCardWidth = roundf(kCardWidth * unit);
+	for (const Entry& entry : fEntries) {
+		fCardWidth = std::max(fCardWidth,
+			ceilf(title.StringWidth(entry.card->Label())) + 1
+				+ 2 * roundf(kCardInset * unit));
+	}
+	const int width = _PictureWidth(1);
 	BBitmap blank(BRect(0, 0, width - 1, roundf(kPictureHeight * unit) - 1), 0,
 		B_RGB32);
 	memset(blank.Bits(), 0xd8, blank.BitsLength());
-	const float wide = roundf(kCardWidth * unit) - 1;
+	const float wide = fCardWidth - 1;
 	for (const Entry& entry : fEntries) {
 		entry.card->SetPicture(&blank);
 		float high = 0;
@@ -191,14 +211,13 @@ BuildPalette::MessageReceived(BMessage* message)
 	const float turned = message->GetFloat("be:wheel_delta_y", 0);
 	if (message->what == B_MOUSE_WHEEL_CHANGED && bar != NULL && turned != 0) {
 		// There is only one way to scroll.
-		bar->SetValue(bar->Value() + turned * kCardWidth / 2
-			* be_plain_font->Size() / 12);
+		bar->SetValue(bar->Value() + turned * fCardWidth / 2);
 		return;
 	}
 	if ((message->what == kMsgCardsBack || message->what == kMsgCardsForward)
 		&& bar != NULL) {
 		// Whole cards, and one that was there stays
-		const float step = roundf(kCardWidth * be_plain_font->Size() / 12)
+		const float step = fCardWidth
 			+ (fRow != NULL ? fRow->GroupLayout()->Spacing() : 0);
 		const float far = std::max(1.0f,
 			floorf(Bounds().Width() / step) - 1) * step;
@@ -346,9 +365,9 @@ BuildPalette::ShowGroup(int group)
 void
 BuildPalette::SetPictures(Shelf& shelf, float scale)
 {
-	scale *= be_plain_font->Size() / 12;
-	const int width = (int)roundf(kPictureWidth * scale);
-	const int height = (int)roundf(kPictureHeight * scale);
+	const int width = _PictureWidth(scale);
+	const int height = (int)roundf(kPictureHeight * scale
+		* be_plain_font->Size() / 12);
 	for (const Entry& entry : fEntries) {
 		const std::unique_ptr<BBitmap> bitmap(entry.lift
 			? lift_bitmap(shelf, (LiftKind)entry.kind, width, height)
