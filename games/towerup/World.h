@@ -937,6 +937,7 @@ private:
 		int64_t			paid;		// what comes back with it
 		std::vector<std::pair<int, uint8_t>> ground;	// as it was
 		Room			room;		// as it was, with who belonged there
+		int				tick;		// when the room went
 		std::vector<Person> people;
 		Lift			lift;		// as it was
 		bool			reward;		// a car that was free

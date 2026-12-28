@@ -2822,6 +2822,29 @@ test_works()
 	CHECK(world.FindRoom(food)->yesterday > 0
 		&& world.FindRoom(office)->state == kUsed);
 
+	// Undone and built again, or demolished and back, after a day part: the
+	// builders have as much left as they had.
+	CHECK(world.Build(kCinema, 2, 60) == kBuilt);
+	const int cinema = world.RoomAt(2, 60)->id;
+	run(world, 600);
+	for (int i = 0; i < 2; i++) {
+		const float done = world.Progress(*world.FindRoom(cinema));
+		CHECK(done > 0.3f && done < 0.4f);
+		CHECK(i == 0 ? world.Undo() : world.Remove(2, 60));
+		CHECK(world.FindRoom(cinema) == NULL && world.Works().empty());
+		run(world, World::BuildTicks(kCinema));
+		CHECK(i == 0 ? world.Redo() : world.Undo());
+		CHECK(world.Progress(*world.FindRoom(cinema)) == done
+			&& world.Works().size() == 1);
+		check_world(world);
+		check_kept(world);
+	}
+	run(world, World::BuildTicks(kCinema) - 601);
+	CHECK(world.Works().size() == 1);
+	run(world, 1);
+	CHECK(world.Works().empty() && world.CountReady(kCinema) == 1);
+	CHECK(world.Remove(2, 60));
+
 	// Demolished before it was ready, and what a file says that cannot be
 	CHECK(world.Build(kCinema, 2, 60) == kBuilt && world.Remove(2, 60)
 		&& world.Works().empty());
