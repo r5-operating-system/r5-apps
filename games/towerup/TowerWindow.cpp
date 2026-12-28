@@ -684,7 +684,6 @@ TowerWindow::_MakePanels()
 	fBuildRows[1] = fRows[1];
 	fUndoBox = new BGroupView(B_VERTICAL, 2);
 	fColumns.push_back(fUndoBox);
-	fUndoBox->Hide();
 	fBuildRows[0]->GroupLayout()->AddView(fUndoBox);
 	_ArrangeBuild(false);
 	add_part(fBuild);
@@ -993,13 +992,17 @@ TowerWindow::_ArrangeBuild(bool large)
 	}
 	(large ? fUndoBox : fBuildRows[0])->GroupLayout()->AddView(fUndo);
 	(large ? fUndoBox : fBuildRows[1])->GroupLayout()->AddView(fRedo);
-	if (large) {
-		fUndoBox->Show();
-		fBuildRows[1]->Hide();
-	} else {
-		fUndoBox->Hide();
-		fBuildRows[1]->Show();
+	// Hide() and Show() count, so a second Hide() would need two of Show().
+	for (BView* const view : { fUndoBox, fBuildRows[1] }) {
+		const bool shows = (view == fUndoBox) == large;
+		if (shows && view->IsHidden(view))
+			view->Show();
+		else if (!shows && !view->IsHidden(view))
+			view->Hide();
 	}
+	// A view that is attached again has a solid ground, not glass.
+	if (fBuild->Window() != NULL)
+		dress_views(fBuild);
 }
 
 
