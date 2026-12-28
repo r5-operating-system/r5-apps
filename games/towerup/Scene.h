@@ -9,6 +9,7 @@
 #define SCENE_H
 
 
+#include <map>
 #include <set>
 #include <unordered_map>
 
@@ -48,6 +49,14 @@ uint32_t	overlay_color(const World& world, const Room& room, Shows shows);
 // How long people wait for a lift on this floor: green, yellow or red
 uint32_t	wait_color(const World& world, int floor);
 
+// The light on a picture that the player keeps
+enum PhotoLight {
+	kPhotoNow = 0,
+	kPhotoDay,
+	kPhotoEvening,
+	kNoPhoto
+};
+
 // What the player is doing
 struct Hand {
 	Shows		shows;
@@ -64,6 +73,17 @@ struct Hand {
 	int			cells;
 	bool		allowed;
 	bool		removes;	// a red frame instead
+	int			look;		// of a room, or -1
+	int			moves;		// the room that gets another place, or -1
+	bool		points;		// the keys are here, with nothing to demolish
+	bool		contrast;	// black and yellow lines
+	// What the explanation is about
+	GuideSpot	spot;
+	// The point of its panel: down, or up with a height below 0. In pixels
+	float		tipX;
+	float		tipY;
+	float		tipHeight;
+	uint32_t	tipColor;
 
 				Hand();
 };
@@ -74,15 +94,31 @@ public:
 								Scene(Shelf& shelf);
 
 			// The signs over rooms and people: nobody can get there, someone
-			// has a wish, someone is angry. Without them there are colored
+			// has a wish. Without them there are colored
 			// dots.
 			void				SetSigns(const PictureRef& warning,
-									const PictureRef& idea,
-									const PictureRef& error);
+									const PictureRef& idea);
+			// Over a row at a lift with someone who is angry: how many wait.
+			// The words come from the caller, when WantsRow() asks for them.
+			int					WantsRow() const { return fWantedRow; }
+			void				SetRow(int count, const PictureRef& label);
+			void				ForgetRows() { fRows.clear(); fRowWide = 0; }
+
+			// What a room has just earned, over it. As with the rows the
+			// words come from the caller.
+			int64_t				WantsAmount() const { return fWantedAmount; }
+			void				SetAmount(int64_t money,
+									const PictureRef& label);
+			void				ForgetAmounts() { fAmounts.clear(); }
+			// `calm`: what moves by itself stands still
+			void				SetShown(bool nights, bool weather,
+									bool lightning, bool amounts, bool calm);
 
 			// The start screen: 0 not there, to 1. The name of the game
 			// stands at the left, and there are no signs.
 			void				SetTitle(float strength) { fTitle = strength; }
+			// A picture to keep: without signs, and in another light
+			void				SetPhoto(PhotoLight light) { fPhoto = light; }
 			// Of the screen: for what has a size in pixels of its own
 			void				SetScale(float scale) { fScale = scale; }
 	static	Frame				TitlePlace(int width, int height);
@@ -110,6 +146,7 @@ public:
 
 			// Who is at this place on the screen, or -1
 			int					PersonAt(float left, float top) const;
+			// Only who was drawn, or would be there, in the last Build()
 			bool				PlaceOf(int person, float& x,
 									float& floor) const;
 	static	float				Daylight(int minute, Season season);
@@ -141,7 +178,6 @@ private:
 		bool			fixed;		// not walking there
 	};
 
-			int					_Picture(const std::string& name);
 			PictureRef			_Get(int index);
 			// In meters; `day` and `evening` are pictures of 432 pixels for
 			// a floor.
@@ -157,6 +193,7 @@ private:
 			void				_AddGround(const World& world);
 			void				_AddRooms(World& world);
 			void				_AddLifts(World& world, float part);
+			void				_AddBlades(const Room& room);
 			void				_AddHelicopter(const World& world, float part);
 			void				_AddTrains(const World& world, float part);
 			void				_AddPeople(World& world, float part,
@@ -164,12 +201,24 @@ private:
 			void				_AddPerson(std::vector<Item>& items,
 									int look, const Pose& pose, float light);
 			void				_AddStaff(const Room& room, float light);
+			// People who are there for a feast, and who go nowhere
+			void				_AddCrowd(float x, float cells, int floor,
+									int count, bool sits, float light,
+									int seed);
+			void				_AddFeast(World& world);
+			// The evening in which the tower got its title
+			void				_AddCelebration(const World& world);
+			void				_AddNight(const World& world);
 			void				_AddFires(const World& world);
 			void				_AddWeather(const World& world);
+			void				_AddAmounts(const World& world);
 			void				_AddWaits(const World& world);
+			void				_AddSpot(const GuideSpot& spot);
 			void				_AddHand(const World& world,
 									const Hand& hand);
 			void				_AddTitle();
+			void				_AddRow(int count, float x, int floor);
+			void				_AddLabels();
 			void				_AddSign(const PictureRef& picture, float x,
 									float y, float size, uint32_t color);
 			bool				_IsLit(const World& world,
@@ -184,7 +233,10 @@ private:
 				int	messy[2];
 				int	seasons[4][2];	// of what is outside
 			};
+			// Those of the finer class come after the usual ones.
 			std::vector<Pictures>	fRooms[kRoomKinds];
+			const Pictures&		_PicturesOf(const Room& room) const;
+			int					fBlades[6];
 			int					fEmpty[2];
 			int					fShafts[kLiftKinds];
 			int					fCabins[kLiftKinds];
@@ -194,14 +246,36 @@ private:
 				// two of it flying, and one that stands
 			int					fTram;
 			int					fSleigh;
-			int					fStreet[4][2];	// by season
+			int					fStreet[kSites][4][2];	// by season
 			int					fSoil;
-			int					fSkyline[2][2];
+			int					fSkyline[kSites][4][2][2];
+				// the near one and the far one
+			int					fFeasts[4][2];
 			int					fLooks[kLooks];
 			PictureRef			fClouds[3];
+			PictureRef			fRainbow;
+			PictureRef			fBeams[4];
 			PictureRef			fWarning;
 			PictureRef			fIdea;
-			PictureRef			fError;
+			std::map<int, PictureRef> fRows;	// by how many wait
+			int					fWantedRow = 0;
+			float				fRowWide = 0;	// the widest of them
+			struct Paid {
+				int64_t			earned;		// when it was looked at last
+				int64_t			shows;		// or 0
+				double			since;		// seconds
+				int				image;
+			};
+			std::map<int, Paid>	fPaid;		// by room
+			std::map<int64_t, PictureRef> fAmounts;
+			int64_t				fWantedAmount = 0;
+			bool				fNights = true;
+			bool				fWeather = true;
+			bool				fLightning = false;
+			bool				fShowsAmounts = false;
+			bool				fCalm = false;
+			float				fMoves = 0;	// fTime, or still
+			double				fFlashed = 0;	// seconds
 
 			View				fView;
 			int					fWidth;
@@ -213,10 +287,17 @@ private:
 			int					fName;		// the picture of it
 			float				fTitle;
 			float				fScale;
+			PhotoLight			fPhoto;
 			std::vector<std::pair<float, float>> fSigns;	// of this image
 
 			std::vector<Item>	fStill;
 			std::vector<Item>	fMoving;
+			struct Label {
+				int				count;
+				float			x;
+				int				floor;
+			};
+			std::vector<Label>	fLabels;	// drawn over everything
 			std::vector<Item>	fBefore;	// fStill of the last image
 			std::vector<uint32_t> fLayer;
 			int					fLayerWidth;

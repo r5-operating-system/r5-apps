@@ -9,6 +9,7 @@
 #define TOWER_VIEW_H
 
 
+#include <Message.h>
 #include <Locker.h>
 #include <Messenger.h>
 #include <View.h>
@@ -17,6 +18,8 @@
 #include <string>
 #include <vector>
 
+#include "Preferences.h"
+#include "Chase.h"
 #include "Scene.h"
 
 
@@ -26,10 +29,13 @@ class VulkanPainter;
 
 enum {
 	kMsgPicked = 'pick',		// "room", "lift" or "person", or none
-	kMsgBuilt = 'bilt',			// "result", "removed", "money"
+	kMsgBuilt = 'bilt',			// "result", "removed", "money", "moved"
+	kMsgAskRemove = 'askr',			// "floor", "cell", "room", "lift"
 	kMsgCutOff = 'cuto',			// it would cut off "rooms": "lift" with
 								// "bottom" and "top", or without "floor"
-	kMsgHover = 'hovr',			// "text": what it costs, or why not
+	kMsgHover = 'hovr',			// "text": what it costs, or why not; from the
+								// keys also "name", "line", "enter" and
+								// "sideways", "upward"
 	kMsgState = 'stat',			// a few times a second
 	kMsgNews = 'news',			// "index" in TakeNews()
 	kMsgToolDone = 'tdon',		// Escape
@@ -44,7 +50,8 @@ public:
 		kLook = 0,
 		kBuildRoom,
 		kBuildLift,
-		kRemove
+		kRemove,
+		kMoveRoom		// the kind is the number of the room
 	};
 
 								// The messages go to the window.
@@ -97,14 +104,32 @@ public:
 			void				SetSpeed(int speed);
 				// 0: the time stands still
 			int					Speed() const { return fSpeed; }
-			void				SetTool(Tool tool, int kind = 0);
+			// `look` of a room, or -1; `rented`: a home that is let
+			void				SetTool(Tool tool, int kind = 0, int look = -1,
+									bool rented = false);
 			Tool				CurrentTool() const { return fTool; }
+			// The arrows and Enter build, from here on.
+			void				StartKeys();
+			// Black and yellow lines round what is built
+			void				SetContrast(bool on);
+			// How it moves and what it shows
+			void				SetPreferences(const Preferences& chosen);
+			// The person works in another window.
+			void				SetAway(bool away) { fAway = away; }
+			// What the explanation is about, and the point of its panel:
+			// where, in this view, and how high, below 0 when it points up
+			void				SetSpot(const GuideSpot& spot);
+			void				SetTip(BPoint where, float height,
+									rgb_color color);
 			int					ToolKind() const { return fToolKind; }
 			void				SetShows(Shows shows);
 			// While the world is locked
 			Shows				CurrentShows() const { return fHand.shows; }
 			void				Pick(int room, int lift, int person);
 			void				Follow(int person);
+			// False when he or she is outside
+			bool				PlaceOf(int person, float& x,
+									float& floor);
 				// or -1
 			int					Followed() const { return fFollowed; }
 
@@ -130,11 +155,20 @@ private:
 			void				_TellLooks(bigtime_t now);
 			bool				_PaintCard(VulkanPainter*& painter);
 			bool				_PaintBitmap();
+			void				_MoveAtEdge(float seconds);
 			void				_MoveView(float seconds);
 			void				_MoveTitle(float seconds);
 			void				_KeepInside(View& view) const;
 			float				_LeastZoom() const;
 			void				_ZoomAt(float factor, BPoint where);
+			void				_Press(BPoint where);
+			void				_Release(BPoint where);
+			bool				_TakeToolKey(int8 key);
+			int					_KeyCells() const;
+			void				_PlaceKeys();
+			void				_StopKeys();
+			void				_AddKeys(BMessage& message, BuildResult result,
+									int64_t cost);
 			void				_Place(BPoint where);
 			void				_Try();
 			void				_Do();
@@ -145,7 +179,7 @@ private:
 			World*				fWorld;
 			BLocker				fLock;		// of all of this but the below
 			Canvas				fCanvas;
-			Shelf*				fShelf;
+			std::atomic<Shelf*>	fShelf;
 			Scene*				fScene;
 			std::vector<News>	fNews;
 
@@ -169,6 +203,17 @@ private:
 			BBitmap*			fBack;
 			std::atomic<bool>	fShown;		// the front is on the screen
 
+			std::atomic<bool>	fAway;
+			std::atomic<int>	fImages;	// a second, at most
+			bool				fCalm;
+			bool				fEdges;
+			float				fEdgeSpeed;	// pixels a second
+			bool				fToldEdge;	// for TOWERUP_PANELS
+			bool				fZoomsAtMouse;
+			bool				fPullsBack;
+			bool				fAsksFirst;
+			bool				fInside;	// the pointer is in this view
+
 			std::atomic<bool>	fTitle;
 			float				fTitlePart;	// how much of it is there
 			float				fTitleTime;	// seconds
@@ -190,9 +235,18 @@ private:
 
 			Tool				fTool;
 			int					fToolKind;
+			int					fToolLook;
+			bool				fToolRented;
 			Hand				fHand;
+			bool				fKeys;		// the hand goes with the arrows
+			int					fKeyX;
+			int					fKeyFloor;
+			BPoint				fMouse;		// where it was lately
+			BPoint				fEdgeMouse;	// also where a small move went
 			int					fFollowed;
+			Chase				fChase;
 			bool				fPressed;
+			BMessage			fAsks;		// when the button goes up
 			bool				fPans;
 			bool				fMoved;
 			BPoint				fPressPoint;	// pixels

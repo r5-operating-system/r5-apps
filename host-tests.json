@@ -70,12 +70,14 @@
 		"others": [
 			"games/towerup/Atmosphere.cpp",
 			"games/towerup/Canvas.cpp",
+			"games/towerup/Chase.cpp",
 			"games/towerup/DemoTower.cpp",
 			"games/towerup/Mixer.cpp",
 			"games/towerup/People.cpp",
 			"games/towerup/Scene.cpp",
 			"games/towerup/Shelf.cpp",
-			"games/towerup/World.cpp"
+			"games/towerup/World.cpp",
+			"games/towerup/WorldPlay.cpp"
 		]
 	},
 	{
@@ -86,7 +88,9 @@
 		"others": [
 			"games/towerup/DemoTower.cpp",
 			"games/towerup/People.cpp",
-			"games/towerup/World.cpp"
+			"games/towerup/Preferences.cpp",
+			"games/towerup/World.cpp",
+			"games/towerup/WorldPlay.cpp"
 		]
 	},
 	{

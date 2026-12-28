@@ -11,6 +11,7 @@
 #include <GroupView.h>
 #include <String.h>
 
+#include <initializer_list>
 #include <vector>
 
 #include "World.h"
@@ -20,14 +21,18 @@ class BButton;
 class BStringView;
 class BTextView;
 class BarView;
+class DaysView;
 class FirstView;
 class BitmapView;
 class FloorGrid;
+class PersonRow;
+class GlassLabel;
 class PlanView;
+class TaskCard;
 class TowerView;
+class PanelChoice;
 
 namespace BAppearanceKit {
-	class BSegmentedControl;
 	class BTextField;
 	class BToolButton;
 }
@@ -36,15 +41,20 @@ namespace BAppearanceKit {
 enum {
 	kMsgCloseInfo = 'clin',
 	kMsgUndo = 'undo',
-	kMsgShow = 'show'			// "room", "lift" or "person": go there
+	kMsgMoveRoom = 'mvrm',		// "room": the player chooses where
+	kMsgShow = 'show',			// "room", "lift" or "person": go there;
+								// with "follow" it stays with the person
+	kMsgStatistics = 'sttc',
+	kMsgShowTowerPage = 'stwr',
+	kMsgPeoplePage = 'pepl',
+	kMsgTasksPage = 'tsks'
 };
 
 
 class InfoPanel : public BGroupView {
 public:
-			// The name of what it shows goes in `title`.
-								InfoPanel(TowerView* tower,
-									BStringView* title);
+			// The name of what it shows goes in the tab of its window.
+								InfoPanel(TowerView* tower);
 
 	virtual	void				AttachedToWindow();
 	virtual	void				MessageReceived(BMessage* message);
@@ -58,6 +68,15 @@ public:
 			void				ShowRoom(int id);
 			void				ShowLift(int id);
 			void				ShowPerson(int id);
+			// One who comes back, also while not here
+			void				ShowKnown(int guest);
+			// Everyone, with a field to search in
+			void				ShowPeople();
+			void				ShowTasks();
+			// Whether there was someone to open on the page with people
+			bool				OpenChosen(bool first);
+			void				SetTowerName(const BString& name);
+			// For high contrast: the same page with other colors
 			bool				ShowsTower() const { return fWhat == kTower; }
 			// Once the page has its size: the name that was given stays in
 			// view, also when the page got longer above it.
@@ -73,10 +92,22 @@ private:
 		kTower,
 		kRoom,
 		kLiftShaft,
-		kPerson
+		kPerson,
+		kKnown,
+		kPeoplePage,
+		kTasksPage
+	};
+	// Someone in the list of people
+	struct Entry {
+		int				group;
+		int				person;		// or -1
+		int				known;		// a KnownGuest, or -1
+		int				look;
+		BString			name;
+		BString			note;
 	};
 	struct Line {
-		BStringView*	value;
+		GlassLabel*		value;
 		int				which;
 	};
 
@@ -84,6 +115,7 @@ private:
 			float				_CheckWidth(const char* page);
 			void				_Begin(What what, int id);
 			void				_End();
+			void				_SetTitle(const char* title);
 			void				_AddTitle(const char* title);
 			void				_AddNote(const char* text);
 			void				_AddLine(int which, const char* label);
@@ -97,16 +129,41 @@ private:
 			void				_SetLoad(float load);
 			BButton*			_AddButton(const char* label, uint32 what,
 									bool accent = false);
+			BButton*			_MakeButton(const char* label, uint32 what,
+									bool accent);
+			// Two of the same width beside each other
+			BGroupView*			_MakePair(BButton* first, BButton* second);
 			void				_AddPicture();
 			void				_ShowPicture();
 			void				_AddName(const BString& name);
 			void				_ShowRiders(int car);
 			void				_AddPeople(const std::vector<int>& people);
+			void				_AddPatients(const Room& room);
+			// Of two or more, each as wide as the others
+			PanelChoice*		_AddChoice(
+									std::initializer_list<const char*> names,
+									uint32 what, int value);
 
 			void				_BuildTower(const World& world);
 			void				_BuildRoom(const World& world,
 									const Room& room);
 			void				_BuildStation();
+			void				_BuildReviews(const Room& room);
+			void				_BuildCharacter(const World& world);
+			void				_BuildKnown(const World& world,
+									KnownGuest guest);
+			void				_BuildPeople();
+			void				_BuildTasks(const World& world);
+			void				_RefreshKnown(const World& world);
+			// Again when the names are others, or `always`
+			void				_RefreshPeople(const World& world,
+									bool always = false);
+			void				_RefreshTasks(const World& world);
+			void				_ShowPortraits();
+			void				_ChoosePerson(const BMessage& message);
+	static	uint32				_TasksMark(const World& world);
+			void				_BuildVisitors(const World& world,
+									const Room& room);
 			void				_BuildLift(const Lift& lift);
 			void				_BuildCondition(const Lift& lift);
 			void				_BuildPerson(const World& world,
@@ -127,9 +184,8 @@ private:
 	static	uint32				_Mark(const Lift& lift);
 
 			TowerView*			fTower;
-			BStringView*		fTitle;
 			float				fBarRoom;
-			bool				fNamed;		// the title has been set
+			BString				fTowerName;
 			What				fWhat;
 			int					fId;
 			uint32				fMark;		// builds again when it changes
@@ -144,7 +200,12 @@ private:
 			int					fPictureMark; // of the shelf, or -1
 			BButton*			fUse;		// this interior
 			BButton*			fRent;
-			BAppearanceKit::BSegmentedControl* fDays;
+			BButton*			fMove;		// to another place
+			BButton*			fPlay;		// a new one
+			PanelChoice*		fClass;
+			PanelChoice*		fProgram;
+			DaysView*			fCustomers;
+			PanelChoice*		fDays;
 			BAppearanceKit::BToolButton* fFollow;
 			BAppearanceKit::BTextField* fName;
 			bool				fShowsName;	// scroll to it
@@ -159,6 +220,24 @@ private:
 			std::vector<BAppearanceKit::BToolButton*> fRiders;
 									// who is in each car
 			FloorGrid*			fFloors;
+
+			bool				fAllReviews;
+			BGroupView*			fCharacters;	// their cards
+			int					fCharacter;		// that is chosen there
+			BButton*			fChoose;
+			BAppearanceKit::BTextField* fSearch;
+			BGroupView*			fList;
+			std::vector<Entry>	fEntries;
+			std::vector<PersonRow*> fRows;	// one for each entry
+			std::vector<bool>	fSharpRows;
+			int					fChosen;	// person, or -1
+			int					fChosenGuest;	// or -1
+			BButton*			fShow;
+			BButton*			fFollowButton;
+			BStringView*		fMore;		// how many more there are
+			std::vector<TaskCard*> fTasks;
+			int					fTask;		// that is chosen, or -1
+			BButton*			fSwap;
 };
 
 

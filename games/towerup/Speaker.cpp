@@ -24,13 +24,17 @@
 
 static const int kRate = 44100;
 static const int kLiftSound = kSoundings;
+static const int kFirstOnce = kLiftSound + 1;
 static const bigtime_t kLiftEvery = 2500000;
 static const bigtime_t kTryEvery = 10000000;
 
-// As in Sounding, and the lift
+// As in Sounding, the lift, and as in OnceSound
 static const char* const kFiles[] = { "evening", "morning", "city", "night",
 	"rain", "wind", "crowd", "train", "helicopter", "water",
-	"gates", "lift" };
+	"gates", "stage",
+	"dance", "lift",
+	"build", "remove", "no", "money", "star", "alarm", "news", "pick",
+	"stopped", "feast" };
 
 
 static void
@@ -63,7 +67,11 @@ Speaker::Speaker()
 	fReady(true),
 	fNextTry(0),
 	fPlays(false),
-	fLastLift(0)
+	fLastLift(0),
+	fMusic(1),
+	fTower(1),
+	fStreet(1),
+	fRain(true)
 {
 }
 
@@ -107,18 +115,50 @@ Speaker::Play(const Atmosphere& what, bool music, bool sounds)
 	}
 	for (int i = 0; i < kSoundings; i++) {
 		const bool wanted = i <= kMorningMusic ? music : sounds;
-		fMixer->SetLoud(i, wanted ? what.loud[i] : 0);
+		const float part = i <= kMorningMusic ? fMusic
+			: i == kRainSound && !fRain ? 0
+			: i == kCitySound || i == kNightSound || i == kRainSound
+				|| i == kWindSound ? fStreet : fTower;
+		fMixer->SetLoud(i, wanted ? what.loud[i] * part : 0);
 	}
 	if (sounds && what.opened > 0
 		&& system_time() - fLastLift >= kLiftEvery) {
 		fLastLift = system_time();
-		fMixer->Play(kLiftSound, 0.22f, 0.7f * what.side);
+		fMixer->Play(kLiftSound, 0.22f * fTower, 0.7f * what.side);
 	}
+	_StartWhenHeard();
+	_StopWhenSilent();
+}
+
+
+void
+Speaker::PlayOnce(OnceSound sound, float loud)
+{
+	// The first time the files are still being read.
+	if (!fReady || fPlayer == NULL || loud <= 0)
+		return;
+	fMixer->Play(kFirstOnce + sound, loud, 0);
+	_StartWhenHeard();
+}
+
+
+void
+Speaker::SetLoud(float music, float tower, float street, bool rain)
+{
+	fMusic = music;
+	fTower = tower;
+	fStreet = street;
+	fRain = rain;
+}
+
+
+void
+Speaker::_StartWhenHeard()
+{
 	if (!fPlays && !fMixer->IsSilent() && fPlayer->Start() == B_OK) {
 		fPlayer->SetHasData(true);
 		fPlays = true;
 	}
-	_StopWhenSilent();
 }
 
 

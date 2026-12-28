@@ -13,6 +13,10 @@ The rooms and the people are made with Blender 4.5 from these scripts. The game 
 
 A meter is 128 pixels, and a floor is 432 pixels high. A room is named `<kind>-<look>-<day or evening>`. Outside there is a picture for each season: `<kind>-<look>-<season>-<day or evening>`, and spring is 0.
 
+The other places have their own: `skyline-*` and `street-*` with `sea`, `alps`, `isle` or `desert` in the name stand in the place of the city's own.
+
+`../pictures/places` has the five small pictures on the cards of a new tower. The game drew them itself: `tests/towerup_picture.cpp` with `city-card`, `coast-card`, `mountains-card`, `island-card` or `desert-card` as its last argument.
+
 ## The shapes of the people
 
 `people.py` needs these files of MakeHuman, https://github.com/makehumancommunity/makehuman, commit `a8bc2d54ff0ac92e78ff71431b1023eda42bf482`. They are CC0 (`LICENSE.ASSETS.md` there). Put them in one folder and name it in `MAKEHUMAN`:

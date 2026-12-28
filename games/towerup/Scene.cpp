@@ -13,9 +13,13 @@
 #include <string.h>
 
 #include <algorithm>
+#include <chrono>
 
 
 // The rooms are seen from 9 degrees above.
+static const float kClimbs = 1.8f;	// meters before a high seat
+// Who waits longer than that is angry; see Person::stress.
+static const float kAngry = 0.55f;
 static const float kCos = 0.98769f;
 static const float kSin = 0.15643f;
 static const float kSlab = 0.32f;
@@ -85,7 +89,16 @@ Hand::Hand()
 	x(0),
 	cells(1),
 	allowed(true),
-	removes(false)
+	removes(false),
+	look(-1),
+	moves(-1),
+	points(false),
+	contrast(false),
+	spot({ 0, 0, 0, 0 }),
+	tipX(0),
+	tipY(0),
+	tipHeight(0),
+	tipColor(0)
 {
 }
 
@@ -137,6 +150,80 @@ make_cloud(int seed)
 }
 
 
+// The upper part of a large circle in six colors
+static PictureRef
+make_rainbow()
+{
+	static const uint32_t kColors[] = { color_of(140, 100, 215),
+		color_of(80, 150, 235), color_of(100, 200, 110),
+		color_of(245, 225, 90), color_of(240, 150, 60),
+		color_of(220, 70, 70) };
+	const int kWidth = 1024;
+	const int kHeight = 512;
+	const float kInner = 420;
+	const float kBand = 14;
+	std::vector<uint32_t> pixels(kWidth * kHeight);
+	for (int y = 0; y < kHeight; y++) {
+		for (int x = 0; x < kWidth; x++) {
+			const float dx = x + 0.5f - kWidth / 2;
+			const float dy = kHeight - 0.5f - y;
+			const float at = (sqrtf(dx * dx + dy * dy) - kInner) / kBand;
+			if (at <= 0 || at >= 6)
+				continue;
+			const float between = within(at - 0.5f, 0, 4.999f);
+			const int color = (int)between;
+			// Softer at both sides, and where it nears the ground
+			const float alpha = within(at, 0, 1) * within(6 - at, 0, 1)
+				* within(dy / 160, 0, 1);
+			pixels[y * kWidth + x] = (color_between(kColors[color],
+				kColors[color + 1], between - color) & 0xffffff)
+				| (uint32_t)(alpha * 120) << 24;
+		}
+	}
+	return make_picture(&pixels[0], kWidth, kHeight, kWidth * 4, true, 0, 0);
+}
+
+
+// How far the beams of light lean, in degrees, and where they begin
+static const float kLeans[] = { -24, -9, 8, 22 };
+static const int kBeamSize = 512;
+
+
+// A beam that goes up from the middle of the lower edge
+static PictureRef
+make_beam(float lean, uint32_t color)
+{
+	std::vector<uint32_t> pixels(kBeamSize * kBeamSize);
+	const float angle = lean * (float)M_PI / 180;
+	for (int y = 0; y < kBeamSize; y++) {
+		for (int x = 0; x < kBeamSize; x++) {
+			const float dx = x + 0.5f - kBeamSize / 2;
+			const float dy = kBeamSize - 0.5f - y;
+			const float along = dx * sinf(angle) + dy * cosf(angle);
+			const float beside = fabsf(dx * cosf(angle) - dy * sinf(angle));
+			if (along <= 0)
+				continue;
+			const float wide = 1.5f + along * 0.055f;
+			const float alpha = within((wide - beside) / (wide * 0.5f), 0, 1)
+				* within((kBeamSize * 0.96f - along) / (kBeamSize * 0.7f), 0,
+					1);
+			pixels[y * kBeamSize + x] = (color & 0xffffff)
+				| (uint32_t)(alpha * 170) << 24;
+		}
+	}
+	return make_picture(&pixels[0], kBeamSize, kBeamSize, kBeamSize * 4,
+		true, 0, 0);
+}
+
+
+static double
+seconds_now()
+{
+	return std::chrono::duration<double>(
+		std::chrono::steady_clock::now().time_since_epoch()).count();
+}
+
+
 Scene::Scene(Shelf& shelf)
 	:
 	fShelf(shelf),
@@ -150,6 +237,7 @@ Scene::Scene(Shelf& shelf)
 	fName(shelf.Find("title-0-evening")),
 	fTitle(0),
 	fScale(1),
+	fPhoto(kNoPhoto),
 	fLayerWidth(0),
 	fLayerHeight(0),
 	fChanges(-1)
@@ -161,10 +249,13 @@ Scene::Scene(Shelf& shelf)
 			pictures[1] = pictures[0];
 	};
 	for (int kind = 0; kind < kRoomKinds; kind++) {
-		const RoomType& type = room_type((RoomKind)kind);
-		for (int look = 0; look < type.looks; look++) {
-			const std::string name = std::string(type.picture) + "-"
-				+ std::to_string(look);
+		const int usual = room_type((RoomKind)kind).looks;
+		const int fine = can_be_fine((RoomKind)kind)
+			? looks_of((RoomKind)kind, true) : 0;
+		for (int look = 0; look < usual + fine; look++) {
+			const std::string name = look < usual
+				? picture_name((RoomKind)kind, look)
+				: picture_name((RoomKind)kind, look - usual, true);
 			Pictures pictures;
 			find(name, pictures.usual);
 			find(name + (is_hotel((RoomKind)kind) ? "-messy" : ""),
@@ -188,13 +279,40 @@ Scene::Scene(Shelf& shelf)
 		fHelicopters[i] = shelf.Find("helicopter-" + std::to_string(i)
 			+ "-day");
 	}
+	for (int i = 0; i < 6; i++)
+		fBlades[i] = shelf.Find("blades-" + std::to_string(i) + "-day");
 	fTram = shelf.Find("tram-0-day");
 	fSleigh = shelf.Find("sleigh-0-day");
-	for (int i = 0; i < 4; i++)
-		find("street-" + std::to_string(i), fStreet[i]);
+	// Which picture each season has: at the coast the beach chairs go away in
+	// autumn, and in the mountains snow lies on everything in winter.
+	static const int kCoast[] = { 0, 0, 1, 2 };
+	// Flowers on the island and people at the well, but not in summer
+	static const int kWarm[] = { 1, 0, 1, 1 };
+	for (int i = 0; i < 4; i++) {
+		const bool white = i == kWinter;
+		find("street-" + std::to_string(i), fStreet[kCitySite][i]);
+		find("street-sea-" + std::to_string(kCoast[i]),
+			fStreet[kCoastSite][i]);
+		find(white ? "street-alps-1" : "street-alps-0",
+			fStreet[kMountainSite][i]);
+		find("skyline-0", fSkyline[kCitySite][i][0]);
+		find("skyline-1", fSkyline[kCitySite][i][1]);
+		find("skyline-sea-0", fSkyline[kCoastSite][i][0]);
+		find("skyline-sea-1", fSkyline[kCoastSite][i][1]);
+		find(white ? "skyline-alps-2" : "skyline-alps-0",
+			fSkyline[kMountainSite][i][0]);
+		find("skyline-alps-1", fSkyline[kMountainSite][i][1]);
+		const std::string warm = std::to_string(kWarm[i]);
+		find("street-isle-" + warm, fStreet[kIslandSite][i]);
+		find("street-desert-" + warm, fStreet[kDesertSite][i]);
+		for (int far = 0; far < 2; far++) {
+			const std::string which = std::to_string(far);
+			find("skyline-isle-" + which, fSkyline[kIslandSite][i][far]);
+			find("skyline-desert-" + which, fSkyline[kDesertSite][i][far]);
+		}
+		find("feast-" + std::to_string(i), fFeasts[i]);
+	}
 	fSoil = shelf.Find("soil-0-day");
-	find("skyline-0", fSkyline[0]);
-	find("skyline-1", fSkyline[1]);
 	for (int i = 0; i < kLooks; i++) {
 		char name[20];
 		snprintf(name, sizeof(name), "person-%02d", i);
@@ -202,6 +320,11 @@ Scene::Scene(Shelf& shelf)
 	}
 	for (int i = 0; i < 3; i++)
 		fClouds[i] = make_cloud(i + 1);
+	fRainbow = make_rainbow();
+	for (int i = 0; i < 4; i++) {
+		fBeams[i] = make_beam(kLeans[i], i % 2 == 0
+			? color_of(255, 236, 190) : color_of(190, 220, 255));
+	}
 }
 
 
@@ -354,7 +477,7 @@ Scene::_AddSky(const World& world)
 		const float size = 260 + 320 * chance_of(i, 5);
 		const float all = fWidth + size * 2;
 		const float speed = 0.04f + 0.05f * chance_of(i, 6);
-		const float x = roundf(fmodf(chance_of(i, 7) * all + fTime * speed
+		const float x = roundf(fmodf(chance_of(i, 7) * all + fMoves * speed
 			- fView.x * fView.zoom * 0.08f + all * 64, all) - size);
 		// Near the street above it, and higher up anywhere in the picture
 		const float band = std::max(300.0f, fHeight * 0.9f);
@@ -370,7 +493,23 @@ Scene::_AddSky(const World& world)
 		_Light(cloud, fDay * (gray ? 0.88f : 1));
 		fStill.push_back(cloud);
 	}
-	// The city far behind: it moves less than the tower.
+	if (world.HasRainbow() && street > 0) {
+		// It comes and goes within a quarter of an hour.
+		const int minute = world.Minute();
+		const float wide = std::max(fWidth * 0.8f, 700 * fScale);
+		const float left = roundf(fWidth * 0.62f - wide / 2
+			- fmodf(fView.x * fView.zoom * 0.05f, fWidth * 0.2f));
+		Item bow;
+		bow.picture = fRainbow;
+		bow.from = { 0, 0, fRainbow->width, fRainbow->height };
+		bow.to = { left, roundf(street - wide / 2), left + wide, street };
+		bow.alpha = within((minute - 900) / 15.0f, 0, 1)
+			* within((1050 - minute) / 15.0f, 0, 1);
+		fStill.push_back(bow);
+	}
+	// What is far behind moves less than the tower.
+	const int (*const skyline)[2]
+		= fSkyline[world.TheSite()][world.TheSeason()];
 	for (int layer = 1; layer >= 0; layer--) {
 		const float scale = fScale * powf(fView.zoom / fScale / 16, 0.6f)
 			* (layer ? 0.7f : 1);
@@ -383,8 +522,8 @@ Scene::_AddSky(const World& world)
 		for (float x = -fmodf(shift + width * 64, width); x < fWidth;
 				x += width) {
 			Item city;
-			const int day = fSkyline[layer][0];
-			const int evening = fSkyline[layer][1];
+			const int day = skyline[layer][0];
+			const int evening = skyline[layer][1];
 			city.picture = fShelf.Get(fDay >= 1 ? day : evening,
 				Shelf::kSmallScale - (scale > 0.4f ? 1 : 0));
 			if (fDay > 0 && fDay < 1) {
@@ -422,7 +561,8 @@ Scene::_AddGround(const World& world)
 	const int last = (int)floorf(fView.MetersAt(fWidth) / kStreetCells);
 	for (int i = first; i <= last; i++) {
 		if (_Sees(i * kStreetCells, 0, kStreetCells, 2)) {
-			const int* const street = fStreet[world.TheSeason()];
+			const int* const street
+				= fStreet[world.TheSite()][world.TheSeason()];
 			fStill.push_back(_Tile(street[0], street[1], i * kStreetCells,
 				0, kStreetCells, 2, 1));
 		}
@@ -457,9 +597,16 @@ Scene::_IsLit(const World& world, const Room& room) const
 		case kPlatform:
 		case kTrack:
 		case kGarage:
+		case kTurbine:
+		case kLobbyArt:
 			return true;
 		default:
 			break;
+	}
+	if (fPhoto == kPhotoEvening) {
+		// Most of them, also those that are out in the city now
+		return is_venue(room.kind) || (room.state == kUsed
+			&& chance_of(room.id, 9) < 0.85f);
 	}
 	if (is_venue(room.kind))
 		return world.IsOpen(room);
@@ -483,6 +630,25 @@ Scene::_RoomLight(const World& world, const Room& room) const
 	if (room.fire > 0)
 		light *= 1 - 0.6f * within(room.fire / 260.0f, 0, 1);
 	return light;
+}
+
+
+const Scene::Pictures&
+Scene::_PicturesOf(const Room& room) const
+{
+	return fRooms[room.kind][room.look
+		+ (room.fine ? room_type(room.kind).looks : 0)];
+}
+
+
+// They turn a third of the way round in six pictures, and then look the same.
+void
+Scene::_AddBlades(const Room& room)
+{
+	const float turn = fMoves / 3 + chance_of(room.id, 3) * 6;
+	const int blades = fBlades[(int)turn % 6];
+	fMoving.push_back(_Tile(blades, blades, room.x, room.floor, room.Cells(),
+		room.Floors(), 0.35f + 0.65f * fDay));
 }
 
 
@@ -519,12 +685,19 @@ Scene::_AddRooms(World& world)
 				cells++;
 			}
 			bool shows = false;
-			for (int i = 0; i < cells && !shows; i++)
-				shows = world.RoomAt(floor, x + i) == NULL
-					&& world.LiftAt(floor, x + i) == NULL;
+			bool art = false;
+			for (int i = 0; i < cells; i++) {
+				const Room* const room = world.RoomAt(floor, x + i);
+				// The lobby is behind what stands in it.
+				const bool stands = room != NULL && room->kind == kLobbyArt;
+				art = art || stands;
+				shows = shows || stands || (room == NULL
+					&& world.LiftAt(floor, x + i) == NULL);
+			}
 			if (shows) {
 				// A desk now and then
-				const int look = ground != kLobby ? 0 : x / 8 % 3 == 1 ? 0
+				const int look = ground != kLobby ? 0
+					: x / 8 % 3 == 1 && !art ? 0
 					: 1 + (x / 8 + floor / 15) % 3;
 				const int* const pictures = fRooms[ground][look].usual;
 				fStill.push_back(_Tile(pictures[0], pictures[1], x, floor, cells, 1,
@@ -540,17 +713,17 @@ Scene::_AddRooms(World& world)
 		if (!_Sees(room.x, room.floor, room.Cells(), room.Floors() + 0.1f))
 			continue;
 		const float light = _RoomLight(world, room);
-		const int* pictures = fRooms[room.kind][room.look].usual;
-		if (is_seasonal(room.kind)) {
-			pictures = fRooms[room.kind][room.look]
-				.seasons[world.TheSeason()];
-		}
+		const int* pictures = _PicturesOf(room).usual;
+		if (is_seasonal(room.kind))
+			pictures = _PicturesOf(room).seasons[world.TheSeason()];
 		if (is_hotel(room.kind) && room.state >= kDirty)
-			pictures = fRooms[room.kind][room.look].messy;
+			pictures = _PicturesOf(room).messy;
 		if (room.state == kEmpty && !is_hotel(room.kind))
 			pictures = fEmpty;
 		fStill.push_back(_Tile(pictures[0], pictures[1], room.x, room.floor,
 			room.Cells(), room.Floors(), light));
+		if (room.kind == kTurbine)
+			_AddBlades(room);
 		if (taken.count(room.id) > 0) {
 			// Another car on another day
 			const int car = fCars[(room.id + world.Day()) % 4];
@@ -842,7 +1015,7 @@ Scene::_AddPerson(std::vector<Item>& items, int look, const Pose& pose,
 void
 Scene::_AddStaff(const Room& room, float light)
 {
-	const std::vector<Place>& places = places_of(room.kind, room.look);
+	const std::vector<Place>& places = places_of(room);
 	for (size_t i = 0; i < places.size(); i++) {
 		const Place& place = places[i];
 		if (!place.staff)
@@ -864,7 +1037,7 @@ Scene::_AddStaff(const Room& room, float light)
 		if (doing == kStand && turn == 3 && place.side == 0)
 			pose.way = -1;
 		pose.picture = picture_of(doing);
-		_AddPerson(fMoving, staff_look(room.kind, i), pose, light);
+		_AddPerson(fMoving, staff_look(room, i), pose, light);
 	}
 }
 
@@ -909,6 +1082,17 @@ Scene::_AddPeople(World& world, float part, float ticks)
 
 	// Where they are in the rows for the lifts
 	std::unordered_map<int, int> rows;
+	const auto is_angry = [&world](int id) {
+		const Person* const person = world.FindPerson(id);
+		return person != NULL && person->stress > kAngry;
+	};
+	struct Row {
+		int		count;
+		float	x;
+		int		floor;
+	};
+	std::vector<Row> angry;
+	fWantedRow = 0;
 	for (const auto& pair : world.Lifts()) {
 		const Lift& lift = pair.second;
 		for (size_t floor = 0; floor < lift.up.size(); floor++) {
@@ -917,6 +1101,18 @@ Scene::_AddPeople(World& world, float part, float ticks)
 				rows[id] = number++;
 			for (const int id : lift.down[floor])
 				rows[id] = number++;
+			if (number > 1 && (std::any_of(lift.up[floor].begin(),
+						lift.up[floor].end(), is_angry)
+					|| std::any_of(lift.down[floor].begin(),
+						lift.down[floor].end(), is_angry))) {
+				// Above the middle of them, as they stand below
+				const float away = 1.1f + std::min(number, 24) / 4 * 0.42f;
+				const int at = lift.bottom + (int)floor;
+				const int cells = lift_type(lift.kind).cells;
+				const Row row = { number, world.HasGround(at, lift.x - 2)
+					? lift.x - away : lift.x + cells + away, at };
+				angry.push_back(row);
+			}
 		}
 	}
 
@@ -953,8 +1149,7 @@ Scene::_AddPeople(World& world, float part, float ticks)
 		if (room != NULL) {
 			light = _RoomLight(world, *room);
 			pose.floor = room->floor;
-			const std::vector<Place>& places = places_of(room->kind,
-				room->look);
+			const std::vector<Place>& places = places_of(*room);
 			const bool sleeps = (is_home(room->kind) || is_hotel(room->kind))
 				&& light < 1;
 			if (sleeps && fDay < 0.6f) {
@@ -1055,7 +1250,9 @@ Scene::_AddPeople(World& world, float part, float ticks)
 		const float dx = pose.x - shown.x;
 		const float dy = pose.y - shown.y;
 		const float far = sqrtf(dx * dx + dy * dy);
+		// To a balcony goes a way that nobody sees.
 		if (isNew || pose.fixed || far > 14 || ticks > 25
+			|| fabsf(pose.z - shown.z) > 2
 			|| fabsf(pose.floor - shown.floor) > 0.3f) {
 			shown.x = pose.x;
 			shown.y = pose.y;
@@ -1067,8 +1264,12 @@ Scene::_AddPeople(World& world, float part, float ticks)
 			shown.walked += far * step;
 			if (fabsf(dx) > 0.002f)
 				shown.way = dx > 0 ? 1 : -1;
-			// On the platform or a chair only at the end
-			shown.z += (pose.z - shown.z) * std::min(1.0f, step + 0.02f);
+			// To a high seat or a platform on the last steps, and down again
+			// on the first ones: not through the air.
+			if (pose.z < shown.z)
+				shown.z = std::max(pose.z, shown.z - speed);
+			else if (far < kClimbs)
+				shown.z += (pose.z - shown.z) * step;
 			const bool child = person.kind == kChild;
 			if (far * step > 0.0005f || person.state == kWalking) {
 				pose.picture = (int)(shown.walked / (child ? 1.0f : 1.45f)
@@ -1091,7 +1292,12 @@ Scene::_AddPeople(World& world, float part, float ticks)
 		pose.x = shown.x;
 		pose.y = shown.y;
 		pose.z = shown.z;
-		if (_Sees(pose.x - 1, pose.floor, 2, 2)) {
+		// Who passes the upper part of a high room goes behind it.
+		const Room* const high = room != NULL || person.state == kClimbing
+			? NULL : world.RoomAt((int)pose.floor, (int)floorf(pose.x));
+		const bool behind = high != NULL && high->floor < (int)pose.floor
+			&& high->kind != kStairs && high->kind != kEscalator;
+		if (!behind && _Sees(pose.x - 1, pose.floor, 2, 2)) {
 			const Drawn drawn = { &person, pose, light };
 			all.push_back(drawn);
 		}
@@ -1108,8 +1314,7 @@ Scene::_AddPeople(World& world, float part, float ticks)
 			continue;
 		const Spot spot = { drawn.person->id, fMoving.back().to };
 		fSpots.push_back(spot);
-		const bool angry = drawn.person->stress > 0.55f;
-		if (!angry && wishing.count(drawn.person->id) == 0)
+		if (wishing.count(drawn.person->id) == 0)
 			continue;
 		// A sign above the head
 		const float size = within(0.2f * fView.zoom, 5 * fScale,
@@ -1118,8 +1323,24 @@ Scene::_AddPeople(World& world, float part, float ticks)
 		const float top = fView.Bottom(drawn.pose.floor, fHeight)
 			- (kSlab * kCos + drawn.pose.y * kSin + (drawn.pose.z + 1.98f)
 				* kCos) * fView.zoom;
-		_AddSign(angry ? fError : fIdea, x, top - size / 2, size, angry
-			? color_of(214, 56, 44) : color_of(238, 176, 32));
+		_AddSign(fIdea, x, top - size / 2, size, color_of(238, 176, 32));
+	}
+	// One label for lifts beside each other, where two would overlap
+	std::sort(angry.begin(), angry.end(), [](const Row& a, const Row& b) {
+		return a.floor != b.floor ? a.floor < b.floor : a.x < b.x;
+	});
+	const float room = kFloorMeters * fView.zoom < 30 * fScale ? 6 * fScale
+		: std::max(fRowWide, 90 * fScale) + 6 * fScale;
+	for (size_t i = 0; i < angry.size();) {
+		Row row = angry[i];
+		const float first = row.x;
+		while (++i < angry.size() && angry[i].floor == row.floor
+			&& fView.Left(angry[i].x) - fView.Left(row.x) < room) {
+			row.count += angry[i].count;
+			// In the middle of all of them
+			row.x = (first + angry[i].x) / 2;
+		}
+		fLabels.push_back({ row.count, (float)row.x, (int)row.floor });
 	}
 	if (fImage % 600 == 0) {
 		for (auto shown = fShown.begin(); shown != fShown.end();) {
@@ -1128,6 +1349,239 @@ Scene::_AddPeople(World& world, float part, float ticks)
 			else
 				shown++;
 		}
+	}
+}
+
+
+// #pragma mark - feasts and surprises
+
+
+void
+Scene::_AddCrowd(float x, float cells, int floor, int count, bool sits,
+	float light, int seed)
+{
+	struct Guest {
+		int		look;
+		Pose	pose;
+	};
+	std::vector<Guest> guests;
+	for (int i = 0; i < count; i++) {
+		Guest guest;
+		guest.look = (int)(chance_of(i, seed) * 97) % (kAdultLooks
+			+ (sits ? 0 : kChildLooks));
+		Pose& pose = guest.pose;
+		pose = Pose();
+		pose.floor = floor;
+		const float place = (i + 0.5f + (sits ? 0
+			: chance_of(i, seed + 1) - 0.5f)) / count;
+		pose.x = x + place * cells;
+		if (sits) {
+			// At the far side of the table
+			pose.y = 3.35f;
+			pose.picture = picture_of(kFront);
+			pose.way = 1;
+		} else {
+			pose.y = (floor == 0 ? 1.7f : 0.3f) + chance_of(i, seed + 2);
+			pose.z = floor == 0 ? 0.1f : 0;
+			// They move a little, and not all at the same time.
+			const int turn = (int)(fTime / 70 + chance_of(i, seed + 3) * 40);
+			const int doing = turn % 5;
+			pose.picture = picture_of(doing == 0 ? kHold
+				: doing < 3 ? kTalk : kStand);
+			pose.way = chance_of(turn, i + seed) < 0.5f ? -1 : 1;
+		}
+		guests.push_back(guest);
+	}
+	std::stable_sort(guests.begin(), guests.end(), [](const Guest& a,
+			const Guest& b) {
+		return a.pose.y > b.pose.y;
+	});
+	for (const Guest& guest : guests)
+		_AddPerson(fMoving, guest.look, guest.pose, light);
+}
+
+
+void
+Scene::_AddFeast(World& world)
+{
+	const Feast feast = world.FeastNow();
+	if (feast == kNoFeast)
+		return;
+	const int* const picture = fFeasts[feast == kSpringMarket ? 1
+		: feast == kSummerParty ? 0 : feast == kHarvestDinner ? 3 : 2];
+	const float light = 0.45f + 0.55f * fDay;
+	const float kWide = 13;
+	if (feast == kSummerParty) {
+		for (const auto& pair : world.Rooms()) {
+			const Room& room = pair.second;
+			if (room.kind != kRoofGarden
+				|| !_Sees(room.x, room.floor, room.Cells(), 2)) {
+				continue;
+			}
+			fMoving.push_back(_Tile(picture[0], picture[1], room.x,
+				room.floor, room.Cells(), 2, 1));
+			_AddCrowd(room.x + 3.4f, room.Cells() - 4, room.floor, 9, false,
+				0.9f, room.id);
+		}
+		return;
+	}
+	if (feast == kHarvestDinner) {
+		// In the widest free part of the lobby on the street
+		int best = 0;
+		int from = 0;
+		int length = 0;
+		for (int x = 0; x <= kCells; x++) {
+			if (x < kCells && world.GroundAt(0, x) == kLobby
+				&& world.RoomAt(0, x) == NULL
+				&& world.LiftAt(0, x) == NULL) {
+				length++;
+				continue;
+			}
+			if (length > best) {
+				best = length;
+				from = x - length;
+			}
+			length = 0;
+		}
+		if (best < kWide || !_Sees(from, 0, best, 1))
+			return;
+		const float x = from + (int)((best - kWide) / 2);
+		_AddCrowd(x + 1, kWide - 2, 0, 11, true, 1, 5);
+		// One floor high: the picture has room above it.
+		fMoving.push_back(_Tile(picture[1], picture[1], x, 0, kWide, 1, 1));
+		return;
+	}
+	// On the street, beside what stands there
+	const auto isFree = [&world](int x) {
+		for (int cell = x; cell < x + 13; cell++) {
+			if (world.HasGround(0, cell) || world.RoomAt(0, cell) != NULL)
+				return false;
+		}
+		return true;
+	};
+	int left = 0;
+	while (left < kCells && !world.HasGround(0, left))
+		left++;
+	int right = kCells - 1;
+	while (right >= 0 && !world.HasGround(0, right))
+		right--;
+	const int places[] = { left - 15, right + 3 };
+	for (int i = 0; i < 2; i++) {
+		if (left > right || !isFree(places[i])
+			|| !_Sees(places[i], 0, kWide, 2)) {
+			continue;
+		}
+		fMoving.push_back(_Tile(picture[0], picture[1], places[i], 0, kWide,
+			2, 1));
+		_AddCrowd(places[i] + 0.5f, kWide - 1, 0, 10, false, light, i + 60);
+	}
+}
+
+
+void
+Scene::_AddCelebration(const World& world)
+{
+	const int top = world.TopFloor();
+	int left = kCells;
+	int right = -1;
+	for (int x = 0; x < kCells; x++) {
+		if (world.HasGround(top, x)) {
+			left = std::min(left, x);
+			right = x;
+		}
+	}
+	if (right < left)
+		return;
+	// Beams of light from the roof. They sway a little.
+	const float size = std::max(fHeight * 1.1f, 60 * fView.zoom);
+	const float base = fView.Bottom(top + 1, fHeight);
+	for (int i = 0; i < 4 && base > 0; i++) {
+		const float x = fView.Left(left + (right + 1 - left)
+			* (0.1f + 0.267f * i)) + sinf(fMoves * 0.02f + i * 1.7f) * 0.02f
+			* size;
+		Item beam;
+		beam.picture = fBeams[i];
+		beam.from = { 0, 0, (float)kBeamSize, (float)kBeamSize };
+		beam.to = { x - size / 2, base - size, x + size / 2, base };
+		beam.alpha = within(1 - fDay, 0.6f, 1);
+		const Frame all = { 0, 0, (float)fWidth, (float)fHeight };
+		if (_Clip(beam, all))
+			fMoving.push_back(beam);
+	}
+	left = 0;
+	while (left < kCells && !world.HasGround(0, left))
+		left++;
+	right = kCells - 1;
+	while (right >= 0 && !world.HasGround(0, right))
+		right--;
+	const float light = 0.7f + 0.3f * fDay;
+	if (_Sees(left - 33, 0, 32, 1))
+		_AddCrowd(left - 33, 32, 0, 46, false, light, 70);
+	if (_Sees(right + 2, 0, 32, 1))
+		_AddCrowd(right + 2, 32, 0, 46, false, light, 71);
+}
+
+
+// What can be seen on some nights only
+void
+Scene::_AddNight(const World& world)
+{
+	const float star = world.ShootingStar();
+	const float street = fView.Bottom(0, fHeight);
+	if (star >= 0 && street > 0) {
+		const float wide = 0.3f * fWidth;
+		const float x = fWidth * (0.15f + 0.4f * chance_of(world.Day(), 1))
+			+ star * wide;
+		const float y = std::min(street * 0.5f, fHeight * (0.08f
+			+ 0.14f * chance_of(world.Day(), 2))) + star * wide * 0.4f;
+		Item spark;
+		spark.kind = kDrawGlow;
+		spark.color = color_of(255, 250, 225);
+		const int kSparks = 40;
+		for (int i = 0; i < kSparks; i++) {
+			const float along = (float)i / kSparks;
+			const float px = x - (1 - along) * 0.09f * fWidth;
+			const float py = y - (1 - along) * 0.036f * fWidth;
+			// Behind the tower
+			if (world.HasGround((int)floorf(fView.FloorAt(py, fHeight)),
+					(int)floorf(fView.MetersAt(px)))) {
+				continue;
+			}
+			const float size = (0.6f + 1.9f * along) * fScale;
+			spark.alpha = along * std::min(1.0f, (1 - star) * 4);
+			spark.to = { px - size, py - size, px + size, py + size };
+			fMoving.push_back(spark);
+		}
+	}
+
+	int floor = 0;
+	float x = 0;
+	int way = 1;
+	if (!world.Ghost(floor, x, &way) || !_Sees(x - 1, floor, 2, 1))
+		return;
+	Item glow;
+	glow.kind = kDrawGlow;
+	glow.color = color_of(170, 205, 255, 110);
+	const float middle = fView.Left(x);
+	const float y = fView.Bottom(floor, fHeight) - 1.3f * fView.zoom;
+	const float size = 1.5f * fView.zoom;
+	glow.to = { middle - size, y - size, middle + size, y + size };
+	fMoving.push_back(glow);
+	Pose pose = Pose();
+	pose.x = x;
+	pose.y = 1.2f;
+	pose.z = 0.12f + 0.05f * sinf(fMoves * 0.06f);
+	pose.floor = floor;
+	pose.low = 0.001f;		// no shadow
+	pose.way = way;
+	pose.picture = picture_of(kStand);
+	const size_t before = fMoving.size();
+	_AddPerson(fMoving, 10, pose, 1);
+	if (fMoving.size() > before) {
+		Item& ghost = fMoving.back();
+		ghost.alpha = 0.55f;
+		ghost.light[1] = 0.95f;
+		ghost.light[2] = 0.85f;
 	}
 }
 
@@ -1162,7 +1616,7 @@ bool
 Scene::PlaceOf(int person, float& x, float& floor) const
 {
 	const auto found = fShown.find(person);
-	if (found == fShown.end() || found->second.seen == 0)
+	if (found == fShown.end() || found->second.seen != fImage)
 		return false;
 	x = found->second.x;
 	floor = found->second.floor;
@@ -1190,7 +1644,7 @@ Scene::_AddFires(const World& world)
 			bug.color = color_of(48, 30, 18);
 			for (int i = 0; i < 9; i++) {
 				const float at = room.x + 0.4f + (room.Cells() - 0.8f)
-					* (0.5f + 0.5f * sinf(fTime * (0.01f + 0.012f
+					* (0.5f + 0.5f * sinf(fMoves * (0.01f + 0.012f
 						* chance_of(i, room.id)) + i * 2.1f));
 				const float size = std::max(1.0f, 0.05f * unit);
 				const float x = fView.Left(at);
@@ -1214,10 +1668,10 @@ Scene::_AddFires(const World& world)
 		fMoving.push_back(glow);
 		const int flames = room.Cells() * 4;
 		for (int i = 0; i < flames; i++) {
-			const float life = fmodf(fTime * 0.045f * (1 + chance_of(i, 1))
+			const float life = fmodf(fMoves * 0.045f * (1 + chance_of(i, 1))
 				+ chance_of(i, 2), 1);
 			const float x = fView.Left(room.x + 0.3f + (room.Cells() - 0.6f)
-				* chance_of(i, 5)) + sinf(fTime * 0.1f + i) * 0.08f * unit;
+				* chance_of(i, 5)) + sinf(fMoves * 0.1f + i) * 0.08f * unit;
 			const float y = bottom - life * (0.7f + 1.5f * strength) * unit;
 			const float size = (1 - life * 0.7f) * (0.2f + 0.34f * strength)
 				* unit;
@@ -1247,7 +1701,7 @@ Scene::_AddFires(const World& world)
 				pose.picture = picture_of(kHold);
 				_AddPerson(fMoving, kGuardLook, pose, 1);
 				for (int j = 0; j < 26; j++) {
-					const float life = fmodf(fTime * 0.09f + j / 26.0f, 1);
+					const float life = fmodf(fMoves * 0.09f + j / 26.0f, 1);
 					const float x = fView.Left(pose.x + pose.way * (0.5f
 						+ life * room.Cells() * 0.5f));
 					const float y = bottom - (1.15f + life * 1.3f
@@ -1288,8 +1742,24 @@ Scene::_AddWeather(const World& world)
 			10, 1, 0.8f);
 		fMoving.push_back(sleigh);
 	}
-	if (weather < kRain || street <= 0)
+	if (weather < kRain || street <= 0 || !fWeather || fCalm)
 		return;
+	if (weather == kRain && fLightning && fPhoto == kNoPhoto) {
+		// One soft flash, and never two within four seconds
+		const double now = seconds_now();
+		if (now - fFlashed > 4
+			&& chance_of((int)(fTime / 40), 77) > 0.86f)
+			fFlashed = now;
+		const float left = 1 - (float)(now - fFlashed) / 0.35f;
+		if (left > 0) {
+			Item flash;
+			flash.kind = kDrawFill;
+			flash.color = flash.color2 = color_of(235, 240, 255,
+				(int)(90 * left));
+			flash.to = { 0, 0, (float)fWidth, street };
+			fMoving.push_back(flash);
+		}
+	}
 	Item drop;
 	drop.kind = weather == kRain ? kDrawFill : kDrawGlow;
 	drop.size = 3;
@@ -1320,12 +1790,10 @@ Scene::_AddWeather(const World& world)
 
 
 void
-Scene::SetSigns(const PictureRef& warning, const PictureRef& idea,
-	const PictureRef& error)
+Scene::SetSigns(const PictureRef& warning, const PictureRef& idea)
 {
 	fWarning = warning;
 	fIdea = idea;
-	fError = error;
 }
 
 
@@ -1371,12 +1839,66 @@ Scene::TitlePlace(int width, int height)
 }
 
 
+void
+Scene::SetRow(int count, const PictureRef& label)
+{
+	// A picture for each number that there was
+	if (fRows.size() > 200)
+		fRows.clear();
+	fRows[count] = label;
+	if (label != NULL)
+		fRowWide = std::max(fRowWide, (float)label->width);
+}
+
+
+void
+Scene::_AddRow(int count, float x, int floor)
+{
+	if (!_Sees(x - 6, floor, 12, 1) || fTitle > 0 || fPhoto != kNoPhoto)
+		return;
+	const float middle = fView.Left(x);
+	const float top = fView.Bottom(floor, fHeight)
+		- (kSlab * kCos + 0.4f * kSin + 1.98f * kCos) * fView.zoom;
+	// From far away the words would hide the floor.
+	if (kFloorMeters * fView.zoom < 30 * fScale) {
+		const float size = 5 * fScale;
+		_AddSign(PictureRef(), middle, top - size, size,
+			color_of(214, 56, 44));
+		return;
+	}
+	const auto found = fRows.find(count);
+	if (found == fRows.end()) {
+		fWantedRow = count;
+		return;
+	}
+	if (found->second == NULL)
+		return;
+	Item label;
+	label.picture = found->second;
+	label.from = { 0, 0, label.picture->width, label.picture->height };
+	label.to.left = roundf(middle - label.picture->width / 2);
+	label.to.top = roundf(top - label.picture->height - 2 * fScale);
+	label.to.right = label.to.left + label.picture->width;
+	label.to.bottom = label.to.top + label.picture->height;
+	fMoving.push_back(label);
+}
+
+
+// Over the tints of the views, the evening and the mark of a tool
+void
+Scene::_AddLabels()
+{
+	for (const Label& label : fLabels)
+		_AddRow(label.count, label.x, label.floor);
+}
+
+
 // `size` is half of its width.
 void
 Scene::_AddSign(const PictureRef& picture, float x, float y, float size,
 	uint32_t color)
 {
-	if (fTitle > 0)
+	if (fTitle > 0 || fPhoto != kNoPhoto)
 		return;
 	// One is enough for people who stand close together.
 	for (const auto& other : fSigns) {
@@ -1417,12 +1939,12 @@ overlay_color(const World& world, const Room& room, Shows shows)
 	static const uint32_t kRents[] = { color_of(70, 150, 214, 150),
 		color_of(80, 176, 104, 150), color_of(236, 178, 48, 150),
 		color_of(210, 74, 52, 150) };
-	if (shows == kShowAll || shows == kShowWait || (!is_home(room.kind) && !is_hotel(room.kind)
-			&& room.kind != kOffice)) {
-		return 0;
-	}
-	if (shows == kShowRent)
+	const bool lets = is_home(room.kind) || is_hotel(room.kind)
+		|| room.kind == kOffice;
+	if (shows == kShowRent && (lets || has_price(room.kind)))
 		return kRents[room.rent];
+	if (shows != kShowMood || !lets)
+		return 0;
 	if (room.state == kEmpty)
 		return 0;
 	if (room.state == kDirty)
@@ -1444,6 +1966,89 @@ wait_color(const World& world, int floor)
 	return wait < 50 ? color_of(70, 176, 96, 120)
 		: wait < 150 ? color_of(236, 178, 48, 130)
 		: color_of(210, 60, 44, 140);
+}
+
+
+void
+Scene::SetShown(bool nights, bool weather, bool lightning, bool amounts,
+	bool calm)
+{
+	fNights = nights;
+	fWeather = weather;
+	fLightning = lightning;
+	fShowsAmounts = amounts;
+	fCalm = calm;
+	fPaid.clear();
+}
+
+
+void
+Scene::SetAmount(int64_t money, const PictureRef& label)
+{
+	// Not a picture for every amount of a year
+	if (fAmounts.size() >= 200)
+		fAmounts.clear();
+	fAmounts[money] = label;
+}
+
+
+void
+Scene::_AddAmounts(const World& world)
+{
+	fWantedAmount = 0;
+	if (!fShowsAmounts || fTitle > 0 || fPhoto != kNoPhoto
+		|| kFloorMeters * fView.zoom < 30 * fScale) {
+		fPaid.clear();
+		return;
+	}
+	static const double kLasts = 1.4;
+	const double now = seconds_now();
+	int shows = 0;
+	for (const auto& pair : world.Rooms()) {
+		const Room& room = pair.second;
+		if (!World::NeedsCustomers(room.kind)
+			|| !_Sees(room.x, room.floor, room.Cells(), room.Floors())) {
+			continue;
+		}
+		const auto found = fPaid.find(room.id);
+		if (found == fPaid.end() || found->second.image < fImage - 1
+			|| room.earned < found->second.earned) {
+			// It just came into view, or a season began.
+			fPaid[room.id] = { room.earned, 0, 0, fImage };
+			continue;
+		}
+		Paid& paid = found->second;
+		paid.image = fImage;
+		if (paid.shows > 0 && now - paid.since >= kLasts)
+			paid.shows = 0;
+		if (paid.shows == 0 && room.earned > paid.earned && shows < 12) {
+			paid.shows = room.earned - paid.earned;
+			paid.earned = room.earned;
+			paid.since = now;
+		}
+		if (paid.shows == 0)
+			continue;
+		shows++;
+		const auto label = fAmounts.find(paid.shows);
+		if (label == fAmounts.end()) {
+			fWantedAmount = paid.shows;
+			continue;
+		}
+		if (label->second == NULL)
+			continue;
+		const float part = (float)((now - paid.since) / kLasts);
+		Item item;
+		item.picture = label->second;
+		item.from = { 0, 0, item.picture->width, item.picture->height };
+		item.alpha = part < 0.7f ? 1 : (1 - part) / 0.3f;
+		item.to.left = roundf(fView.Left(room.x + room.Cells() / 2.0f)
+			- item.picture->width / 2);
+		item.to.top = roundf(fView.Bottom(room.floor + room.Floors(), fHeight)
+			+ (fCalm ? 4 : 16 * (1 - part)) * fScale);
+		item.to.right = item.to.left + item.picture->width;
+		item.to.bottom = item.to.top + item.picture->height;
+		fMoving.push_back(item);
+	}
 }
 
 
@@ -1476,9 +2081,58 @@ Scene::_AddWaits(const World& world)
 }
 
 
+// A blue place with a white line of dashes round it
+void
+Scene::_AddSpot(const GuideSpot& spot)
+{
+	if (spot.cells <= 0)
+		return;
+	const Frame at = { fView.Left(spot.x), fView.Bottom(spot.top + 1, fHeight),
+		fView.Left(spot.x + spot.cells), fView.Bottom(spot.floor, fHeight) };
+	Item item;
+	item.kind = kDrawFill;
+	item.color = item.color2 = color_of(0, 110, 230, 110);
+	item.to = at;
+	fMoving.push_back(item);
+	item.color = item.color2 = color_of(255, 255, 255);
+	const float line = roundf(2 * fScale);
+	const float dash = roundf(6 * fScale);
+	const float step = dash + roundf(4 * fScale);
+	for (float x = at.left + std::max(0.0f, floorf(-at.left / step)) * step;
+			x < std::min(at.right, (float)fWidth); x += step) {
+		const float end = std::min(x + dash, at.right);
+		item.to = { x, at.top, end, at.top + line };
+		fMoving.push_back(item);
+		item.to = { x, at.bottom - line, end, at.bottom };
+		fMoving.push_back(item);
+	}
+	for (float y = at.top + std::max(0.0f, floorf(-at.top / step)) * step;
+			y < std::min(at.bottom, (float)fHeight); y += step) {
+		const float end = std::min(y + dash, at.bottom);
+		item.to = { at.left, y, at.left + line, end };
+		fMoving.push_back(item);
+		item.to = { at.right - line, y, at.right, end };
+		fMoving.push_back(item);
+	}
+}
+
+
 void
 Scene::_AddHand(const World& world, const Hand& hand)
 {
+	_AddSpot(hand.spot);
+	// The point of the panel that explains it, a row at a time
+	const int rows = (int)fabsf(hand.tipHeight);
+	for (int i = 0; i < rows; i++) {
+		Item row;
+		row.kind = kDrawFill;
+		row.color = row.color2 = hand.tipColor;
+		const float half = rows - i;
+		const float y = hand.tipHeight > 0 ? hand.tipY + i
+			: hand.tipY - i - 1;
+		row.to = { hand.tipX - half, y, hand.tipX + half, y + 1 };
+		fMoving.push_back(row);
+	}
 	Item mark;
 	mark.kind = kDrawFill;
 	if (hand.shows == kShowWait)
@@ -1500,8 +2154,13 @@ Scene::_AddHand(const World& world, const Hand& hand)
 		}
 	}
 
-	// Rooms that cannot be reached
-	for (const int id : fUnreached) {
+	// Rooms that cannot be reached, and shops with too few customers
+	std::set<int> signs(fUnreached);
+	for (const auto& pair : world.Rooms()) {
+		if (world.IsSlow(pair.second))
+			signs.insert(pair.first);
+	}
+	for (const int id : signs) {
 		const Room* const room = world.FindRoom(id);
 		if (room == NULL || !_Sees(room->x, room->floor, room->Cells(),
 				room->Floors())) {
@@ -1570,10 +2229,27 @@ Scene::_AddHand(const World& world, const Hand& hand)
 		break;
 	}
 
-	if (!hand.builds && !hand.removes)
+	// Where a room that is moved still is
+	const Room* const moved = world.FindRoom(hand.moves);
+	if (moved != NULL) {
+		frame.color = color_of(255, 255, 255);
+		frame.to = { fView.Left(moved->x),
+			fView.Bottom(moved->floor + moved->Floors(), fHeight),
+			fView.Left(moved->x + moved->Cells()),
+			fView.Bottom(moved->floor, fHeight) };
+		mark.color = mark.color2 = color_of(20, 24, 32, 153);
+		mark.to = frame.to;
+		fMoving.push_back(mark);
+		fMoving.push_back(frame);
+	}
+
+	if (!hand.builds && !hand.removes && !hand.points)
 		return;
-	const uint32_t color = hand.removes || !hand.allowed
-		? color_of(224, 64, 48) : color_of(70, 190, 110);
+	const bool wrong = hand.removes || !hand.allowed;
+	const uint32_t color = hand.points ? color_of(255, 255, 255)
+		: hand.contrast ? wrong ? color_of(255, 90, 70)
+			: color_of(255, 216, 0)
+		: wrong ? color_of(224, 64, 48) : color_of(70, 190, 110);
 	const int floors = hand.top - hand.floor + 1;
 	if (hand.builds) {
 		std::vector<Item> ghost;
@@ -1586,9 +2262,10 @@ Scene::_AddHand(const World& world, const Hand& hand)
 				}
 			}
 		} else {
+			const Pictures& look = moved != NULL ? _PicturesOf(*moved)
+				: fRooms[hand.kind][std::max(0, hand.look)];
 			const int* const pictures = is_seasonal((RoomKind)hand.kind)
-				? fRooms[hand.kind][0].seasons[world.TheSeason()]
-				: fRooms[hand.kind][0].usual;
+				? look.seasons[world.TheSeason()] : look.usual;
 			const int wide = is_ground((RoomKind)hand.kind) ? 8 : hand.cells;
 			for (int at = 0; at < hand.cells; at += wide) {
 				ghost.push_back(_Tile(pictures[0], pictures[1], hand.x + at,
@@ -1605,10 +2282,22 @@ Scene::_AddHand(const World& world, const Hand& hand)
 	frame.color = color;
 	frame.to = { fView.Left(hand.x), fView.Bottom(hand.top + 1, fHeight),
 		fView.Left(hand.x + hand.cells), fView.Bottom(hand.floor, fHeight) };
-	if (hand.removes) {
+	if (hand.removes || (hand.contrast && !hand.points)) {
 		mark.color = mark.color2 = (color & 0xffffff) | 0x60000000;
 		mark.to = frame.to;
 		fMoving.push_back(mark);
+	}
+	if (hand.contrast) {
+		// Black outside, so that it is seen on anything
+		frame.size = 2 * line;
+		Item outer(frame);
+		outer.color = color_of(0, 0, 0);
+		outer.size = line;
+		outer.to.left -= line;
+		outer.to.top -= line;
+		outer.to.right += line;
+		outer.to.bottom += line;
+		fMoving.push_back(outer);
 	}
 	fMoving.push_back(frame);
 }
@@ -1627,23 +2316,35 @@ Scene::Build(World& world, const View& view, int width, int height,
 	fHeight = height;
 	fFinest = std::max(0, (int)floorf(log2f(kTilePixels / view.zoom)
 		+ 0.35f));
-	fDay = Daylight(world.Minute(), world.TheSeason());
+	fDay = fPhoto == kPhotoDay ? 1 : fPhoto == kPhotoEvening ? 0.125f
+		: fNights ? Daylight(world.Minute(), world.TheSeason()) : 1;
 	fTime = world.Now() + part;
+	fMoves = fCalm ? 0 : fTime;
 	fImage++;
 	fShelf.Tidy();
 	fStill.clear();
 	fMoving.clear();
 	fSpots.clear();
 	fSigns.clear();
+	fLabels.clear();
 	_AddSky(world);
 	_AddGround(world);
 	_AddRooms(world);
 	_AddLifts(world, part);
 	_AddPeople(world, part, ticks);
 	_AddTrains(world, part);
+	if (fTitle <= 0) {
+		_AddFeast(world);
+		if (world.Celebrates())
+			_AddCelebration(world);
+	}
+	_AddNight(world);
 	_AddFires(world);
 	_AddWeather(world);
-	_AddHand(world, hand);
+	_AddAmounts(world);
+	if (fPhoto == kNoPhoto)
+		_AddHand(world, hand);
+	_AddLabels();
 	if (fTitle > 0)
 		_AddTitle();
 }

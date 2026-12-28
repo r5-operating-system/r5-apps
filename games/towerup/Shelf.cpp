@@ -21,6 +21,10 @@
 static const size_t kMostBytes = 160 << 20;
 	// of the large pictures
 static const int kLongAgo = 90;
+// Of a portrait: how much of the height of a sheet it shows, and which part
+// of it is above the head
+static const float kPortrait = 0.25f;
+static const float kOverHead = 0.12f;
 	// images
 
 
@@ -36,6 +40,14 @@ is_seasonal(RoomKind kind)
 }
 
 
+std::string
+picture_name(RoomKind kind, int look, bool fine)
+{
+	return std::string(room_type(kind).picture) + (fine ? "-fine-" : "-")
+		+ std::to_string(look);
+}
+
+
 std::vector<std::pair<std::string, bool>>
 Shelf::Names()
 {
@@ -47,7 +59,9 @@ Shelf::Names()
 	static const char* const kOneTime[] = { "housekeeping", "recycling",
 		"parking", "ramp", "metro", "cinema", "stairs",
 		"passage", "museum", "aquarium", "spa", "archive", "wine-cellar",
-		"storage", "machine-room", "station-hall" };
+		"storage", "machine-room", "station-hall", "theater", "disco",
+		"library", "art-gallery", "conference", "shared-office",
+		"lobby-art" };
 	static const struct {
 		const char*	name;
 		int			looks;
@@ -64,7 +78,17 @@ Shelf::Names()
 		{ "street", 4, true, true },
 		{ "soil", 1, false, false },
 		{ "skyline", 2, true, true },
-		{ "sleigh", 1, true, false }
+		{ "sleigh", 1, true, false },
+		{ "skyline-sea", 2, true, true },
+		{ "skyline-alps", 3, true, true },
+		{ "street-sea", 3, true, true },
+		{ "street-alps", 2, true, true },
+		{ "skyline-isle", 2, true, true },
+		{ "street-isle", 2, true, true },
+		{ "skyline-desert", 2, true, true },
+		{ "street-desert", 2, true, true },
+		{ "feast", 4, true, true },
+		{ "blades", 6, true, false }
 	};
 	for (int kind = 0; kind < kRoomKinds; kind++) {
 		if (kind == kPlatform || kind == kTrack)
@@ -74,10 +98,13 @@ Shelf::Names()
 		for (const char* const name : kOneTime)
 			evening = evening && strcmp(name, type.picture) != 0;
 		const bool cut = is_roof((RoomKind)kind)
-			|| kind == kBridge || kind == kTramStop;
-		for (int look = 0; look < type.looks; look++) {
-			const std::string name = std::string(type.picture) + "-"
-				+ std::to_string(look);
+			|| kind == kBridge || kind == kTramStop || kind == kLobbyArt;
+		const int fine = can_be_fine((RoomKind)kind)
+			? looks_of((RoomKind)kind, true) : 0;
+		for (int i = 0; i < type.looks + fine; i++) {
+			const std::string name = i < type.looks
+				? picture_name((RoomKind)kind, i)
+				: picture_name((RoomKind)kind, i - type.looks, true);
 			std::vector<std::string> states;
 			if (is_seasonal((RoomKind)kind))
 				states = { "-0", "-1", "-2", "-3" };
@@ -108,6 +135,32 @@ Shelf::Names()
 		add(name, true);
 	}
 	return names;
+}
+
+
+Frame
+portrait_frame(const Picture& sheet, float shape)
+{
+	const Picture::Level& level = sheet.levels[0];
+	const int pose = picture_of(kStand);
+	const int first = level.width * pose / kPictures;
+	const int last = level.width * (pose + 1) / kPictures;
+	int head = 0;
+	for (bool found = false; !found && head < level.height; head++) {
+		const uint32_t* const row = &level.pixels[(size_t)head * level.width];
+		for (int x = first; !found && x < last; x++)
+			found = row[x] >> 24 > 128;
+	}
+	const float one = sheet.width / kPictures;
+	const float wide = std::min(one, sheet.height * kPortrait * shape);
+	const float high = wide / shape;
+	Frame frame;
+	frame.left = one * pose + (one - wide) / 2;
+	frame.right = frame.left + wide;
+	frame.top = std::max(0.0f, (head - 1) * sheet.height / level.height
+		- high * kOverHead);
+	frame.bottom = frame.top + high;
+	return frame;
 }
 
 

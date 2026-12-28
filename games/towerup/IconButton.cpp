@@ -8,6 +8,8 @@
 
 #include "IconButton.h"
 
+#include "Panel.h"
+
 #include <Application.h>
 #include <Bitmap.h>
 #include <LayoutUtils.h>
@@ -164,6 +166,16 @@ IconButton::SetToggle(bool toggle)
 
 
 void
+IconButton::SetHinted(bool hinted)
+{
+	if (hinted == fHinted)
+		return;
+	fHinted = hinted;
+	Invalidate();
+}
+
+
+void
 IconButton::SetRoom(float room)
 {
 	if (room == fRoom)
@@ -292,18 +304,22 @@ IconButton::Draw(BRect updateRect)
 {
 	const BRect bounds = Bounds();
 	const bool on = Value() == B_CONTROL_ON;
-	const rgb_color accent = ui_color(B_CONTROL_HIGHLIGHT_COLOR);
-	const rgb_color ink = ui_color(B_PANEL_TEXT_COLOR);
+	const rgb_color accent = panel_accent_color();
+	const rgb_color ink = panel_text_color();
+	const float radius = BAppearanceKit::theme_corner_radius(
+			BAppearanceKit::B_THEME_CORNER_CONTROL) > 0
+		? _HasLabel() ? floorf(std::min((bounds.Height() + 1) / 2, 17 * unit()))
+			: roundf(8 * unit()) : 0;
 	if (on || (fInside && IsEnabled())) {
 		rgb_color face = on ? accent : ink;
 		// An icon keeps its own colors, so only a tint lies behind it.
 		face.alpha = on ? (_HasLabel() ? 255 : 90) : fPressed ? 50 : 24;
 		SetHighColor(face);
-		const float radius = BAppearanceKit::theme_corner_radius(
-				BAppearanceKit::B_THEME_CORNER_CONTROL) > 0
-			? floorf(std::min((bounds.Height() + 1) / 2, 17 * unit())) : 0;
 		r5_fill_round_rect(this, bounds, radius, radius);
 	}
+	// The one to click has a line round it: only the open one is filled.
+	if (fHinted && !on)
+		draw_ring(this, bounds, radius, accent);
 
 	PushState();
 	SetDrawingMode(B_OP_ALPHA);
@@ -338,7 +354,41 @@ IconButton::Draw(BRect updateRect)
 				: roundf((bounds.Height() + 1 + height.ascent
 					- height.descent) / 2)));
 	}
+	if (fCount > 0) {
+		// Round in every theme, as all counts
+		BFont font(be_bold_font);
+		font.SetSize(roundf(font.Size() * 0.85f));
+		BString text;
+		if (fCount > 99)
+			text = "99+";
+		else
+			text << fCount;
+		font_height height;
+		font.GetHeight(&height);
+		const float side = roundf(15 * unit());
+		const float wide = std::max(side, ceilf(font.StringWidth(text))
+			+ roundf(8 * unit()));
+		const BRect dot(bounds.right - wide + 1, 0, bounds.right, side - 1);
+		SetHighColor(has_high_contrast() ? panel_accent_color()
+			: make_color(210, 60, 44));
+		r5_fill_round_rect(this, dot, side / 2, side / 2);
+		SetHighColor(r5_label_color_on(HighColor()));
+		SetFont(&font);
+		DrawString(text, BPoint(roundf(dot.left + (wide
+				- font.StringWidth(text)) / 2),
+			roundf(dot.top + (side + height.ascent - height.descent) / 2)));
+	}
 	PopState();
+}
+
+
+void
+IconButton::SetCount(int count)
+{
+	if (count == fCount)
+		return;
+	fCount = count;
+	Invalidate();
 }
 
 

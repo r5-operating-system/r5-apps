@@ -19,6 +19,8 @@ public:
 
 	virtual	PictureRef			Read(const std::string& path, bool cut,
 									int scale, int finest);
+			// The file of a picture
+			BPath				PathOf(const std::string& path) const;
 
 private:
 			BPath				fFolder;

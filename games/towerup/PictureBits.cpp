@@ -65,11 +65,10 @@ filled(const PictureRef& picture, int width, int height)
 
 
 BBitmap*
-room_bitmap(Shelf& shelf, RoomKind kind, int look, int season, int width,
-	int height, bool* _sharp)
+room_bitmap(Shelf& shelf, RoomKind kind, int look, bool fine, int season,
+	int width, int height, bool* _sharp)
 {
-	std::string name = std::string(room_type(kind).picture) + "-"
-		+ std::to_string(look);
+	std::string name = picture_name(kind, look, fine);
 	if (is_seasonal(kind))
 		name += "-" + std::to_string(season);
 	const int index = shelf.Find(name + "-day");
@@ -127,18 +126,9 @@ person_bitmap(Shelf& shelf, int look, int width, int height, bool* _sharp)
 		return NULL;
 	if (_sharp != NULL)
 		*_sharp = shelf.HasRead(index, 0);
-	const float one = sheet->width / kPictures;
-	const float left = one * picture_of(kFront);
 	Item item;
 	item.picture = sheet;
 	item.to = { 0, 0, (float)width, (float)height };
-	const float w = one * 0.62f;
-	const float h = w * height / width;
-	const bool child = look >= kFirstChild
-		&& look < kFirstChild + kChildLooks;
-	item.from.left = left + (one - w) / 2;
-	item.from.right = item.from.left + w;
-	item.from.top = sheet->height * (child ? 0.34f : 0.02f);
-	item.from.bottom = item.from.top + h;
+	item.from = portrait_frame(*sheet, (float)width / height);
 	return draw(std::vector<Item>(1, item), width, height);
 }

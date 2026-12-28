@@ -27,12 +27,19 @@ PictureLoader::PictureLoader()
 }
 
 
+BPath
+PictureLoader::PathOf(const std::string& path) const
+{
+	return BPath(fFolder.Path(), (path + ".webp").c_str());
+}
+
+
 PictureRef
 PictureLoader::Read(const std::string& path, bool cut, int scale, int finest)
 {
 	if (fFolder.InitCheck() != B_OK)
 		return PictureRef();
-	const BPath whole(fFolder.Path(), (path + ".webp").c_str());
+	const BPath whole(PathOf(path));
 	const std::unique_ptr<BBitmap> bitmap(
 		BTranslationUtils::GetBitmapFile(whole.Path()));
 	if (bitmap == NULL || bitmap->InitCheck() != B_OK

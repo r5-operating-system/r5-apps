@@ -15,29 +15,42 @@
 #include <deque>
 #include <vector>
 
-#include "GameSounds.h"
+#include "Preferences.h"
 #include "Speaker.h"
 #include "World.h"
 
 
 class BButton;
 class BControl;
+class BFilePanel;
+class BGroupView;
 class BMenu;
 class BMessageRunner;
 class BStringView;
 class BuildPalette;
+class GlassLabel;
 class IconButton;
 class IconView;
 class InfoPanel;
+class BPopUpMenu;
 class MapView;
+class NameTab;
+class FeastView;
+class GuideView;
+class KeyBar;
 class MarkGroup;
+class NewTowerView;
+class SettingsView;
 class Panel;
+class PanelChoice;
+class PanelToolButton;
+class PhotoView;
 class SpeedControl;
+class StatsView;
 class TowerView;
 
 namespace BAppearanceKit {
 	class BAccentButton;
-	class BToolButton;
 }
 
 
@@ -70,29 +83,25 @@ private:
 		kFigures
 	};
 	enum {
-		kSpeedPanel = 0,
-		kFiguresPanel,
-		kButtonsPanel,
+		kTopPanel = 0,	// the speed
 		kInfoPanel,
 		kCardsPanel,
-		kDockPanel,
+		kDockPanel,		// the figures, what to build, the views, the map
 		kNewsPanel,
-		kMapPanel,
+		kNamePanel,		// the tab on it
 		kTaskPanel,
 		kStartPanel,
+		kMovePanel,
+		kPhotoPanel,
+		kStatsPanel,
+		kNewPanel,
+		kSettingsPanel,
+		kDonePanel,
+		kFeastPanel,
+		kKeysPanel,
+		kHintPanel,
+		kGuidePanel,
 		kPanels
-	};
-	enum Sound {
-		kSoundBuild = 0,
-		kSoundRemove,
-		kSoundNo,
-		kSoundMoney,
-		kSoundStar,
-		kSoundAlarm,
-		kSoundNews,
-		kSoundPick,
-		kSoundStopped,
-		kSoundCount
 	};
 	struct OldNews {
 		BString		text;
@@ -107,22 +116,57 @@ private:
 			void				_PlaceLower(const BSize* sizes,
 									BPoint* places);
 			void				_PlacePanels();
+			bool				_WidenFigure(int which);
 			void				_SetFigures(int fit);
 			void				_FitFigures(float room);
+			void				_ShowMap(bool shows);
+			void				_OpenMenu(BPopUpMenu* menu, BRect button);
 			void				_SetSizes();
 			bool				_SetLeastSize();
 				// true when the window had to grow
 			// Their panel is locked.
 			void				_FitCards(BSize most);
-			void				_FitDock(BSize most);
 			bool				_IsHere() const;
 			bool				_IsActive() const;
 			bool				_TakeKey(const BMessage& message);
 			bool				_TakeStartKey(int8 byte);
-			// The start screen has only its own panel.
+			// A panel in front is there alone, and so is the start screen.
 			bool				_IsShown(int which) const
-									{ return which == kStartPanel ? fAtStart
-										: fShows[which] && !fAtStart; }
+									{ return fFront >= 0 ? which == fFront
+										: fAtStart ? which == kStartPanel
+										: fShows[which]
+											&& which != kStartPanel; }
+			void				_SetFront(int which);
+				// or -1
+			bool				_TakeFrontKey(int8 byte);
+			void				_ShowStatistics();
+			void				_ShowNewTower();
+			void				_ShowSettings();
+			// What is others than it was before
+			void				_UsePreferences();
+			void				_SetFullScreen(bool on);
+			void				_StartSaving();
+			void				_WatchAway();
+			void				_Sound(OnceSound sound);
+			void				_AskRemove(const BMessage& about);
+			void				_GoBack(const BString& path);
+			void				_ShowKeys(const BMessage& about);
+			void				_ShowDone(const BString& text,
+									int64_t money);
+			void				_ShowFeast();
+			void				_UpdateGuide();
+			void				_PlaceGuide(const BSize* sizes,
+									BPoint* places, float under);
+			void				_SetContrast(bool on);
+			void				_ShowPage(bool shows);
+			// People or assignments
+			void				_ShowList(uint32 what);
+			BRect				_SpotOnScreen();
+			BRect				_FreePlace(const BSize* sizes,
+									const BPoint* places, float under);
+			void				_ShowSpot();
+			BPoint				_MovedPlace(int which, BPoint place,
+									BSize size);
 			void				_UpdatePanels(const bool* before);
 			void				_ShowStart();
 			void				_LeaveStart();
@@ -150,12 +194,15 @@ private:
 			void				_AskCutOff(const BMessage& about);
 			void				_CloseName();
 			void				_OpenFile(const entry_ref& ref);
-			bool				_Open(const BString& name);
-			void				_StartNew();
+			// `saved`: an earlier save of it, instead of its file
+			bool				_Open(const BString& name,
+									const std::string* saved = NULL);
+			void				_StartNew(const BMessage& how);
 			void				_Rename(const BString& name);
 			void				_ShowMore();
 			void				_ShowNews();
-			void				_ShowHelp();
+			void				_CountNews();
+			void				_ShowHelp(int part = 0);
 			void				_TakeNews();
 			void				_Update();
 			void				_UpdateTask(int task, int money,
@@ -163,10 +210,17 @@ private:
 			void				_Pick(int room, int lift, int person);
 			void				_SetSpeed(int speed);
 			void				_PutToolAway();
+			void				_SetTool(int tool, int kind = 0,
+									int look = -1, bool rented = false);
+			void				_UseChosen();
+			void				_StartMove(int room);
+			void				_EndMove();
+			void				_ShowPhoto();
+			void				_ClosePhoto();
+			void				_AskWhere();
+			void				_Step(bool back);
 			void				_SetShows(int shows);
 			void				_GoTo(const BMessage& message);
-
-	static	const char* const	kSounds[];
 
 			TowerView*			fTower;
 			BuildPalette*		fPalette;
@@ -178,23 +232,61 @@ private:
 			bool				fShows[kPanels];
 			BView*				fInfoScroll;
 			BView*				fCardsScroll;
-			BAppearanceKit::BToolButton* fCardsBack;
-			BAppearanceKit::BToolButton* fCardsForward;
+			GlassLabel*			fHomesNote;	// when they pay
+			BGroupView*			fHomesHead;	// above the cards with homes
+			PanelChoice*			fSells;
+			BMessage			fChosen;	// from the last card
+			PanelToolButton* fUndo;
+			PanelToolButton* fRedo;
+			BStringView*		fMoveText;
+			int					fMoving;	// room, or -1
+			PhotoView*			fPhoto;
+			StatsView*			fStats;
+			NewTowerView*		fNew;
+			SettingsView*		fSettings;
+			BStringView*		fDoneText;
+			BStringView*		fDoneNote;
+			BButton*			fDoneButton;
+			bigtime_t			fDoneUntil;
+			FeastView*			fFeast;
+			bool				fFeastWaits;
+			KeyBar*				fKeyBar;
+			BStringView*		fHintName;
+			BStringView*		fHintLine;
+			bool				fByKeys;	// a card was chosen with Enter
+			GuideView*			fGuide;
+			int					fGuideStep;	// that shows, or 0
+			GuideSpot			fGuideSpot;	// in the tower
+			BRect				fGuideFrame;	// the same on the screen
+			BFilePanel*			fSavePanel;
+			PanelToolButton* fCardsBack;
+			PanelToolButton* fCardsForward;
 			SpeedControl*		fSpeeds;
 			IconButton*			fMood;
 			IconButton*			fRent;
 			IconButton*			fWait;
-			BAppearanceKit::BToolButton* fMore;
+			PanelToolButton* fMore;
 			IconButton*			fNewsButton;
+			std::vector<BGroupView*> fRows;	// of buttons in the bar
+			std::vector<BGroupView*> fFigureRows;	// an icon and two lines
+			std::vector<BGroupView*> fColumns;	// one row below the other
+			BGroupView*			fFigureGroup;
+			BGroupView*			fCardsHead;	// the name of the group
+			GlassLabel*			fGroupName;
+			BView*				fMapLine;	// before the map
+			bool				fShowsMap;
+			NameTab*			fNameTab;
 			std::vector<IconButton*> fGroups;
 			IconButton*			fRemove;
 			IconView*			fFigureIcons[kFigures];
 			float				fFigureRoom; // that they were fitted in, or -1
+			float				fFigureWidths[kFigures];
 			float				fBarRoom; // beside a page that scrolls
 			IconView*			fTaskIcon;
 			int					fGroup;		// whose cards show, or -1
 			BStringView*		fValues[kFigures];
 			BStringView*		fNotes[kFigures];
+			BString				fTips[kFigures];
 			BStringView*		fLine;
 			BStringView*		fTaskText;
 			BStringView*		fTaskNote;
@@ -202,25 +294,31 @@ private:
 			BButton*			fTaskOther;
 			int					fTaskKind;
 			int					fLeftLift;	// that may stand still, or -1
-			float				fDockEdge;	// in the bar, beside the first name
 			BStringView*		fStartNote;
 			BAppearanceKit::BAccentButton* fContinue;
 			BButton*			fNewTower;
 			BButton*			fOpenTower;
+			BButton*			fSettingsButton;
 			BButton*			fQuitButton;
 			MarkGroup*			fStartGroup;
 			bool				fAtStart;
+			int					fFront;		// a panel, or -1
+			int					fFrontSpeed;	// that comes back after it
 			View				fLastView;	// of the last tower
 
-			GameSounds			fSounds;
 			Speaker				fSpeaker;
-			bool				fMusic;
+			Preferences			fPreferences;	// that count now
+			BRect				fNormalFrame;	// without the full screen
+			bool				fAway;
+			int					fAwaySpeed;	// that comes back, or 0
+			int					fTaskSpeed;	// the same, after a fire
 			int					fHeardTick;
 			BString				fName;
 			std::deque<OldNews>	fNews;
 			BString				fHover;
 			bigtime_t			fHoverUntil;
-			bool				fUsesCard;
+			bigtime_t			fNewsUntil;	// the last message shows
+			int					fUnread;	// since the list was open
 			bool				fClosing;
 			bool				fStarted;
 			int					fSpeedBefore;
@@ -229,6 +327,7 @@ private:
 			BMessenger			fHelp;
 			BMessenger			fNameWindow;
 			BMessenger			fCutOffAlert;
+			BMessenger			fRemoveAlert;
 };
 
 
