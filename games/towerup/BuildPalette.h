@@ -89,12 +89,14 @@ private:
 	};
 
 			void				_SetSizes();
+			int					_PictureWidth(float scale) const;
 			void				_SetArrows();
 			void				_SetSummaries();
 
 			std::vector<MarkGroup*> fGroups;
 			MarkGroup*			fRow;		// that shows, or NULL
 			std::vector<Entry>	fEntries;
+			float				fCardWidth;
 			int					fStars;
 			bool				fRented;
 			bool				fHasPictures;

@@ -1747,6 +1747,7 @@ World::_Gone(const Room& room) const
 	change.kind = kRoomGone;
 	change.id = room.id;
 	change.room = room;
+	change.tick = fTick;
 	for (const int id : room.people) {
 		const Person* const person = FindPerson(id);
 		if (person != NULL)
@@ -1903,6 +1904,9 @@ bool
 World::_ReturnRoom(const Change& change)
 {
 	Room room = change.room;
+	// The builders have as much to do as when it went.
+	if (!room.IsReady())
+		room.ready += fTick - change.tick;
 	for (int f = room.floor; f < room.floor + room.Floors(); f++) {
 		for (int i = room.x; i < room.x + room.Cells(); i++) {
 			if (fRoomAt[_Index(f, i)] != 0
