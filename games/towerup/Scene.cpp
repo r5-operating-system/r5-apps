@@ -1616,7 +1616,7 @@ bool
 Scene::PlaceOf(int person, float& x, float& floor) const
 {
 	const auto found = fShown.find(person);
-	if (found == fShown.end() || found->second.seen == 0)
+	if (found == fShown.end() || found->second.seen != fImage)
 		return false;
 	x = found->second.x;
 	floor = found->second.floor;

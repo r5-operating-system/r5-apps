@@ -17,7 +17,7 @@ g++ "${FLAGS[@]}" tests/towerup_test.cpp towerup/{DemoTower,People,Preferences,W
 	-o "$out/towerup" &
 towerup=$!
 g++ "${FLAGS[@]}" tests/towerup_sound_test.cpp \
-	towerup/{Atmosphere,Canvas,DemoTower,Mixer,People,Scene,Shelf,World,WorldPlay}.cpp \
+	towerup/{Atmosphere,Canvas,Chase,DemoTower,Mixer,People,Scene,Shelf,World,WorldPlay}.cpp \
 	-lpthread -o "$out/sound"
 wait "$games"
 wait "$towerup"
@@ -27,7 +27,7 @@ cd ..
 "$out/games"
 # its parts beside each other
 parts=()
-for part in building height life trips keeping random undo staff shorter names cars station cellar lifts rooms income moving debt steps customers older vip dangers damaged play stories title settings grip; do
+for part in building height life trips keeping random undo staff shorter names cars station cellar lifts rooms income moving debt steps customers older vip dangers damaged play stories title settings grip chosen; do
 	"$out/towerup" "$part" > "$out/$part.txt" &
 	parts+=("$!")
 done

@@ -18,6 +18,7 @@
 #include <sstream>
 #include <string>
 
+#include "../towerup/Chosen.h"
 #include "../towerup/DemoTower.h"
 #include "../towerup/Grip.h"
 #include "../towerup/People.h"
@@ -2710,6 +2711,30 @@ test_grip()
 }
 
 
+static void
+test_chosen()
+{
+	struct Entry {
+		int		person;
+		int		known;
+	};
+	std::vector<Entry> entries = { { -1, 0 }, { 7, 1 }, { 9, -1 }, { 7, 1 } };
+	int person = -1;
+	CHECK(chosen_row(entries, person, -1) == -1);
+	// Chosen on a page of her own, which only knows the guest
+	CHECK(chosen_row(entries, person, 1) == 1 && person == 7);
+	// She left, and came back as another person.
+	entries[1].person = -1;
+	CHECK(chosen_row(entries, person, 1) == 1 && person == -1);
+	entries[1].person = 12;
+	CHECK(chosen_row(entries, person, 1) == 1 && person == 12);
+	person = 9;
+	CHECK(chosen_row(entries, person, -1) == 2 && person == 9);
+	person = 30;
+	CHECK(chosen_row(entries, person, -1) == -1 && person == 30);
+}
+
+
 int
 main(int argc, char** argv)
 {
@@ -2771,6 +2796,8 @@ main(int argc, char** argv)
 		test_title();
 	if (only.empty() || only == "settings")
 		test_settings();
+	if (only.empty() || only == "chosen")
+		test_chosen();
 	if (only.empty() || only == "grip")
 		test_grip();
 	printf("towerup_test: ok\n");

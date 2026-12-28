@@ -3363,9 +3363,10 @@ TowerWindow::_GoTo(const BMessage& message)
 	if (room != NULL) {
 		x = room->x + room->Cells() / 2.0f;
 		floor = room->floor + 0.5f;
-	} else if (person != NULL && person->state != kOutside) {
-		x = person->x;
-		floor = person->floor + 0.5f;
+	} else if (person != NULL) {
+		// Where he or she is drawn, or in a lift
+		if (fTower->PlaceOf(who, x, floor))
+			floor += 0.5f;
 	} else if (lift != NULL) {
 		x = lift->x + 1;
 		floor = (lift->bottom + lift->top + 1) / 2.0f;

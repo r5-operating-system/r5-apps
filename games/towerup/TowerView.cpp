@@ -163,6 +163,7 @@ TowerView::_SizeChanged()
 		const float more = scale / fScale;
 		fView.zoom *= more;
 		fGoal.zoom *= more;
+		fChase.Scale(more);
 		fDriftX *= more;
 		fDriftY *= more;
 		fGoes = fZooms = false;
@@ -729,12 +730,25 @@ TowerView::Follow(int person)
 {
 	fLock.Lock();
 	fFollowed = person;
-	if (person >= 0 && fView.zoom < 40 * fScale) {
-		fGoal = fView;
-		fGoal.zoom = 60 * fScale;
+	if (person >= 0) {
+		// It goes to the person and to nothing else.
+		fChase.Start(fGoes && fZooms ? fGoal.zoom : fView.zoom, fScale);
+		fGoes = fZooms = false;
+		fDriftX = fDriftY = 0;
 	}
 	fLock.Unlock();
 	_Wake();
+}
+
+
+bool
+TowerView::PlaceOf(int person, float& x, float& floor)
+{
+	fLock.Lock();
+	const bool there = (fScene != NULL && fScene->PlaceOf(person, x, floor))
+		|| place_in(*fWorld, person, x, floor);
+	fLock.Unlock();
+	return there;
 }
 
 
@@ -771,7 +785,9 @@ TowerView::Jump(const View& view)
 	fView = view;
 	fView.zoom = std::max(_LeastZoom(), std::min(kMostZoom, view.zoom));
 	_KeepInside(fView);
-	fGoes = false;
+	fGoes = fZooms = false;
+	fFollowed = -1;
+	fDriftX = fDriftY = 0;
 	fLock.Unlock();
 	_Wake();
 }
@@ -829,6 +845,7 @@ TowerView::_ZoomAt(float factor, BPoint where)
 	fZoomPoint = fZoomsAtMouse ? where : BPoint(fWidth / 2, fHeight / 2);
 	fZooms = true;
 	fGoes = true;
+	fChase.KeepZoom();
 	fDriftX = fDriftY = 0;
 	fLock.Unlock();
 	_Wake();
@@ -936,30 +953,24 @@ TowerView::_MoveView(float seconds)
 	const float near = fCalm ? 1 : 1 - expf(-seconds * 12);
 	float x;
 	float floor;
-	if (fFollowed >= 0 && !fPans
-		&& fScene->PlaceOf(fFollowed, x, floor)) {
-		if (fGoal.zoom != fView.zoom && fGoal.zoom >= 40 * fScale
-			&& !fZooms)
-			fView.zoom += (fGoal.zoom - fView.zoom) * near;
-		const float goalX = x - fWidth / 2 / fView.zoom;
-		const float goalFloor = floor + 0.4f
-			- fHeight / 2 / fView.zoom / kFloorMeters;
-		fView.x += (goalX - fView.x) * near;
-		fView.floor += (goalFloor - fView.floor) * near;
-	}
+	if (fFollowed >= 0 && fWorld->FindPerson(fFollowed) == NULL)
+		fFollowed = -1;
+	if (fFollowed >= 0 && !fPans && PlaceOf(fFollowed, x, floor))
+		fChase.Step(fView, x, floor, fWidth, fHeight, near);
 	if (fGoes && fZooms) {
-		const float cellAt = fView.MetersAt(fZoomPoint.x);
-		const float floorAt = fView.FloorAt(fZoomPoint.y, fHeight);
+		// Who is followed stays in the middle.
+		const BPoint point = fFollowed < 0 ? fZoomPoint
+			: BPoint(fWidth / 2, fHeight / 2);
+		const float cellAt = fView.MetersAt(point.x);
+		const float floorAt = fView.FloorAt(point.y, fHeight);
 		fView.zoom *= powf(fGoal.zoom / fView.zoom, near);
 		if (fabsf(fGoal.zoom / fView.zoom - 1) < 0.002f) {
 			fView.zoom = fGoal.zoom;
 			fGoes = fZooms = false;
 		}
-		if (fFollowed < 0) {
-			fView.x = cellAt - fZoomPoint.x / fView.zoom;
-			fView.floor = floorAt - (fHeight - fZoomPoint.y) / kFloorMeters
-				/ fView.zoom;
-		}
+		fView.x = cellAt - point.x / fView.zoom;
+		fView.floor = floorAt - (fHeight - point.y) / kFloorMeters
+			/ fView.zoom;
 	} else if (fGoes) {
 		fView.x += (fGoal.x - fView.x) * near;
 		fView.floor += (fGoal.floor - fView.floor) * near;
