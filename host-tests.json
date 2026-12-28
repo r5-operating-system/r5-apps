@@ -70,6 +70,7 @@
 		"others": [
 			"games/towerup/Atmosphere.cpp",
 			"games/towerup/Canvas.cpp",
+			"games/towerup/Chase.cpp",
 			"games/towerup/DemoTower.cpp",
 			"games/towerup/Mixer.cpp",
 			"games/towerup/People.cpp",
