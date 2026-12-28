@@ -36,9 +36,9 @@ enum {
 };
 
 
-const std::vector<Place>&	places_of(RoomKind kind, int look);
+const std::vector<Place>&	places_of(const Room& room);
 // Who stands at a place for the staff
-int							staff_look(RoomKind kind, int place);
+int							staff_look(const Room& room, int place);
 int							picture_of(Doing doing);
 // The first name for the number of a person
 const char*					person_name(const Person& person);

@@ -10,6 +10,8 @@
 
 #include <Window.h>
 
+#include <vector>
+
 
 struct HelpText {
 	const char*			title;
@@ -26,6 +28,13 @@ public:
 								// them then.
 								HelpWindow(BRect game, const HelpText* texts,
 									size_t count, BWindow* owner = NULL);
+
+			// Scrolls to this one of the texts.
+			void				ShowPart(size_t part);
+
+private:
+			std::vector<BView*>	fParts;
+			BView*				fPage;
 };
 
 

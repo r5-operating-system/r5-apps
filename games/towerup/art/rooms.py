@@ -2579,6 +2579,762 @@ def crown(w, k):
         place(x, 1.6, 'hold' if x < 3 else 'stand', 1 if x < w / 2 else -1)
 
 
+# #pragma mark - going out, reading and working together
+
+
+def curtains(x, w, high, z, mat, y=0.5, deep=3.4):
+    # A stage curtain, seen from its side and from the front
+    for i in range(int(w / 0.16)):
+        round_(x + 0.08 + i * 0.16, y + deep, z, 0.1, high, mat)
+
+
+def theater(w, k):
+    wall, seat, name, tone = [
+        (textured('theater red', '5c2024', '6c2a2c', 0.9, 2),
+         paint('theater seat', '9c2c34'), 'THEATER', 'ffd890'),
+        (textured('concert wood', '7a5230', '946840', 0.6, 3, (14, 14, 1)),
+         paint('concert seat', '2c5864'), 'CONCERT HALL', 'f8e8c8')][k]
+    shell(w, wall, textured('aisle%d' % k, ['4c1c20', '34404a'][k],
+                            ['5c2428', '404e58'][k], 0.98, 80, bump=0.5), 2)
+    high = HIGH + STEP
+    box(0.08, 0.3, 0, 8.4, DEEP - 0.35, 0.85, WALNUT, 0.02)      # the stage
+    box(0.08, 0.28, 0.85, 8.4, DEEP - 0.35, 0.03, PARQUET)
+    if k == 0:
+        # A play: a street in a small town, with a balcony and a moon
+        box(0.2, DEEP - 0.12, 0.9, 7.9, 0.05, 4.4,
+            light('stage sky', '24407c', 0.9))
+        ball(6.6, DEEP - 0.2, 4.5, 0.36, light('stage moon', 'fff0c0', 4))
+        for x, wide, tall, c in ((0.5, 1.9, 3.0, 'c88850'),
+                                 (2.5, 1.7, 2.4, 'a85c4c'),
+                                 (4.3, 1.8, 2.8, '7c8c5c')):
+            box(x, 3.5, 0.88, wide, 0.3, tall, paint('set' + c, c))
+            flat([(x - 0.12, 0.88 + tall), (x + wide + 0.12, 0.88 + tall),
+                  (x + wide / 2, 1.6 + tall)], 3.45, 0.35, RUST)
+            for i in range(2):
+                box(x + 0.25 + i * 0.85, 3.47, 1.9, 0.45, 0.04, 0.6,
+                    light('set window', 'ffd070', 3))
+        box(0.7, 3.0, 2.35, 1.5, 0.5, 0.08, OAK)
+        for i in range(8):
+            bar((0.75 + i * 0.2, 3.0, 2.43), (0.75 + i * 0.2, 3.0, 2.95),
+                0.02, WHITE)
+        box(0.68, 2.97, 2.95, 1.55, 0.06, 0.06, WHITE)
+        for x in (0.15, 7.5):
+            curtains(x, 0.95, high - 1.5, 0.88, seat, 0.2)
+        box(0.1, 0.9, high - 0.85, 8.4, 0.1, 0.85, seat)
+        for i in range(14):
+            ball(0.4 + i * 0.6, 0.9, high - 0.87, 0.24, seat, 0.5)
+        place(3.6, 1.8, 'talk', 1, staff=True, seat=0.88)
+        place(4.9, 1.8, 'talk', -1, staff=True, seat=0.88)
+    else:
+        # Wooden waves that carry the sound, and a grand piano
+        for i in range(11):
+            box(0.2 + i * 0.76, DEEP - 0.3 - 0.14 * (i % 2), 0.88, 0.7, 0.2,
+                4.3 - 0.06 * abs(i - 5), OAK, 0.03)
+        flat([(3.0, 1.72), (3.0, 1.98), (5.3, 1.98), (5.3, 1.72)], 1.6, 1.5,
+             BLACK)
+        flat([(3.0, 1.98), (3.0, 2.04), (4.95, 3.0), (5.35, 2.75),
+              (5.3, 1.98)], 3.08, 0.05, BLACK)
+        bar((4.6, 2.3, 1.98), (4.6, 3.05, 2.7), 0.02, BRASS)
+        box(3.05, 1.75, 1.985, 2.2, 1.2, 0.01, BRASS)
+        for x in (3.15, 4.2, 5.1):
+            round_(x, 2.0, 0.88, 0.05, 0.85, BLACK)
+        box(2.72, 1.7, 1.66, 0.34, 1.3, 0.07, WHITE)
+        round_(2.15, 2.2, 0.88, 0.2, 0.5, BLACK)
+        place(2.2, 2.2, 'sit', 1, staff=True, seat=0.9)
+        for i in range(4):                          # chairs and stands
+            x = 5.9 + (i % 2) * 1.0
+            y = 1.3 + (i // 2) * 1.3
+            chair(x, y, 0.88, BLACK, 90)
+            bar((x - 0.45, y, 0.88), (x - 0.45, y, 1.9), 0.014, STEEL)
+            box(x - 0.52, y - 0.2, 1.85, 0.03, 0.42, 0.3, WHITE)
+            place(x, y, 'sit', -1, staff=True, seat=0.88)
+        for i in range(5):                          # sound panels
+            p = box(0.5 + i * 1.6, 1.4, 4.9 + 0.1 * (i % 2), 1.4, 1.9, 0.06,
+                    OAK, 0.02)
+            p.rotation_euler = (0, math.radians(-8 + 4 * i), 0)
+    for i in range(4):
+        x = 1.4 + i * 1.8
+        round_(x, 1.0, high - 0.5, 0.12, 0.3, BLACK)
+        lamp(x, 1.4, high - 0.6, 90, 'ffe4c0', 0.7)
+    rows = 8
+    for r in range(rows):
+        x, z = 10.2 + r * 1.45, 0.12 + r * 0.3
+        box(x - 0.45, 0.2, 0, 1.5 if r < rows - 1 else 5, DEEP - 0.2,
+            z + 0.01, DARK)
+        box(x - 0.47, 0.18, z - 0.02, 0.03, DEEP - 0.3, 0.03, WARM)
+        for y in (0.9, 1.7, 2.5, 3.3):
+            box(x - 0.1, y, z + 0.38, 0.48, 0.6, 0.12, seat, 0.04)
+            b = box(x + 0.32, y, z + 0.4, 0.12, 0.6, 0.62, seat, 0.05)
+            b.rotation_euler = (0, math.radians(8), 0)
+        for y in (0.85, 1.65):
+            place(x + 0.08, y, 'sit', -1, seat=z)
+    # The balcony at the back
+    box(15.2, 1.9, 3.25, 7, DEEP - 1.9, 0.18, WALNUT, 0.02)
+    box(15.2, 1.86, 3.4, 7, 0.08, 0.62, wall, 0.02)
+    box(15.15, 1.82, 4.0, 7, 0.14, 0.06, BRASS, 0.01)
+    for i in range(6):
+        ball(15.8 + i * 1.05, 1.82, 3.72, 0.08, light('box light', tone, 5))
+        box(16.0 + i * 1.0, 3.0, 3.75, 0.5, 0.6, 0.75, seat, 0.05)
+        place(16.25 + i, 2.8, 'sit', -1, low=0.46, seat=3.43)
+    lamp(18.5, 1.6, 3.1, 40, 'ffd8a8', 4)
+    for x in (10.6, 13.4):
+        box(x, DEEP - 0.12, 3.2, 0.18, 0.08, 0.6, BRASS, 0.02)
+        lamp(x + 0.09, DEEP - 0.35, 3.9, 16, wide=0.2)
+    sign(name, 12.2, 4.75, 0.5, tone, 6)
+    fill(12, STEP, 22, 46, 'ffd8b8')
+
+
+def disco(w, k):
+    one, two, three, name = [
+        ('e040b0', '4080ff', '40e0d0', 'PULSE'),
+        ('ff8030', 'f0d040', 'd83060', 'SUNSET')][k]
+    dark = textured('disco wall%d' % k, ['201c34', '34201c'][k],
+                    ['2a2444', '422a24'][k], 0.8, 2)
+    shell(w, dark, textured('disco floor', '24242c', '30303a', 0.3, 6))
+    tones = [light('tile ' + c, c, 2.2) for c in (one, two, three)]
+    for i in range(8):                              # the floor lights up
+        for j in range(4):
+            box(3.7 + i * 0.86, 0.5 + j * 0.8, 0.012, 0.82, 0.76, 0.03,
+                tones[(i * 2 + j) % 3], 0.01)
+    # The desk of the DJ
+    box(0.5, 2.6, 0, 2.6, 0.8, 1.05, BLACK, 0.03)
+    for i in range(12):
+        h = 0.15 + 0.6 * abs(math.sin(i * 1.3))
+        box(0.62 + i * 0.2, 2.57, 0.15, 0.13, 0.03, h, tones[i % 3])
+    for x in (0.95, 2.35):
+        round_(x, 3.0, 1.06, 0.26, 0.03, STEEL)
+        round_(x, 3.0, 1.09, 0.23, 0.012, BLACK)
+        round_(x, 3.0, 1.102, 0.07, 0.006, tones[0])
+    for x in (0.15, 3.15, 10.85):
+        box(x, DEEP - 0.75, 0, 0.5, 0.6, 1.9, BLACK, 0.03)
+        for z in (0.35, 0.95, 1.5):
+            round_(x + 0.25, DEEP - 0.78, z, 0.19, 0.03, DARK,
+                   turn=(math.radians(90), 0, 0))
+    sign(name, 7.1, 1.55, 0.62, one, 9)
+    for i in range(3):                              # lines along the wall
+        box(3.9, DEEP - 0.09, 0.45 + i * 0.32, 6.6, 0.03, 0.05, tones[i])
+    bar((4.0, 2, HIGH), (4.0, 2, 2.7), 0.012, STEEL)
+    ball(4.0, 2, 2.42, 0.32, tiles('mirrors', 'e8ecf4', '586070', 0.06, 0.07,
+                                   0.07, 0.006))
+    for i, x in enumerate((4.2, 5.7, 8.5, 10.0)):
+        round_(x, 1.6, HIGH - 0.35, 0.1, 0.25, BLACK)
+        lamp(x, 1.6, HIGH - 0.4, 60, (one, two, three)[i % 3], 0.4)
+    counter(11.7, 2.0, BLACK, STEEL, 2.4)
+    for i in range(9):
+        round_(11.8 + i * 0.22, DEEP - 0.18, 1.55, 0.04, 0.26, tones[i % 3])
+    box(11.6, DEEP - 0.3, 1.5, 2.2, 0.25, 0.04, STEEL)
+    lamp(7, 1.4, HIGH - 0.1, 26, 'c8c0ff', 6)
+    fill(w / 2, 0, w, 22, 'b0a8e0')
+    place(1.8, 3.6, 'hold', 0, 1.1, True)
+    place(12.8, 3.3, 'stand', 0, 1.07, True)
+    for x, y, side in ((4.6, 1.3, 1), (5.6, 2.2, -1), (6.6, 1.1, 1),
+                       (7.7, 2.3, -1), (8.7, 1.3, -1), (9.7, 2.0, 1)):
+        place(x, y, 'talk', side)
+    place(11.6, 1.7, 'hold', -1)
+
+
+def library(w, k):
+    wall, wood, green = [
+        (CREAM, WALNUT, paint('reading lamp', '2c6c4c')),
+        (textured('library blue', '6c8898', '7c98a6', 0.9, 2), OAK,
+         paint('reading lamp 2', 'c86c30'))][k]
+    shell(w, wall, PARQUET)
+    books(0.2, 4.6, 7, 0.12, wood)
+    books(9.3, 4.5, 7, 0.12, wood)
+    # The ladder on its rail
+    bar((0.2, DEEP - 0.42, 2.45), (4.8, DEEP - 0.42, 2.45), 0.018, BRASS)
+    for a in (3.0, 3.42):
+        bar((a, 3.05, 0), (a, DEEP - 0.44, 2.45), 0.02, OAK)
+    for i in range(7):
+        t = (i + 1) / 8
+        bar((3.0, 3.05 + 0.7 * t, 2.45 * t), (3.42, 3.05 + 0.7 * t, 2.45 * t),
+            0.016, OAK)
+    window(5.3, 0.95, 3.4, 1.7)
+    box(5.2, 3.6, 0.42, 3.6, 0.55, 0.09, wood, 0.02)     # a seat below it
+    box(5.25, 3.62, 0.5, 3.5, 0.5, 0.1, RUST if k == 0 else LINEN, 0.04)
+    place(6.1, 3.4, 'front', 0, seat=0.08)
+    table(5.0, 1.5, 4.1, 1.1, wood)                      # the long table
+    for i in range(3):
+        x = 5.7 + i * 1.35
+        round_(x, 2.0, 0.74, 0.08, 0.02, BRASS)
+        bar((x, 2.0, 0.74), (x, 2.0, 1.12), 0.012, BRASS)
+        box(x - 0.2, 1.93, 1.1, 0.4, 0.14, 0.09, green, 0.03)
+        lamp(x, 2.0, 1.08, 6, wide=0.3)
+        o = box(x + 0.24, 1.68, 0.745, 0.32, 0.24, 0.02, WHITE)
+        o.rotation_euler = (0, 0, 0.2 - 0.2 * i)
+    for x, turn, side in ((4.62, 90, 1), (9.45, -90, -1)):
+        chair(x, 2.05, 0, wood, turn)
+        place(x, 2.0, 'sit', side)
+    counter(10.6, 2.4, wood, TERRAZZO, 2.0)
+    for i in range(5):
+        box(10.8 + 0.02 * (i % 2), 2.2, 1.07 + i * 0.05, 0.36, 0.26, 0.045,
+            _cloth(['a8443a', '3a4660', 'c89a4c', '2c5a4c', 'e8dcc4'][i]))
+    screen(12.2, 2.35, 1.12, 0.5, 0.36)
+    sofa(1.0, 1.7, 1.7, FABRIC if k == 0 else RUST, LINEN)
+    place(1.9, 1.85, 'front', 0, seat=0.02)
+    ball(3.5, 1.9, 0.86, 0.3, paint('globe', '3c84a8'))
+    round_(3.5, 1.9, 0, 0.03, 0.6, BRASS)
+    round_(3.5, 1.9, 0, 0.2, 0.03, BRASS)
+    for x in (2.4, 7.0, 11.6):
+        pendant(x, 2.0, 2.2, 44, BRASS)
+    fill(w / 2, 0, w, 34)
+    place(11.5, 2.9, 'stand', 0, 1.07, True)
+    place(8.9, 3.1, 'back', 2)
+
+
+def art_gallery(w, k):
+    shell(w, WHITE if k == 0 else textured('gallery grey', '5c6068',
+                                           '686c74', 0.9, 2),
+          textured('gallery floor', 'b8b0a4', 'c4bcb0', 0.25, 4))
+    frames = [BLACK, BRASS]
+    y = DEEP - 0.1
+
+    def frame(x, z, wide, tall, ground):
+        box(x - 0.05, y + 0.02, z - 0.05, wide + 0.1, 0.06, tall + 0.1,
+            frames[k])
+        box(x, y, z, wide, 0.04, tall, ground)
+
+    # Our own paintings: shapes, a landscape, stripes, and a round one
+    frame(0.7, 0.85, 1.9, 1.5, LINEN)
+    for cx, cz, r, c in ((1.2, 1.5, 0.42, 'd84838'), (1.9, 1.75, 0.3,
+                         '2c5a9c'), (1.75, 1.2, 0.24, 'f0b830')):
+        ball(cx, y - 0.01, cz, r, paint('dot' + c, c)).scale = (1, 0.05, 1)
+    frame(3.4, 0.75, 2.6, 1.7, paint('sky', '88b8d0'))
+    for i, c in enumerate(('6c94a8', '4c7c74', '2c5848')):
+        flat([(3.4, 0.76), (3.4, 1.45 - i * 0.2), (4.1, 1.75 - i * 0.28),
+              (4.8, 1.4 - i * 0.18), (5.4, 1.7 - i * 0.3), (6.0, 1.35 - i *
+              0.18), (6.0, 0.76)], y - 0.02 - i * 0.01, 0.01,
+             paint('hill' + c, c))
+    ball(5.3, y - 0.01, 2.1, 0.16, paint('sun', 'f8e0a0')).scale = (1, .05, 1)
+    frame(8.3, 0.75, 1.5, 1.7, BLACK)
+    for i, c in enumerate(('e07030', 'f0c040', 'e8e0d0', '3c8c8c', '7c4c8c')):
+        box(8.4 + i * 0.28, y - 0.02, 0.85, 0.22, 0.02, 0.5 + 0.22 * i,
+            paint('stripe' + c, c))
+    ball(11.0, y, 1.6, 0.85, frames[k]).scale = (1, 0.06, 1)
+    ball(11.0, y - 0.02, 1.6, 0.78, paint('deep', '24406c')).scale = (1, .06,
+                                                                      1)
+    for i in range(9):
+        a = i * 0.7
+        ball(11 + 0.5 * math.cos(a) * i / 9, y - 0.05, 1.6 + 0.5 * math.sin(a)
+             * i / 9, 0.09, paint('star', 'f0d890')).scale = (1, 0.2, 1)
+    # Two sculptures
+    box(6.6, 1.9, 0, 0.8, 0.7, 0.75, LINEN, 0.01)
+    if k == 0:
+        for i in range(5):
+            ring(7.0, 2.25, 1.05 + i * 0.17, 0.3 - 0.04 * i, BRASS, 0.05)
+    else:
+        for i in range(7):
+            b = box(6.72 + 0.03 * i, 2.0, 0.76 + i * 0.16, 0.5, 0.5, 0.15,
+                    paint('stack%d' % i, ['d84838', 'e07030', 'f0b830',
+                                          '5ca048', '3c8cc0', '4c5ca8',
+                                          '8c4c98'][i]), 0.01)
+            b.rotation_euler = (0, 0, 0.2 * i)
+    box(12.5, 1.8, 0, 0.9, 0.8, 0.35, LINEN, 0.01)
+    for i in range(3):
+        ball(12.95 + 0.07 * (i - 1), 2.2, 0.7 + i * 0.52, 0.36 - 0.07 * i,
+             textured('marble', 'd8d4cc', 'f0ece4', 0.15, 3), 1.05)
+    box(3.7, 1.7, 0.4, 2.0, 0.55, 0.1, BLACK, 0.02)
+    for a in (3.85, 5.45):
+        box(a, 1.75, 0, 0.08, 0.45, 0.4, BLACK)
+    place(4.6, 1.75, 'back', 2, seat=0)
+    for x in (1.65, 4.7, 7.0, 9.05, 11.0, 12.9):
+        round_(x, 2.7, HIGH - 0.24, 0.07, 0.2, BLACK)
+        lamp(x, 2.9, HIGH - 0.27, 34, 'fff0dc', 0.4)
+    box(0.3, 2.68, HIGH - 0.06, w - 0.6, 0.05, 0.05, BLACK)
+    fill(w / 2, 0, w, 46, 'fff4e8')
+    place(1.6, 2.2, 'back', 2)
+    place(8.7, 2.2, 'stand', 0)
+    place(10.4, 2.0, 'talk', 1)
+    place(11.3, 2.0, 'talk', -1)
+
+
+def conference(w, k):
+    wall, seat = [(textured('meeting', 'c4ccd0', 'd0d6da', 0.9, 2), FABRIC),
+                  (textured('meeting warm', 'd4c4a8', 'dccfb6', 0.9, 2),
+                   RUST)][k]
+    shell(w, wall, CARPET)
+    # The hall, with a speaker
+    box(0.08, 1.0, 0, 3.4, DEEP - 1.05, 0.28, WALNUT, 0.02)
+    screen(0.5, DEEP - 0.14, 0.95, 2.9, 1.65)
+    for i in range(6):
+        box(0.9 + i * 0.4, DEEP - 0.17, 1.15, 0.26, 0.01, 0.22 + 0.16 * i,
+            light('chart%d' % (i % 2), ['ffffff', 'ffb040'][i % 2], 2))
+    box(3.0, 1.9, 0.28, 0.5, 0.5, 1.0, OAK, 0.02)
+    place(2.7, 1.9, 'talk', 1, staff=True, seat=0.28)
+    for r in range(6):
+        x = 4.7 + r * 0.98
+        for y in (0.9, 1.8, 2.7):
+            chair(x, y, 0, seat, -90)
+        place(x, 0.9, 'sit', -1)
+        if r % 2:
+            place(x, 1.8, 'sit', -1)
+    # A meeting room behind glass
+    for a in (10.7, 17.3):
+        box(a, 0.3, 0, 0.05, DEEP - 0.35, HIGH, GLASS)
+        box(a - 0.01, 0.28, 0, 0.07, 0.06, HIGH, BLACK)
+    table(11.7, 1.4, 4.4, 1.3, OAK)
+    for i in range(4):
+        x = 12.2 + i * 1.05
+        chair(x, 3.0, 0, seat, 0)
+        if i % 2 == 0:
+            place(x, 2.95, 'front', 0, 0.74)
+        box(x - 0.18, 2.25, 0.745, 0.36, 0.25, 0.015, WHITE)
+        round_(x + 0.3, 2.0, 0.745, 0.035, 0.1, GLASS)
+    chair(11.25, 2.0, 0, seat, 90)
+    place(11.25, 1.95, 'sit', 1)
+    chair(16.6, 2.0, 0, seat, -90)
+    place(16.6, 1.95, 'sit', -1)
+    box(12.0, DEEP - 0.1, 0.95, 3.9, 0.05, 1.45, WHITE, 0.01)
+    for i, c in enumerate(('f0c040', '60b8d8', 'e87878', '80c070', 'f0c040',
+                           '60b8d8', 'e87878')):
+        box(12.3 + (i % 5) * 0.62, DEEP - 0.12, 1.85 - (i // 5) * 0.55, 0.42,
+            0.02, 0.36, paint('note' + c, c))
+    # Coffee for the break
+    box(18.0, 3.2, 0, 1.8, 0.7, 0.95, WALNUT, 0.02)
+    box(18.2, 3.35, 0.95, 0.5, 0.4, 0.5, STEEL, 0.03)
+    for i in range(6):
+        round_(18.95 + (i % 3) * 0.18, 3.4 + (i // 3) * 0.2, 0.95, 0.05, 0.1,
+               WHITE)
+    place(18.7, 2.3, 'hold', 1)
+    place(19.5, 2.1, 'hold', -1)
+    sign('HALL A', 6.9, 2.0, 0.3, 'c8e0ff', 4)
+    strips(w, 3.0, 40)
+    fill(w / 2, 0, w, 26, 'f4f4ff')
+
+
+def shared_office(w, k):
+    wall, accent = [(BRICK, YELLOW), (textured('studio', 'c8d4c4', 'd4decf',
+                                               0.9, 2),
+                                      paint('coral', 'e06c50'))][k]
+    shell(w, wall, textured('studio floor', 'b8a080', 'c8b090', 0.5, 3,
+                            (1, 12, 12), 0.1))
+    window(0.6, 0.95, 2.8, 1.6)
+    # A telephone booth, a long table with laptops, a corner to sit
+    box(3.9, 2.7, 0, 1.3, 1.4, 2.35, accent, 0.03)
+    box(4.0, 2.67, 0.1, 1.1, 0.05, 2.1, GLASS)
+    box(4.05, 3.9, 0.1, 1.0, 0.1, 2.1, DARK)
+    lamp(4.5, 3.2, 2.2, 14)
+    table(5.9, 1.6, 5.2, 1.2, OAK)
+    for i in range(4):
+        x = 6.5 + i * 1.3
+        chair(x, 3.1, 0, [WHITE, accent][i % 2], 0)
+        box(x - 0.18, 2.3, 0.745, 0.36, 0.25, 0.015, STEEL)
+        s = box(x - 0.18, 2.28, 0.75, 0.36, 0.015, 0.25, STEEL)
+        s.rotation_euler = (math.radians(12), 0, 0)
+        if i != 2:
+            place(x, 3.05, 'front', 0, 0.74)
+        round_(x + 0.36, 2.1, 0.745, 0.04, 0.09, [RED, WHITE, FABRIC,
+                                                  accent][i])
+    for x in (7.2, 9.8):
+        pendant(x, 2.1, 1.95, 32, BLACK)
+    words('GOOD IDEAS', 8.5, DEEP - 0.08, 1.8, 0.42, WHITE if k == 0 else
+          paint('coral', 'e06c50'))
+    sofa(11.9, 2.7, 2.0, FABRIC, RUST if k == 0 else LINEN)
+    round_table(12.6, 1.6, 0.4, OAK, 0.42)
+    place(12.6, 2.9, 'front', 0, seat=0.02)
+    books(14.3, 1.4, 5, 0.1, OAK)
+    plant(11.5, 3.6, 0, 1.7)
+    plant(0.6, 3.4, 0, 1.5)
+    desk(1.3, 1, OAK, 1.6)
+    place(3.6, 1.6, 'hold', 1)
+    spots(w, 2.6, 40)
+    fill(w / 2, 0, w, 26)
+
+
+# #pragma mark - high up
+
+
+def panorama_bar(w, k):
+    # A glass pavilion: the sky is behind it, so there is no back wall.
+    box(0, 0, -SLAB, w, DEEP, SLAB, CONCRETE)
+    box(0.05, 0.05, 0, w - 0.1, DEEP - 0.1, 0.03, PARQUET)
+    top = 2.75
+    for i in range(6):
+        x = 0.1 + i * (w - 0.26) / 5
+        box(x, DEEP - 0.14, 0, 0.07, 0.08, top, WHITE)
+        if i in (0, 5):
+            box(x, 0.1, 0, 0.07, 0.08, top, WHITE)
+    box(-0.0, 0.0, top, w, DEEP, 0.16, WHITE, 0.03)
+    box(0.0, -0.02, top + 0.02, w, 0.03, 0.05, light('edge', 'ffd8a0', 6))
+    box(0.1, DEEP - 0.1, 0.06, w - 0.2, 0.02, 0.9, GLASS)
+    box(0.1, DEEP - 0.12, 0.96, w - 0.2, 0.05, 0.04, STEEL)
+    counter(4.8, 4.4, paint('bar front', '2c4a5c'), WALNUT, 2.2, True)
+    for i in range(5):
+        x = 5.2 + i * 0.9
+        round_(x, 1.6, 0.72, 0.18, 0.07, RUST)
+        round_(x, 1.6, 0, 0.025, 0.72, STEEL)
+        if i % 2 == 0:
+            place(x, 1.58, 'sit', 1 if i < 3 else -1, seat=0.32)
+    bar((4.8, 2.6, top), (4.8, 2.6, 2.05), 0.014, BRASS)
+    bar((9.2, 2.6, top), (9.2, 2.6, 2.05), 0.014, BRASS)
+    box(4.7, 2.45, 2.02, 4.6, 0.3, 0.03, BRASS)
+    for i in range(18):
+        round_(4.9 + i * 0.25, 2.6, 2.05, 0.035, 0.24, [
+            material('green bottle', rgb('1c4a30'), 0.1), BRASS, RUST,
+            WHITE][i % 4])
+    for x in (1.5, 12.4):
+        round_table(x, 2.2, 0.42, WALNUT)
+        for a, t in ((-0.72, 90), (0.72, -90)):
+            chair(x + a, 2.2, 0, paint('bar chair', 'c8683c'), t)
+            place(x + a, 2.15, 'sit', 1 if a < 0 else -1)
+        round_(x, 2.2, 0.74, 0.05, 0.12, light('candle', 'ffb860', 6))
+    for x in (0.6, 13.4):
+        plant(x, 3.5, 0, 1.2)
+    for x in (1.5, 4.5, 7, 9.5, 12.4):
+        pendant(x, 2.0, 2.15, 16, BRASS)
+    place(7.0, 3.1, 'stand', 0, 1.07, True)
+    place(10.6, 1.5, 'hold', -1)
+    fill(w / 2, 0, w, 24)
+
+
+def observatory(w, k):
+    box(0, 0, -SLAB, w, DEEP, SLAB, CONCRETE)
+    box(0, 0.05, 0, w, DEEP - 0.1, 0.05, TERRAZZO)
+    # The round house, cut open: the back of the wall and of the dome
+    wall = textured('observatory', 'dcd8cc', 'e8e4da', 0.8, 2)
+    r, cy, low = 4.3, 2.1, 1.75
+    n = 40
+    for i in range(n):
+        a = math.pi * i / n
+        x = w / 2 + r * math.cos(a)
+        p = box(-0.18, -0.05, 0, 0.36, 0.1, low, wall)
+        p.location = (x, cy + 1.95 * math.sin(a), 0.05)
+        p.rotation_euler = (0, 0, math.atan2(1.95 * math.cos(a), -r *
+                                             math.sin(a)))
+    metal = material('dome', rgb('9ab0bc'), 0.3, Metallic=0.6)
+    inside = textured('night dome', '1c2c50', '24365c', 0.9, 3)
+    for i in range(16):
+        t0, t1 = (math.pi * j / 16 for j in (i, i + 1))
+        if i in (9, 10):                    # the opening to the sky
+            continue
+        for rr, m, off in ((r, metal, 0.25), (r - 0.1, inside, 0.2)):
+            pts = [(w / 2 + rr * math.cos(t0), low + rr * 0.86 * math.sin(t0)),
+                   (w / 2 + rr * math.cos(t1), low + rr * 0.86 * math.sin(t1)),
+                   (w / 2 + (rr - 0.09) * math.cos(t1), low + (rr - 0.09) *
+                    0.86 * math.sin(t1)),
+                   (w / 2 + (rr - 0.09) * math.cos(t0), low + (rr - 0.09) *
+                    0.86 * math.sin(t0))]
+            flat(pts, 1.6 - off, 2.4, m)
+    ring(w / 2, 1.2, low, 0.01, BRASS)
+    box(w / 2 - r - 0.1, 1.2, low - 0.05, 2 * r + 0.2, 0.14, 0.14, BRASS)
+    # The telescope looks through the opening.
+    at = (w / 2 + 0.6, 2.3, 1.55)
+    way = (math.cos(math.radians(112)), 0, math.sin(math.radians(112)))
+    def along(t, y=0.0):
+        return (at[0] + way[0] * t, at[1] + y, at[2] + way[2] * t)
+    round_(at[0], at[1], 0.05, 0.42, 0.9, BLUEGRAY, 0.24)
+    ball(at[0], at[1], 1.2, 0.32, STEEL)
+    bar(along(-0.9), along(2.1), 0.27, WHITE)
+    bar(along(1.95), along(2.3), 0.33, paint('rim', '24507c'))
+    bar(along(-1.2), along(-0.85), 0.1, BLACK)
+    bar(along(-0.3, -0.36), along(1.0, -0.36), 0.07, BRASS)
+    screen(1.9, 2.9, 0.95, 0.7, 0.45)
+    box(1.7, 2.7, 0, 1.1, 0.6, 0.85, BLUEGRAY, 0.02)
+    lamp(w / 2 - 1.8, 1.6, 3.0, 34, 'a8c0ff', 1.5)
+    lamp(w / 2 + 2.0, 1.5, 2.6, 30, 'ffd8a0', 1.0)
+    fill(w / 2, 0, w, 26, 'c8d4ff')
+    place(w / 2 + 1.25, 1.8, 'stand', -1)
+    place(2.6, 2.0, 'back', 2, 0, True)
+    place(3.6, 1.4, 'talk', 1)
+
+
+def turbine(w, k):
+    box(0, 0, -SLAB, w, DEEP, SLAB, CONCRETE)
+    box(0, 0.02, 0, w, 0.1, 0.18, CONCRETE, 0.01)
+    round_(w / 2, 2.1, 0, 0.6, 0.25, CONCRETE)
+    round_(w / 2, 2.1, 0.25, 0.17, 3.85, WHITE, 0.1)
+    round_(w / 2, 2.35, 3.98, 0.2, 0.75, WHITE, 0.14,
+           turn=(math.radians(90), 0, 0))
+    box(w - 0.9, 2.6, 0, 0.6, 0.5, 0.9, paint('box', '3c7a5c'), 0.03)
+    ball(w - 0.6, 2.58, 0.72, 0.04, light('power', '60ff90', 8))
+
+
+# In a third of a turn it looks the same again, so a few pictures will do.
+def blades(w, k):
+    turn = 20 + 120 * k / 6
+    ball(w / 2, 1.55, 4.15, 0.19, WHITE)
+    for i in range(3):
+        a = math.radians(90 + 120 * i + turn)
+        dx, dz = math.cos(a), math.sin(a)
+        px, pz = -dz, dx
+        c = (w / 2, 4.15)
+        flat([(c[0] + dx * 0.12 + px * 0.05, c[1] + dz * 0.12 + pz * 0.05),
+              (c[0] + dx * 0.5 + px * 0.17, c[1] + dz * 0.5 + pz * 0.17),
+              (c[0] + dx * 1.88 + px * 0.02, c[1] + dz * 1.88 + pz * 0.02),
+              (c[0] + dx * 1.88 - px * 0.03, c[1] + dz * 1.88 - pz * 0.03),
+              (c[0] + dx * 0.12 - px * 0.05, c[1] + dz * 0.12 - pz * 0.05)],
+             1.52, 0.05, WHITE)
+
+
+# What stands in a lobby, on its own: the lobby shows behind it.
+def lobby_art(w, k):
+    if k == 0:                              # a ribbon of brass
+        box(2.9, 1.7, 0, 2.2, 0.9, 0.32, BLACK, 0.02)
+        last = None
+        for i in range(61):
+            t = i / 60
+            a = t * math.pi * 3
+            p = (4 + 0.85 * math.cos(a) * (1 - 0.45 * t), 2.15 + 0.25 *
+                 math.sin(a), 0.36 + 1.95 * t)
+            if last:
+                bar(last, p, 0.085, BRASS)
+            last = p
+        lamp(4, 0.8, 2.8, 30)
+    elif k == 1:                            # a fountain
+        for r, z, h in ((1.45, 0, 0.42), (0.75, 0.42, 0.55), (0.38, 0.97,
+                                                              0.42)):
+            round_(4, 2.2, z, r, h, TERRAZZO, r * 0.94 if z == 0 else r * 1.1)
+            round_(4, 2.2, z + h - 0.03, r * 0.9, 0.04, material(
+                'fountain', rgb('58a8c8'), 0.03))
+        for i in range(60):
+            a = i * 2.4
+            t = (i % 10) / 9
+            ball(4 + math.cos(a) * 0.62 * t, 2.2 + math.sin(a) * 0.4 * t,
+                 1.45 + 0.62 * (1 - (2 * t - 0.75) ** 2), 0.035, GLASS)
+        lamp(4, 1.0, 1.6, 22, 'c0e8ff')
+    elif k == 2:                            # shapes that hang and turn
+        bar((4, 2.1, HIGH), (4, 2.1, 2.5), 0.01, BLACK)
+        for z, a, b, one, two in ((2.5, 2.4, 5.4, 'd84838', None),
+                                  (2.1, 4.5, 6.2, 'f0b830', '3c8cc0'),
+                                  (1.65, 1.9, 3.1, '5ca048', 'e07030')):
+            bar((a, 2.1, z), (b, 2.1, z), 0.014, BLACK)
+            for x, c in ((a, one), (b, two)):
+                if c is None:
+                    continue
+                bar((x, 2.1, z), (x, 2.1, z - 0.22), 0.007, BLACK)
+                ball(x, 2.1, z - 0.42, 0.27, paint('mobile' + c, c)).scale = (
+                    1, 0.12, 0.8)
+        bar((2.4, 2.1, 2.5), (2.5, 2.1, 1.65), 0.007, BLACK)
+        bar((5.4, 2.1, 2.5), (5.35, 2.1, 2.1), 0.007, BLACK)
+        lamp(4, 1.0, 2.9, 20)
+    else:                                   # an old tree in a round bench
+        round_(4, 2.2, 0, 1.35, 0.46, OAK)
+        round_(4, 2.2, 0.44, 0.95, 0.06, SOIL)
+        tree(4, 2.2, 2.6)
+        lamp(4, 0.8, 2.9, 34)
+        place(3.2, 1.05, 'front', 0, seat=0.02)
+
+
+# #pragma mark - the finer class
+
+
+MARBLE = textured('fine marble', 'd8d2c8', 'f0ece4', 0.12, 2)
+# A deep green one with brass, and a light one with blue
+FINE = [
+    dict(wall=textured('fine wall', '3c4a56', '465662', 0.9, 2),
+         velvet=textured('fine velvet', '1f4c4a', '2a605c', 0.9, 30,
+                         bump=0.4), kitchen='1e3a44', pillow='d0a040',
+         rug=('c8b890', 'dccca4'), curtain=LINEN, wood=WALNUT, panel=OAK,
+         art=('d8a860', '1f4c4a')),
+    dict(wall=textured('fine light', 'd4ccbc', 'ded6c8', 0.9, 2),
+         velvet=textured('fine blue', '2c4c80', '365a94', 0.9, 30, bump=0.4),
+         kitchen='e8e4dc', pillow='e0b0a0', rug=('8c98a8', 'a4b0bc'),
+         curtain=textured('fine drape', '486088', '54709c', 0.9, 20),
+         wood=OAK, panel=WHITE, art=('2c4c80', 'e8c8a0'))]
+
+
+def chandelier(x, y, z, r=0.4):
+    bar((x, y, HIGH), (x, y, z), 0.012, BRASS)
+    ring(x, y, z, r, BRASS, 0.018)
+    for i in range(10):
+        a = i * math.pi / 5
+        ball(x + r * math.cos(a), y + 0.25 * math.sin(a), z, 0.055, WARM)
+    lamp(x, y, z - 0.08, 46, wide=0.8)
+
+
+def fine_shell(w, s):
+    shell(w, s['wall'], PARQUET)
+    n = int(w / 1.5)
+    for i in range(n):              # panels on the wall
+        box(0.15 + i * (w - 0.2) / n, DEEP - 0.05, 0.12,
+            (w - 0.2) / n - 0.12, 0.03, 0.62, s['panel'], 0.01)
+
+
+def fine_window(x, w, s):
+    window(x, 0.35, w, 2.3)
+    curtain(x - 0.35, 0.1, 0.45, 2.7, s['curtain'])
+    curtain(x + w - 0.1, 0.1, 0.45, 2.7, s['curtain'])
+
+
+def fine_kitchen(x, w, s):
+    box(x, DEEP - 0.65, 0, w, 0.6, 0.88, paint('fine kitchen', s['kitchen']),
+        0.01)
+    box(x - 0.05, DEEP - 0.68, 0.88, w + 0.1, 0.63, 0.05, MARBLE)
+    box(x, DEEP - 0.05, 0.93, w, 0.02, 0.7, MARBLE)
+    jars(x + 0.1, w - 0.2, 1.72, [BRASS, WHITE, s['velvet']])
+    for i in range(int(w / 0.7)):
+        box(x + 0.25 + i * 0.7, DEEP - 0.68, 0.72, 0.2, 0.015, 0.015, BRASS)
+    lamp(x + w / 2, DEEP - 0.3, 1.66, 9, wide=w * 0.9, deep=0.04)
+
+
+def fine_table(x, s, seats=2):
+    round_table(x, 1.9, 0.6, s['wood'])
+    for a, t in ((-0.85, 90), (0.85, -90))[:seats]:
+        chair(x + a, 1.9, 0, s['velvet'], t)
+        place(x + a, 1.85, 'sit', 1 if a < 0 else -1)
+    round_(x, 1.9, 0.74, 0.07, 0.22, BRASS)
+    for i in range(7):
+        ball(x + random.uniform(-.13, .13), 1.9, 1.04 + random.uniform(
+            0, .12), 0.05, paint('white petal', 'f0ece8'))
+
+
+def fine_bed(x, w, s):
+    n = int((w + 1.0) / 0.45)
+    for i in range(n):              # a soft wall behind it
+        box(x - 0.5 + i * (w + 1.0) / n, DEEP - 0.16, 0.3, (w + 1.0) / n -
+            0.03, 0.09, 1.55, s['velvet'], 0.05)
+    bed(x, w, paint('fine cover', s['pillow']), s['wood'])
+
+
+def home_small_fine(w, k):
+    s = FINE[k]
+    fine_shell(w, s)
+    fine_bed(0.6, 1.3, s)
+    fine_window(3.0, 1.9, s)
+    round_table(3.9, 1.9, 0.42, MARBLE)
+    chair(3.2, 1.9, 0, s['velvet'], 90)
+    place(3.2, 1.85, 'sit', 1)
+    fine_kitchen(5.5, 1.35, s)
+    chandelier(3.6, 2.0, 2.4, 0.34)
+    place(5.9, 2.6, 'back', 2)
+    place(2.5, 1.5, 'stand', 1)
+    fill(w / 2, 0, w, 28)
+
+
+def home_medium_fine(w, k):
+    s = FINE[k]
+    fine_shell(w, s)
+    fine_window(3.1, 3.0, s)
+    rug(0.5, 1.0, 3.6, 2.0, *s['rug'])
+    sofa(0.5, 2.7, 2.3, s['velvet'], paint('fine pillow', s['pillow']))
+    round_table(1.7, 1.7, 0.45, MARBLE, 0.4)
+    place(1.5, 2.9, 'front', 0, seat=0.02)
+    chandelier(4.4, 2.0, 2.35)
+    fine_table(4.6, s)
+    fine_kitchen(6.6, 2.2, s)
+    place(7.6, 2.6, 'back', 2)
+    place(3.0, 1.2, 'stand', 1)
+    picture(0.9, 1.35, 1.4, 0.95, *s['art'])
+    fill(w / 2, 0, w, 30)
+
+
+def home_large_fine(w, k):
+    s = FINE[k]
+    fine_shell(w, s)
+    fine_window(3.4, 3.4, s)
+    rug(0.4, 1.0, 5.6, 2.0, *s['rug'])
+    sofa(0.5, 2.7, 2.6, s['velvet'], paint('fine pillow', s['pillow']))
+    round_table(1.9, 1.7, 0.5, MARBLE, 0.4)
+    place(1.6, 2.9, 'front', 0, seat=0.02)
+    place(2.5, 2.9, 'front', 0, seat=0.02)
+    # A piano by the window
+    flat([(4.3, 0.75), (4.3, 1.0), (6.2, 1.0), (6.2, 0.75)], 2.3, 1.2, BLACK)
+    flat([(4.3, 1.0), (4.3, 1.05), (5.9, 1.95), (6.2, 1.7), (6.2, 1.0)], 3.45,
+         0.05, BLACK)
+    for x in (4.45, 5.3, 6.05):
+        round_(x, 2.6, 0, 0.05, 0.75, BLACK)
+    box(4.0, 2.35, 0.7, 0.34, 1.1, 0.07, WHITE)
+    round_(3.6, 2.8, 0, 0.2, 0.5, s['velvet'])
+    place(3.6, 2.7, 'sit', 1)
+    chandelier(5.4, 2.0, 2.45, 0.3)
+    fine_table(8.3, s)
+    chandelier(8.3, 2.0, 2.35)
+    fine_kitchen(9.9, 2.8, s)
+    place(11.2, 2.6, 'back', 2)
+    picture(0.9, 1.35, 1.6, 0.95, *s['art'])
+    fill(w / 2, 0, w, 40)
+
+
+def office_fine(w, k):
+    s = FINE[k]
+    shell(w, textured('fine office%d' % k, ['d8d0c0', 'c4ccd4'][k],
+                      ['e2dbcc', 'd0d8de'][k], 0.9, 2),
+          textured('fine carpet', '2c3a48', '384858', 0.98, 90, bump=0.6))
+    window(0.5, 0.3, 4.4, 2.4)
+    for i in range(12):
+        box(5.3 + i * 0.22, DEEP - 0.09, 0, 0.17, 0.05, HIGH, WOOD_UP, 0.006)
+    desk(1.1, 1, s['wood'], 1.7)
+    desk(4.0, -1, s['wood'], 1.7)
+    cabinet(5.6, 2.0, 0.8, s['wood'], 3)
+    round_(6.1, DEEP - 0.3, 0.8, 0.12, 0.3, BRASS, 0.05)
+    plant(7.45, 3.5, 0, 1.7, BRASS)
+    picture(5.9, 1.4, 1.4, 0.9, *s['art'])
+    chandelier(3.0, 2.0, 2.45, 0.5)
+    pendant(6.6, 2.0, 2.2, 24, BRASS)
+    place(6.3, 1.8, 'stand', -1)
+    place(3.0, 1.2, 'hold', 1)
+    fill(w / 2, 0, w, 30)
+
+
+HOTEL_FINE = [('4c2c38', '583444'), ('2c4458', '365068')]
+
+
+def hotel_fine_shell(w, k):
+    shell(w, textured('fine hotel%d' % k, *HOTEL_FINE[k], 0.9, 2), textured(
+        'fine hotel carpet', 'b8a888', 'c8b898', 0.98, 60, bump=0.5))
+
+
+def hotel_single_fine(w, k, messy=False):
+    s = FINE[k]
+    hotel_fine_shell(w, k)
+    fine_bed(0.6, 1.1, s)
+    if messy:
+        bed(0.6, 1.1, paint('fine cover', s['pillow']), s['wood'], True)
+    window(2.6, 0.4, 1.0, 2.2)
+    curtain(2.4, 0.1, 0.35, 2.7, s['curtain'])
+    round_table(3.1, 2.0, 0.32, MARBLE, 0.5)
+    chandelier(1.8, 1.9, 2.45, 0.28)
+    place(2.4, 1.6, 'stand', 0)
+    fill(w / 2, 0, w, 18)
+
+
+def hotel_double_fine(w, k, messy=False):
+    s = FINE[k]
+    hotel_fine_shell(w, k)
+    fine_bed(1.1, 1.7, s)
+    if messy:
+        bed(1.1, 1.7, paint('fine cover', s['pillow']), s['wood'], True)
+    bedside(0.35)
+    bedside(3.1)
+    window(3.95, 0.4, 1.5, 2.2)
+    curtain(3.7, 0.1, 0.4, 2.7, s['curtain'])
+    curtain(5.35, 0.1, 0.4, 2.7, s['curtain'])
+    round_table(4.7, 2.0, 0.36, MARBLE, 0.5)
+    round_(4.7, 2.0, 0.5, 0.1, 0.18, STEEL)
+    chandelier(2.7, 1.9, 2.45, 0.34)
+    place(4.0, 1.5, 'stand', 1)
+    place(3.6, 1.5, 'talk', 1)
+    fill(w / 2, 0, w, 24)
+
+
+def hotel_suite_fine(w, k, messy=False):
+    s = FINE[k]
+    hotel_fine_shell(w, k)
+    fine_bed(0.9, 1.9, s)
+    if messy:
+        bed(0.9, 1.9, paint('fine cover', s['pillow']), s['wood'], True)
+    bedside(3.0)
+    fine_window(4.1, 2.4, s)
+    # A bath on feet, by the window
+    flat([(4.5, 0.78), (4.62, 0.4), (4.85, 0.18), (5.75, 0.18), (5.98, 0.4),
+          (6.1, 0.78)], 1.6, 0.85, WHITE)
+    box(4.44, 1.55, 0.76, 1.72, 0.95, 0.06, WHITE, 0.03)
+    for i in range(9):
+        ball(4.7 + i * 0.15, 1.95 + 0.1 * (i % 2), 0.83, 0.1, LINEN, 0.7)
+    bar((6.02, 2.2, 0.8), (6.02, 2.2, 1.15), 0.02, BRASS)
+    bar((6.02, 2.2, 1.15), (5.8, 2.2, 1.1), 0.02, BRASS)
+    for x in (4.8, 5.8):
+        ball(x, 1.8, 0.08, 0.08, BRASS)
+    sofa(7.2, 2.7, 2.2, s['velvet'], LINEN)
+    round_table(8.2, 1.7, 0.42, MARBLE, 0.42)
+    place(8.0, 2.9, 'front', 0, seat=0.02)
+    picture(7.6, 1.4, 1.5, 0.9, *s['art'])
+    chandelier(3.2, 1.9, 2.4, 0.34)
+    chandelier(8.2, 1.9, 2.4, 0.34)
+    place(6.6, 1.4, 'stand', -1)
+    fill(w / 2, 0, w, 34)
+
+
 # #pragma mark - outside
 
 
@@ -2721,6 +3477,362 @@ def skyline(w, k):
                     box(x + 0.35 + i * 1.1, y - 0.04, j * 1.7 - 0.6, 0.6,
                         0.05, 1.0, lit if on else dark)
         x += a + random.uniform(-0.5, 1.5)
+
+
+# ---- the coast, the mountains and the feasts ----
+
+def house(x, y, w, h, one, two, roof, lit=0.4, step=1.3, gable=True):
+    """A small house with a pointed roof, for far away"""
+    box(x, y, -2, w, 4, h + 2, textured('h ' + one, one, two, 0.85, 2))
+    if gable:
+        flat([(x - 0.25, h), (x + w + 0.25, h), (x + w / 2, h + w * 0.55)],
+             y - 0.1, 4, paint('r ' + roof, roof))
+    warm = light('window lit', 'ffd090', 2.4)
+    dark = material('window dark', rgb('4c5c70'), 0.2)
+    n = max(1, int((w - 0.6) / step))
+    for i in range(n):
+        for j in range(max(1, int((h + 0.4) / 1.8))):
+            on = parts.EVENING and random.random() < lit
+            box(x + (w - n * step) / 2 + i * step + 0.3, y - 0.05,
+                j * 1.8 - 0.1, 0.65, 0.05, 1.0, warm if on else dark)
+
+
+def far(name, day, evening, power=0.5):
+    """What lies far away keeps some of the light of the sky."""
+    return light(name, evening, power) if parts.EVENING \
+        else material(name, rgb(day), 0.8)
+
+
+def skyline_sea(w, k):
+    random.seed(70 + k)
+    if k:
+        # The sea to the horizon, and what is on it
+        box(-1, 50, -4, w + 2, 0.2, 13.5, far(
+            'sea far', '6f9fbe', '4c6890'))
+        box(-1, 49, -4, w + 2, 0.2, 9.2, far(
+            'sea', '4f88ac', '38547c'))
+        for _ in range(150):
+            z = random.uniform(0.5, 8.6)
+            box(random.uniform(0, w - 3), 48, z, random.uniform(0.6, 2.6),
+                0.1, 0.05 + 0.06 * (9 - z) / 9, far(
+                    'foam', 'a8c8da', '7890b4'))
+        for x, s, c in ((17, 1.3, 'e8e4da'), (45, 1.0, 'd86848'),
+                        (73, 1.6, 'f0ece4')):
+            flat([(x, 7.4), (x + 2.6 * s, 7.4), (x + 3 * s, 7.4 + 0.6 * s),
+                  (x - 0.3 * s, 7.4 + 0.6 * s)], 47, 0.2, paint('hull ' + c,
+                                                               '3c5068'))
+            flat([(x + 1.2 * s, 7.4 + 0.8 * s), (x + 2.9 * s, 7.4 + 0.8 * s),
+                  (x + 1.3 * s, 7.4 + 4.4 * s)], 47, 0.1, paint('sail ' + c, c))
+            flat([(x + 1.05 * s, 7.4 + 0.8 * s), (x, 7.4 + 0.8 * s),
+                  (x + 1.05 * s, 7.4 + 3.6 * s)], 47, 0.1, paint('sail ' + c, c))
+        # A lighthouse on a pier
+        x = 86
+        box(x - 5, 46, 3.5, 12, 1, 2.2, paint('pier', '6c6a66'))
+        for i in range(6):
+            round_(x, 46, 5.6 + i * 2.1, 1.25 - i * 0.1, 2.1, paint(
+                'tower %d' % (i % 2), ('f0ece4', 'c43c30')[i % 2]))
+        round_(x, 46, 18.2, 1.1, 0.25, BLACK)
+        round_(x, 46, 18.4, 0.6, 1.2, light('beacon', 'ffe8a0',
+                                            30 if parts.EVENING else 2))
+        round_(x, 46, 19.6, 0.8, 0.7, paint('cap', 'a83028'), top=0.05)
+        return
+    # Dunes and a row of low houses, open to the sea in two places
+    sand = textured('sand', 'd0b98c', 'e0cca4', 0.95, 3, bump=0.6)
+    for i in range(34):
+        ball(i / 34 * w + random.uniform(-1, 1), 34, -1.6,
+             random.uniform(2.6, 4.4), sand, 0.62)
+    colors = [('d8dce0', 'e4e8ea', '48586c'), ('e8d8b8', 'f0e4c8', '9c4a34'),
+              ('a8c4cc', 'b8d0d8', '50606c'), ('e0b8a0', 'e8c8b4', '7c3c30')]
+    x = 3
+    while x < w - 7:
+        if 24 < x < 36 or 62 < x < 72:
+            x += 3
+            continue
+        a, c = random.uniform(3.4, 5.4), random.choice(colors)
+        house(x, 31, a, random.uniform(3.6, 7.4), *c)
+        x += a + random.uniform(0.1, 1.2)
+    grass = textured('dune grass', '6c7c4c', '94a068', 0.9, 8)
+    for _ in range(420):
+        a = random.uniform(0.5, w - 0.5)
+        bar((a, 29, 0.2), (a + random.uniform(-.5, .5), 29,
+                           random.uniform(1.0, 1.9)), 0.035, grass)
+
+
+def ridge(w, y, low, high, n, mat, snow, seed):
+    """A row of peaks that repeats, with snow on the tops"""
+    rnd = random.Random(seed)
+    tops = []
+    for i in range(n):
+        x = (i + 0.5 + rnd.uniform(-.2, .2)) * w / n
+        tops.append((x, rnd.uniform(low + (high - low) * 0.45, high),
+                     w / n * rnd.uniform(0.75, 1.1)))
+    for x, h, wide in tops:
+        for shift in (-w, 0, w):
+            a = x + shift
+            if a + wide < -2 or a - wide > w + 2:
+                continue
+            left = [(a - wide, -3)]
+            for i in range(1, 9):
+                p = i / 9
+                left.append((a - wide * (1 - p) + rnd.uniform(-.5, .5),
+                             -3 + (h + 3) * p ** 1.12 + rnd.uniform(-.5, .5)))
+            right = [(a + wide, -3)]
+            for i in range(1, 9):
+                p = i / 9
+                right.append((a + wide * (1 - p) + rnd.uniform(-.5, .5),
+                              -3 + (h + 3) * p ** 1.12 + rnd.uniform(-.5, .5)))
+            flat([left[0]] + left[1:] + [(a, h)] + right[:0:-1] + [right[0]],
+                 y, 1, mat)
+            cut = h - (h - low) * 0.5
+            cap = [p for p in left[1:] if p[1] > cut]
+            cap2 = [p for p in right[1:] if p[1] > cut]
+            if snow and cap and cap2:
+                zig = []
+                x0, x1 = cap[0][0], cap2[0][0]
+                for i in range(1, 8):
+                    zig.append((x0 + (x1 - x0) * i / 8, cut + (
+                        -1.6 if i % 2 else 1.5) * rnd.uniform(0.4, 1)))
+                flat(cap + [(a, h + 0.05)] + cap2[::-1] + zig[::-1],
+                     y - 0.4, 0.3, snow)
+            y -= 0.03
+
+
+def pine(x, y, high, white=False):
+    dark = textured('pine', '1f4030', '3a6444', 0.85, 7)
+    round_(x, y, -1, 0.12 * high / 4, 1.5, WALNUT)
+    for i in range(4):
+        p = i / 4
+        round_(x, y, -0.4 + high * (0.12 + 0.72 * p) * 1, high * 0.24
+               * (1 - p * 0.72), high * 0.34, dark, top=0.02, sides=11)
+        if white:
+            # On the upper part of every ring of branches
+            round_(x, y, -0.4 + high * (0.12 + 0.72 * p + 0.34 * 0.42),
+                   high * 0.24 * (1 - p * 0.72) * 0.64, high * 0.34 * 0.62,
+                   SNOW, top=0.02, sides=11)
+
+
+def skyline_alps(w, k):
+    """0 a village on the hills, 1 the peaks, 2 the village in the snow"""
+    white = k == 2
+    k %= 2
+    random.seed(80 + k)
+    dusk = parts.EVENING
+    snow = far('far snow', 'eef4fa', 'a8b4d8', 0.7)
+    if k:
+        ridge(w, 52, 16, 40, 5, far(
+            'peak far', '8ca4c0', '4c5c88'), snow, 5)
+        ridge(w, 48, 10, 25, 7, far(
+            'peak mid', '6c88a4', '3c4a74'), None, 9)
+        return
+    hill = SNOW if white else textured('alp', '4c7040', '6c8c50', 0.95, 2,
+                                       bump=0.5)
+    for i in range(17):
+        ball(i / 16 * w, 40, -3, random.uniform(6, 9), hill, 0.7)
+    for i in range(70):
+        a = random.uniform(0, w)
+        pine(a, 36 + random.uniform(-1, 1), random.uniform(4, 9), white)
+    for x in (9, 28, 36.5, 58, 79):
+        a = random.uniform(4.6, 5.6)
+        box(x, 31, -2, a, 3, 4.6, textured('stone wall', 'd8d0c0',
+                                          'e4dccc', 0.9, 4))
+        box(x - 0.1, 30.8, 2.4, a + 0.2, 3, 2.3, WALNUT)
+        flat([(x - 1, 4.5), (x + a + 1, 4.5), (x + a / 2, 4.5 + a * 0.42)],
+             30.4, 4, SNOW if white else paint('chalet roof', '5c3426'))
+        for i in range(3):
+            for z in (0.4, 2.9):
+                box(x + 0.6 + i * (a - 1.6) / 2, 30.6, z, 0.6, 0.1, 0.9,
+                    light('window lit', 'ffd090', 2.4)
+                    if dusk and random.random() < 0.6
+                    else material('window dark', rgb('4c5c70'), 0.2))
+    for i in range(26):
+        pine(random.uniform(0, w), 28, random.uniform(3, 6), white)
+
+
+def rails(w):
+    for y in (0.55, 1.65):
+        box(-1, y, 0, w + 2, 0.07, 0.012, STEEL)
+
+
+def street_sea(w, k):
+    """0 in spring and summer, 1 in autumn, 2 in winter"""
+    box(-1, 0, -SLAB, w + 2, 2.4, SLAB, textured('street', '4c4e52',
+                                                 '5a5c60', 0.9, 6, bump=0.3))
+    rails(w)
+    box(-1, 2.4, -SLAB, w + 2, 6, SLAB + 0.1, SNOW if k == 2 else tiles(
+        'planks', 'b08c64', '6c5238', 0.7, 3.2, 0.24, 0.015))
+    grass = textured('dune grass', '6c7c4c', '94a068', 0.9, 8)
+    for x in (3.4, w - 5):
+        ball(x, 5, -0.1, 1.3, textured('sand', 'd0b98c', 'e0cca4', 0.95, 3,
+                                       bump=0.6), 0.35)
+        for _ in range(60):
+            a = random.uniform(-1, 1)
+            bar((x + a * 0.8, 4.6, 0.2), (x + a * 1.2, 4.5, random.uniform(
+                0.6, 1.25)), 0.014, grass)
+    for i in range(int(w / 2) + 1):         # a rail along the beach
+        bar((i * 2, 7, 0.1), (i * 2, 7, 1.15), 0.04, WHITE)
+    for z in (0.6, 1.12):
+        bar((-1, 7, z), (w + 1, 7, z), 0.03, WHITE)
+    if k:                                   # a basket out of the wind
+        box(7.4, 4.2, 0.1, 1.5, 0.9, 1.7, tiles('wicker', 'c8a468', '8c6c40',
+                                                0.9, 0.16, 0.08), 0.05)
+        box(7.55, 4.17, 0.55, 1.2, 0.05, 1.0, paint('canvas 0', '3c6c98'))
+    x = w / 2
+    bar((x, 3.4, 0.1), (x, 3.4, 4.0), 0.04, WHITE)
+    ball(x, 3.4, 4.1, 0.16, light('street lamp', 'ffe0b0', 14 if
+                                  parts.EVENING else 1))
+    if parts.EVENING:
+        lamp(x, 3.2, 3.9, 160, wide=0.6)
+    for i, c in enumerate(() if k else ('d85040', '3c80b0')):  # chairs
+        a = 7 + i * 1.7
+        for b in (0, 0.6):
+            bar((a + b * 0, 4 + b, 0.1), (a + 1.0, 4 + b, 1.15), 0.025, OAK)
+            bar((a + 0.9, 4 + b, 0.1), (a + 0.2, 4 + b, 0.6), 0.025, OAK)
+        flat([(a + 0.2, 0.42), (a + 0.55, 0.36), (a + 0.98, 1.1),
+              (a + 0.92, 1.1)], 4, 0.6, paint('canvas %d' % i, c))
+    bar((w - 8.2, 4.6, 0.1), (w - 8.2, 4.6, 4.9), 0.03, WHITE)
+    flat([(w - 8.2, 4.8), (w - 6.9, 4.7), (w - 7.0, 4.1), (w - 8.2, 4.05)],
+         4.6, 0.02, paint('flag', '3c80b0'))
+
+
+def street_alps(w, k):
+    white = k == 1
+    box(-1, 0, -SLAB, w + 2, 2.4, SLAB, textured('street', '4c4e52',
+                                                 '5a5c60', 0.9, 6, bump=0.3))
+    rails(w)
+    ground = SNOW if white else textured('meadow', '4c7a3c', '70984c', 0.95,
+                                         7, bump=0.8)
+    box(-1, 2.4, -SLAB, w + 2, 1.5, SLAB + 0.1, tiles(
+        'cobble', '9c968c', '6c665e', 0.9, 0.3, 0.3))
+    box(-1, 3.9, -SLAB, w + 2, 5, SLAB + 0.16, ground)
+    for x, h in ((2.6, 5.2), (4.6, 3.8), (w - 4.4, 4.6), (w - 2.4, 6.2)):
+        pine(x, 5.4, h, white)
+    for i in range(9):
+        x = 7 + i * 1.3
+        bar((x, 4.4, 0.1), (x, 4.4, 0.95), 0.045, OAK)
+        if i < 8:
+            for z in (0.45, 0.8):
+                bar((x, 4.4, z), (x + 1.3, 4.4, z), 0.035, OAK)
+    x = w / 2
+    bar((x, 3.4, 0.1), (x, 3.4, 3.4), 0.06, WALNUT)
+    box(x - 0.22, 3.2, 3.3, 0.44, 0.44, 0.5, light(
+        'lantern', 'ffd890', 10 if parts.EVENING else 1))
+    round_(x, 3.42, 3.8, 0.42, 0.3, BLACK, top=0.03, sides=4)
+    if parts.EVENING:
+        lamp(x, 3.2, 3.2, 160, wide=0.6)
+    if not white:
+        for _ in range(50):
+            ball(random.uniform(0, w), random.uniform(4.1, 4.7), 0.2, 0.05,
+                 paint('flower', random.choice(['f0f0f0', 'e8c040',
+                                                '9078d0'])))
+
+
+def strings(w, high, n, colors, y=1.6):
+    """Rows of small lights on a wire"""
+    for r in range(n):
+        for i in range(24):
+            p = i / 24
+            z = high - 0.75 * math.sin(p * math.pi) - r * 0.35
+            q = high - 0.75 * math.sin((p + 1 / 24) * math.pi) - r * 0.35
+            bar((p * w, y + r, z), ((p + 1 / 24) * w, y + r, q), 0.008, BLACK)
+            if i % 2:
+                ball(p * w, y + r, z - 0.07, 0.065, light(
+                    'bulb ' + colors[(i // 2) % len(colors)],
+                    colors[(i // 2) % len(colors)], 2.2))
+
+
+def feast(w, k):
+    """0 a summer party on the roof, 1 a spring market, 2 the evening of
+    lights, 3 a harvest dinner"""
+    if k == 0:
+        w = 10                              # as wide as a roof garden
+        for x in (0.15, w - 0.15):
+            bar((x, 2, 0), (x, 2, 3.5), 0.05, BLACK)
+        strings(w, 3.4, 2, ['ffd070', 'ff7080', '70c8ff', '90e090'])
+        box(0.7, 2.6, 0, 2.2, 0.8, 1.05, BLACK, 0.03)
+        for i in range(10):
+            box(0.82 + i * 0.2, 2.57, 0.15, 0.13, 0.03, 0.2 + 0.6 * abs(
+                math.sin(i * 1.3)), light('dj', 'e040b0', 1.6))
+        for x in (0.2, 3.1):
+            box(x, 2.9, 0, 0.45, 0.5, 1.7, BLACK, 0.03)
+            for z in (0.4, 1.1):
+                round_(x + 0.22, 2.88, z + 0.1, 0.17, 0.03, STEEL,
+                       turn=(math.radians(90), 0, 0))
+        for i in range(2):
+            x = w - 4.2 + i * 2.4
+            round_table(x, 2.2, 0.36, OAK, 1.05)
+            round_(x, 2.2, 1.06, 0.05, 0.22, light('drink', ('ff9040',
+                                                    '60d0a0')[i], 2))
+            bar((x, 3.2, 0), (x, 3.2, 2.5), 0.03, WHITE)
+            round_(x, 3.2, 2.3, 1.05, 0.5, paint('parasol %d' % i, (
+                'f0c040', 'e86050')[i]), top=0.03, sides=10)
+    elif k == 1:
+        for n, (one, two) in enumerate((('d84848', 'f4ece0'), (
+                '4c8c58', 'f4ece0'), ('e0a030', 'f4ece0'))):
+            x = 0.3 + n * 4.1
+            box(x, 2.6, 0.1, 3.2, 1.1, 0.85, OAK, 0.02)
+            for a in (0.05, 3.15):
+                bar((x + a, 2.6, 0.1), (x + a, 2.6, 2.6), 0.035, WHITE)
+                bar((x + a, 3.7, 0.1), (x + a, 3.7, 2.8), 0.035, WHITE)
+            for i in range(8):
+                flat([(x - 0.15 + i * 0.44, 2.35), (x + 0.29 + i * 0.44, 2.35),
+                      (x + 0.29 + i * 0.44, 2.95), (x - 0.15 + i * 0.44,
+                                                    2.95)],
+                     2.35, 1.4, paint('awn ' + (one, two)[i % 2],
+                                      (one, two)[i % 2]))
+            for i in range(9):
+                a = x + 0.25 + i * 0.34
+                if n == 0:
+                    round_(a, 2.8, 0.95, 0.1, 0.2, paint('pot', 'a85c3c'))
+                    ball(a, 2.8, 1.28, 0.16, paint('bloom', random.choice(
+                        ['e86078', 'f0c040', 'f4f0f4', 'b070d0'])))
+                elif n == 1:
+                    for _ in range(4):
+                        ball(a + random.uniform(-.1, .1), 2.8 + random.uniform(
+                            -.1, .2), 1.02, 0.085, paint('fruit', random.choice(
+                                ['d83c30', 'e89030', '70a840', 'e8c840'])))
+                else:
+                    round_(a, 2.8, 0.95, 0.13, 0.12, paint('cheese',
+                           random.choice(['e8c050', 'd8a040', 'f0e0b0'])))
+    elif k == 2:
+        x = w / 2
+        round_(x, 3, 0.1, 0.7, 0.35, WALNUT)
+        for i in range(6):
+            round_(x, 3, 0.4 + i * 0.95, 1.75 * (1 - i / 6.6), 1.45,
+                   textured('pine', '1f4030', '3a6444', 0.85, 7), top=0.05,
+                   sides=16)
+        for i in range(120):
+            a, z = i * 2.4, i / 120
+            r = 1.72 * (1 - z * 0.96)
+            if math.sin(a) > 0.45:
+                continue
+            ball(x + math.cos(a) * r, 3 + math.sin(a) * r, 0.65 + z * 5.6,
+                 0.055, light('tree light', 'ffc860', 5))
+        for i in range(7):
+            a = 0.4 + i * 1.9 + (0.6 if i > 2 else 0)
+            box(a, 2.7, 0.1, 0.3, 0.3, 0.42, light('candle', 'ffa040', 2.4))
+            box(a - 0.03, 2.67, 0.5, 0.36, 0.36, 0.05, BLACK)
+        lamp(x, 1.2, 3, 160, 'ffd090', 3, down=False)
+    else:
+        box(0.5, 2.2, 0.7, w - 1, 0.95, 0.06, OAK, 0.01)
+        box(0.9, 2.18, 0.765, w - 1.8, 0.35, 0.005, paint('cloth', 'e8dcc4'))
+        for x in (0.8, w / 2, w - 0.9):
+            box(x, 2.3, 0, 0.1, 0.7, 0.7, OAK)
+        for i in range(int((w - 1.6) / 0.55)):
+            a = 0.95 + i * 0.55
+            q = i % 6
+            if q == 0:
+                ball(a, 2.55, 0.85, 0.17, paint('pumpkin', 'd87828'), 0.75)
+            elif q == 3:
+                round_(a, 2.6, 0.76, 0.025, 0.24, WHITE)
+                ball(a, 2.6, 1.05, 0.04, light('flame', 'ffb040', 30))
+            elif q == 2:
+                ball(a, 2.5, 0.82, 0.13, paint('bread', 'b87c3c'), 0.6)
+            else:
+                round_(a, 2.4, 0.765, 0.13, 0.015, WHITE)
+        for x in (0.1, w - 0.1):
+            bar((x, 3, 0), (x, 3, 3.3), 0.05, WALNUT)
+        strings(w, 3.2, 1, ['ffc868'], 3)
+        lamp(w / 2, 1.6, 2.8, 60, 'ffd090', 5)
 
 
 def facade():
@@ -2866,25 +3978,67 @@ ROOMS = [
     ('soil', soil, 12, 2, 1),
     ('skyline', skyline, 96, 1, 2),
     ('title', title, 24, 1, 1),
+    ('skyline-sea', skyline_sea, 96, 1, 2),
+    ('skyline-alps', skyline_alps, 96, 1, 3),
+    ('street-sea', street_sea, 24, 2, 3),
+    ('street-alps', street_alps, 24, 2, 2),
+    ('feast', feast, 13, 2, 4),
+    ('theater', theater, 22, 2, 2),
+    ('disco', disco, 14, 1, 2),
+    ('library', library, 14, 1, 2),
+    ('art-gallery', art_gallery, 14, 1, 2),
+    ('conference', conference, 20, 1, 2),
+    ('shared-office', shared_office, 16, 1, 2),
+    ('panorama-bar', panorama_bar, 14, 1, 1),
+    ('observatory', observatory, 12, 2, 1),
+    ('turbine', turbine, 4, 2, 1),
+    ('blades', blades, 4, 2, 6),
+    ('lobby-art', lobby_art, 8, 1, 4),
+    ('home-small-fine', home_small_fine, 7, 1, 2),
+    ('home-medium-fine', home_medium_fine, 9, 1, 2),
+    ('home-large-fine', home_large_fine, 13, 1, 2),
+    ('office-fine', office_fine, 8, 1, 2),
+    ('hotel-single-fine', hotel_single_fine, 4, 1, 2),
+    ('hotel-double-fine', hotel_double_fine, 6, 1, 2),
+    ('hotel-suite-fine', hotel_suite_fine, 10, 1, 2),
 ]
-MESSY = ('hotel-single', 'hotel-double', 'hotel-suite')
+MESSY = ('hotel-single', 'hotel-double', 'hotel-suite', 'hotel-single-fine',
+         'hotel-double-fine', 'hotel-suite-fine')
 # Outside: a picture for each season, spring first
 SEASONAL = ('roof-garden', 'tram-stop')
-CUT = ('roof-garden', 'solar', 'helipad', 'helicopter', 'crown', 'bridge', 'cabin', 'car', 'train', 'tram',
-       'street', 'tram-stop', 'skyline', 'sleigh', 'title')
+CUT = ('panorama-bar', 'observatory', 'turbine', 'blades', 'lobby-art',
+       'roof-garden', 'solar', 'helipad', 'helicopter', 'crown', 'bridge', 'cabin', 'car', 'train', 'tram',
+       'street', 'tram-stop', 'skyline', 'sleigh', 'title', 'skyline-sea',
+       'skyline-alps', 'street-sea', 'street-alps', 'feast')
 # These look the same by day and in the evening.
-ONE_TIME = ('station-hall', 'passage', 'museum', 'aquarium', 'spa',
+ONE_TIME = ('theater', 'disco', 'library', 'art-gallery', 'conference',
+            'shared-office', 'blades', 'lobby-art', 'station-hall', 'passage', 'museum', 'aquarium', 'spa',
             'archive', 'wine-cellar', 'storage', 'machine-room',
             'helicopter', 'housekeeping', 'recycling', 'parking', 'ramp', 'metro', 'cinema',
             'cabin', 'car', 'sleigh', 'soil', 'train', 'stairs', 'shaft')
 WIDE_SHAFT = 3	# the express lift
 
 
+# The materials that every room uses; each of the others is of one room, and
+# two rooms may give theirs the same name.
+SHARED = set()
+
+
 def clear():
-    for o in list(bpy.data.objects):
-        bpy.data.objects.remove(o)
-    for l in list(bpy.data.lights):
-        bpy.data.lights.remove(l)
+    if not SHARED:
+        SHARED.update(m.name for m in bpy.data.materials)
+    for kind in (bpy.data.objects, bpy.data.lights):
+        for one in list(kind):
+            kind.remove(one)
+    for key in [k for k in parts.SHAPES if k[1] not in SHARED]:
+        del parts.SHAPES[key]
+    kept = set(m.name for m in parts.SHAPES.values())
+    for mesh in list(bpy.data.meshes):
+        if mesh.name not in kept:
+            bpy.data.meshes.remove(mesh)
+    for m in list(bpy.data.materials):
+        if m.name not in SHARED:
+            bpy.data.materials.remove(m)
 
 
 def jobs():
@@ -2938,7 +4092,8 @@ def render(folder, samples, part, names):
     scene.view_settings.look = 'AgX - Medium High Contrast'
     scene.view_settings.exposure = 0.75 if parts.EVENING else -0.2
     # A quick look: a third of the size
-    r.resolution_percentage = 33 if 'DRAFT' in os.environ else 100
+    r.resolution_percentage = int(
+        os.environ.get('DRAFT', '100'))
     r.image_settings.file_format = 'PNG'
     r.image_settings.color_mode = 'RGBA'
     camera = bpy.data.cameras.new('camera')
@@ -2948,7 +4103,8 @@ def render(folder, samples, part, names):
     for i, (file, name, make, w, floors, args, season) in enumerate(jobs()):
         path = os.path.join(folder, '%s-%s.png' % (
             file, 'evening' if parts.EVENING else 'day'))
-        if names and name not in names or i % of != which \
+        if names and name not in names and file not in names \
+                or i % of != which \
                 or parts.EVENING and name in ONE_TIME \
                 or not parts.EVENING and name == 'title' or os.path.exists(path):
             continue
@@ -2959,21 +4115,22 @@ def render(folder, samples, part, names):
         make(w, *args)
         if not parts.EVENING:
             add_sun()
-        dots = {'skyline': 16, 'title': 56}.get(name, PIXELS)
-        high = {'skyline': 720, 'title': 480}.get(name, 432 * floors)
+        dots = 16 if 'skyline' in name else {'title': 56}.get(name, PIXELS)
+        high = 720 if 'skyline' in name else {'title': 480}.get(
+            name, 432 * floors)
         r.resolution_x, r.resolution_y = w * dots, high
         r.film_transparent = name in CUT
         camera.ortho_scale = max(r.resolution_x, r.resolution_y) / dots
         o = bpy.data.objects.new('camera', camera)
         scene.collection.objects.link(o)
         middle = high / dots / 2 / math.cos(TILT) - (
-            SLAB if name != 'skyline' else 0)
+            SLAB if 'skyline' not in name else 0)
         o.location = (w / 2, -30 * math.cos(TILT), middle
                       + 30 * math.sin(TILT))
-        if name == 'skyline':
+        if 'skyline' in name:
             o.location = (w / 2, -30, 20)
         o.rotation_euler = (math.radians(90) - (
-            TILT if name != 'skyline' else 0), 0, 0)
+            TILT if 'skyline' not in name else 0), 0, 0)
         scene.camera = o
         r.filepath = path
         bpy.ops.render.render(write_still=True)
@@ -3024,6 +4181,31 @@ def write_places(path):
     with open(path, 'w', newline='\n') as f:
         f.write(text)
 
+
+import lands  # noqa: E402
+import more  # noqa: E402
+import offices  # noqa: E402
+import venues  # noqa: E402
+
+BOOKS = (offices, venues, more)
+for book in BOOKS + (lands,):
+    book.room = sys.modules[__name__]
+
+
+# The looks of rooms.py first, then the ones of the other files. A new look
+# goes to the end: towers that were saved keep the numbers they have.
+def with_new(name, make, w, floors, looks):
+    new = [f for book in BOOKS for f in book.NEW.get(name, ())]
+
+    def any_look(w, k, *rest):
+        if k < looks:
+            return make(w, k, *rest)
+        return new[k - looks](w, *rest)
+    return name, any_look, w, floors, looks + len(new)
+
+
+ROOMS = [with_new(*r) for r in ROOMS] + lands.ROOMS
+CUT += tuple(r[0] for r in lands.ROOMS)
 
 args = sys.argv[sys.argv.index('--') + 1:]
 if args[0] == '--places':

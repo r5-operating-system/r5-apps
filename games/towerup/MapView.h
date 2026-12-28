@@ -10,6 +10,7 @@
 
 #include <View.h>
 
+#include "Grip.h"
 #include "Scene.h"
 
 
@@ -31,6 +32,7 @@ public:
 	virtual	BSize				MaxSize();
 	virtual	BSize				PreferredSize();
 
+			void				SetSize(BSize size);
 			void				Refresh();
 			// Only what the window shows of it
 			void				ShowLooks();
@@ -42,8 +44,9 @@ private:
 			BBitmap*			fBitmap;
 			View				fSeen;
 			BSize				fPixels;
+			BSize				fSize;
 			int					fTop;		// the highest floor on the map
-			bool				fPressed;
+			Grip				fGrip;
 };
 
 

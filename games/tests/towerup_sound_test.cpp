@@ -2,17 +2,22 @@
  * SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
  * SPDX-License-Identifier: MIT
  *
- * What there is to hear in TowerUp, and the mixer. Run by run.sh.
+ * What there is to hear in TowerUp, the mixer, and the portraits of people.
+ * Run by run.sh.
  */
 
 
 #include "../towerup/Atmosphere.h"
+#include "../towerup/Chase.h"
 #include "../towerup/DemoTower.h"
 #include "../towerup/Mixer.h"
+#include "../towerup/People.h"
+#include "../towerup/Shelf.h"
 
 #include <algorithm>
 #include <math.h>
 #include <memory>
+#include <set>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -176,6 +181,38 @@ test_places()
 	CHECK(train == 0);		// it has no metro
 	CHECK(hear(sky).loud[kWindSound] > 0.3f);
 
+	// The disco, the concert and the fountain, each from near
+	const auto loudest = [&world](RoomKind kind, Sounding sound, bool all) {
+		int id = -1;
+		for (const auto& pair : world.Rooms()) {
+			if (pair.second.kind == kind && id < 0)
+				id = pair.first;
+		}
+		const Room* const room = world.FindRoom(id);
+		CHECK(room != NULL);
+		const View near = { 80, room->x - 1.0f, room->floor - 0.5f };
+		float most = 0;
+		float least = 1;
+		for (int i = 0; i < kDayTicks; i++) {
+			world.Tick();
+			if (i % 20 != 0)
+				continue;
+			const float loud = listen(world, near, 1360, 840, false,
+				world.Now()).loud[sound];
+			most = std::max(most, loud);
+			least = std::min(least, loud);
+		}
+		return all ? least : most - least;
+	};
+	for (const auto& pair : world.Rooms()) {
+		if (pair.second.kind == kTheater)
+			CHECK(world.ShowPlay(pair.first, true));
+	}
+	CHECK(loudest(kDisco, kDanceMusic, false) > 0.3f);
+	CHECK(loudest(kTheater, kStageMusic, false) > 0.3f);
+	CHECK(loudest(kLobbyArt, kWaterSound, true) > 0.2f);
+	CHECK(hear(sky).loud[kDanceMusic] < 0.02f);
+
 	// With one: the train comes and goes, loudest from near.
 	for (int floor = -4; floor >= -6; floor--)
 		world.BuildGround(kFloor, floor, 68, 72);
@@ -193,6 +230,7 @@ test_places()
 
 	// The gates are heard when a train has come, water while a spa is open.
 	CHECK(world.Build(kStationHall, -4, 68) == kBuilt);
+	CHECK(world.Remove(0, kDemoLeft + 22));		// the fountain
 	const View hall = { 40, 66, -5 };
 	float gates = 0;
 	quiet = 1;
@@ -218,12 +256,144 @@ test_places()
 }
 
 
+// Everyone has a head in the portrait, however tall, in both sizes of the
+// sheet: on a page, in a list and in a shape that is higher than it is wide.
+static void
+test_portraits()
+{
+	for (const int scale : { 0, 2 }) {
+		const int width = (192 * kPictures) >> scale;
+		const int height = 272 >> scale;
+		const int one = width / kPictures;
+		for (int head = 40 >> scale; head < 120 >> scale; head++) {
+			// The others are lower or higher, and must not count.
+			std::vector<uint32_t> pixels(width * height, 0);
+			for (int pose = 0; pose < kPictures; pose++) {
+				const int top = pose == picture_of(kStand) ? head
+					: pose % 2 == 0 ? 2 : height - 10;
+				for (int y = top; y < height; y++) {
+					for (int x = one / 3; x < one * 2 / 3; x++)
+						pixels[y * width + pose * one + x] = 0xff808080;
+				}
+			}
+			const PictureRef sheet = make_picture(pixels.data(), width, height,
+				width * 4, true, scale, 0);
+			for (const float shape : { 289.0f / 104, 1.0f, 0.5f, 6.0f }) {
+				const Frame frame = portrait_frame(*sheet, shape);
+				const float wide = frame.right - frame.left;
+				const float high = frame.bottom - frame.top;
+				CHECK(fabsf(wide / high - shape) < 0.01f);
+				CHECK(frame.left >= 192 * picture_of(kStand) - 0.01f);
+				CHECK(frame.right <= 192 * (picture_of(kStand) + 1) + 0.01f);
+				const float top = (float)(head << scale);
+				CHECK(top > frame.top && top < frame.top + high / 4);
+				CHECK(frame.bottom <= 272);
+			}
+		}
+	}
+}
+
+
+// How far the middle of the view is from someone, in meters
+static float
+distance(const View& view, float x, float floor)
+{
+	return hypotf(view.x + 640 / view.zoom - x, (view.floor + 400 / view.zoom
+		/ kFloorMeters - floor - 0.4f) * kFloorMeters);
+}
+
+
+// The view comes to a person from far away and stays there: while he or she
+// walks, rides and is in a room, at each zoom that it may begin with.
+static void
+test_chase()
+{
+	const std::unique_ptr<World> demo(make_demo_tower());
+	World& world = *demo;
+	// Until someone goes with a lift
+	int who = -1;
+	for (int i = 0; i < kDayTicks && who < 0; i++) {
+		world.Tick();
+		for (const auto& pair : world.People()) {
+			if (pair.second.state == kWaiting && who < 0)
+				who = pair.first;
+		}
+	}
+	CHECK(who >= 0);
+	const float near = 1 - expf(-12 / 60.0f);
+	for (const float zoom : { 8.0f, 39.0f, 40.0f, 200.0f }) {
+		View view = { zoom, 20, 90 };
+		Chase chase;
+		chase.Start(zoom, 1);
+		float x;
+		float floor;
+		CHECK(place_in(world, who, x, floor));
+		CHECK(distance(view, x, floor) > 100);
+		// Two seconds of 60 images
+		for (int i = 0; i < 120; i++)
+			chase.Step(view, x, floor, 1280, 800, near);
+		CHECK(distance(view, x, floor) < 0.1f);
+		CHECK(fabsf(view.zoom - (zoom < 40 ? 60 : zoom)) < 0.5f);
+		// The player zooms: that stays.
+		chase.KeepZoom();
+		view.zoom = 100;
+		for (int i = 0; i < 120; i++)
+			chase.Step(view, x, floor, 1280, 800, near);
+		CHECK(view.zoom == 100 && distance(view, x, floor) < 0.1f);
+	}
+
+	View view = { 40, 20, 90 };
+	Chase chase;
+	chase.Start(view.zoom, 1);
+	std::set<int> states;
+	float rode = 0;
+	float lastX = 0;
+	float lastFloor = 0;
+	int calm = 0;
+	for (int i = 0; i < kDayTicks * 2 && world.FindPerson(who) != NULL; i++) {
+		world.Tick();
+		float x;
+		float floor;
+		const bool there = place_in(world, who, x, floor);
+		const Person* const person = world.FindPerson(who);
+		if (person == NULL)
+			break;
+		CHECK(there == (person->state != kOutside));
+		if (!there) {
+			calm = 0;
+			continue;
+		}
+		states.insert(person->state);
+		// Two seconds after a door or the like, where the place jumps
+		const float step = hypotf(x - lastX, (floor - lastFloor)
+			* kFloorMeters);
+		calm = step > 3 ? 0 : calm + 1;
+		if (person->state == kRiding)
+			rode += fabsf(floor - lastFloor);
+		lastX = x;
+		lastFloor = floor;
+		for (int j = 0; j < 6; j++)
+			chase.Step(view, x, floor, 1280, 800, near);
+		if (calm > 20)
+			CHECK(distance(view, x, floor) < 2);
+	}
+	CHECK(states.count(kRiding) > 0 && states.count(kInside) > 0
+		&& states.count(kWalking) > 0);
+	CHECK(rode > 1);
+	float x;
+	float floor;
+	CHECK(!place_in(world, 1 << 30, x, floor));
+}
+
+
 int
 main()
 {
+	test_portraits();
 	test_mixer();
 	test_files();
 	test_places();
+	test_chase();
 	printf("towerup_sound_test: ok\n");
 	return 0;
 }

@@ -13,11 +13,11 @@ FLAGS=(-std=c++17 -fsanitize=address,undefined -fno-sanitize-recover=all
 	-fno-omit-frame-pointer -g -O1 -Wall -Wextra)
 g++ "${FLAGS[@]}" -I common tests/games_test.cpp -o "$out/games" &
 games=$!
-g++ "${FLAGS[@]}" tests/towerup_test.cpp towerup/{DemoTower,People,World}.cpp \
+g++ "${FLAGS[@]}" tests/towerup_test.cpp towerup/{DemoTower,People,Preferences,World,WorldPlay}.cpp \
 	-o "$out/towerup" &
 towerup=$!
 g++ "${FLAGS[@]}" tests/towerup_sound_test.cpp \
-	towerup/{Atmosphere,Canvas,DemoTower,Mixer,People,Scene,Shelf,World}.cpp \
+	towerup/{Atmosphere,Canvas,Chase,DemoTower,Mixer,People,Scene,Shelf,World,WorldPlay}.cpp \
 	-lpthread -o "$out/sound"
 wait "$games"
 wait "$towerup"
@@ -27,7 +27,7 @@ cd ..
 "$out/games"
 # its parts beside each other
 parts=()
-for part in building height life trips keeping random undo staff shorter names cars station cellar lifts older vip dangers damaged; do
+for part in building height life trips keeping random undo staff shorter names cars station cellar lifts rooms income moving debt steps customers older vip dangers damaged play stories title settings grip chosen; do
 	"$out/towerup" "$part" > "$out/$part.txt" &
 	parts+=("$!")
 done

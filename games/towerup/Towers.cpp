@@ -7,6 +7,7 @@
 
 
 #include "Towers.h"
+#include "World.h"
 
 #include <Application.h>
 #include <Catalog.h>
@@ -17,6 +18,9 @@
 #include <Mime.h>
 #include <NodeInfo.h>
 #include <Resources.h>
+
+#include <stdlib.h>
+#include <string.h>
 
 #include <algorithm>
 
@@ -189,6 +193,109 @@ keep_old_tower(const BString& name, const std::string& data, BPath& folder)
 }
 
 
+static status_t
+copies_folder(const BString& name, BPath& folder)
+{
+	if (name.IsEmpty() || name.FindFirst('/') >= 0 || name == "."
+		|| name == "..") {
+		return B_BAD_VALUE;
+	}
+	status_t status = find_directory(B_USER_SETTINGS_DIRECTORY, &folder);
+	if (status == B_OK)
+		status = folder.Append("TowerUp/copies");
+	return status == B_OK ? folder.Append(name) : status;
+}
+
+
+std::vector<TowerCopy>
+tower_copies(const BString& name)
+{
+	std::vector<TowerCopy> copies;
+	BPath folder;
+	if (copies_folder(name, folder) != B_OK)
+		return copies;
+	BDirectory directory(folder.Path());
+	BEntry entry;
+	while (directory.GetNextEntry(&entry) == B_OK) {
+		// The name is the time, in seconds: a copied file has another one.
+		char leaf[B_FILE_NAME_LENGTH];
+		TowerCopy copy;
+		if (!entry.IsFile() || entry.GetName(leaf) != B_OK
+			|| !BString(leaf).EndsWith(kEnding)
+			|| entry.GetPath(&copy.path) != B_OK) {
+			continue;
+		}
+		copy.time = strtoll(leaf, NULL, 10);
+		if (copy.time > 0)
+			copies.push_back(copy);
+	}
+	std::sort(copies.begin(), copies.end(),
+		[](const TowerCopy& a, const TowerCopy& b) {
+			return a.time > b.time;
+		});
+	return copies;
+}
+
+
+status_t
+keep_copy(const BString& name, const std::string& data, int most)
+{
+	std::vector<TowerCopy> copies = tower_copies(name);
+	status_t status = B_OK;
+	if (most > 0) {
+		std::string last;
+		if (copies.empty() || load_tower_file(copies[0].path.Path(), last)
+				!= B_OK || last != data) {
+			BPath folder;
+			status = copies_folder(name, folder);
+			if (status == B_OK)
+				status = create_directory(folder.Path(), 0755);
+			if (status != B_OK)
+				return status;
+			// Never two with one time, also when the clock was put back
+			time_t now = time(NULL);
+			if (!copies.empty())
+				now = std::max(now, copies[0].time + 1);
+			BString leaf;
+			leaf << (int64)now << kEnding;
+			const BPath path(folder.Path(), leaf);
+			status = r5_replace_file_typed(path.Path(), data.data(),
+				data.size(), kTowerType);
+			if (status != B_OK)
+				return status;
+			copies.insert(copies.begin(), { path, now });
+		}
+	}
+	for (size_t i = std::max(0, most); i < copies.size(); i++)
+		BEntry(copies[i].path.Path()).Remove();
+	return status;
+}
+
+
+void
+set_copies_aside(const BString& name)
+{
+	BPath copies;
+	if (copies_folder(name, copies) != B_OK || !BEntry(copies.Path()).Exists())
+		return;
+	BPath folder;
+	if (find_directory(B_USER_SETTINGS_DIRECTORY, &folder) != B_OK
+		|| folder.Append("TowerUp/earlier copies") != B_OK
+		|| create_directory(folder.Path(), 0755) != B_OK) {
+		return;
+	}
+	BPath aside(folder.Path(), name);
+	for (int i = 2; aside.InitCheck() == B_OK
+			&& BEntry(aside.Path()).Exists(); i++) {
+		BString other(name);
+		other << " " << i;
+		aside.SetTo(folder.Path(), other);
+	}
+	if (aside.InitCheck() == B_OK)
+		BEntry(copies.Path()).Rename(aside.Path());
+}
+
+
 status_t
 rename_tower(const BString& from, const BString& to)
 {
@@ -203,7 +310,14 @@ rename_tower(const BString& from, const BString& to)
 		return B_FILE_EXISTS;
 	BEntry entry(before.Path());
 	// A tower that was never saved has no file yet.
-	return entry.Exists() ? entry.Rename(after.Leaf()) : B_OK;
+	status = entry.Exists() ? entry.Rename(after.Leaf()) : B_OK;
+	BPath copies;
+	if (status == B_OK && copies_folder(from, copies) == B_OK) {
+		// Those of an earlier tower with the new name are not of this one.
+		set_copies_aside(to);
+		BEntry(copies.Path()).Rename(to);
+	}
+	return status;
 }
 
 
@@ -234,8 +348,11 @@ install_tower_type()
 	endings.AddString("extensions", kEnding + 1);
 	type.SetFileExtensions(&endings);
 	// Before the one for any text, which has 0.25
-	type.SetSnifferRule("0.90 (\"TowerUp1 \" | \"TowerUp2 \" | "
-		"\"TowerUp3 \")");
+	BString rule("0.90 (");
+	for (int i = 1; World::Magic(i) != NULL; i++)
+		rule << (i > 1 ? " | \"" : "\"") << World::Magic(i) << "\"";
+	rule << ")";
+	type.SetSnifferRule(rule);
 	size_t size;
 	const void* const icon = BApplication::AppResources()->LoadResource(
 		B_VECTOR_ICON_TYPE, "BEOS:ICON", &size);
@@ -277,7 +394,7 @@ failure_text(status_t status)
 		case B_BAD_DATA:
 			return B_TRANSLATE("The last good file was kept.");
 		case B_FILE_EXISTS:
-			return B_TRANSLATE("You already have a tower with this name.");
+			return B_TRANSLATE("You already used that name.");
 		default:
 		{
 			BString text(B_TRANSLATE("There is a problem with the disk "
