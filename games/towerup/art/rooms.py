@@ -4209,7 +4209,7 @@ def with_new(name, make, w, floors, looks):
 ROOMS = [with_new(*r) for r in ROOMS] + lands.ROOMS + works.ROOMS
 ROOMS += finds.ROOMS
 CUT += tuple(r[0] for r in lands.ROOMS) + works.CUT
-ONE_TIME += tuple(r[0] for r in works.ROOMS)
+ONE_TIME += tuple(r[0] for r in finds.ROOMS + works.ROOMS)
 
 args = sys.argv[sys.argv.index('--') + 1:]
 if args[0] == '--places':

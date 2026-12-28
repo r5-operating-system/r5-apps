@@ -99,7 +99,11 @@ static const RoomType kRoomTypes[kRoomKinds] = {
 	{ "panorama-bar", 14, 1, 3, 400000, 1, 0, 120, 70, 5000, 1, 163, 0 },
 	{ "observatory", 12, 2, 4, 700000, 1, 0, 200, 40, 8000, 1, 162, 0 },
 	{ "turbine", 4, 2, 2, 120000, 1, 0, 0, 0, 500, 1, 162, 0 },
-	{ "lobby-art", 8, 1, 1, 25000, 4, 0, 0, 0, 0, 0, 150, 0 }
+	{ "lobby-art", 8, 1, 1, 25000, 4, 0, 0, 0, 0, 0, 150, 0 },
+	{ "old-station", 24, 2, 1, 350000, 2, 0, 80, 100, 4000, kLowestFloor, -2, 0 },
+	{ "vault", 14, 1, 1, 150000, 2, 0, 90, 50, 2000, kLowestFloor, -1, 0 },
+	{ "bath", 18, 2, 1, 300000, 2, 0, 90, 110, 5000, kLowestFloor, -2, 0 },
+	{ "cave", 18, 2, 1, 250000, 2, 0, 100, 120, 3000, kLowestFloor, -2, 0 }
 };
 
 static const LiftType kLiftTypes[kLiftKinds] = {
@@ -229,7 +233,7 @@ is_fun(RoomKind kind)
 		|| kind == kCrown || kind == kPub || kind == kMuseum
 		|| kind == kAquarium || kind == kSpa || kind == kTheater
 		|| kind == kDisco || kind == kLibrary || kind == kArtGallery
-		|| kind == kPanoramaBar || kind == kObservatory;
+		|| kind == kPanoramaBar || kind == kObservatory || is_find(kind);
 }
 
 
@@ -265,6 +269,13 @@ static const int kTheaterSeats = 22;	// with the balcony
 // What visitors pay, and how many still come
 static const float kPrices[] = { 0.7f, 1, 1.3f, 1.6f };
 static const float kDrawn[] = { 1.25f, 1, 0.8f, 0.55f };
+
+
+bool
+is_find(RoomKind kind)
+{
+	return kind >= kOldStation && kind <= kCave;
+}
 
 
 bool
@@ -332,6 +343,10 @@ opening_hours(RoomKind kind, bool weekend, int minute, int& from, int& to)
 			from = 480;
 			break;
 		case kMuseum:
+		case kOldStation:
+		case kVault:
+		case kBath:
+		case kCave:
 			to = 1080;
 			break;
 		case kAquarium:
@@ -417,12 +432,14 @@ World::World(uint32_t seed, Site site, GameKind game, bool tasks)
 	fSteps(0),
 	fJoins(false),
 	fNewStep(false),
+	fBreak(),
 	fWaits(kFloors, 0),
 	fTrash(-1),
 	fWaysOld(true)
 {
 	for (Story& story : fStories)
 		story = { -1, 0, -1 };
+	_HideFinds();
 }
 
 
@@ -759,11 +776,13 @@ World::BuildGround(RoomKind kind, int floor, int x, int cells, bool tryOnly,
 	change.paid = cost;
 	bool digs = false;
 	int fresh = 0;
+	int dug = 0;
 	for (int i = x; i < x + cells; i++) {
 		const int index = _Index(floor, i);
 		uint8_t& ground = fGround[index];
 		digs = digs || (ground == 0 && floor < 0);
 		fresh += fSearched.count(index) == 0;
+		dug += ground == 0 && floor < 0 && fSearched.count(index) == 0;
 		if (ground == 0 || kind == kLobby) {
 			change.ground.push_back(std::make_pair(index, ground));
 			ground = kind + 1;
@@ -775,6 +794,15 @@ World::BuildGround(RoomKind kind, int floor, int x, int cells, bool tryOnly,
 		const int64_t found = 20000 * (1 + _Random(8)) * (1 - floor);
 		_Pay(found, &Balance::other);
 		_Tell(kNewsTreasure, -1, -1, floor, found);
+	}
+	if (dug > 0 && !fFinds.empty() && floor <= fFinds[0].depth) {
+		fFinds[0].left -= dug;
+		// They are there with the next tick: this may be a part of something
+		// larger, which has to be complete first.
+		if (fFinds[0].left <= 0) {
+			fFinds[0].left = 1;
+			fBreak = { floor, x, cells };
+		}
 	}
 	_Changed();
 	return kBuilt;
@@ -796,6 +824,8 @@ BuildResult
 World::_Check(RoomKind kind, int floor, int x, int64_t& cost) const
 {
 	const RoomType& type = room_type(kind);
+	if (is_find(kind))
+		return kWrongFloor;
 	if (type.stars > fStars)
 		return kNoStar;
 	if (x < 0 || x + type.cells > kCells)
@@ -984,7 +1014,8 @@ World::Progress(const Room& room, float part) const
 {
 	if (room.IsReady())
 		return 1;
-	const float left = (room.ready - fTick - part) / BuildTicks(room.kind);
+	const float left = (room.ready - fTick - part)
+		/ WorkTicks(room.kind, room.work);
 	return 1 - std::max(0.0f, std::min(1.0f, left));
 }
 
@@ -1025,11 +1056,17 @@ World::_FinishRooms()
 		}
 		at = fWorks.erase(at);
 		room.ready = 0;
+		if (room.work != kNewWork) {
+			_EndWork(room);
+			continue;
+		}
 		room.rises = false;
 		room.since = Day();
 		_Hire(room);
 		_Changed();
 	}
+	if (!fPlans.empty())
+		_ContinuePlans();
 }
 
 
@@ -1461,7 +1498,7 @@ World::OnlyStaff(RoomKind kind)
 bool
 World::IsReached(const Room& room)
 {
-	return !NeedsWay(room.kind)
+	return !NeedsWay(room.kind) || room.IsClosedFind()
 		|| CanReach(room.floor, room.x, OnlyStaff(room.kind));
 }
 
@@ -1753,6 +1790,9 @@ World::_Gone(const Room& room) const
 		if (person != NULL)
 			change.people.push_back(*person);
 	}
+	const Pet* const pet = PetIn(room.id);
+	if (pet != NULL)
+		change.pets.push_back(*pet);
 	return change;
 }
 
@@ -1894,8 +1934,11 @@ World::_TakeBack(const Change& change, Change& back)
 		}
 	}
 	back.paid = -change.paid;
-	if (change.paid != 0)
-		_Pay(change.paid, &Balance::building);
+	back.gold = change.gold;
+	if (change.paid != 0) {
+		_Pay(change.paid, change.gold ? &Balance::other
+			: &Balance::building);
+	}
 	return true;
 }
 
@@ -1940,6 +1983,10 @@ World::_ReturnRoom(const Change& change)
 		fGone.erase(std::remove(fGone.begin(), fGone.end(), person.id),
 			fGone.end());
 		fPeople[person.id] = person;
+	}
+	for (Pet pet : change.pets) {
+		pet.out = false;
+		fPets[pet.id] = pet;
 	}
 	if (is_hotel(room.kind) && room.state == kUsed && room.people.empty())
 		room.state = kDirty;
@@ -2030,8 +2077,15 @@ World::_SendHome(Room& room)
 	const std::vector<int> inside = room.inside;
 	for (const int id : inside) {
 		Person* const person = FindPerson(id);
-		if (person != NULL && person->state == kInside)
-			_Go(*person, person->room == room.id ? -1 : person->room);
+		if (person != NULL && person->room == room.id)
+			person->errand |= kSentOut;
+		if (person != NULL && person->state == kInside) {
+			const bool own = person->room == room.id;
+			// What this one would do next in the room does not matter now.
+			if (own)
+				person->until = fTick;
+			_Go(*person, own ? -1 : person->room);
+		}
 	}
 	room.inside.clear();
 }
@@ -2046,6 +2100,16 @@ World::_RemoveRoom(int id)
 	_SendHome(room);
 	for (const int person : room.people)
 		_Forget(person);
+	_ForgetPets(id);
+	for (Plan& plan : fPlans) {
+		plan.busy.erase(std::remove(plan.busy.begin(), plan.busy.end(), id),
+			plan.busy.end());
+		const auto waits = std::find(plan.rest.begin(), plan.rest.end(), id);
+		if (waits != plan.rest.end()) {
+			plan.rest.erase(waits);
+			_Pay(plan.price, &Balance::building);
+		}
+	}
 	fCounts[room.kind]--;
 	fWorks.erase(id);
 	_Mark(room, 0);
@@ -2099,7 +2163,7 @@ World::CanMove(RoomKind kind)
 {
 	return !is_ground(kind) && kind != kStairs && kind != kEscalator
 		&& kind != kRamp && kind != kTramStop && kind != kGallery
-		&& !is_station(kind) && kind != kStationHall;
+		&& !is_station(kind) && kind != kStationHall && !is_find(kind);
 }
 
 
@@ -2250,21 +2314,6 @@ World::_FreshLook(RoomKind kind)
 }
 
 
-bool
-World::SetLook(int id, int look)
-{
-	Room* const room = FindRoom(id);
-	if (room == NULL || look < 0 || look >= looks_of(room->kind, room->fine)
-		|| look == room->look || room->kind == kTheater
-		|| room->kind == kLobbyArt || !CanPay(LookCost(room->kind))) {
-		return false;
-	}
-	_Pay(-LookCost(room->kind), &Balance::building);
-	_Dress(*room, look, room->fine);
-	return true;
-}
-
-
 void
 World::_Dress(Room& room, int look, bool fine)
 {
@@ -2287,21 +2336,6 @@ World::CanSetFine(const Room& room) const
 {
 	return can_be_fine(room.kind) && fStars >= 3 && room.fire == 0
 		&& (!is_home(room.kind) || room.rented || room.state != kUsed);
-}
-
-
-bool
-World::SetFine(int id, bool fine)
-{
-	Room* const room = FindRoom(id);
-	const int64_t cost = room == NULL || !fine ? 0 : FineCost(room->kind);
-	if (room == NULL || room->fine == fine || !CanSetFine(*room)
-		|| !CanPay(cost)) {
-		return false;
-	}
-	_Pay(-cost, &Balance::building);
-	_Dress(*room, room->look % looks_of(room->kind, fine), fine);
-	return true;
 }
 
 
@@ -2855,10 +2889,12 @@ World::_Arrive(Person& person)
 		}
 		// Residents and workers have set when they come back.
 		person.until = std::max(person.until, fTick + 40);
+		// For who walks a dog: how long it is already
+		person.waitedSince = fTick;
 		return;
 	}
 	const bool own = person.room == room->id;
-	if (room->fire > 0) {
+	if (room->fire > 0 || !room->IsReady()) {
 		// Back out
 		person.toRoom = -1;
 		_Go(person, own ? -1 : person.room);
@@ -2901,6 +2937,12 @@ World::_Arrive(Person& person)
 		room->today++;
 	}
 	person.state = kInside;
+	if (own && is_home(room->kind)) {
+		for (auto& pair : fPets) {
+			if (pair.second.person == person.id)
+				pair.second.out = false;
+		}
+	}
 	person.place = _FreePlace(*room,
 		own && (person.kind == kCleaner || person.kind == kGuard));
 	room->inside.push_back(person.id);
@@ -3053,6 +3095,15 @@ World::_Find(bool (*test)(RoomKind), const Person& person)
 }
 
 
+bool
+World::HasJob(const Person& person)
+{
+	return person.kind == kWorker || person.kind == kChild
+		|| (person.kind == kResident && person.id % 5 < 3
+			&& !is_old(person.look));
+}
+
+
 void
 World::_DecideResident(Person& person)
 {
@@ -3067,9 +3118,9 @@ World::_DecideResident(Person& person)
 		person.until = _At(400 + _Random(60));
 		return;
 	}
-	const bool works = person.kind == kChild
-		|| (person.id % 5 < 3 && !is_old(person.look));
-	if (works && !IsWeekend() && (person.errand & 1) == 0 && minute < 570) {
+	if (_WalksDog(person))
+		return;
+	if (HasJob(person) && !IsWeekend() && (person.errand & 1) == 0 && minute < 570) {
 		person.errand |= 1;
 		person.until = _At(person.kind == kChild ? 900 + _Random(60)
 			: 1010 + _Random(130));
@@ -3144,9 +3195,9 @@ World::_Decide(Person& person)
 {
 	const int minute = Minute();
 	const bool inOwn = person.state == kInside && person.toRoom == person.room;
-	const Room* const burning = FindRoom(person.room);
-	if (burning != NULL && burning->fire > 0 && !inOwn) {
-		// Not back before the fire is out
+	const Room* const own = FindRoom(person.room);
+	if (own != NULL && (own->fire > 0 || !own->IsReady()) && !inOwn) {
+		// Not back before the fire is out, or the builders are done
 		person.until = fTick + 40;
 		return;
 	}
@@ -3183,7 +3234,9 @@ World::_Decide(Person& person)
 
 		case kWorker:
 			if (person.state == kOutside) {
-				if (!IsWeekend() && minute >= 470 && minute < 720) {
+				// Who had to go out for the builders comes back later too.
+				if (!IsWeekend() && minute >= 470
+					&& minute < ((person.errand & kSentOut) != 0 ? 960 : 720)) {
 					_Go(person, person.room);
 				} else
 					person.until = _At(480 + _Random(100));
@@ -3306,6 +3359,7 @@ World::_Decide(Person& person)
 				}
 				for (const auto& pair : fRooms) {
 					if (pair.second.state == kDirty
+						&& pair.second.IsReady()
 						&& claimed.count(pair.first) == 0
 						&& CanReach(pair.second.floor, pair.second.x, true)) {
 						next = pair.first;
@@ -3935,7 +3989,7 @@ World::DirtyRooms() const
 bool
 World::IsOpen(const Room& room) const
 {
-	if (!room.IsReady())
+	if (!room.IsReady() || room.IsClosedFind())
 		return false;
 	if (!is_venue(room.kind))
 		return true;
@@ -4037,6 +4091,8 @@ World::Quality(const Room& room, float* _noise, float* _access) const
 	}
 	if (room.fine)
 		quality += 0.08f;
+	if (IsFresh(room))
+		quality += 0.05f;
 	if (quiet)
 		quality += 0.02f * ArtPieces();
 	if (is_hotel(room.kind) && CountReady(kSpa) > 0)
@@ -4231,8 +4287,10 @@ World::_MoveIn(Room& room)
 	room.state = kUsed;
 	room.since = Day();
 	const RoomType& type = room_type(room.kind);
-	if (is_home(room.kind))
+	if (is_home(room.kind)) {
 		_ChooseHousehold(room);
+		_MayGetPet(room);
+	}
 	for (int i = 0; i < type.people && !is_home(room.kind); i++) {
 		const PersonKind kind = is_hotel(room.kind) ? kGuest : kWorker;
 		Person& person = _Add(kind, room.id);
@@ -4265,6 +4323,7 @@ World::_MoveOut(Room& room)
 	for (const int person : room.people)
 		_Forget(person);
 	room.people.clear();
+	_ForgetPets(room.id);
 	if (is_home(room.kind))
 		_Pay(-room.paid, &Balance::homes);
 	room.paid = 0;
@@ -4345,6 +4404,7 @@ season_pull(const Room& room, Season season, Site site)
 		|| room.kind == kAquarium || room.kind == kSpa
 		|| room.kind == kTheater || room.kind == kDisco
 		|| room.kind == kLibrary || room.kind == kArtGallery
+		|| is_find(room.kind)
 			? site == kIslandSite || site == kDesertSite ? 1 : kWarm[season]
 			: 1;
 }
@@ -4478,6 +4538,7 @@ World::_SendVisitors()
 		const float chance = room_type(room.kind).visitors * gates * far
 			* travelers
 			* FilmPull(room) * season_pull(room, TheSeason(), fSite)
+			* (IsFresh(room) ? 1.1f : 1)
 			* (room.rated == 0 ? 1 : 0.85f + 0.05f * room.rating)
 			* (has_price(room.kind) ? kDrawn[room.rent] : 1)
 			* 0.8f / (open * kDayTicks / 1440 / 10.0f);
@@ -4607,7 +4668,7 @@ World::_NewQuarter()
 			_Pay(room.earned, &Balance::offices);
 		} else
 			room.earned = 0;
-		if (room.IsReady())
+		if (!room.IsNew() && !room.IsClosedFind())
 			_Pay(-type.upkeep, &Balance::upkeep);
 	}
 	for (const auto& pair : fLifts) {
@@ -4616,6 +4677,7 @@ World::_NewQuarter()
 	}
 	_Tell(kNewsQuarter, -1, -1, 0, fBalance.Total());
 	_GrowHouseholds();
+	_MorePets();
 	// With a helipad someone important comes each season.
 	if (fStars > 3 && fJudge < 0 && fJudgeDay < 0 && CountReady(kHelipad) > 0
 		&& CountReady(kHotelSuite) > 0) {
@@ -4658,6 +4720,13 @@ World::_NewDay()
 		person.mood = 0.5f * person.mood + 0.5f * (1 - person.stress);
 		person.stress = 0;
 		person.errand = 0;
+	}
+	// They are glad with it.
+	for (const auto& pair : fPets) {
+		for (const int id : fRooms[pair.second.room].people) {
+			Person& person = *FindPerson(id);
+			person.mood = std::min(1.0f, person.mood + 0.05f);
+		}
 	}
 	std::vector<int> leave;
 	std::vector<int> spread;
@@ -4770,7 +4839,7 @@ World::_NewDay()
 			if (pair.second.IsReady() && kind != kStairs
 				&& kind != kEscalator && kind != kTramStop && !is_station(kind) && kind != kStationHall
 				&& kind != kParking && kind != kGarage && kind != kRamp
-				&& kind != kCrown && kind != kLobbyArt) {
+				&& kind != kCrown && kind != kLobbyArt && !is_find(kind)) {
 				rooms.push_back(pair.first);
 			}
 		}
@@ -4859,7 +4928,7 @@ World::_Burn()
 				: room.x + room.Cells() / 2);
 			if (near != NULL && near->fire == 0 && near->IsReady()
 				&& near->kind != kStairs
-				&& near->kind != kLobbyArt
+				&& near->kind != kLobbyArt && !is_find(near->kind)
 				&& !is_station(near->kind)) {
 				catches.push_back(near->id);
 			}
@@ -4891,7 +4960,8 @@ World::StartThreat()
 {
 	std::vector<int> rooms;
 	for (const auto& pair : fRooms) {
-		if (pair.second.IsReady() && (is_venue(pair.second.kind)
+		if (pair.second.IsReady() && !pair.second.IsClosedFind()
+			&& (is_venue(pair.second.kind)
 				|| pair.second.kind == kOffice)) {
 			rooms.push_back(pair.first);
 		}
@@ -4963,7 +5033,9 @@ void
 World::Tick()
 {
 	fTick++;
-	if (!fWorks.empty())
+	if (fBreak.cells > 0)
+		_BreakThrough();
+	if (!fWorks.empty() || !fPlans.empty())
 		_FinishRooms();
 	if (fWaysOld)
 		_MakeWays();
@@ -5164,6 +5236,12 @@ stream_room(Stream& s, Room& room)
 		s.Number(room.ready);
 		flag(s, room.rises);
 	}
+	if (s.Version() >= 8) {
+		enumeration(s, room.work, kWorkKinds);
+		s.Number(room.toLook);
+		flag(s, room.toFine);
+		s.Number(room.fresh);
+	}
 	numbers(s, room.people, 100);
 	numbers(s, room.inside, 1000);
 }
@@ -5199,6 +5277,20 @@ stream_person(Stream& s, Person& person)
 		s.Number(person.car);
 	if (s.Version() >= 5)
 		s.Number(person.known);
+}
+
+
+template<class Stream>
+void
+stream_pet(Stream& s, Pet& pet)
+{
+	s.Number(pet.id);
+	s.Number(pet.look);
+	s.Number(pet.name);
+	s.Text(pet.ownName);
+	s.Number(pet.person);
+	s.Number(pet.room);
+	flag(s, pet.out);
 }
 
 
@@ -5415,6 +5507,25 @@ World::_Stream(Stream& s)
 		s.Number(story.since);
 		s.Number(story.came);
 	}
+	if (s.Version() < 8)
+		return;
+	stream_map(s, fPets, stream_pet<Stream>);
+	fFinds.resize(count(s, fFinds.size(), 4));
+	for (Find& find : fFinds) {
+		enumeration(s, find.kind, kRoomKinds);
+		s.Number(find.depth);
+		s.Number(find.left);
+	}
+	fPlans.resize(count(s, fPlans.size(), kRoomKinds));
+	for (Plan& plan : fPlans) {
+		enumeration(s, plan.kind, kRoomKinds);
+		enumeration(s, plan.work, kWorkKinds);
+		s.Number(plan.look);
+		s.Number(plan.price);
+		numbers(s, plan.busy, kFloors * kCells);
+		numbers(s, plan.rest, kFloors * kCells);
+		s.Number(plan.done);
+	}
 }
 
 
@@ -5425,10 +5536,12 @@ World::_Stream(Stream& s)
 // kind of game, tasks, stories, reviews and the figures of each season.
 // Version 6, of 1.5, has the same fields: it says that there may be rooms,
 // places and tasks in it that 1.4 does not know. Version 7, of 1.7, has rooms
-// that are still being built.
+// that are still being built. Version 8, of 1.8, has what the builders do in a
+// room, plans for all rooms of a kind, pets, and what is still under the
+// ground.
 static const char* const kMagics[] = { "TowerUp1 ", "TowerUp2 ",
 	"TowerUp3 ", "TowerUp4 ", "TowerUp5 ", "TowerUp6 ",
-	"TowerUp7 " };
+	"TowerUp7 ", "TowerUp8 " };
 static const int kVersion = sizeof(kMagics) / sizeof(kMagics[0]);
 
 
@@ -5480,6 +5593,9 @@ World::Load(const std::string& data, bool* _mended)
 	world._Stream(reader);
 	if (!reader.IsAtEnd() || !world._IsSound())
 		return false;
+	// There may be something under an older tower too.
+	if (version < 8)
+		world._HideFinds();
 	world._Mend();
 	if (_mended != NULL)
 		*_mended = world._Save(version) != data;
@@ -5598,10 +5714,13 @@ World::_Mend()
 		last = std::max(last, fLifts.rbegin()->first);
 	if (!fPeople.empty())
 		last = std::max(last, fPeople.rbegin()->first);
+	if (!fPets.empty())
+		last = std::max(last, fPets.rbegin()->first);
 	fNextId = std::max(fNextId, last + 1);
 	_MendRooms();
 	_MendPeople();
 	_MendPlay();
+	_MendMore();
 
 	keep_between(fFightAt, 0, fFires == 0 ? 0 : fTick + 1000);
 	keep_between(fThreat, 0, 1200);
@@ -5642,11 +5761,25 @@ World::_MendRooms()
 		keep_between(room.fire, 0, 1000);
 		fFires += room.fire > 0;
 		// Nobody is in a room that is not ready.
-		keep_between(room.ready, 0, room.fire > 0 || !room.people.empty()
-			|| !room.inside.empty() || room.state > kUsed
-			|| (is_hotel(room.kind) && room.state == kUsed)
-			|| BuildTicks(room.kind) == 0
-				? 0 : fTick + BuildTicks(room.kind));
+		if (room.work == kNewWork) {
+			keep_between(room.ready, 0, room.fire > 0 || !room.people.empty()
+				|| !room.inside.empty() || room.state > kUsed
+				|| (is_hotel(room.kind) && room.state == kUsed)
+				|| BuildTicks(room.kind) == 0
+					? 0 : fTick + BuildTicks(room.kind));
+		} else {
+			const bool fits = room.work == kOpeningWork
+				? room.IsClosedFind() && room.toLook == 1 && !room.toFine
+				: CanRemodel(room.kind) && room.toLook >= 0
+					&& (!room.toFine || can_be_fine(room.kind))
+					&& room.toLook < looks_of(room.kind, room.toFine);
+			keep_between(room.ready, 0, !fits || room.fire > 0
+				|| !room.inside.empty() ? 0
+					: fTick + WorkTicks(room.kind, room.work));
+		}
+		if (room.IsReady())
+			room.work = kNewWork;
+		keep_between(room.fresh, 0, Day() + kQuarterDays);
 		room.rises = room.rises && !room.IsReady();
 		if (!room.IsReady())
 			fWorks.insert(room.id);

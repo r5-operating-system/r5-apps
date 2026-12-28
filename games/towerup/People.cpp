@@ -137,3 +137,19 @@ person_name(const Person& person)
 		: person.look == kCleanerLook || person.look == kNurseLook ? 0 : 3;
 	return kNames[look][person.name % 6];
 }
+
+
+const char*
+pet_name(const Pet& pet)
+{
+	if (!pet.ownName.empty())
+		return pet.ownName.c_str();
+	static const char* const kDogs[] = { "Pip", "Moose", "Biscuit", "Otis",
+		"Bella", "Rocky", "Waffle", "Juno", "Banjo", "Daisy", "Hugo", "Noodle",
+		"Bruno", "Lola", "Teddy", "Olive" };
+	static const char* const kCats[] = { "Miso", "Luna", "Tiger", "Pepper",
+		"Cleo", "Mochi", "Felix", "Nala", "Simba", "Olive", "Poppy", "Ziggy" };
+	return pet.look < kDogLooks
+		? kDogs[pet.name % (sizeof(kDogs) / sizeof(kDogs[0]))]
+		: kCats[pet.name % (sizeof(kCats) / sizeof(kCats[0]))];
+}
