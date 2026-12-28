@@ -25,6 +25,9 @@ BBitmap*	lift_bitmap(Shelf& shelf, LiftKind kind, int width, int height,
 // Standing: the head and the shoulders
 BBitmap*	person_bitmap(Shelf& shelf, int look, int width, int height,
 				bool* _sharp = NULL);
+// It sits.
+BBitmap*	pet_bitmap(Shelf& shelf, int look, int width, int height,
+				bool* _sharp = NULL);
 
 
 #endif	// PICTURE_BITS_H

@@ -229,7 +229,7 @@ private:
 									float y, float z, int picture, int way,
 									float light);
 			// Where it is at home
-			void				_AddPets(const World& world, float part);
+			void				_AddPets(const World& world);
 			// Beside who takes it for a walk
 			void				_AddDog(const Pet& pet, const Pose& person,
 									float light);

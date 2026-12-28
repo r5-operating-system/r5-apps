@@ -46,6 +46,7 @@
 #include "People.h"
 #include "PictureBits.h"
 #include "PlayTexts.h"
+#include "SettingRows.h"
 #include "Texts.h"
 #include "TowerView.h"
 
@@ -63,9 +64,15 @@ enum {
 	kMsgAgain = 'agan',
 	kMsgRent = 'rent',
 	kMsgSetRent = 'srnt',
-	kMsgLookBack = 'lkbk',
-	kMsgLookOn = 'lkon',
-	kMsgUseLook = 'uslk',
+	kMsgRemodel = 'rmdl',
+	kMsgWork = 'work',
+	kMsgStyle = 'styl',
+	kMsgEverywhere = 'evry',
+	kMsgStartWork = 'stwk',
+	kMsgLeaveWork = 'lvwk',
+	kMsgStopPlan = 'stpl',
+	kMsgOpenFind = 'opfd',
+	kMsgSellGold = 'gold',
 	kMsgFilm = 'film',
 	kMsgGrandFilm = 'gflm',
 	kMsgRenew = 'rnew',
@@ -84,7 +91,6 @@ enum {
 	kMsgFollow = 'folw',
 	kMsgName = 'name',
 	kMsgBack = 'back',
-	kMsgClass = 'clas',
 	kMsgProgram = 'prgm',
 	kMsgPlay = 'play',
 	kMsgReviews = 'rvws',
@@ -146,6 +152,9 @@ enum {
 	kLineCharacter,
 	kLineHeight,
 	kLineRating,
+	kLineClass,
+	kLineRooms,
+	kLineWalks,
 	kLineLast = 100
 		// more, for the same in the last season
 };
@@ -879,14 +888,18 @@ InfoPanel::InfoPanel(TowerView* tower)
 	fCounted(0),
 	fBar(NULL),
 	fPicture(NULL),
-	fLook(0),
 	fSharp(false),
 	fPictureMark(-1),
-	fUse(NULL),
+	fRemodel(NULL),
+	fAll(NULL),
+	fWork(kStyleWork),
+	fNewLook(-1),
+	fEverywhere(false),
+	fStart(NULL),
+	fOpen(NULL),
 	fRent(NULL),
 	fMove(NULL),
 	fPlay(NULL),
-	fClass(NULL),
 	fProgram(NULL),
 	fCustomers(NULL),
 	fDays(NULL),
@@ -965,6 +978,12 @@ InfoPanel::ShowAgain()
 		case kTasksPage:
 			ShowTasks();
 			break;
+		case kPetPage:
+			ShowPet(fId);
+			break;
+		case kRemodelPage:
+			ShowRemodel(fId);
+			break;
 		default:
 			break;
 	}
@@ -996,10 +1015,11 @@ InfoPanel::_Begin(What what, int id)
 		}
 	}
 	if (what != fWhat || id != fId) {
-		fLook = -1;
 		fAllReviews = false;
 		fCharacter = 0;
 		fTask = -1;
+		fNewLook = -1;
+		fEverywhere = false;
 		// Another page begins at the top.
 		ScrollTo(B_ORIGIN);
 	} else if (Window()->CurrentFocus() != NULL) {
@@ -1026,11 +1046,17 @@ InfoPanel::_Begin(What what, int id)
 	fPicture = NULL;
 	fSharp = false;
 	fPictureMark = -1;
-	fUse = NULL;
+	fRemodel = NULL;
+	fWorks.clear();
+	fWorkKinds.clear();
+	fStyles.clear();
+	fSharpStyles.clear();
+	fAll = NULL;
+	fStart = NULL;
+	fOpen = NULL;
 	fRent = NULL;
 	fMove = NULL;
 	fPlay = NULL;
-	fClass = NULL;
 	fProgram = NULL;
 	fCustomers = NULL;
 	fDays = NULL;
@@ -1276,9 +1302,10 @@ InfoPanel::_ShowPicture()
 		const Room* const room = world.FindRoom(fId);
 		if (room == NULL)
 			return;
-		if (fLook < 0)
-			fLook = room->look;
-		bitmap = room_bitmap(*shelf, room->kind, fLook, room->fine,
+		const bool paints = !room->IsReady() && !room->IsNew();
+		bitmap = room_bitmap(*shelf, room->kind,
+			paints ? room->toLook : room->look,
+			paints ? room->toFine : room->fine,
 			world.TheSeason(), width, height, &fSharp);
 	} else if (fWhat == kLiftShaft) {
 		const Lift* const lift = world.FindLift(fId);
@@ -1290,6 +1317,10 @@ InfoPanel::_ShowPicture()
 		if (person != NULL)
 			bitmap = person_bitmap(*shelf, person->look, width, height,
 				&fSharp);
+	} else if (fWhat == kPetPage) {
+		const Pet* const pet = world.FindPet(fId);
+		if (pet != NULL)
+			bitmap = pet_bitmap(*shelf, pet->look, width, height, &fSharp);
 	} else if (fWhat == kKnown) {
 		bitmap = person_bitmap(*shelf, known_look((KnownGuest)fId), width,
 			height, &fSharp);
@@ -1399,9 +1430,12 @@ InfoPanel::_SetName(const BString& text)
 	World& world = fTower->TheWorld();
 	Person* const person = fWhat == kPerson ? world.FindPerson(fId) : NULL;
 	Room* const room = fWhat == kRoom ? world.FindRoom(fId) : NULL;
+	Pet* const pet = fWhat == kPetPage ? world.FindPet(fId) : NULL;
 	// The name it has already, or what it is, is no name of its own.
 	if (person != NULL && name != full_name(*person))
 		person->ownName = name.String();
+	else if (pet != NULL && name != pet_name(*pet))
+		pet->ownName = name.String();
 	else if (room != NULL && can_have_name(room->kind))
 		room->ownName = name == room_name(room->kind) ? "" : name.String();
 	fTower->UnlockWorld();
@@ -1627,51 +1661,29 @@ InfoPanel::_BuildRoom(const World& world, const Room& room)
 		_AddNote(room_name(room.kind));
 	const bool pays = is_home(room.kind) || is_hotel(room.kind)
 		|| room.kind == kOffice;
-	// Art is chosen when it is bought, and a play costs more.
-	if (looks_of(room.kind, room.fine) > 1 && room.kind != kLobby
-		&& room.kind != kLobbyArt && room.kind != kTheater) {
-		BGroupView* const row = new BGroupView(B_HORIZONTAL, 4);
-		PageButton* const back = new PageButton("back", R5_GLYPH_BACK,
-			new BMessage(kMsgLookBack));
-		PageButton* const on = new PageButton("on", R5_GLYPH_FORWARD,
-			new BMessage(kMsgLookOn));
-		back->SetToolTip(B_TRANSLATE("Previous style"));
-		on->SetToolTip(B_TRANSLATE("Next style"));
-		back->SetTarget(this);
-		on->SetTarget(this);
-		fUse = new BButton("use", "", new BMessage(kMsgUseLook));
-		fUse->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET));
-		fUse->SetTarget(this);
-		row->GroupLayout()->AddView(back, 0);
-		row->GroupLayout()->AddView(fUse, 1);
-		row->GroupLayout()->AddView(on, 0);
-		GroupLayout()->AddView(row);
-	}
 	_AddLine(kLineState, pays ? B_TRANSLATE("Status") : B_TRANSLATE("Now"));
 	if (!room.IsReady()) {
 		// The rest of the page comes when the builders are gone.
 		fBar = _AddBar();
-		if (World::CanMove(room.kind))
+		if (World::CanMove(room.kind) && room.IsNew())
 			fMove = _AddButton("", kMsgMoveRoom);
+		const Plan* const plan = world.PlanFor(room.id);
+		if (plan != NULL && !plan->rest.empty())
+			_AddButton(B_TRANSLATE("Stop after this floor"), kMsgStopPlan);
 		if (can_have_name(room.kind))
 			_AddName(full_name(room));
+		fCounted = _CountOf(world, room);
+		return;
+	}
+	if (room.IsClosedFind()) {
+		_BuildFind(room);
 		fCounted = _CountOf(world, room);
 		return;
 	}
 	if (pays) {
 		_AddLine(kLineMood, B_TRANSLATE("Satisfaction"));
 		fBar = _AddBar();
-		_AddTitle(B_TRANSLATE("Class"));
-		fClass = _AddChoice({ B_TRANSLATE("Standard"), B_TRANSLATE("Luxury") },
-			kMsgClass, room.fine);
-		if (!room.fine) {
-			BString text(world.Stars() < 3
-				? B_TRANSLATE("Luxury is possible from three stars.")
-				: B_TRANSLATE("Luxury costs %money% once."));
-			text.ReplaceFirst("%money%",
-				money_text(World::FineCost(room.kind)));
-			_AddNote(text);
-		}
+		_AddLine(kLineClass, B_TRANSLATE("Class"));
 	} else if (room.kind == kMedical) {
 		_AddLine(kLineToday, B_TRANSLATE("Patients today"));
 		_AddLine(kLineLoad, B_TRANSLATE_COMMENT("Inside", "people"));
@@ -1742,6 +1754,15 @@ InfoPanel::_BuildRoom(const World& world, const Room& room)
 		text.ReplaceFirst("%money%", money_text(5000));
 		_AddButton(text, kMsgRenew);
 	}
+	if (World::CanRemodel(room.kind)) {
+		if (world.PlanFor(room.id) != NULL) {
+			_AddNote(B_TRANSLATE("The builders come here later."));
+			_AddButton(B_TRANSLATE("Stop after this floor"), kMsgStopPlan);
+		} else {
+			fRemodel = _AddButton(B_TRANSLATE("Remodel" B_UTF8_ELLIPSIS),
+				kMsgRemodel);
+		}
+	}
 	if (World::CanMove(room.kind))
 		fMove = _AddButton("", kMsgMoveRoom);
 	if (!room.people.empty()) {
@@ -1749,9 +1770,43 @@ InfoPanel::_BuildRoom(const World& world, const Room& room)
 			: B_TRANSLATE("People"));
 		_AddPeople(room.people);
 	}
+	const Pet* const pet = world.PetIn(room.id);
+	if (pet != NULL) {
+		_AddTitle(pet->look < kDogLooks ? B_TRANSLATE("Dog")
+			: B_TRANSLATE("Cat"));
+		BMessage* const message = new BMessage(kMsgShow);
+		message->AddInt32("person", pet->id);
+		LinkGrid* const grid = new LinkGrid();
+		PageButton* const button = make_link("pet", pet_name(*pet), message,
+			grid->Width());
+		button->SetTarget(Window());
+		grid->Add(button);
+		GroupLayout()->AddView(grid);
+	}
 	if (can_have_name(room.kind))
 		_AddName(full_name(room));
 	fCounted = _CountOf(world, room);
+}
+
+
+// Nobody has been here for a long time.
+void
+InfoPanel::_BuildFind(const Room& room)
+{
+	_AddNote(B_TRANSLATE("The builders broke through a wall and found "
+		"this."));
+	BString text(room_note(room.kind));
+	_AddNote(text << ".");
+	text = B_TRANSLATE("Open to visitors, %money%");
+	text.ReplaceFirst("%money%", money_text(World::OpenCost(room.kind)));
+	fOpen = _AddButton(text, kMsgOpenFind, true);
+	if (room.kind == kVault) {
+		text = B_TRANSLATE("Sell the gold, %money%");
+		text.ReplaceFirst("%money%", money_text(World::GoldValue()));
+		_AddButton(text, kMsgSellGold);
+		_AddNote(B_TRANSLATE("Without the gold the vault is an empty "
+			"floor."));
+	}
 }
 
 
@@ -1821,6 +1876,9 @@ InfoPanel::_CountOf(const World& world, const Room& room)
 {
 	int count = (room.people.size() * 8 + room.state) * 4 + room.fine * 2
 		+ world.IsSlow(room);
+	const Pet* const pet = world.PetIn(room.id);
+	count = (count * 31 + (pet != NULL ? pet->id : 0)) % 1000003 * 4
+		+ (room.look > 0) * 2 + (world.PlanFor(room.id) != NULL);
 	if (has_reviews(room.kind))
 		count = (count * 31 + room.rated) % 1000003;
 	if (is_station(room.kind) || room.kind == kStationHall)
@@ -1931,6 +1989,8 @@ InfoPanel::_RefreshRoom(const World& world, const Room& room)
 		state.ReplaceFirst("%time%", time_text(World::MinuteOf(room.ready)));
 	} else if (room.id >= 0 && !fTower->TheWorld().IsReached(room))
 		state = B_TRANSLATE("No way to walk here");
+	else if (room.IsClosedFind())
+		state = B_TRANSLATE_COMMENT("Not open yet", "what was found");
 	else if (room.state == kVermin)
 		state = B_TRANSLATE("Pests");
 	else if (room.state == kDirty)
@@ -1964,6 +2024,11 @@ InfoPanel::_RefreshRoom(const World& world, const Room& room)
 		_SetBar(fBar, world.Progress(room), false);
 		_RefreshButtons(world, room);
 		return;
+	}
+	if (fOpen != NULL) {
+		const bool can = world.CanPay(World::OpenCost(room.kind));
+		if (fOpen->IsEnabled() != can)
+			fOpen->SetEnabled(can);
 	}
 	const bool station = is_station(room.kind) || room.kind == kStationHall;
 	if (station)
@@ -2015,7 +2080,9 @@ InfoPanel::_RefreshRoom(const World& world, const Room& room)
 		_SetLine(kLineLoad, text);
 		_SetLoad(needed / (float)most);
 	}
-	if (fBar != NULL && fClass != NULL) {
+	const bool pays = is_home(room.kind) || is_hotel(room.kind)
+		|| room.kind == kOffice;
+	if (fBar != NULL && pays) {
 		const float mood = world.Quality(room, NULL, NULL);
 		_SetBar(fBar, mood, true);
 		float noise = 0;
@@ -2054,13 +2121,8 @@ InfoPanel::_RefreshRoom(const World& world, const Room& room)
 		if (fRent->IsEnabled() != open)
 			fRent->SetEnabled(open);
 	}
-	if (fClass != NULL) {
-		if (fClass->Value() != (int)room.fine)
-			fClass->SetValue(room.fine);
-		const bool can = world.CanSetFine(room);
-		if (fClass->IsEnabled() != can)
-			fClass->SetEnabled(can);
-	}
+	_SetLine(kLineClass, room.fine ? B_TRANSLATE("Luxury")
+		: B_TRANSLATE("Standard"));
 	if (fPlay != NULL && fProgram != NULL) {
 		BString text(fProgram->Value() == 1
 			? B_TRANSLATE("New concert, %money%")
@@ -2086,25 +2148,170 @@ InfoPanel::_RefreshButtons(const World& world, const Room& room)
 			fMove->SetLabel(text);
 		fMove->SetEnabled(world.CanMove(room));
 	}
-	if (fUse != NULL) {
-		if (fLook < 0)
-			fLook = room.look;
-		BString text;
-		if (fLook == room.look) {
-			BString number;
-			number << fLook + 1 << " / " << looks_of(room.kind, room.fine);
-			text = B_TRANSLATE("Style %number%");
-			text.ReplaceFirst("%number%", number);
-		} else {
-			text = B_TRANSLATE("Use this style, %money%");
-			text.ReplaceFirst("%money%",
-				money_text(World::LookCost(room.kind)));
-		}
-		if (text != fUse->Label())
-			fUse->SetLabel(text);
-		fUse->SetEnabled(fLook != room.look
-			&& world.CanPay(World::LookCost(room.kind)));
+	if (fRemodel != NULL) {
+		const bool can = world.CanRemodel(room, kPaintWork);
+		if (fRemodel->IsEnabled() != can)
+			fRemodel->SetEnabled(can);
 	}
+}
+
+
+// #pragma mark - what the builders can do
+
+
+void
+InfoPanel::ShowRemodel(int id)
+{
+	fTower->LockWorld();
+	const World& world = fTower->TheWorld();
+	const Room* const room = world.FindRoom(id);
+	const bool can = room != NULL && world.CanRemodel(*room, kPaintWork)
+		&& world.PlanFor(id) == NULL;
+	if (can) {
+		_Begin(kRemodelPage, id);
+		_BuildRemodel(world, *room);
+		_RefreshRemodel(world, *room);
+	}
+	fTower->UnlockWorld();
+	if (can)
+		_End();
+	else
+		ShowRoom(id);
+}
+
+
+void
+InfoPanel::_BuildRemodel(const World& world, const Room& room)
+{
+	_SetTitle(B_TRANSLATE("Remodel"));
+	BString where(full_name(room));
+	where << " \xC2\xB7 " << floor_text(room.floor);
+	_AddNote(where);
+	const int usual = looks_of(room.kind, false);
+	if (fNewLook < 0) {
+		// The next one, so that there is something to start with
+		fWork = room.fine ? kLuxuryWork : usual > 1 ? kStyleWork : kPaintWork;
+		fNewLook = (room.look + 1) % looks_of(room.kind, room.fine);
+	}
+	const bool fine = fWork == kLuxuryWork
+		|| (fWork == kPaintWork && room.fine);
+	const int looks = looks_of(room.kind, fine);
+	if (looks > 1) {
+		BGridView* const grid = new BGridView(StyleTile::Gap(),
+			StyleTile::Gap());
+		for (int look = 0; look < looks; look++) {
+			BMessage* const message = new BMessage(kMsgStyle);
+			message->AddInt32("look", look);
+			StyleTile* const tile = new StyleTile(look, message);
+			tile->SetTarget(this);
+			BString text(B_TRANSLATE("Style %number%"));
+			text.ReplaceFirst("%number%", number_text(look + 1));
+			tile->SetToolTip(text);
+			grid->GridLayout()->AddView(tile, look % 3, look / 3);
+			fStyles.push_back(tile);
+		}
+		grid->SetExplicitAlignment(BAlignment(B_ALIGN_LEFT, B_ALIGN_TOP));
+		fSharpStyles.assign(looks, false);
+		GroupLayout()->AddView(grid);
+	}
+	for (const WorkKind work : { kPaintWork, kStyleWork, kLuxuryWork }) {
+		if ((work == kStyleWork && usual < 2)
+			|| (work == kLuxuryWork && !can_be_fine(room.kind))) {
+			continue;
+		}
+		static CountFormat hours(B_TRANSLATE("{0, plural, one{# hour} "
+			"other{# hours}}"));
+		BString note;
+		if (work == kLuxuryWork && !world.CanRemodel(room, work)
+			&& world.Stars() < 3) {
+			note = B_TRANSLATE("Possible from three stars");
+		} else {
+			hours.Format(note, World::WorkTicks(room.kind, work) * 24
+				/ kDayTicks);
+			note << " \xC2\xB7 " << money_text(World::WorkCost(room, work));
+		}
+		BMessage* const message = new BMessage(kMsgWork);
+		message->AddInt32("work", work);
+		ChoiceRow* const row = new ChoiceRow(work == kPaintWork
+				? B_TRANSLATE("Paint only")
+			: work == kStyleWork ? B_TRANSLATE("New style")
+			: B_TRANSLATE("Luxury"), note, message);
+		row->SetTarget(this);
+		GroupLayout()->AddView(row);
+		fWorks.push_back(row);
+		fWorkKinds.push_back(work);
+	}
+	fAll = new SwitchRow(B_TRANSLATE("All rooms like this one"),
+		B_TRANSLATE("One floor at a time"), new BMessage(kMsgEverywhere));
+	fAll->SetSizes(panel_width() + 1);
+	fAll->SetValue(fEverywhere ? B_CONTROL_ON : B_CONTROL_OFF);
+	fAll->SetTarget(this);
+	GroupLayout()->AddView(fAll);
+	_AddLine(kLineRooms, B_TRANSLATE("Rooms"));
+	_AddNote(B_TRANSLATE("The room is closed while the builders are there."));
+	fStart = _MakeButton("", kMsgStartWork, true);
+	GroupLayout()->AddView(_MakePair(_MakeButton(B_TRANSLATE("Cancel"),
+		kMsgLeaveWork, false), fStart));
+}
+
+
+void
+InfoPanel::_RefreshRemodel(const World& world, const Room& room)
+{
+	for (size_t i = 0; i < fWorks.size(); i++) {
+		fWorks[i]->SetValue(fWorkKinds[i] == fWork ? B_CONTROL_ON
+			: B_CONTROL_OFF);
+		const bool can = world.CanRemodel(room, fWorkKinds[i]);
+		if (fWorks[i]->IsEnabled() != can)
+			fWorks[i]->SetEnabled(can);
+	}
+	const int look = fWork == kPaintWork ? room.look : fNewLook;
+	for (StyleTile* const tile : fStyles)
+		tile->SetValue(tile->Look() == look ? B_CONTROL_ON : B_CONTROL_OFF);
+	const std::vector<int> rooms = world.RoomsFor(room.id, fWork, look,
+		fEverywhere);
+	int64_t cost = 0;
+	for (const int id : rooms)
+		cost += World::WorkCost(*world.FindRoom(id), fWork);
+	_SetLine(kLineRooms, number_text(rooms.size()));
+	BString text(B_TRANSLATE("Start, %money%"));
+	text.ReplaceFirst("%money%", money_text(cost));
+	if (text != fStart->Label())
+		fStart->SetLabel(text);
+	const bool can = !rooms.empty() && world.CanPay(cost);
+	if (fStart->IsEnabled() != can)
+		fStart->SetEnabled(can);
+	_ShowStyles(room);
+}
+
+
+// Again until all the large pictures are there
+void
+InfoPanel::_ShowStyles(const Room& room)
+{
+	Shelf* const shelf = fTower->Pictures();
+	if (shelf == NULL || shelf->Changes() == fPictureMark)
+		return;
+	const int changes = shelf->Changes();
+	float scale = 1;
+	if (r5_window_scale(Window(), &scale) != B_OK || scale <= 0)
+		scale = 1;
+	const BSize size = StyleTile::TileSize();
+	const bool fine = fWork == kLuxuryWork
+		|| (fWork == kPaintWork && room.fine);
+	for (size_t i = 0; i < fStyles.size(); i++) {
+		if (fSharpStyles[i])
+			continue;
+		bool sharp = false;
+		BBitmap* const bitmap = room_bitmap(*shelf, room.kind, i, fine,
+			fTower->TheWorld().TheSeason(),
+			(int)floorf((size.width + 1) * scale),
+			(int)floorf((size.height + 1) * scale), &sharp);
+		if (bitmap != NULL)
+			fStyles[i]->SetPicture(bitmap);
+		fSharpStyles[i] = sharp;
+	}
+	fPictureMark = changes;
 }
 
 
@@ -2307,6 +2514,11 @@ InfoPanel::ShowPerson(int id)
 {
 	fTower->LockWorld();
 	const World& world = fTower->TheWorld();
+	if (world.FindPet(id) != NULL) {
+		fTower->UnlockWorld();
+		ShowPet(id);
+		return;
+	}
 	const Person* const person = world.FindPerson(id);
 	const int known = person != NULL ? person->known : 0;
 	if (known > 0) {
@@ -2397,6 +2609,76 @@ InfoPanel::_ShowFollowed(bool followed)
 	// The keyboard stays at it.
 	if (focus)
 		now->MakeFocus();
+}
+
+
+// #pragma mark - a dog or a cat
+
+
+void
+InfoPanel::ShowPet(int id)
+{
+	fTower->LockWorld();
+	const World& world = fTower->TheWorld();
+	const Pet* const pet = world.FindPet(id);
+	if (pet != NULL) {
+		_Begin(kPetPage, id);
+		_BuildPet(world, *pet);
+		_RefreshPet(world, *pet);
+	}
+	fTower->UnlockWorld();
+	if (pet != NULL)
+		_End();
+}
+
+
+void
+InfoPanel::_BuildPet(const World& world, const Pet& pet)
+{
+	_SetTitle(pet_name(pet));
+	_AddPicture();
+	_AddNote(pet_text(world, pet));
+	_AddLine(kLineDoing, B_TRANSLATE("Now"));
+	const Person* const owner = world.FindPerson(pet.person);
+	if (pet.look < kDogLooks && owner != NULL) {
+		_AddLine(kLineWalks, B_TRANSLATE("Walks"));
+		_SetLine(kLineWalks, World::HasJob(*owner)
+			? B_TRANSLATE("Every evening")
+			: B_TRANSLATE("Every morning and evening"));
+	}
+	_AddLine(kLineMood, B_TRANSLATE("Satisfaction"));
+	fBar = _AddBar();
+	fFollow = _AddButton(B_TRANSLATE("Follow"), kMsgFollow);
+	fFollowing = _AddButton(B_TRANSLATE("Follow"), kMsgFollow, true);
+	fFollowing->Hide();
+	_ShowFollowed(fTower->Followed() == pet.id);
+	for (const bool home : { false, true }) {
+		BMessage* const message = new BMessage(kMsgShow);
+		message->AddInt32(home ? "room" : "person",
+			home ? pet.room : pet.person);
+		BButton* const button = new BButton("show", home
+			? B_TRANSLATE("Show condo") : B_TRANSLATE("Show owner"),
+			message);
+		button->SetTarget(Window());
+		button->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET));
+		GroupLayout()->AddView(button);
+	}
+	_AddName(pet_name(pet));
+}
+
+
+void
+InfoPanel::_RefreshPet(const World& world, const Pet& pet)
+{
+	_SetLine(kLineDoing, pet_state_text(world, pet));
+	// It is as happy as who it lives with.
+	const Person* const owner = world.FindPerson(pet.person);
+	const float mood = owner != NULL ? owner->mood : 0;
+	_SetLine(kLineMood, mood >= kGoodMood ? B_TRANSLATE("Happy")
+		: mood >= kPoorMood ? B_TRANSLATE("Relaxed")
+		: B_TRANSLATE_COMMENT("Unhappy", "a person"));
+	_SetBar(fBar, mood, true);
+	_ShowFollowed(fTower->Followed() == pet.id);
 }
 
 
@@ -2916,17 +3198,38 @@ InfoPanel::CheckPages()
 				room.state = state;
 				room.household = (Household)((kind * 2 + state)
 					% kHouseholds);
-				// The usual interior, and one that can be chosen
+				// What was found, and the same open
 				for (const int look : { 0, 1 }) {
+					if (look > 0 && !is_find(room.kind))
+						break;
+					room.look = look;
 					_Begin(kRoom, -1);
 					_BuildRoom(world, room);
-					fLook = look;
 					_RefreshRoom(world, room);
 					check(room_name(room.kind));
 					_SetLine(kLineState, B_TRANSLATE("No way to walk here"));
 					check(room_name(room.kind));
 				}
+				room.look = 0;
 			}
+			if (World::CanRemodel(room.kind)) {
+				_Begin(kRemodelPage, -1);
+				_BuildRemodel(world, room);
+				_RefreshRemodel(world, room);
+				check("remodel");
+			}
+		}
+		for (int look = 0; look < kPetLooks && !world.People().empty();
+				look++) {
+			Pet pet = Pet();
+			pet.id = -1;
+			pet.look = look;
+			pet.name = look;
+			pet.person = world.People().begin()->first;
+			_Begin(kPetPage, -1);
+			_BuildPet(world, pet);
+			_RefreshPet(world, pet);
+			check("pet");
 		}
 		for (const auto& pair : world.Lifts()) {
 			Lift lift = pair.second;
@@ -2968,15 +3271,25 @@ InfoPanel::Refresh()
 {
 	fTower->LockWorld();
 	const World& world = fTower->TheWorld();
-	const Room* const room = fWhat == kRoom ? world.FindRoom(fId) : NULL;
+	const Room* const room = fWhat == kRoom || fWhat == kRemodelPage
+		? world.FindRoom(fId) : NULL;
 	const Lift* const lift = fWhat == kLiftShaft ? world.FindLift(fId) : NULL;
 	const Person* const person = fWhat == kPerson ? world.FindPerson(fId)
 		: NULL;
+	const Pet* const pet = fWhat == kPetPage ? world.FindPet(fId) : NULL;
 	bool again = false;
 	bool gone = false;
 	bool other = false;
 	bool longer = false;
-	if (room != NULL) {
+	if (room != NULL && fWhat == kRemodelPage) {
+		// The page goes when the builders can no longer come.
+		again = !world.CanRemodel(*room, kPaintWork)
+			|| world.PlanFor(fId) != NULL;
+		if (!again)
+			_RefreshRemodel(world, *room);
+	} else if (pet != NULL)
+		_RefreshPet(world, *pet);
+	else if (room != NULL) {
 		// Someone came or left
 		other = _CountOf(world, *room) != fCounted;
 		_RefreshRoom(world, *room);
@@ -3134,6 +3447,53 @@ InfoPanel::MessageReceived(BMessage* message)
 			ShowAgain();
 			return;
 
+		case kMsgRemodel:
+			ShowRemodel(fId);
+			return;
+
+		case kMsgLeaveWork:
+			ShowRoom(fId);
+			return;
+
+		case kMsgWork:
+		{
+			const WorkKind work = (WorkKind)message->GetInt32("work",
+				kPaintWork);
+			if (fWhat != kRemodelPage || work == fWork)
+				return;
+			// Other pictures for the other class
+			fWork = work;
+			fNewLook = 0;
+			fTower->LockWorld();
+			const Room* const room = fTower->TheWorld().FindRoom(fId);
+			if (room != NULL && (work == kLuxuryWork) == room->fine)
+				fNewLook = (room->look + 1) % looks_of(room->kind, room->fine);
+			fTower->UnlockWorld();
+			ShowRemodel(fId);
+			return;
+		}
+
+		case kMsgStyle:
+		{
+			if (fWhat != kRemodelPage)
+				return;
+			fNewLook = message->GetInt32("look", 0);
+			const bool paints = fWork == kPaintWork;
+			if (paints) {
+				fTower->LockWorld();
+				const Room* const room = fTower->TheWorld().FindRoom(fId);
+				fWork = room != NULL && room->fine ? kLuxuryWork : kStyleWork;
+				fTower->UnlockWorld();
+			}
+			Refresh();
+			return;
+		}
+
+		case kMsgEverywhere:
+			fEverywhere = fAll != NULL && fAll->Value() == B_CONTROL_ON;
+			Refresh();
+			return;
+
 		case kMsgCharacter:
 			fCharacter = message->GetInt32("character", 0);
 			if (fChoose != NULL) {
@@ -3198,7 +3558,9 @@ InfoPanel::MessageReceived(BMessage* message)
 
 	fTower->LockWorld();
 	World& world = fTower->TheWorld();
-	Room* const room = fWhat == kRoom ? world.FindRoom(fId) : NULL;
+	Room* const room = fWhat == kRoom || fWhat == kRemodelPage
+		? world.FindRoom(fId) : NULL;
+	Pet* const pet = fWhat == kPetPage ? world.FindPet(fId) : NULL;
 	Lift* const lift = fWhat == kLiftShaft ? world.FindLift(fId) : NULL;
 	Person* const person = fWhat == kPerson ? world.FindPerson(fId) : NULL;
 	bool known = true;
@@ -3227,21 +3589,28 @@ InfoPanel::MessageReceived(BMessage* message)
 				message->GetInt32("rent", 1));
 			break;
 
-		case kMsgLookBack:
-		case kMsgLookOn:
-			if (room != NULL) {
-				const int looks = looks_of(room->kind, room->fine);
-				fLook = (std::max(0, fLook) + (message->what == kMsgLookOn
-					? 1 : looks - 1)) % looks;
-				fSharp = false;
-				fPictureMark = -1;
-				_ShowPicture();
+		case kMsgStartWork:
+			if (room != NULL && fWhat == kRemodelPage) {
+				again = world.Remodel(fId, fWork, fWork == kPaintWork
+					? room->look : fNewLook, fEverywhere);
 			}
 			break;
 
-		case kMsgUseLook:
-			if (room != NULL && fLook >= 0)
-				world.SetLook(fId, fLook);
+		case kMsgStopPlan:
+			if (room != NULL) {
+				world.StopPlan(room->kind);
+				again = true;
+			}
+			break;
+
+		case kMsgOpenFind:
+			if (room != NULL)
+				again = world.OpenFind(fId);
+			break;
+
+		case kMsgSellGold:
+			if (room != NULL)
+				world.SellGold(fId);
 			break;
 
 		case kMsgFilm:
@@ -3250,26 +3619,12 @@ InfoPanel::MessageReceived(BMessage* message)
 				world.ShowFilm(fId, message->what == kMsgGrandFilm);
 			break;
 
-		case kMsgClass:
-			if (room != NULL && fClass != NULL) {
-				again = world.SetFine(fId, fClass->Value() == 1);
-				if (again)
-					fLook = -1;
-				else if (fClass->Value() != (int)room->fine) {
-					BMessage no(kMsgBuilt);
-					no.AddInt32("result", kNoMoney);
-					Window()->PostMessage(&no);
-				}
-			}
-			break;
-
 		case kMsgProgram:
 			break;
 
 		case kMsgPlay:
 			if (room != NULL && fProgram != NULL
 				&& world.ShowPlay(fId, fProgram->Value() == 1)) {
-				fLook = -1;
 				again = true;
 			}
 			break;
@@ -3364,7 +3719,7 @@ InfoPanel::MessageReceived(BMessage* message)
 			break;
 
 		case kMsgFollow:
-			if (person != NULL) {
+			if (person != NULL || pet != NULL) {
 				const bool follows = fTower->Followed() != fId;
 				fTower->Follow(follows ? fId : -1);
 				_ShowFollowed(follows);
@@ -3398,6 +3753,8 @@ InfoPanel::MessageReceived(BMessage* message)
 		ShowLift(fId);
 	else if (again && person != NULL)
 		ShowPerson(fId);
+	else if (again && pet != NULL)
+		ShowPet(fId);
 	else if (again && room != NULL)
 		ShowRoom(fId);
 	else

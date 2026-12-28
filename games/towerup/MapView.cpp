@@ -54,6 +54,10 @@ kind_color(RoomKind kind)
 		case kArtGallery:
 		case kPanoramaBar:
 		case kObservatory:
+		case kOldStation:
+		case kVault:
+		case kBath:
+		case kCave:
 			return 0xb8505a;
 		case kPassage:
 		case kStationHall:

@@ -16,6 +16,7 @@
 #include <string.h>
 
 #include <chrono>
+#include <set>
 
 #include "../towerup/DemoTower.h"
 #include "../towerup/Photo.h"
@@ -287,10 +288,17 @@ build_finds(World& world)
 		floor = lowest - 1;
 	}
 	NEED(world.BuildLift(kNormalLift, -7, 0, 84) == kBuilt);
+	// The second one of each kind
+	std::set<int> seen;
+	std::vector<int> open;
 	for (const auto& pair : world.Rooms()) {
-		if (is_find(pair.second.kind) && pair.second.x < 60)
-			world.OpenFind(pair.first);
+		if (is_find(pair.second.kind)
+			&& !seen.insert(pair.second.kind).second) {
+			open.push_back(pair.first);
+		}
 	}
+	for (const int id : open)
+		world.OpenFind(id);
 }
 
 
@@ -483,9 +491,16 @@ main(int argc, char** argv)
 				out += pair.second.out && person.state == kOutside;
 			}
 		}
-		for (int i = 0; i < 40; i++)
+		for (int i = 0; i < 5; i++)
 			world.Tick();
 		printf("%d pets, minute %d\n", next, world.Minute());
+		for (const auto& pair : world.Pets()) {
+			const Person& person = *world.FindPerson(pair.second.person);
+			if (pair.second.out && person.state == kOutside) {
+				printf("a dog on the street, from %.0f, %d ticks\n",
+					person.x, world.Now() - person.waitedSince);
+			}
+		}
 	}
 	std::vector<uint32_t> pixels(width * height);
 	// A shooting star is gone before that.
