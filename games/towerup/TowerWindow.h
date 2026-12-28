@@ -309,6 +309,9 @@ private:
 			Speaker				fSpeaker;
 			Preferences			fPreferences;	// that count now
 			BRect				fNormalFrame;	// without the full screen
+			bool				fKnowsCorners = false;	// of the frame
+			float				fLeftCorner = 0;
+			float				fRightCorner = 0;
 			bool				fAway;
 			int					fAwaySpeed;	// that comes back, or 0
 			int					fTaskSpeed;	// the same, after a fire

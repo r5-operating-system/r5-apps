@@ -179,7 +179,7 @@ The page at the right, the statistics and "New tower" have the tab of the theme 
 
 The tour has six steps (`World::GuideStep()`). `CheckGuide()` goes on when the tower has what a step asks for, and `TheGuideSpot()` finds a place where it can be done.
 
-The panels follow the theme: their corners are those of the theme (`theme_corner_radius()`), so square under R5 and round under R5 Modern, and their colors are light or dark with it.
+The panels follow the theme: their corners are those of the theme (`theme_corner_radius()`), so square under R5 and round under R5 Modern, and their colors are light or dark with it. The bar lies along the bottom of the window, so its lower corners follow the frame of the window and not the panels (`FrameCorners.cpp`): `get_window_frame_radii()` gives the arc and `set_window_corner_radii()` sets it. The game looks both calls up when it runs, because an older R5 does not have them. There the bar stays square, as it does without a border in full screen.
 
 The signs in the tower come from the same file: a wish, a room that nobody can reach, and someone who is angry. People who stand close together share one sign.
 

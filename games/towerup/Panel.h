@@ -188,6 +188,8 @@ public:
 			void				SetEnterGoesOn() { fEnterGoesOn = true; }
 			// Against the edge of the window: square in every theme
 			void				SetFlat() { fFlat = true; }
+			// For a flat one along the bottom of a window with round corners
+			void				SetLowerCorners(float left, float right);
 			// For one that belongs to the panel it stands on
 			void				SetNoShadow();
 			// A click does not bring it before the others.
@@ -231,6 +233,8 @@ private:
 			BString				fName;
 			bool				fMayEnd;
 			float				fRadius;
+			float				fLeftCorner = 0;	// below
+			float				fRightCorner = 0;
 			BString				fReported;
 };
 
