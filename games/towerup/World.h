@@ -216,11 +216,14 @@ struct Room {
 	int			slow;		// days in a row with too few customers
 	int			past[5];	// visitors on the days before yesterday
 	std::string	ownName;	// given by the player
+	int			ready;		// the tick at which the builders are done, or 0
+	bool		rises;		// its floors are built with it
 	std::vector<int> people;	// who belong here
 	std::vector<int> inside;	// who is there
 
 	int			Cells() const { return room_type(kind).cells; }
 	int			Floors() const { return room_type(kind).floors; }
+	bool		IsReady() const { return ready == 0; }
 };
 
 
@@ -631,6 +634,15 @@ public:
 									{ return fPeople; }
 			int					Count(RoomKind kind) const
 									{ return fCounts[kind]; }
+			// Without those where the builders are still at work
+			int					CountReady(RoomKind kind) const;
+			// How long they need, in ticks; 0 for what is there at once
+	static	int					BuildTicks(RoomKind kind);
+			// How far they are, from 0 to 1; "part" of the next tick is over
+			float				Progress(const Room& room, float part = 0)
+									const;
+			// The rooms that are being built
+			const std::set<int>& Works() const { return fWorks; }
 			// The highest floor, or -1 when nothing stands on the ground
 			int					TopFloor() const;
 			int					Changes() const { return fChanges; }
@@ -881,6 +893,8 @@ public:
 									bool* _mended = NULL);
 
 			// For the tests
+	static	void				BuildAtOnce(bool atOnce)
+									{ sAtOnce = atOnce; }
 			void				SetMoney(int64_t money) { fMoney = money; }
 			void				SetStars(int stars) { fStars = stars; }
 			void				StartFire(int room);
@@ -1057,7 +1071,10 @@ private:
 			void				_WriteReview(Room& room,
 									const Person& person);
 			bool				_ComesByAir() const;
-			bool				_HasReached(RoomKind kind);
+			bool				_HasReached(RoomKind kind,
+									bool unready = false);
+			void				_Hire(Room& room);
+			void				_FinishRooms();
 			void				_SendVisitors();
 			bool				_StayOver(Person& person);
 			int					_Patients(const Room& room) const;
@@ -1123,6 +1140,8 @@ private:
 			Story				fStories[kKnownGuests];
 
 			// not kept
+			std::set<int>		fWorks;		// rooms that are being built
+	static	bool				sAtOnce;
 			std::vector<Done>	fUndo;
 			std::vector<Done>	fRedo;
 			bool				fTakesBack;

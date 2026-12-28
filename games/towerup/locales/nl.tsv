@@ -172,7 +172,7 @@ Don't save	Niet bewaren
 Done	Klaar
 Done again.	Opnieuw gedaan.
 Done: %name%	Gelukt: %name%
-Drag a lobby along the street. Put offices and condos above it. Then add stairs and elevators, so people can get there. An elevator can get longer later: drag its top or bottom.	Sleep een lobby over de straat. Zet er kantoren en woningen boven. Daarna trappen en liften, zodat mensen er kunnen komen. Een lift kan later nog langer: sleep aan de boven- of onderkant.
+Drag a lobby along the street. Put offices and condos above it. Then add stairs and elevators, so people can get there. The builders need a few hours for a room. An elevator can get longer later: drag its top or bottom.	Sleep een lobby over de straat. Zet er kantoren en woningen boven. Daarna trappen en liften, zodat mensen er kunnen komen. De bouwvakkers hebben een paar uur nodig voor een ruimte. Een lift kan later nog langer: sleep aan de boven- of onderkant.
 Drag the top or the bottom	Sleep aan de boven- of onderkant
 Drag to look around, scroll to zoom. Click anything to see how it is doing. You can follow a person all day long.	Slepen is rondkijken, scrollen is zoomen. Klik ergens op en je ziet hoe het gaat. Je kunt iemand de hele dag volgen.
 Drag to make a floor longer	Sleep om een verdieping langer te maken
@@ -528,6 +528,7 @@ Quit	Stoppen
 Rain	Regen
 Rain and snow	Regen en sneeuw
 Rating	Beoordeling
+Ready at %time%	Klaar om %time%
 Real	Real
 Recycling center	Afvalstation
 Recycling center almost full. Build another one.	Afvalstation bijna vol. Bouw er nog een.

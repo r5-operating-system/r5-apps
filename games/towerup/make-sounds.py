@@ -598,6 +598,55 @@ def dance():
 	return muffled([list(side) for side in band.sides], 1100)
 
 
+def works():
+	"""Builders: hammers on wood and steel, a drill, and someone who welds"""
+	seconds = 9
+	out = [0.0] * int(seconds * SLOW)
+	chance = random.Random(121)
+
+	def put(sound, at, loud):
+		first = int(at * SLOW)
+		for i, a in enumerate(sound):
+			out[(first + i) % len(out)] += loud * a
+
+	knock = brush(0.04, 90, 122)
+	wood = [a + 0.25 * b for a, b in zip(shaped(0.13, 0.001, 38, lambda t:
+		math.sin(2 * math.pi * 410 * t) + 0.6 * math.sin(2 * math.pi * 655 * t)),
+		knock + [0.0] * SLOW)]
+	steel = [a + 0.2 * b for a, b in zip(shaped(0.5, 0.001, 13, lambda t:
+		0.5 * math.sin(2 * math.pi * 1240 * t)
+		+ 0.4 * math.sin(2 * math.pi * 2085 * t)
+		+ 0.25 * math.sin(2 * math.pi * 3310 * t)), knock + [0.0] * SLOW)]
+	for start, count, every, sound, loud in ((0.2, 5, 0.36, wood, 0.8),
+			(2.9, 3, 0.45, steel, 0.4), (4.6, 6, 0.31, wood, 0.6),
+			(7.3, 3, 0.4, wood, 0.75), (6.4, 2, 0.5, steel, 0.28)):
+		for i in range(count):
+			put(sound, start + i * every + chance.uniform(-0.02, 0.02),
+				loud * chance.uniform(0.75, 1))
+	for start, length in ((2.05, 0.7), (6.0, 1.1)):
+		phase = 0.0
+		count = int(length * SLOW)
+		grind = noise(length + 0.1, 123, 700, 2600)
+		for i in range(count):
+			t = i / SLOW
+			phase += 2 * math.pi * 165 * min(1, 0.6 + 3 * t) / SLOW
+			rises = min(1.0, t / 0.08, (length - t) / 0.12)
+			out[int(start * SLOW) + i] += 0.13 * rises * (math.sin(phase)
+				+ 0.6 * math.sin(3 * phase) + 0.4 * math.sin(7 * phase)
+				+ 1.5 * grind[i])
+	hiss = noise(seconds, 124, 1800, 7000)
+	for start, length in ((0.9, 1.5), (4.0, 1.7), (7.8, 0.9)):
+		first = int(start * SLOW)
+		count = int(length * SLOW)
+		crackle = 1.0
+		for i in range(count):
+			if i % 180 == 0:
+				crackle = chance.uniform(0.25, 1)
+			rises = min(1.0, i / 400, (count - i) / 900)
+			out[first + i] += 0.22 * rises * crackle * hiss[first + i]
+	return [out]
+
+
 def lift():
 	"""A lift opens its doors: one soft bell"""
 	out = shaped(1.3, 0.002, 4.2, lambda t:
@@ -613,7 +662,7 @@ SHORT = (build, remove, no, money, star, alarm, news, pick, stopped,
 LASTING = ((evening, 0.85), (morning, 0.85), (city, 0.6), (night, 0.4),
 	(rain, 0.5), (wind, 0.6), (crowd, 0.6), (train, 0.8), (helicopter, 0.8),
 	(water, 0.6), (gates, 0.5), (stage, 0.7),
-	(dance, 0.75), (lift, 0.6))
+	(dance, 0.75), (works, 0.6), (lift, 0.6))
 
 
 def write(path, channels, rate):

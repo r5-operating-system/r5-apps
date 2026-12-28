@@ -70,6 +70,20 @@ PEOPLE = [
     p(F, 'young', A, '2b2f3a', '2b2f3a', '1a1210', 'curly'),	# waiter
 ]
 
+# Who builds. Their sheet has eight pictures more.
+BUILDERS = [
+    p(M, 'young', C, '3a4a68', '4a4438', '5a3420', 'crop', helmet='f2c010',
+      vest='f06a18', shoes='6a4a2c', heavy=0.3),
+    p(F, 'young', A, '4a5058', '2c3a58', '1a1210', 'crop', helmet='f0f0ec',
+      vest='c8e020', shoes='6a4a2c'),
+    p(M, 'young', B, '8a3c34', '3a3a40', '14100e', 'crop', helmet='2c6cb8',
+      vest='f06a18', shoes='3a2c20'),
+    p(M, 'old', C, '55605a', '3b4a68', 'c8c8cc', 'crop', helmet='f2c010',
+      vest='c8e020', shoes='6a4a2c', heavy=0.5),
+]
+WORK = [('strike', 'hammer'), ('struck', 'hammer'), ('kneel', 'torch'),
+        ('reach', 'drill'), ('carry', None), ('signal', None)]
+
 # Eight of a step, and one for each value of "Doing" after kStand in Places.h
 SIDE = 72
 PICTURES = [(walking(i / 8), SIDE) for i in range(8)] + [
@@ -117,16 +131,21 @@ def main(folder, samples, part, wanted):
     scene.view_settings.exposure = -0.55
     keep = set(bpy.data.objects)
     which, of = part
-    for number, look in enumerate(PEOPLE):
-        if number % of != which or wanted and str(number) not in wanted:
+    everyone = [('person-%02d' % i, look, [(q, s, None) for q, s in PICTURES])
+                for i, look in enumerate(PEOPLE)]
+    everyone += [('builder-%d' % i, look, [(q, s, None) for q, s in PICTURES]
+                  + [(q, SIDE, tool) for q, tool in WORK])
+                 for i, look in enumerate(BUILDERS)]
+    for number, (name, look, pictures) in enumerate(everyone):
+        if number % of != which or wanted and name not in wanted:
             continue
-        path = os.path.join(folder, 'person-%02d.png' % number)
+        path = os.path.join(folder, name + '.png')
         if os.path.exists(path):
             continue
         start = time.time()
-        sheet = np.zeros((HIGH, WIDE * len(PICTURES), 4), np.float32)
-        for i, (pose, turn) in enumerate(PICTURES):
-            person((0, 0, 0), turn, pose=pose, **look)
+        sheet = np.zeros((HIGH, WIDE * len(pictures), 4), np.float32)
+        for i, (pose, turn, tool) in enumerate(pictures):
+            person((0, 0, 0), turn, pose=pose, tool=tool, **look)
             r.filepath = os.path.join(folder, 'part-%02d.png' % number)
             bpy.ops.render.render(write_still=True)
             image = bpy.data.images.load(r.filepath)

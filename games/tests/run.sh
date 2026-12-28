@@ -27,7 +27,7 @@ cd ..
 "$out/games"
 # its parts beside each other
 parts=()
-for part in building height life trips keeping random undo staff shorter names cars station cellar lifts rooms income moving debt steps customers older vip dangers damaged play stories title settings grip chosen; do
+for part in works building height life trips keeping random undo staff shorter names cars station cellar lifts rooms income moving debt steps customers older vip dangers damaged play stories title settings grip chosen; do
 	"$out/towerup" "$part" > "$out/$part.txt" &
 	parts+=("$!")
 done

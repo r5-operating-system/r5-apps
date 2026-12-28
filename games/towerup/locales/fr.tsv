@@ -172,7 +172,7 @@ Don't save	Ne pas enregistrer
 Done	Terminé
 Done again.	Rétabli.
 Done: %name%	Réussi : %name%
-Drag a lobby along the street. Put offices and condos above it. Then add stairs and elevators, so people can get there. An elevator can get longer later: drag its top or bottom.	Faites glisser un hall le long de la rue. Mettez des bureaux et des logements au-dessus. Puis des escaliers et des ascenseurs pour y monter. Un ascenseur peut s'allonger plus tard : tirez le haut ou le bas.
+Drag a lobby along the street. Put offices and condos above it. Then add stairs and elevators, so people can get there. The builders need a few hours for a room. An elevator can get longer later: drag its top or bottom.	Faites glisser un hall le long de la rue. Mettez des bureaux et des logements au-dessus. Puis des escaliers et des ascenseurs pour y monter. Les ouvriers ont besoin de quelques heures par pièce. Un ascenseur peut s'allonger plus tard : tirez le haut ou le bas.
 Drag the top or the bottom	Tirez le haut ou le bas
 Drag to look around, scroll to zoom. Click anything to see how it is doing. You can follow a person all day long.	Faites glisser pour vous déplacer, la molette pour zoomer. Cliquez n'importe où pour voir comment ça va. Vous pouvez suivre quelqu'un toute la journée.
 Drag to make a floor longer	Glissez pour allonger un étage
@@ -528,6 +528,7 @@ Quit	Quitter
 Rain	Pluie
 Rain and snow	Pluie et neige
 Rating	Note
+Ready at %time%	Prêt à %time%
 Real	Réal
 Recycling center	Recyclage
 Recycling center almost full. Build another one.	Recyclage presque plein. Construisez-en un autre.
