@@ -57,7 +57,7 @@ Assignments and the tour are switches. The window remembers them for the next to
 - Nothing floats: a room needs a floor under it. A lobby lies on the ground and on every 15th floor.
 - Undo takes back what was built or demolished last, for one day of the game. A row that was dragged is one step. The money of building comes back, and so do the people of a demolished room. Undo is not there for a room that was on fire, and a treasure is found only once. `World::Undo()` works back through a list of changes that is not saved, and puts everything as it was when one of them is impossible by now. `Redo()` goes the other way, until something new is built.
 - A room can move to another place for a tenth of its price (`World::Move()`). It keeps its id, so its people, its name, its figures and what it earned go along.
-- Builders need time for a room: two hours of the game for a small one, and up to half a day for a cinema or a metro station (`World::BuildTicks()`). `Room::ready` is the tick at which they leave. Until then the room is closed: nobody lives, works or comes there, it earns and costs nothing, and it does not count for a star or an assignment (`Room::IsReady()`, `CountReady()`). It can be moved, demolished and undone as usual. Floors, lobbies, elevators, stairs, escalators, ramps, parking, passages, sky bridges, the tram stop and art are there at once.
+- Builders need time for a room: two hours of the game for a small one, and up to half a day for a cinema or a metro station (`World::BuildTicks()`). `Room::ready` is the tick at which they leave. Until then the room is closed: nobody lives, works or comes there, it earns and costs nothing, and it does not count for a star or an assignment (`Room::IsReady()`, `CountReady()`). It can be moved, demolished and undone as usual, and when it comes back the builders have as much to do as when it went. Floors, lobbies, elevators, stairs, escalators, ramps, parking, passages, sky bridges, the tram stop and art are there at once.
 - There can be more than one tower, with sky bridges between them.
 - On a roof: gardens, solar panels, the crown (from floor 60) and a helipad (from floor 100). A garden, the crown and the helipad have steps to the floor below them.
 
@@ -240,7 +240,7 @@ On the start screen up, down and Enter choose a button. The keys work in `TowerV
 
 ## Saving
 
-A tower saves itself, in the settings folder of the person. Several towers can exist beside each other. The file starts with `TowerUp7 `; those of version 1.5 and 1.6 with `TowerUp6 `, of 1.4 with `TowerUp5 `, of 1.3 with `TowerUp4 `, of 1.2 with `TowerUp3 `, of 1.1 with `TowerUp2 ` and older ones with `TowerUp1 `. New versions must keep reading it:
+A tower saves itself, in the settings folder of the person. Several towers can exist beside each other. The file of version 1.7 starts with `TowerUp7 `; it has two fields more for each room, `ready` and `rises`, and in an older file every room is finished. Those of version 1.5 and 1.6 start with `TowerUp6 `, of 1.4 with `TowerUp5 `, of 1.3 with `TowerUp4 `, of 1.2 with `TowerUp3 `, of 1.1 with `TowerUp2 ` and older ones with `TowerUp1 `. New versions must keep reading it:
 
 - add a new `RoomKind` only at the end of the list, and raise the number: an older version does not open a kind that it does not know;
 - never give a picture another number;

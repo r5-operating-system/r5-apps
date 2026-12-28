@@ -95,6 +95,13 @@ case "$GAME" in
 		exit 1
 		;;
 esac
+# The program says the same version as its package.
+RDEF_VERSION=$(tr -d ' \t\r,' < "$HERE/$GAME/$NAME.rdef" \
+	| sed -n 's/^\(major\|middle\|minor\)=//p' | paste -sd.)
+case "$RDEF_VERSION" in
+	"${VER%.r5.*}" | "${VER%.r5.*}.0") ;;
+	*) echo "ERROR: $NAME.rdef says $RDEF_VERSION, and the package $VER" >&2; exit 1 ;;
+esac
 if [[ -n "$PUZZLE" ]]; then
 	COPYRIGHTS="	\"2004-2024 Simon Tatham and others\""
 	URL=https://www.chiark.greenend.org.uk/~sgtatham/puzzles/
