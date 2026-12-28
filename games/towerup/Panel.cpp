@@ -27,6 +27,8 @@
 #include <Themes.h>
 #include <WindowEffects.h>
 
+#include "FrameCorners.h"
+
 
 using namespace BAppearanceKit;
 
@@ -765,9 +767,26 @@ Panel::Place(BPoint where, BSize size)
 		radius = std::min(64.0f, floorf((size.height + 1) / 2));
 	if (radius != fRadius) {
 		fRadius = radius;
-		set_window_corner_radius(this, radius);
-		set_window_edge_line(this, edge_color(), radius > 0 ? sHighContrast ? 2 : 1 : 0);
+		const bool lower = fFlat && (fLeftCorner > 0 || fRightCorner > 0);
+		if (lower)
+			set_lower_corners(this, fLeftCorner, fRightCorner);
+		else
+			set_window_corner_radius(this, radius);
+		set_window_edge_line(this, edge_color(), radius > 0 || lower
+			? sHighContrast ? 2 : 1 : 0);
 	}
+}
+
+
+void
+Panel::SetLowerCorners(float left, float right)
+{
+	if (left == fLeftCorner && right == fRightCorner)
+		return;
+	fLeftCorner = left;
+	fRightCorner = right;
+	// Place() sets them.
+	fRadius = -1;
 }
 
 

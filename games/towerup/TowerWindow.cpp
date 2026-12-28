@@ -39,9 +39,11 @@
 #include <R5UI.h>
 #include <SegmentedControl.h>
 #include <TextField.h>
+#include <Themes.h>
 #include <ToolButton.h>
 
 #include "BuildPalette.h"
+#include "FrameCorners.h"
 #include "GameSettings.h"
 #include "GlassTiles.h"
 #include "HelpWindow.h"
@@ -985,9 +987,14 @@ TowerWindow::_PlacePanels()
 		}
 		sizes[i] = fPanels[i]->WantedSize(most);
 	}
+	if (!fKnowsCorners) {
+		ask_lower_corners(this, fLeftCorner, fRightCorner);
+		fKnowsCorners = true;
+	}
 	{
 		const BRect all = ConvertToScreen(Bounds());
 		BAutolock lock(fPanels[kDockPanel]);
+		fPanels[kDockPanel]->SetLowerCorners(fLeftCorner, fRightCorner);
 		_FitFigures(all.Width());
 		BSize& bar = sizes[kDockPanel];
 		bar = BSize(all.Width(), fPanels[kDockPanel]->WantedSize(
@@ -1945,8 +1952,12 @@ TowerWindow::WindowActivated(bool active)
 {
 	BWindow::WindowActivated(active);
 	// It may have come back in another way than with Minimize().
-	if (active)
+	if (active) {
 		fTower->SetHidden(false);
+		// Nobody tells of another decorator, chosen in Appearance.
+		fKnowsCorners = false;
+		_PlacePanels();
+	}
 }
 
 
@@ -2367,6 +2378,7 @@ TowerWindow::_SetFullScreen(bool on)
 		_SetLeastSize();
 		keep_game_window_on_screen(this);
 	}
+	fKnowsCorners = false;
 	_PlacePanels();
 }
 
@@ -4180,12 +4192,20 @@ TowerWindow::MessageReceived(BMessage* message)
 		case B_FONTS_UPDATED:
 			BWindow::MessageReceived(message);
 			_SetSizes();
+			fKnowsCorners = false;
+			_PlacePanels();
+			break;
+
+		case BAppearanceKit::B_THEME_CHANGED:
+			fKnowsCorners = false;
 			_PlacePanels();
 			break;
 
 		case B_COLORS_UPDATED:
 		{
 			BWindow::MessageReceived(message);
+			fKnowsCorners = false;
+			_PlacePanels();
 			BAutolock lock(fPanels[kDockPanel]);
 			if (lock.IsLocked())
 				fMap->Invalidate();
