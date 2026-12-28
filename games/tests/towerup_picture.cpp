@@ -287,7 +287,7 @@ main(int argc, char** argv)
 			"|mountains|mountains-winter|market|party|dinner|lights"
 			"|celebration|rainbow|star|ghost|guide|keys"
 			"|city-card|coast-card|mountains-card|island-card\n"
-			"|desert-card]]\n", argv[0]);
+			"|desert-card|works<ticks>]]\n", argv[0]);
 		return 1;
 	}
 	Canvas canvas;
@@ -398,6 +398,25 @@ main(int argc, char** argv)
 		hand.tipY = 300;
 		hand.tipHeight = 40;
 		hand.tipColor = 0xffd0d0d0;
+	}
+	// "works90": so many ticks after the builders came
+	if (what.compare(0, 5, "works") == 0) {
+		while (world.TheWeather() != kClear || world.IsWeekend()
+			|| world.Minute() != minute) {
+			world.Tick();
+		}
+		NEED(world.Build(kHomeLarge, 18, 83) == kBuilt);
+		NEED(world.Build(kPartyHall, 18, 96) == kBuilt);
+		NEED(world.Build(kShop, 16, 126) == kBuilt);
+		NEED(world.Build(kRoofGarden, 10, 162) == kBuilt);
+		world.Build(kStorage, -2, 62);
+		world.Build(kArchive, -2, 72);
+		for (int i = atoi(what.c_str() + 5); i > 0; i--) {
+			scene.Remember(world);
+			world.Tick();
+			scene.Build(world, view, width, height, 0, 1, hand);
+		}
+		NEED(world.Build(kHomeMedium, 19, 83) == kBuilt);
 	}
 	std::vector<uint32_t> pixels(width * height);
 	// A shooting star is gone before that.

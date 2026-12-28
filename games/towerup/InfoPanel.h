@@ -170,6 +170,8 @@ private:
 									const Person& person);
 			void				_SetName(const BString& text);
 			void				_RefreshTower(const World& world);
+			void				_RefreshButtons(const World& world,
+									const Room& room);
 			void				_RefreshRoom(const World& world,
 									const Room& room);
 			void				_RefreshStation();

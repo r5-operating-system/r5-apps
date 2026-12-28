@@ -57,6 +57,7 @@ Assignments and the tour are switches. The window remembers them for the next to
 - Nothing floats: a room needs a floor under it. A lobby lies on the ground and on every 15th floor.
 - Undo takes back what was built or demolished last, for one day of the game. A row that was dragged is one step. The money of building comes back, and so do the people of a demolished room. Undo is not there for a room that was on fire, and a treasure is found only once. `World::Undo()` works back through a list of changes that is not saved, and puts everything as it was when one of them is impossible by now. `Redo()` goes the other way, until something new is built.
 - A room can move to another place for a tenth of its price (`World::Move()`). It keeps its id, so its people, its name, its figures and what it earned go along.
+- Builders need time for a room: two hours of the game for a small one, and up to half a day for a cinema or a metro station (`World::BuildTicks()`). `Room::ready` is the tick at which they leave. Until then the room is closed: nobody lives, works or comes there, it earns and costs nothing, and it does not count for a star or an assignment (`Room::IsReady()`, `CountReady()`). It can be moved, demolished and undone as usual. Floors, lobbies, elevators, stairs, escalators, ramps, parking, passages, sky bridges, the tram stop and art are there at once.
 - There can be more than one tower, with sky bridges between them.
 - On a roof: gardens, solar panels, the crown (from floor 60) and a helipad (from floor 100). A garden, the crown and the helipad have steps to the floor below them.
 
@@ -155,6 +156,8 @@ Everyone has a name, a home or a job, a day and a mood. You can click someone, g
 
 Every picture was made beforehand in Blender (`towerup/art`), by day and in the evening, in two sizes. The game mixes the two by the hour, and reads the large size when you come close. A portrait is the head and the shoulders of the standing picture; `portrait_frame()` looks for the head, because not everyone is as tall.
 
+A room that is being built shows its walls, then a scaffold with builders on it, and in the last part the room itself behind them (`Scene::_AddWorks()`). They hammer, weld, carry and look at the ceiling, in work clothes with a vest and a helmet. When the floors of the room were laid with it, its walls come up from the floor. A crane stands on the roof as long as something is built near the top, and brings beams, plates and glass. On dry days window cleaners hang in a cradle at the side of a high tower. All of it follows from the time of the game, so it stands still in a pause and goes faster with the speed.
+
 With Vulkan and a real graphics card the card draws. Without one the processor draws the same list; that is also what happens when Vulkan stops working. "Graphics card" in the settings turns the card off; off and on again tries a card that stopped. `tests/towerup_picture.cpp` compares the two.
 
 Nothing is drawn while the list of images is the same as the one on the screen, or while the window is minimized or on another workspace. The time goes on there. Sizes in pixels follow the scale of the screen (`Scene::SetScale()`), and the view is saved as it is at a scale of 1. The painter makes its images again when the window or the scale changed, never because a size that it was given differs by a pixel.
@@ -212,7 +215,7 @@ The game opens with a tower of its own in the evening. People live in it, and th
 Nothing is recorded: `make-sounds.py` calculates every sound while the package is built.
 
 - Two pieces of music: a slow one for the start screen and the evening, a faster one for the day.
-- The city by day, crickets on warm nights, rain, wind high up, people talking, the metro and its gates, the water of a spa or a fountain, a concert, a disco and the helicopter. The concert and the disco sound as through a wall, and the music of the game gives way to them. They go round, and `listen()` decides four times a second how loud each is: from far away you hear the city, from near the people.
+- The city by day, crickets on warm nights, rain, wind high up, people talking, the metro and its gates, the water of a spa or a fountain, a concert, a disco, builders and the helicopter. The concert and the disco sound as through a wall, and the music of the game gives way to them. They go round, and `listen()` decides four times a second how loud each is: from far away you hear the city, from near the people.
 - A lift that opens its doors in view gives a soft bell. Building, removing, money, news, a star, an elevator that stops and an alarm have a short sound (`Speaker::PlayOnce()`).
 
 The settings have a slider for the music, the tower, the weather and the street, and one for everything. The files are read and the player is made in a thread of its own; without a media server it tries again every ten seconds, and the player stops when there is nothing to hear. A window that is minimized is silent, and a tower that is paused only has music. `Mixer` exists because `BFileGameSound` ignores the volume of a sound with one channel.
@@ -237,7 +240,7 @@ On the start screen up, down and Enter choose a button. The keys work in `TowerV
 
 ## Saving
 
-A tower saves itself, in the settings folder of the person. Several towers can exist beside each other. The file starts with `TowerUp6 `; those of version 1.4 with `TowerUp5 `, of 1.3 with `TowerUp4 `, of 1.2 with `TowerUp3 `, of 1.1 with `TowerUp2 ` and older ones with `TowerUp1 `. New versions must keep reading it:
+A tower saves itself, in the settings folder of the person. Several towers can exist beside each other. The file starts with `TowerUp7 `; those of version 1.5 and 1.6 with `TowerUp6 `, of 1.4 with `TowerUp5 `, of 1.3 with `TowerUp4 `, of 1.2 with `TowerUp3 `, of 1.1 with `TowerUp2 ` and older ones with `TowerUp1 `. New versions must keep reading it:
 
 - add a new `RoomKind` only at the end of the list, and raise the number: an older version does not open a kind that it does not know;
 - never give a picture another number;

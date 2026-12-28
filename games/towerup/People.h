@@ -36,6 +36,22 @@ enum {
 };
 
 
+// Those who build have sheets of their own, with some more pictures. Their
+// looks come after the others.
+enum {
+	kFirstBuilder = kLooks,
+	kBuilders = 4,
+
+	kWorksPicture = 13,		// with the back to us
+	kStrikePicture,
+	kStruckPicture,
+	kWeldPicture,
+	kReachPicture,
+	kCarryPicture,
+	kSignalPicture
+};
+
+
 const std::vector<Place>&	places_of(const Room& room);
 // Who stands at a place for the staff
 int							staff_look(const Room& room, int place);

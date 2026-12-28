@@ -904,7 +904,7 @@ test_names()
 	room->ownName = "Caf\xC3\xA9 7 end";
 	const int id = room->id;
 	const std::string data = world.Save();
-	CHECK(data.compare(0, 9, "TowerUp6 ") == 0);
+	CHECK(data.compare(0, 9, "TowerUp7 ") == 0);
 	World other(1);
 	bool mended = true;
 	CHECK(other.Load(data, &mended) && !mended);
@@ -924,7 +924,7 @@ test_names()
 	CHECK(named);
 	// A newer one is not opened, and not changed.
 	std::string newer(data);
-	newer[7] = '7';
+	newer[7] = '8';
 	CHECK(!other.Load(newer));
 	printf("names: ok\n");
 }
@@ -1304,7 +1304,8 @@ test_older()
 			"games/tests/data/version-2-names.tower",
 			"games/tests/data/version-3.tower",
 			"games/tests/data/version-4.tower",
-			"games/tests/data/version-5.tower" }) {
+			"games/tests/data/version-5.tower",
+			"games/tests/data/version-6.tower" }) {
 		std::ifstream file(name, std::ios::binary);
 		std::stringstream data;
 		data << file.rdbuf();
@@ -1314,7 +1315,8 @@ test_older()
 		CHECK(world.Load(data.str(), &mended)
 			&& mended == (strstr(name, "1.0.1") != NULL));
 		// Nothing breaks down at once.
-		const bool isFive = strstr(name, "version-5") != NULL;
+		const bool isFive = strstr(name, "version-5") != NULL
+			|| strstr(name, "version-6") != NULL;
 		const bool isFour = isFive || strstr(name, "version-4") != NULL;
 		const bool isNew = isFour || strstr(name, "version-3") != NULL;
 		for (const auto& pair : world.Lifts())
@@ -2755,11 +2757,88 @@ test_chosen()
 }
 
 
+// Builders need time, and until they leave a room is of no use.
+static void
+test_works()
+{
+	CHECK(World::BuildTicks(kOffice) == kDayTicks / 12
+		&& World::BuildTicks(kHotelSingle) == kDayTicks / 12
+		&& World::BuildTicks(kCinema) == kDayTicks / 2
+		&& World::BuildTicks(kMetro) == kDayTicks / 2
+		&& World::BuildTicks(kHomeLarge) > World::BuildTicks(kOffice)
+		&& World::BuildTicks(kStairs) == 0
+		&& World::BuildTicks(kLobby) == 0);
+	World world(5);
+	world.SetMoney(600000000);
+	world.SetStars(3);
+	CHECK(world.BuildGround(kLobby, 0, 60, 60) == kBuilt);
+	CHECK(world.BuildGround(kFloor, 1, 60, 30) == kBuilt);
+	CHECK(world.BuildLift(kNormalLift, 0, 1, 84) == kBuilt);
+	while (world.Minute() < 540)
+		world.Tick();
+	CHECK(world.Build(kFastFood, 1, 60) == kBuilt);
+	const int food = world.RoomAt(1, 60)->id;
+	CHECK(world.Build(kHousekeeping, 1, 76) == kBuilt);
+	const int staff = world.RoomAt(1, 76)->id;
+	CHECK(world.Build(kOffice, 1, 90) == kBuilt);
+	const int office = world.RoomAt(1, 90)->id;
+	// The floor was there under the first ones, and not under the last.
+	CHECK(!world.FindRoom(food)->rises && world.FindRoom(office)->rises);
+	CHECK(world.Works().size() == 3 && world.Count(kOffice) == 1
+		&& world.CountReady(kOffice) == 0);
+	CHECK(world.Progress(*world.FindRoom(office)) == 0);
+	CHECK(world.FindRoom(staff)->people.empty());
+	CHECK(world.EnergyOf(kSummer, kClear).power > 0);
+	run(world, 200);
+	CHECK(world.Progress(*world.FindRoom(office)) > 0.6f
+		&& world.Progress(*world.FindRoom(office)) < 0.7f);
+	CHECK(!world.IsOpen(*world.FindRoom(food))
+		&& world.FindRoom(food)->today == 0);
+	world.StartFire(office);
+	CHECK(world.FireCount() == 0);
+	check_world(world);
+	check_kept(world);
+
+	// The builders go on in another place, after coming back, and in a file.
+	CHECK(world.Move(office, 1, 98) == kBuilt);
+	CHECK(world.Remove(1, 60) && world.Works().size() == 2);
+	CHECK(world.Undo() && world.Works().size() == 3);
+	World copy(1);
+	bool mended = true;
+	CHECK(copy.Load(world.Save(), &mended) && !mended
+		&& copy.Works() == world.Works());
+	run(world, 101);
+	run(copy, 101);
+	CHECK(world.Works() == copy.Works() && world.Works().size() == 1);
+	CHECK(world.CountReady(kOffice) == 1
+		&& world.CountReady(kHousekeeping) == 1
+		&& world.FindRoom(staff)->people.size() == 3);
+	check_world(world);
+	run(world, World::BuildTicks(kFastFood));
+	CHECK(world.Works().empty() && !world.FindRoom(office)->rises
+		&& world.Progress(*world.FindRoom(food)) == 1
+		&& world.IsOpen(*world.FindRoom(food)));
+	run(world, 2 * kDayTicks);
+	CHECK(world.FindRoom(food)->yesterday > 0
+		&& world.FindRoom(office)->state == kUsed);
+
+	// Demolished before it was ready, and what a file says that cannot be
+	CHECK(world.Build(kCinema, 2, 60) == kBuilt && world.Remove(2, 60)
+		&& world.Works().empty());
+	check_world(world);
+	check_kept(world);
+}
+
+
 int
 main(int argc, char** argv)
 {
 	// Without a name: all of them
 	const std::string only(argc > 1 ? argv[1] : "");
+	// These have their rooms at once, the others wait for the builders.
+	const std::set<std::string> atOnce = { "building", "height", "cars",
+		"cellar", "rooms", "income", "moving", "vip", "names" };
+	World::BuildAtOnce(only.empty() || atOnce.count(only) > 0);
 	if (only.empty() || only == "building")
 		test_building();
 	if (only.empty() || only == "height")
@@ -2820,6 +2899,9 @@ main(int argc, char** argv)
 		test_chosen();
 	if (only.empty() || only == "grip")
 		test_grip();
+	World::BuildAtOnce(false);
+	if (only.empty() || only == "works")
+		test_works();
 	printf("towerup_test: ok\n");
 	return 0;
 }

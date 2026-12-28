@@ -172,7 +172,7 @@ Don't save	Nicht speichern
 Done	Fertig
 Done again.	Wiederholt.
 Done: %name%	Geschafft: %name%
-Drag a lobby along the street. Put offices and condos above it. Then add stairs and elevators, so people can get there. An elevator can get longer later: drag its top or bottom.	Zieh eine Lobby die Straße entlang. Setz Büros und Wohnungen darüber. Dann Treppen und Aufzüge, damit die Leute hinkommen. Ein Aufzug kann später länger werden: Zieh am oberen oder unteren Ende.
+Drag a lobby along the street. Put offices and condos above it. Then add stairs and elevators, so people can get there. The builders need a few hours for a room. An elevator can get longer later: drag its top or bottom.	Zieh eine Lobby die Straße entlang. Setz Büros und Wohnungen darüber. Dann Treppen und Aufzüge, damit die Leute hinkommen. Die Bauarbeiter brauchen für einen Raum ein paar Stunden. Ein Aufzug kann später länger werden: Zieh am oberen oder unteren Ende.
 Drag the top or the bottom	Zieh am oberen oder unteren Ende
 Drag to look around, scroll to zoom. Click anything to see how it is doing. You can follow a person all day long.	Ziehen bewegt, das Mausrad zoomt. Klick irgendwo hin und du siehst, wie es läuft. Du kannst jemandem den ganzen Tag folgen.
 Drag to make a floor longer	Ziehen, um ein Stockwerk zu verlängern
@@ -528,6 +528,7 @@ Quit	Beenden
 Rain	Regen
 Rain and snow	Regen und Schnee
 Rating	Bewertung
+Ready at %time%	Fertig um %time%
 Real	Real
 Recycling center	Recyclinghof
 Recycling center almost full. Build another one.	Recyclinghof fast voll. Bau noch einen.

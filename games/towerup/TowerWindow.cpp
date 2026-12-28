@@ -3415,8 +3415,8 @@ TowerWindow::_ShowHelp(int part)
 		{ B_TRANSLATE_MARK("Start building"),
 			B_TRANSLATE_MARK("Drag a lobby along the street. Put offices and "
 				"condos above it. Then add stairs and elevators, so people "
-				"can get there. An elevator can get longer later: drag its "
-				"top or bottom.") },
+				"can get there. The builders need a few hours for a room. An "
+				"elevator can get longer later: drag its top or bottom.") },
 		{ B_TRANSLATE_MARK("Move something"),
 			B_TRANSLATE_MARK("Click a room, then Move. It costs a tenth of "
 				"the price. The people and the name come along.") },

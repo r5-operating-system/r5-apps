@@ -318,6 +318,21 @@ Scene::Scene(Shelf& shelf)
 		snprintf(name, sizeof(name), "person-%02d", i);
 		fLooks[i] = shelf.Find(name);
 	}
+	for (int i = 0; i < kBuilders; i++) {
+		fLooks[kFirstBuilder + i]
+			= shelf.Find("builder-" + std::to_string(i));
+	}
+	fSites[0] = shelf.Find("site-0-day");
+	fSites[1] = shelf.Find("site-1-day");
+	fScaffold = shelf.Find("scaffold-0-day");
+	fMast = shelf.Find("crane-mast-0-day");
+	fJib = shelf.Find("crane-jib-0-day");
+	fBack = shelf.Find("crane-back-0-day");
+	fHead = shelf.Find("crane-head-0-day");
+	for (int i = 0; i < 3; i++) {
+		fLoads[i] = shelf.Find("crane-load-" + std::to_string(i) + "-day");
+	}
+	fCradle = shelf.Find("cradle-0-day");
 	for (int i = 0; i < 3; i++)
 		fClouds[i] = make_cloud(i + 1);
 	fRainbow = make_rainbow();
@@ -662,6 +677,7 @@ Scene::_AddRooms(World& world)
 			if (!world.IsReached(pair.second))
 				fUnreached.insert(pair.first);
 		}
+		_FindFacade(world);
 	}
 
 	const int lowest = std::max(kLowestFloor, (int)floorf(fView.floor));
@@ -712,14 +728,11 @@ Scene::_AddRooms(World& world)
 		const Room& room = pair.second;
 		if (!_Sees(room.x, room.floor, room.Cells(), room.Floors() + 0.1f))
 			continue;
+		// _AddWorks() draws what is being built.
+		if (!room.IsReady())
+			continue;
 		const float light = _RoomLight(world, room);
-		const int* pictures = _PicturesOf(room).usual;
-		if (is_seasonal(room.kind))
-			pictures = _PicturesOf(room).seasons[world.TheSeason()];
-		if (is_hotel(room.kind) && room.state >= kDirty)
-			pictures = _PicturesOf(room).messy;
-		if (room.state == kEmpty && !is_hotel(room.kind))
-			pictures = fEmpty;
+		const int* const pictures = _ShownOf(world, room);
 		fStill.push_back(_Tile(pictures[0], pictures[1], room.x, room.floor,
 			room.Cells(), room.Floors(), light));
 		if (room.kind == kTurbine)
@@ -761,7 +774,8 @@ Scene::_AddRooms(World& world)
 			if (ends) {
 				const Room* const room = world.RoomAt(floor,
 					here == kRoomKinds ? x - 1 : x);
-				if (room != NULL && is_roof(room->kind)) {
+				if (room != NULL && (is_roof(room->kind)
+						|| _Rises(world, room))) {
 					continue;
 				}
 				const float at = fView.Left(x);
@@ -780,13 +794,15 @@ Scene::_AddRooms(World& world)
 				continue;
 			}
 			const Room* const room = world.RoomAt(floor - 1, x);
+			const bool rises = _Rises(world, room);
 			const int from = x;
 			while (x <= right && !world.HasGround(floor, x)
 				&& world.HasGround(floor - 1, x)
-				&& world.GroundAt(floor - 1, x) != kBridge) {
+				&& world.GroundAt(floor - 1, x) != kBridge
+				&& _Rises(world, world.RoomAt(floor - 1, x)) == rises) {
 				x++;
 			}
-			if (room != NULL && is_roof(room->kind)) {
+			if (rises || (room != NULL && is_roof(room->kind))) {
 				continue;
 			}
 			const float bottom = fView.Bottom(floor, fHeight);
@@ -804,6 +820,473 @@ Scene::_AddRooms(World& world)
 					color_of(70, 78, 104), color_of(238, 242, 248), fDay);
 				fStill.push_back(snow);
 			}
+		}
+	}
+}
+
+
+const int*
+Scene::_ShownOf(const World& world, const Room& room) const
+{
+	if (is_seasonal(room.kind))
+		return _PicturesOf(room).seasons[world.TheSeason()];
+	if (is_hotel(room.kind))
+		return room.state >= kDirty ? _PicturesOf(room).messy
+			: _PicturesOf(room).usual;
+	return room.state == kEmpty ? fEmpty : _PicturesOf(room).usual;
+}
+
+
+// #pragma mark - what is being built
+
+
+// The parts of the work, in what Progress() counts
+static const float kUp = 0.13f;				// the bare room stands
+static const float kScaffoldFrom = 0.08f;
+static const float kWallsFrom = 0.26f;
+static const float kWallsTo = 0.46f;
+static const float kInsideFrom = 0.52f;
+static const float kInsideTo = 0.78f;
+static const float kScaffoldGoes = 0.82f;
+static const float kPlankHigh = 1.32f;		// of the scaffold, in meters
+static const float kArm = 26;				// cells of its picture
+static const float kReaches = 24;			// how far a room can be from it
+
+
+static float
+part_of(float value, float from, float to)
+{
+	return within((value - from) / (to - from), 0, 1);
+}
+
+
+static float
+ease(float value)
+{
+	return value * value * (3 - 2 * value);
+}
+
+
+// Its own floors come up with it, and nothing stands on them yet.
+bool
+Scene::_Rises(const World& world, const Room* room) const
+{
+	if (room == NULL || !room->rises || world.Progress(*room) >= kUp)
+		return false;
+	for (int x = room->x; x < room->x + room->Cells(); x++) {
+		if (world.HasGround(room->floor + room->Floors(), x))
+			return false;
+	}
+	return true;
+}
+
+
+void
+Scene::_AddBuilder(int who, int picture, float x, float floor, float y,
+	float z, int way, float light)
+{
+	Pose pose = Pose();
+	pose.x = x;
+	pose.y = y;
+	pose.z = z;
+	pose.floor = floor;
+	pose.picture = picture;
+	pose.way = way;
+	_AddPerson(fMoving, kFirstBuilder + (who & 3), pose, light);
+}
+
+
+// Of someone who welds
+void
+Scene::_AddSparks(float x, float floor, float y, float z, int seed)
+{
+	const float unit = fView.zoom;
+	const float left = fView.Left(x);
+	const float top = fView.Bottom(floor, fHeight)
+		- (kSlab * kCos + y * kSin + z * kCos) * unit;
+	Item glow;
+	glow.kind = kDrawGlow;
+	glow.color = color_of(150, 205, 255, 130);
+	const float wide = (0.8f + 0.35f * chance_of(seed, 1)) * unit;
+	glow.to = { left - wide, top - wide, left + wide, top + wide };
+	fMoving.push_back(glow);
+	Item spark;
+	spark.kind = kDrawFill;
+	const float size = std::max(1.0f, 0.045f * unit);
+	spark.color = spark.color2 = color_of(255, 255, 255);
+	spark.to = { left - size, top - size, left + size, top + size };
+	fMoving.push_back(spark);
+	if (unit < 12 * fScale)
+		return;
+	spark.color = spark.color2 = color_of(255, 216, 120);
+	for (int i = 0; i < 9; i++) {
+		const float angle = chance_of(seed, i + 2) * 3.6f - 0.2f;
+		const float far = (0.15f + 0.7f * chance_of(seed, i + 20)) * unit;
+		const float sx = left + far * cosf(angle);
+		// They fall.
+		const float sy = top - far * 0.7f * sinf(angle) + far * far
+			/ unit * 0.8f;
+		spark.to = { sx, sy, sx + size, sy + size };
+		fMoving.push_back(spark);
+	}
+}
+
+
+void
+Scene::_AddWork(const World& world, const Room& room, float done)
+{
+	const int cells = room.Cells();
+	const int floors = room.Floors();
+	const bool roof = is_roof(room.kind);
+	// They have lamps.
+	const float light = room.floor < 0 ? 0.85f : 0.72f + 0.28f * fDay;
+	const size_t before = fMoving.size();
+	const auto row = [&](int picture, float wide, int width) {
+		for (int f = 0; f < floors; f++) {
+			for (int x = 0; x < wide; x += width) {
+				fMoving.push_back(_Tile(picture, picture, room.x + x,
+					room.floor + f, std::min((float)width, wide - x), 1,
+					light));
+			}
+		}
+	};
+	// Outside only the floor is there before what comes on it.
+	if (!roof)
+		row(fSites[0], cells, 8);
+	else {
+		const int ground = fRooms[kFloor][0].usual[0];
+		row(ground, cells, 8);
+		Frame low = { 0, fView.Bottom(room.floor, fHeight)
+				- (kSlab * kCos + 4 * kSin) * fView.zoom, (float)fWidth,
+			fView.Bottom(room.floor, fHeight) };
+		size_t kept = before;
+		for (size_t i = before; i < fMoving.size(); i++) {
+			if (_Clip(fMoving[i], low))
+				fMoving[kept++] = fMoving[i];
+		}
+		fMoving.resize(kept);
+	}
+	const float walls = cells * part_of(done, kWallsFrom, kWallsTo);
+	if (walls > 0 && !roof)
+		row(fSites[1], walls, 8);
+	const float inside = cells * part_of(done, kInsideFrom, kInsideTo);
+	if (inside > 0) {
+		const int* const pictures = _ShownOf(world, room);
+		fMoving.push_back(_Tile(pictures[0], pictures[1], room.x, room.floor,
+			inside, floors, light));
+	}
+	if (_Rises(world, &room)) {
+		// Only the lower part is there.
+		Frame there = { 0, fView.Bottom(room.floor + floors * done / kUp,
+				fHeight), (float)fWidth, fView.Bottom(room.floor, fHeight) };
+		size_t kept = before;
+		for (size_t i = before; i < fMoving.size(); i++) {
+			if (_Clip(fMoving[i], there))
+				fMoving[kept++] = fMoving[i];
+		}
+		fMoving.resize(kept);
+	}
+
+	const float up = done < kScaffoldGoes
+		? part_of(done, kScaffoldFrom, kScaffoldFrom + 0.1f)
+		: 1 - part_of(done, kScaffoldGoes, kScaffoldGoes + 0.1f);
+	const int bays = std::max(1, (int)roundf(cells / 4.0f));
+	const float wide = cells / (float)bays;
+	for (int f = 0; f < floors; f++) {
+		const int floor = room.floor + f;
+		const int seed = room.id * 5 + f * 3;
+		// Not all in the same step
+		const float at = fMoves + chance_of(room.id, f) * 100;
+		// In the room
+		if (done > kUp && done < 0.9f) {
+			const int picture = done < 0.6f ? (int)(at / 2.5f) % 2
+				? kStrikePicture : kStruckPicture
+				: (int)(at / 25) % 2 ? kWorksPicture : kReachPicture;
+			_AddBuilder(seed, picture, room.x + cells * 0.3f, floor, 2.2f, 0,
+				seed % 2 ? 1 : -1, light);
+		}
+		if (done > 0.2f && done < 0.55f) {
+			const float x = room.x + cells * 0.72f;
+			_AddBuilder(seed + 1, kWeldPicture, x, floor, 1.6f, 0, 1, light);
+			// Now and then the torch is out.
+			if (!fCalm && (int)(at / 12) % 3 != 2 && (int)at % 5 != 4)
+				_AddSparks(x + 0.62f, floor, 1.6f, 0.35f, (int)at);
+		}
+		if (up <= 0)
+			continue;
+		for (int i = 0; i < bays; i++) {
+			Item bay = _Tile(fScaffold, fScaffold, room.x + i * wide, floor,
+				4, 1, light);
+			bay.to.right = fView.Left(room.x + (i + 1) * wide);
+			const Frame there = { 0, fView.Bottom(floor + up, fHeight),
+				(float)fWidth, (float)fHeight };
+			if (up >= 1 || _Clip(bay, there))
+				fMoving.push_back(bay);
+		}
+		if (done < 0.2f || done > 0.8f)
+			continue;
+		// One walks up and down on the planks, and one drills.
+		const float way = cells - 2;
+		const float along = fmodf(at * 0.09f, 2 * way);
+		const bool back = along > way;
+		const int pose = fCalm ? picture_of(kStand)
+			: (int)(at * 0.09f / 1.45f * kStepPictures) % kStepPictures;
+		_AddBuilder(seed + 2, pose, room.x + 1 + (back ? 2 * way - along
+			: along), floor, 0.35f, kPlankHigh, back ? -1 : 1, light);
+		if (cells >= 6) {
+			_AddBuilder(seed + 3, (int)(at / 30) % 3 == 2 ? kWorksPicture
+				: kReachPicture, room.x + cells * 0.55f, floor, 0.35f,
+				kPlankHigh, 1, light);
+		}
+	}
+}
+
+
+void
+Scene::_AddRope(float x, float top, float bottom)
+{
+	Item rope;
+	rope.kind = kDrawFill;
+	rope.color = rope.color2 = color_of(30, 32, 38);
+	const float half = std::max(0.5f, 0.025f * fView.zoom);
+	rope.to = { fView.Left(x) - half, top, fView.Left(x) + half, bottom };
+	if (bottom > top)
+		fMoving.push_back(rope);
+}
+
+
+// Over what is built with nothing above it stands a crane. It comes and goes
+// behind the tower.
+void
+Scene::_AddCranes(const World& world, float ticks)
+{
+	static const int kLowest = 2;		// what can be lifted from the street
+	static const float kAbove = 2.6f;	// floors between its arm and the roofs
+	static const float kGoes = 60;		// ticks to come or to go
+	static const float kTurn = 130;		// ticks for a load
+	const bool jumps = fCalm || ticks > 25 || fCraneImage != fImage - 1;
+	fCraneImage = fImage;
+
+	std::vector<float> wanted;
+	for (const int id : world.Works()) {
+		const Room& room = *world.FindRoom(id);
+		bool open = room.floor >= kLowest;
+		for (int x = room.x; x < room.x + room.Cells() && open; x++)
+			open = !world.HasGround(room.floor + room.Floors(), x);
+		if (open)
+			wanted.push_back(room.x + room.Cells() / 2.0f);
+	}
+	std::vector<bool> stays(fCranes.size(), false);
+	for (const float x : wanted) {
+		bool found = false;
+		for (size_t i = 0; i < fCranes.size(); i++) {
+			if (fabsf(fCranes[i].x - x) <= kReaches) {
+				stays[i] = true;
+				found = true;
+			}
+		}
+		if (!found) {
+			fCranes.push_back({ x, -1, jumps ? 1.0f : 0.0f });
+			stays.push_back(true);
+		}
+	}
+	const float light = 0.42f + 0.58f * fDay;
+	for (size_t i = 0; i < fCranes.size();) {
+		Crane& crane = fCranes[i];
+		const float step = ticks / kGoes;
+		crane.up = jumps ? stays[i] : within(crane.up + (stays[i] ? step
+			: -step), 0, 1);
+		if (crane.up <= 0 && !stays[i]) {
+			fCranes.erase(fCranes.begin() + i);
+			stays.erase(stays.begin() + i);
+			continue;
+		}
+		i++;
+		// The roofs under its arm, and the one it stands behind
+		int roof = 0;
+		int foot = 0;
+		const int from = std::max(0, (int)(crane.x - kArm));
+		const int to = std::min(kCells - 1, (int)(crane.x + kArm));
+		for (int f = kHighestFloor; f >= 0; f--) {
+			for (int x = from; x <= to && roof == 0; x++) {
+				if (world.HasGround(f, x))
+					roof = f + 1;
+			}
+			// Behind walls that still come up it is seen as well, and behind
+			// what is on a roof.
+			const Room* const room = world.RoomAt(f, (int)crane.x);
+			if (roof > 0 && world.HasGround(f, (int)crane.x)
+				&& (room == NULL || !is_roof(room->kind))
+				&& !_Rises(world, room)) {
+				foot = f + 1;
+				break;
+			}
+		}
+		const float goal = roof + kAbove;
+		// It grows with the tower.
+		crane.high = crane.high < 0 || jumps ? goal
+			: crane.high + within(goal - crane.high, -ticks * 0.05f,
+				ticks * 0.05f);
+		const float sinks = (1 - ease(crane.up)) * (crane.high - roof + 1.2f);
+		const float high = crane.high - sinks;
+		if (!_Sees(crane.x - kArm, foot, 2 * kArm, high - foot + 2))
+			continue;
+		const Frame mast = { 0, 0, (float)fWidth,
+			fView.Bottom(foot, fHeight) };
+		const Frame arm = { 0, 0, (float)fWidth, fView.Bottom(roof, fHeight) };
+		for (float f = high - 0.88f; f + 1 > foot; f--) {
+			Item item = _Tile(fMast, fMast, crane.x - 1, f, 2, 1, light);
+			if (_Clip(item, mast))
+				fMoving.push_back(item);
+		}
+
+		// With a load it turns to one side, lets it down and goes back.
+		const float all = fMoves + crane.x * 7;
+		const float u = fmodf(all, kTurn) / kTurn;
+		const int load = (int)(all / kTurn);
+		float angle = 3.14159f * (0.93f - 0.86f * ease(part_of(u, 0.12f, 0.47f))
+			+ 0.86f * ease(part_of(u, 0.68f, 0.98f)));
+		if ((int)crane.x % 2 == 1)
+			angle = 3.14159f - angle;
+		const float turn = cosf(angle);
+		const bool left = turn < 0;
+		const float flat = std::max(0.06f, fabsf(turn));
+		// Very narrow it would be a stain: from half on it is cut off instead.
+		const auto add = [&](int picture, float cells, float axis, float size,
+				bool mirror) {
+			const float drawn = std::max(0.5f, size);
+			Item item = _Tile(picture, picture, crane.x - axis * drawn, high,
+				cells, 1, light);
+			item.to.right = fView.Left(crane.x + (cells - axis) * drawn);
+			item.mirror = mirror;
+			const Frame seen = {
+				std::max(arm.left, fView.Left(crane.x - axis * size)), arm.top,
+				std::min(arm.right,
+					fView.Left(crane.x + (cells - axis) * size)), arm.bottom };
+			if (_Clip(item, seen))
+				fMoving.push_back(item);
+		};
+		add(fBack, 9, left ? 1 : 8, flat, left);
+		add(fJib, kArm, left ? kArm - 1 : 1, flat, left);
+		add(fHead, 4, 2, 1, left);
+		if (crane.up < 1)
+			continue;
+		const float at = crane.x + (9 + crane.x - (int)crane.x) * turn;
+		const float top = fView.Bottom(high, fHeight) - 0.97f * fView.zoom;
+		const float length = 1.2f + 3.4f * ease(part_of(u, 0.44f, 0.56f))
+			* (1 - ease(part_of(u, 0.62f, 0.72f)));
+		const float bottom = top + length * fView.zoom;
+		_AddRope(at, top, bottom);
+		if (u > 0.08f && u < 0.6f) {
+			const int picture = fLoads[load % 3];
+			Item item = _Tile(picture, picture, at - 2.5f, high, 5, 1, light);
+			const float down = bottom + 3.3f * kCos * fView.zoom
+				- item.to.bottom;
+			item.to.top += down;
+			item.to.bottom += down;
+			fMoving.push_back(item);
+		}
+	}
+}
+
+
+// The longest straight side of the tower on the left and on the right with
+// nothing beside it
+void
+Scene::_FindFacade(const World& world)
+{
+	static const int kFree = 4;			// cells
+	static const int kFewest = 6;		// floors
+	for (const int side : { -1, 1 }) {
+		Facade best = {};
+		Facade now = {};
+		for (int f = 1; f <= kHighestFloor + 1; f++) {
+			int edge = -1;
+			for (int i = 0; i < kCells && edge < 0; i++) {
+				const int x = side < 0 ? i : kCells - 1 - i;
+				if (world.HasGround(f, x) && world.GroundAt(f, x) != kBridge)
+					edge = side < 0 ? x : x + 1;
+			}
+			const Room* const room = edge < 0 ? NULL
+				: world.RoomAt(f, side < 0 ? edge : edge - 1);
+			// What is on a roof has no wall.
+			if (room != NULL && is_roof(room->kind))
+				edge = -1;
+			if (edge >= 0 && now.side != 0 && now.x == edge) {
+				now.top = f;
+			} else {
+				now.side = edge < kFree || edge > kCells - kFree ? 0 : side;
+				now.x = edge;
+				now.bottom = now.top = f;
+			}
+			if (now.side != 0 && now.top - now.bottom >= best.top - best.bottom)
+				best = now;
+		}
+		if (best.top - best.bottom + 1 < kFewest)
+			best.side = 0;
+		fFacades[side > 0] = best;
+	}
+}
+
+
+// By day someone cleans the windows, one day at the left and one at the right.
+void
+Scene::_AddCradle(const World& world)
+{
+	static const int kMostFloors = 14;
+	static const float kFloorTicks = 90;
+	const int minute = world.Minute();
+	if (minute < 540 || minute > 1020 || world.TheWeather() >= kRain
+		|| world.IsWeekend() || fDay <= 0.5f) {
+		return;
+	}
+	const Facade& first = fFacades[world.Day() % 2];
+	const Facade& facade = first.side != 0 ? first
+		: fFacades[1 - world.Day() % 2];
+	if (facade.side == 0)
+		return;
+	const int most = std::min(kMostFloors, facade.top - facade.bottom);
+	const float x = facade.side < 0 ? facade.x - 3.2f : facade.x + 0.2f;
+	if (!_Sees(x, facade.top - most, 3, most + 2))
+		return;
+	// A floor at a time, down and up again
+	const float all = fMoves / kFloorTicks;
+	const int steps = (int)all;
+	const float down = steps % (2 * most) + ease(part_of(all - steps, 0.7f, 1));
+	const float floor = facade.top - (down > most ? 2 * most - down : down);
+	const float light = 0.42f + 0.58f * fDay;
+	const float top = fView.Bottom(facade.top + 1, fHeight);
+	for (const float side : { 0.15f, 2.85f })
+		_AddRope(x + side, top, fView.Bottom(floor + 1, fHeight) + 1);
+	const bool moves = all - steps > 0.7f;
+	_AddBuilder(world.Day(), moves ? picture_of(kStand)
+		: (int)(fMoves / 6) % 2 ? kWorksPicture : picture_of(kBack),
+		x + 1.4f, floor, 1.5f, 0, facade.side < 0 ? 1 : -1, light);
+	fMoving.push_back(_Tile(fCradle, fCradle, x, floor, 3, 1, light));
+}
+
+
+void
+Scene::_AddWorks(const World& world, float part, float ticks)
+{
+	_AddCranes(world, ticks);
+	_AddCradle(world);
+	for (const int id : world.Works()) {
+		const Room& room = *world.FindRoom(id);
+		if (!_Sees(room.x, room.floor, room.Cells(), room.Floors() + 0.1f))
+			continue;
+		const float done = world.Progress(room, part);
+		_AddWork(world, room, done);
+		// Someone on the roof beside it shows the crane where to go.
+		const int x = room.x + room.Cells();
+		if (room.floor >= 2 && done > 0.05f && done < 0.7f
+			&& world.HasGround(room.floor - 1, x)
+			&& world.HasGround(room.floor - 1, x + 2)
+			&& !world.HasGround(room.floor, x)
+			&& !world.HasGround(room.floor, x + 2)) {
+			_AddBuilder(id + 3, (int)(fMoves / 15) % 3 ? kSignalPicture
+				: picture_of(kStand), x + 1.4f, room.floor, 0.4f, -0.1f, -1,
+				0.42f + 0.58f * fDay);
 		}
 	}
 }
@@ -890,12 +1373,12 @@ Scene::_AddHelicopter(const World& world, float part)
 void
 Scene::_AddTrains(const World& world, float part)
 {
-	if (world.Count(kHelipad) > 0)
+	if (world.CountReady(kHelipad) > 0)
 		_AddHelicopter(world, part);
 	for (const auto& pair : world.Rooms()) {
 		const Room& room = pair.second;
 		const bool tram = room.kind == kTramStop;
-		if (!tram && !is_station(room.kind))
+		if ((!tram && !is_station(room.kind)) || !room.IsReady())
 			continue;
 		int cells = room.Cells();
 		if (!tram) {
@@ -903,7 +1386,7 @@ Scene::_AddTrains(const World& world, float part)
 			const auto beside = [&](int x) {
 				const Room* const other = world.RoomAt(room.floor, x);
 				return other != NULL && is_station(other->kind)
-					&& other->floor == room.floor ? other->Cells() : 0;
+					&& other->IsReady() && other->floor == room.floor ? other->Cells() : 0;
 			};
 			if (beside(room.x - 1) > 0)
 				continue;
@@ -986,7 +1469,8 @@ Scene::_AddPerson(std::vector<Item>& items, int look, const Pose& pose,
 		|| y > fHeight + kPersonHeight * scale) {
 		return;
 	}
-	if (fView.zoom > 14 * fScale && pose.low <= 0 && pose.picture < 11) {
+	const bool stands = pose.picture < 11 || pose.picture >= kWorksPicture;
+	if (fView.zoom > 14 * fScale && pose.low <= 0 && stands) {
 		Item shadow;
 		shadow.kind = kDrawGlow;
 		shadow.color = color_of(20, 18, 24, 120);
@@ -1414,7 +1898,7 @@ Scene::_AddFeast(World& world)
 	if (feast == kSummerParty) {
 		for (const auto& pair : world.Rooms()) {
 			const Room& room = pair.second;
-			if (room.kind != kRoofGarden
+			if (room.kind != kRoofGarden || !room.IsReady()
 				|| !_Sees(room.x, room.floor, room.Cells(), 2)) {
 				continue;
 			}
@@ -1589,6 +2073,7 @@ Scene::_AddNight(const World& world)
 void
 Scene::Forget()
 {
+	fCranes.clear();
 	fShown.clear();
 	fSpots.clear();
 	fUnreached.clear();
@@ -2330,6 +2815,7 @@ Scene::Build(World& world, const View& view, int width, int height,
 	_AddSky(world);
 	_AddGround(world);
 	_AddRooms(world);
+	_AddWorks(world, part, ticks);
 	_AddLifts(world, part);
 	_AddPeople(world, part, ticks);
 	_AddTrains(world, part);
