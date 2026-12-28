@@ -123,6 +123,8 @@ private:
 			void				_PlacePanels();
 			bool				_WidenFigure(int which);
 			void				_SetFigures(int fit);
+			void				_PutMap(bool there);
+			bool				_FitBar(float room, bool map);
 			void				_FitFigures(float room);
 			void				_ShowMap(bool shows);
 			void				_OpenMenu(BPopUpMenu* menu, BRect button);
@@ -280,6 +282,7 @@ private:
 			GlassLabel*			fGroupName;
 			BView*				fMapLine;	// before the map
 			bool				fShowsMap;
+			bool				fMapFits = true;	// in the bar
 			NameTab*			fNameTab;
 			std::vector<IconButton*> fGroups;
 			IconButton*			fRemove;

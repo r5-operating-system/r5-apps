@@ -142,6 +142,9 @@ static const float kBarRoom = 12;
 static const float kNear = 10;
 static const float kCardsEdge = 12;		// in the panel of the cards
 static const float kMapWidth = 150;
+static const float kNarrowMap = 110;
+static const float kLeastMap = 72;
+static const float kLeastFigure = 48;	// of a column
 static const float kMapHeight = 66;
 
 // The name of a tower
@@ -904,7 +907,7 @@ TowerWindow::_SetFigures(int fit)
 	fPanels[kDockPanel]->SetSizes(fit > 0 ? 1 : 4, fit > 0 ? 8 : 12, 8);
 	fFigureGroup->GroupLayout()->SetSpacing(roundf((fit > 0 ? 8 : 16)
 		* unit));
-	fMap->SetSize(BSize(roundf((fit > 0 ? 110 : kMapWidth) * unit) - 1,
+	fMap->SetSize(BSize(roundf((fit > 0 ? kNarrowMap : kMapWidth) * unit) - 1,
 		roundf(kMapHeight * unit) - 1));
 	for (IconView* const icon : fFigureIcons) {
 		const bool hidden = icon->IsHidden(icon);
@@ -916,44 +919,95 @@ TowerWindow::_SetFigures(int fit)
 }
 
 
-// As much as fits in the width of the window
+void
+TowerWindow::_PutMap(bool there)
+{
+	for (BView* const view : { (BView*)fMap, fMapLine }) {
+		if (view->IsHidden(view) != there)
+			continue;
+		if (there)
+			view->Show();
+		else
+			view->Hide();
+	}
+}
+
+
+// False if the bar is too wide with the map. Without it the last step fits, as
+// long as the window has room for the buttons themselves.
+bool
+TowerWindow::_FitBar(float room, bool map)
+{
+	Panel* const bar = fPanels[kDockPanel];
+	const float unit = be_plain_font->Size() / 12;
+	float widths[2];
+	const auto too_wide = [&]() {
+		// Both of a column are as wide as the widest: a layout puts a
+		// narrower one in the middle, and its icon and texts would not be
+		// under those of the other.
+		for (int i = 0; i < 2; i++) {
+			for (const int which : kFigureColumns[i]) {
+				for (BStringView* const view : { fValues[which],
+						fNotes[which] }) {
+					view->SetExplicitSize(BSize(widths[i], B_SIZE_UNSET));
+				}
+			}
+		}
+		bar->Renew();
+		return bar->WantedSize(BSize(1e6f, 1e6f)).width - room;
+	};
+	_PutMap(map);
+	float excess = 0;
+	// Only what does not fit may be narrower: a layout shares the room
+	// between all that can grow, also while there is enough.
+	for (const bool whole : { true, false }) {
+		const auto least = [this, whole](int which) {
+			return whole || which == kMoneyFigure ? fFigureWidths[which]
+				: roundf(fFigureWidths[which] * 0.6f);
+		};
+		for (int i = 0; i < 2; i++) {
+			widths[i] = std::max(least(kFigureColumns[i][0]),
+				least(kFigureColumns[i][1]));
+		}
+		for (int fit = whole ? 0 : 2; fit <= 2; fit++) {
+			_SetFigures(fit);
+			excess = too_wide();
+			if (excess <= 0)
+				return true;
+		}
+		// A narrower map comes before shorter texts.
+		const float narrow = floorf(roundf(kNarrowMap * unit) - excess);
+		if (map && narrow >= roundf(kLeastMap * unit)) {
+			fMap->SetSize(BSize(narrow - 1, roundf(kMapHeight * unit) - 1));
+			bar->Renew();
+			return true;
+		}
+	}
+	if (map)
+		return false;
+	// An amount of money is the last to be cut off.
+	for (const int i : { 1, 0 }) {
+		const float less = std::max(0.0f, std::min(excess,
+			widths[i] - roundf(kLeastFigure * unit)));
+		widths[i] -= less;
+		excess -= less;
+	}
+	too_wide();
+	return true;
+}
+
+
+// As much as fits in the width of the window. The map goes when there is no
+// room for it, and comes back.
 void
 TowerWindow::_FitFigures(float room)
 {
 	if (room == fFigureRoom)
 		return;
 	fFigureRoom = room;
-	const BSize any(1e6f, 1e6f);
-	const auto set_least = [this](bool whole) {
-		const auto least = [this, whole](int which) {
-			// An amount of money is never cut off.
-			return whole || which == kMoneyFigure ? fFigureWidths[which]
-				: roundf(fFigureWidths[which] * 0.6f);
-		};
-		// Both of a column are as wide as the widest: a layout puts a
-		// narrower one in the middle, and its icon and texts would not be
-		// under those of the other.
-		for (const auto& column : kFigureColumns) {
-			const float width = std::max(least(column[0]), least(column[1]));
-			for (const int which : column) {
-				for (BStringView* const view : { fValues[which],
-						fNotes[which] }) {
-					view->SetExplicitSize(BSize(width, B_SIZE_UNSET));
-				}
-			}
-		}
-	};
-	// Only what does not fit may be narrower: a layout shares the room
-	// between all that can grow, also while there is enough.
-	set_least(true);
-	for (int fit = 0; fit <= 2; fit++) {
-		_SetFigures(fit);
-		fPanels[kDockPanel]->Renew();
-		if (fPanels[kDockPanel]->WantedSize(any).width <= room)
-			return;
-	}
-	set_least(false);
-	fPanels[kDockPanel]->Renew();
+	fMapFits = !fShowsMap || _FitBar(room, true);
+	if (!fShowsMap || !fMapFits)
+		_FitBar(room, false);
 }
 
 
@@ -2637,13 +2691,7 @@ TowerWindow::_ShowMap(bool shows)
 	if (shows == fShowsMap)
 		return;
 	fShowsMap = shows;
-	BAutolock lock(fPanels[kDockPanel]);
-	for (BView* const view : { (BView*)fMap, fMapLine }) {
-		if (shows)
-			view->Show();
-		else
-			view->Hide();
-	}
+	// _FitFigures() puts it there, if there is room.
 	fFigureRoom = -1;
 }
 
@@ -3212,7 +3260,8 @@ TowerWindow::_ShowMore()
 		new BMessage(kMsgZoomOut), '-'));
 	BMenuItem* const map = new BMenuItem(B_TRANSLATE("Map"),
 		new BMessage(kMsgMap), 'M');
-	map->SetMarked(fShowsMap);
+	map->SetMarked(fShowsMap && fMapFits);
+	map->SetEnabled(fMapFits);
 	menu->AddItem(map);
 	menu->AddSeparatorItem();
 	menu->AddItem(new BMenuItem(B_TRANSLATE("Statistics"),
@@ -3996,6 +4045,9 @@ TowerWindow::MessageReceived(BMessage* message)
 			break;
 
 		case kMsgMap:
+			// Without room for it there is nothing to see of the choice.
+			if (!fMapFits)
+				break;
 			_ShowMap(!fShowsMap);
 			_PlacePanels();
 			break;

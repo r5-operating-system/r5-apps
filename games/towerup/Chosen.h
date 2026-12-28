@@ -31,4 +31,19 @@ chosen_row(const Entries& entries, int& person, int guest)
 }
 
 
+// The row that Enter opens: the chosen one. One that is not in the list of now
+// does not count: with `first` it is the first row then, and that is chosen.
+template<typename Entries>
+int
+row_to_open(const Entries& entries, int& person, int& guest, bool first)
+{
+	const int row = chosen_row(entries, person, guest);
+	if (row >= 0 || !first || entries.empty())
+		return row;
+	person = entries[0].person;
+	guest = entries[0].known;
+	return 0;
+}
+
+
 #endif	// CHOSEN_H
