@@ -53,30 +53,10 @@ line_height(const BFont* font)
 NameTab::NameTab()
 	:
 	BView("name", B_WILL_DRAW | B_FULL_UPDATE_ON_RESIZE),
-	fMost(400)
+	fText(B_TRANSLATE_COMMENT("Tower", "on the tab of the bar at the bottom; "
+		"a click opens the page about the player's tower"))
 {
 	SetViewColor(B_TRANSPARENT_COLOR);
-}
-
-
-void
-NameTab::SetName(const char* name)
-{
-	if (fName == name)
-		return;
-	fName = name;
-	InvalidateLayout();
-	Invalidate();
-}
-
-
-void
-NameTab::SetMost(float width)
-{
-	if (width == fMost)
-		return;
-	fMost = width;
-	InvalidateLayout();
 }
 
 
@@ -84,8 +64,8 @@ BSize
 NameTab::MinSize()
 {
 	const float box = roundf(12 * unit());
-	return BSize(std::min(fMost, ceilf(be_bold_font->StringWidth(fName))
-		+ box + 3 * roundf(12 * unit())), roundf(30 * unit()) - 1);
+	return BSize(ceilf(be_bold_font->StringWidth(fText)) + box
+		+ 3 * roundf(12 * unit()), roundf(30 * unit()) - 1);
 }
 
 
@@ -151,12 +131,9 @@ NameTab::Draw(BRect updateRect)
 	SetFont(be_bold_font);
 	font_height height;
 	GetFontHeight(&height);
-	BString name(fName);
-	const float left = box.right + 1 + edge;
-	TruncateString(&name, B_TRUNCATE_END, bounds.right - edge / 2 - left);
 	SetHighColor(ink);
 	SetDrawingMode(B_OP_OVER);
-	DrawString(name, BPoint(left, roundf((bounds.Height() + 1
+	DrawString(fText, BPoint(box.right + 1 + edge, roundf((bounds.Height() + 1
 		+ height.ascent - height.descent) / 2)));
 	SetDrawingMode(B_OP_COPY);
 }

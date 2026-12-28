@@ -34,7 +34,6 @@ class IconView;
 class InfoPanel;
 class BPopUpMenu;
 class MapView;
-class NameTab;
 class FeastView;
 class GuideView;
 class KeyBar;
@@ -283,7 +282,6 @@ private:
 			BView*				fMapLine;	// before the map
 			bool				fShowsMap;
 			bool				fMapFits = true;	// in the bar
-			NameTab*			fNameTab;
 			std::vector<IconButton*> fGroups;
 			IconButton*			fRemove;
 			IconView*			fFigureIcons[kFigures];
