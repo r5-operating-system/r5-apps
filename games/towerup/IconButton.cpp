@@ -189,7 +189,6 @@ IconButton::IconButton(IconName icon, float side, const char* label,
 	fIcon(icon),
 	fGivenSide(side),
 	fSide(0),
-	fRoom(1),
 	fScale(1),
 	fToggles(false),
 	fInside(false),
@@ -230,11 +229,20 @@ IconButton::SetHinted(bool hinted)
 
 
 void
-IconButton::SetRoom(float room)
+IconButton::SetSize(float side, const char* name, float width)
 {
-	if (room == fRoom)
+	const float before = fSide;
+	fGivenSide = side;
+	_SetSizes();
+	const bool other = fSide != before;
+	// Nothing to draw again while the window is resized
+	if (!other && width == fNamed && BString(name) == Label())
 		return;
-	fRoom = room;
+	fNamed = width;
+	SetLabel(name);
+	// The picture is drawn at its own size, never made larger.
+	if (other && Window() != NULL)
+		_MakePicture();
 	InvalidateLayout();
 	Invalidate();
 }
@@ -244,16 +252,6 @@ void
 IconButton::_SetSizes()
 {
 	fSide = roundf(fGivenSide * unit());
-}
-
-
-float
-IconButton::LabelWidth()
-{
-	BFont bold;
-	GetFont(&bold);
-	bold.SetFace(B_BOLD_FACE);
-	return ceilf(bold.StringWidth(Label()));
 }
 
 
@@ -320,9 +318,9 @@ IconButton::WidthFor(float side)
 
 
 float
-IconButton::FullWidth()
+IconButton::WidthForName(const char* name)
 {
-	return roundf(LabelWidth() + 26 * unit());
+	return ceilf(be_bold_font->StringWidth(name)) + roundf(12 * unit());
 }
 
 
@@ -331,19 +329,12 @@ IconButton::MinSize()
 {
 	BSize size(WidthFor(fGivenSide) - 1, WidthFor(fGivenSide) - 1);
 	if (_HasLabel()) {
-		BFont bold;
-		GetFont(&bold);
-		bold.SetFace(B_BOLD_FACE);
+		// No higher than the two rows of figures in the bar
 		font_height height;
-		bold.GetHeight(&height);
-		const float label = LabelWidth();
-		size.width = roundf(fRoom >= 0
-			? label + (10 + 16 * fRoom) * unit()
-			: label * (1 + fRoom) + 10 * unit()) - 1;
-		size.height = ceilf(height.ascent + height.descent)
-			+ roundf(14 * unit()) - 1;
-		if (fIcon != kNoIcon)
-			size.height += fSide + roundf(2 * unit());
+		be_bold_font->GetHeight(&height);
+		size.width = std::max(fNamed, WidthFor(fGivenSide)) - 1;
+		size.height = fSide + ceilf(height.ascent + height.descent)
+			+ 2 * roundf(5 * unit()) + roundf(2 * unit()) - 1;
 	}
 	return BLayoutUtils::ComposeSize(ExplicitMinSize(), size);
 }
@@ -372,12 +363,11 @@ IconButton::Draw(BRect updateRect)
 	const rgb_color ink = panel_text_color();
 	const float radius = BAppearanceKit::theme_corner_radius(
 			BAppearanceKit::B_THEME_CORNER_CONTROL) > 0
-		? _HasLabel() ? floorf(std::min((bounds.Height() + 1) / 2, 17 * unit()))
-			: roundf(8 * unit()) : 0;
+		? roundf(8 * unit()) : 0;
 	if (on || (fInside && IsEnabled())) {
 		rgb_color face = on ? accent : ink;
 		// An icon keeps its own colors, so only a tint lies behind it.
-		face.alpha = on ? (_HasLabel() ? 255 : 90) : fPressed ? 50 : 24;
+		face.alpha = on ? 90 : fPressed ? 50 : 24;
 		SetHighColor(face);
 		r5_fill_round_rect(this, bounds, radius, radius);
 	}
@@ -388,7 +378,7 @@ IconButton::Draw(BRect updateRect)
 	PushState();
 	SetDrawingMode(B_OP_ALPHA);
 	SetBlendingMode(B_PIXEL_ALPHA, B_ALPHA_COMPOSITE);
-	const float top = roundf(6 * unit());
+	const float top = roundf(5 * unit());
 	if (fPicture != NULL) {
 		PushState();
 		SetOrigin(floorf((bounds.Width() + 1 - fSide) / 2)
@@ -398,26 +388,15 @@ IconButton::Draw(BRect updateRect)
 		PopState();
 	}
 	if (_HasLabel()) {
-		BFont font;
-		GetFont(&font);
-		if (on)
-			font.SetFace(B_BOLD_FACE);
+		const BFont font(on ? be_bold_font : be_plain_font);
 		SetFont(&font);
 		font_height height;
 		font.GetHeight(&height);
-		SetHighColor(on ? r5_label_color_on(accent) : IsEnabled() ? ink
+		SetHighColor(IsEnabled() ? ink
 			: mix_color(ui_color(B_PANEL_BACKGROUND_COLOR), ink, 90));
-		BString label(Label());
-		if (fRoom < 0) {
-			font.TruncateString(&label, B_TRUNCATE_END,
-				bounds.Width() - 6 * unit());
-		}
-		DrawString(label, BPoint(roundf((bounds.Width() + 1
-				- font.StringWidth(label)) / 2),
-			fIcon != kNoIcon
-				? bounds.bottom - ceilf(height.descent) - roundf(5 * unit())
-				: roundf((bounds.Height() + 1 + height.ascent
-					- height.descent) / 2)));
+		DrawString(Label(), BPoint(roundf((bounds.Width() + 1
+				- font.StringWidth(Label())) / 2),
+			bounds.bottom + 1 - ceilf(height.descent) - roundf(5 * unit())));
 	}
 	if (fCount > 0) {
 		// Round in every theme, as all counts
