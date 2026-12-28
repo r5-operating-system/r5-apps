@@ -20,6 +20,17 @@ static const float kNearPeople = 60;
 bool
 place_in(const World& world, int id, float& x, float& floor)
 {
+	const Pet* const pet = world.FindPet(id);
+	if (pet != NULL) {
+		if (pet->out)
+			return place_in(world, pet->person, x, floor);
+		const Room* const home = world.FindRoom(pet->room);
+		if (home == NULL)
+			return false;
+		x = home->x + home->Cells() / 2.0f;
+		floor = home->floor;
+		return true;
+	}
 	const Person* const person = world.FindPerson(id);
 	if (person == NULL || person->state == kOutside)
 		return false;

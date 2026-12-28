@@ -288,6 +288,115 @@ PersonRow::Draw(BRect updateRect)
 }
 
 
+// #pragma mark - ChoiceRow
+
+
+ChoiceRow::ChoiceRow(const BString& name, const BString& note,
+	BMessage* message)
+	:
+	PageItem("choice", message),
+	fName(name),
+	fNote(note)
+{
+	SetExplicitSize(BSize(page_width(), line_height(be_bold_font)
+		+ line_height(be_plain_font) + roundf(8 * unit()) - 1));
+}
+
+
+void
+ChoiceRow::Draw(BRect updateRect)
+{
+	const BRect bounds = Bounds();
+	const bool on = Value() == B_CONTROL_ON;
+	const rgb_color accent = panel_accent_color();
+	const float radius = theme_corner_radius(B_THEME_CORNER_CONTROL) > 0
+		? roundf(8 * unit()) : 0;
+	if (on) {
+		SetHighColor(accent);
+		r5_fill_round_rect(this, bounds, radius, radius);
+	}
+	SetDrawingMode(B_OP_OVER);
+	const float left = roundf(9 * unit());
+	float line = roundf(4 * unit());
+	const rgb_color plain = on ? r5_label_color_on(accent)
+		: panel_text_color();
+	SetHighColor(IsEnabled() ? plain : quiet_text_color());
+	draw_lines(this, fName, be_bold_font, left, line);
+	if (!on)
+		SetHighColor(quiet_text_color());
+	BString text(fNote);
+	be_plain_font->TruncateString(&text, B_TRUNCATE_END,
+		bounds.right - 2 * left);
+	draw_lines(this, text, be_plain_font, left, line);
+	SetDrawingMode(B_OP_COPY);
+	DrawFocus(radius);
+}
+
+
+// #pragma mark - StyleTile
+
+
+StyleTile::StyleTile(int look, BMessage* message)
+	:
+	PageItem("style", message),
+	fLook(look)
+{
+	SetExplicitSize(TileSize());
+}
+
+
+StyleTile::~StyleTile()
+{
+}
+
+
+float
+StyleTile::Gap()
+{
+	return roundf(6 * unit());
+}
+
+
+// Three beside each other
+BSize
+StyleTile::TileSize()
+{
+	const float wide = floorf((page_width() + 1 - 2 * Gap()) / 3);
+	return BSize(wide - 1, roundf(wide * 0.62f) - 1);
+}
+
+
+void
+StyleTile::SetPicture(BBitmap* bitmap)
+{
+	fPicture.reset(bitmap);
+	Invalidate();
+}
+
+
+void
+StyleTile::Draw(BRect updateRect)
+{
+	const BRect bounds = Bounds();
+	if (fPicture != NULL) {
+		float scale = 1;
+		if (r5_window_scale(Window(), &scale) != B_OK || scale <= 0)
+			scale = 1;
+		GlassTiles::draw_frame(this, fPicture.get(), scale);
+	} else {
+		SetHighColor(150, 176, 200);
+		FillRect(bounds);
+	}
+	if (Value() == B_CONTROL_ON) {
+		const int lines = (int)roundf(3 * unit());
+		SetHighColor(panel_accent_color());
+		for (int i = 0; i < lines; i++)
+			StrokeRect(bounds.InsetByCopy(i, i));
+	}
+	DrawFocus(0);
+}
+
+
 // #pragma mark - StepView
 
 

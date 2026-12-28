@@ -953,8 +953,10 @@ TowerView::_MoveView(float seconds)
 	const float near = fCalm ? 1 : 1 - expf(-seconds * 12);
 	float x;
 	float floor;
-	if (fFollowed >= 0 && fWorld->FindPerson(fFollowed) == NULL)
+	if (fFollowed >= 0 && fWorld->FindPerson(fFollowed) == NULL
+		&& fWorld->FindPet(fFollowed) == NULL) {
 		fFollowed = -1;
+	}
 	if (fFollowed >= 0 && !fPans && PlaceOf(fFollowed, x, floor))
 		fChase.Step(fView, x, floor, fWidth, fHeight, near);
 	if (fGoes && fZooms) {

@@ -423,6 +423,15 @@ Scene::_Tile(int day, int evening, float x, float floor, float cells,
 }
 
 
+// How much of its picture shows: the trees at the tram stop are higher than
+// the stop.
+static int
+picture_floors(const Room& room)
+{
+	return room.kind == kTramStop ? 2 : room.Floors();
+}
+
+
 bool
 Scene::_Clip(Item& item, const Frame& frame)
 {
@@ -738,15 +747,17 @@ Scene::_AddRooms(World& world)
 	const std::set<int> taken = world.TakenSpaces();
 	for (const auto& pair : world.Rooms()) {
 		const Room& room = pair.second;
-		if (!_Sees(room.x, room.floor, room.Cells(), room.Floors() + 0.1f))
+		if (!_Sees(room.x, room.floor, room.Cells(),
+				picture_floors(room) + 0.1f)) {
 			continue;
+		}
 		// _AddWorks() draws what is being built.
 		if (!room.IsReady())
 			continue;
 		const float light = _RoomLight(world, room);
 		const int* const pictures = _ShownOf(world, room);
 		fStill.push_back(_Tile(pictures[0], pictures[1], room.x, room.floor,
-			room.Cells(), room.Floors(), light));
+			room.Cells(), picture_floors(room), light));
 		if (room.kind == kTurbine)
 			_AddBlades(room);
 		if (taken.count(room.id) > 0) {
@@ -952,6 +963,7 @@ Scene::_AddNewRoom(const World& world, const Room& room, float done,
 	const int cells = room.Cells();
 	const int floors = room.Floors();
 	const bool roof = is_roof(room.kind);
+	const bool street = room.kind == kTramStop;
 	const size_t before = fMoving.size();
 	const auto row = [&](int picture, float wide, int width) {
 		for (int f = 0; f < floors; f++) {
@@ -963,9 +975,9 @@ Scene::_AddNewRoom(const World& world, const Room& room, float done,
 		}
 	};
 	// Outside only the floor is there before what comes on it.
-	if (!roof)
+	if (!roof && !street)
 		row(fSites[0], cells, 8);
-	else {
+	else if (roof) {
 		const int ground = fRooms[kFloor][0].usual[0];
 		row(ground, cells, 8);
 		Frame low = { 0, fView.Bottom(room.floor, fHeight)
@@ -979,13 +991,13 @@ Scene::_AddNewRoom(const World& world, const Room& room, float done,
 		fMoving.resize(kept);
 	}
 	const float walls = cells * part_of(done, kWallsFrom, kWallsTo);
-	if (walls > 0 && !roof)
+	if (walls > 0 && !roof && !street)
 		row(fSites[1], walls, 8);
 	const float inside = cells * part_of(done, kInsideFrom, kInsideTo);
 	if (inside > 0) {
 		const int* const pictures = _ShownOf(world, room);
 		fMoving.push_back(_Tile(pictures[0], pictures[1], room.x, room.floor,
-			inside, floors, light));
+			inside, picture_floors(room), light));
 	}
 	if (_Rises(world, &room)) {
 		// Only the lower part is there.
@@ -1523,7 +1535,7 @@ Scene::_AddDog(const Pet& pet, const Pose& person, float light)
 	part.color = part.color2 = color_of(150, 40, 34);
 	const float size = std::max(1.0f, 0.022f * fView.zoom);
 	const float dogs = pet.look == 0 || pet.look == 3 ? 0.55f : 0.36f;
-	const int parts = std::max(6, (int)(fView.zoom / 4));
+	const int parts = std::max(6, (int)(fView.zoom / size));
 	for (int i = 0; i <= parts; i++) {
 		const float at = i / (float)parts;
 		const float high = 0.86f + (dogs - 0.86f) * at
@@ -1588,7 +1600,7 @@ Scene::_AddDogWalkers(const World& world, float part)
 
 // At home it goes to another place now and then, and lies or sits there.
 void
-Scene::_AddPets(const World& world, float part)
+Scene::_AddPets(const World& world)
 {
 	static const int kStays = 170;		// ticks
 	static const float kPace = 0.17f;
@@ -2103,7 +2115,7 @@ Scene::_AddPeople(World& world, float part, float ticks)
 				* kCos) * fView.zoom;
 		_AddSign(fIdea, x, top - size / 2, size, color_of(238, 176, 32));
 	}
-	_AddPets(world, part);
+	_AddPets(world);
 	// One label for lifts beside each other, where two would overlap
 	std::sort(angry.begin(), angry.end(), [](const Row& a, const Row& b) {
 		return a.floor != b.floor ? a.floor < b.floor : a.x < b.x;

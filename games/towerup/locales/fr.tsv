@@ -12,6 +12,8 @@
 %number% people in the tower. Party tonight!	%number% personnes dans la tour. Ce soir, on fait la fête !
 %number% per sec	%number% par s
 %number%%	%number% %
+%person% has a cat now: %pet%	%person% a maintenant un chat : %pet%
+%person% has a dog now: %pet%	%person% a maintenant un chien : %pet%
 %person% moved in with a partner %place%.	%person% s'est mis en couple %place%.
 %person% wants: %wish%	%person% veut : %wish%
 %room%, basement %number%	%room%, sous-sol %number%
@@ -45,6 +47,7 @@ About TowerUp…	À propos de TowerUp…
 Add a car, %money%	Ajouter une cabine, %money%
 Afternoon	Après-midi
 All power from sun and wind, {0, plural, one{# summer day} other{# summer days}} in a row	Toute l'électricité du soleil et du vent, {0, plural, one{# jour d'été} other{# jours d'été}} de suite
+All rooms like this one	Toutes les pièces comme celle-ci
 Almost empty	Presque vide
 Almost full. Build another one.	Presque plein. Construisez-en un autre.
 Also needed: %room%	Il faut aussi : %room%
@@ -55,6 +58,7 @@ Art	Art
 Art gallery	Galerie d'art
 As last season	Comme la saison passée
 Ask before demolishing	Demander avant de démolir
+Asleep	Dort
 Assignments	Missions
 Assignments and guests	Missions et clients
 Astronomer	Astronome
@@ -65,6 +69,7 @@ Audience	Public
 Autumn	Automne
 Average wait	Attente moyenne
 Baby %place%: %person%!	Bébé %place% : %person% !
+Bank vault	Chambre forte
 Basement %number%	Sous-sol %number%
 Beach hotel	Hôtel de plage
 Beautiful place.	C'est beau ici.
@@ -109,6 +114,9 @@ Cars	Cabines
 Cars in service	Cabines en service
 Cars in service at each time of day	Cabines en service selon l'heure
 Cars parked	Voitures garées
+Cat	Chat
+Cat of %person%	Chat de %person%
+Cave	Grotte
 Character	Caractère
 Choose	Choisir
 Choose Lobby & elevators, then Lobby. Drag along the street until the frame is full.	Choisissez Hall et ascenseurs, puis Hall. Faites glisser le long de la rue jusqu'à remplir le cadre.
@@ -135,6 +143,7 @@ Click to jump there	Cliquez pour y aller
 Clock	Horloge
 Close	Fermer
 Closed	Fermé
+Closed long ago. The train never left	Fermée depuis longtemps. Le train est toujours là
 Closer to the stars	Plus près des étoiles
 Cloudy	Nuageux
 Coffee bar	Café
@@ -167,6 +176,8 @@ Demolish %name%?	Démolir %name% ?
 Did something just fly over the roof?	Quelque chose vient de survoler le toit ?
 Disco	Discothèque
 Display	Affichage
+Dog	Chien
+Dog of %person%	Chien de %person%
 Dollar	Dollar
 Don't save	Ne pas enregistrer
 Done	Terminé
@@ -207,8 +218,10 @@ Evenings only. Plays or concerts, you choose	Le soir seulement. Pièces ou conce
 Every 10 min	10 min
 Every 30 min	30 min
 Every 5 min	5 min
+Every evening	Chaque soir
 Every hotel room clean at the end of the day, {0, plural, one{# day} other{# days}} in a row	Chaque chambre d'hôtel propre en fin de journée, {0, plural, one{# jour} other{# jours}} de suite
 Every minute	1 min
+Every morning and evening	Matin et soir
 Everyone is coming	Tout le monde vient
 Everything	Tout
 Express elevator	Express
@@ -352,8 +365,6 @@ Low	Bas
 Lunch	Midi
 Lunchtime	À table
 Luxury	Luxe
-Luxury costs %money% once.	Le luxe coûte %money% une seule fois.
-Luxury is possible from three stars.	Le luxe est possible dès trois étoiles.
 Machine room	Local technique
 Made for TowerUp in Blender	Faites pour TowerUp avec Blender
 Maintenance	Entretien
@@ -404,11 +415,11 @@ New neighbors	Nouveaux voisins
 New play, %money%	Nouvelle pièce, %money%
 New residents: %room% · %floor%	Nouveaux habitants : %room% · %floor%
 New star! There is more to build now.	Nouvelle étoile ! Vous pouvez construire plus de choses.
+New style	Nouveau style
 New tower	Nouvelle tour
 New tower…	Nouvelle tour…
 News	Nouvelles
 Next star at %number%	Prochaine étoile à %number%
-Next style	Style suivant
 Nice	Super
 Nice stuff.	De belles choses.
 Night	Nuit
@@ -432,6 +443,7 @@ Not enough stars.	Pas assez d'étoiles.
 Not in the tower	Pas dans la tour
 Not on this floor.	Pas à cet étage.
 Not one star to be seen down here. No roof garden?	D'ici, pas une étoile en vue. Vous n'avez pas de jardin sur le toit ?
+Not open yet	Pas encore ouvert
 Not ready yet! A few more days.	Pas encore prêt ! Encore quelques jours.
 Nothing here.	Il n'y a rien ici.
 Nothing to redo.	Rien à rétablir.
@@ -447,6 +459,8 @@ Office	Bureau
 Offices	Bureaux
 Offices & condos	Bureaux et logements
 Offices pay a tenth more	Les bureaux paient un dixième de plus
+Old bathhouse	Anciens thermes
+Old station	Ancienne station
 On a roof. Most power in summer	Sur un toit. Surtout du courant en été
 On a roof. Open on clear evenings	Sur un toit. Ouvert les soirs de ciel clair
 On a roof. Power all year round	Sur un toit. Du courant toute l'année
@@ -462,6 +476,7 @@ On the street next to the tower	Dans la rue, à côté de la tour
 On the way	En route
 On top of a lobby, up to three floors high	Au-dessus d'un hall, jusqu'à trois étages
 On top of the metro station. More travelers	Au-dessus de la station de métro. Plus de voyageurs
+One floor at a time	Un étage à la fois
 One is the maximum.	Un seul, pas plus.
 One or two people. You sell it once	Une ou deux personnes. Se vend une fois
 Only in a lobby.	Seulement dans un hall.
@@ -469,11 +484,13 @@ Open	Ouvert
 Open Lobby & elevators, pick Lobby and drag along the street.	Ouvrez Hall et ascenseurs, choisissez Hall et faites glisser le long de la rue.
 Open at night. Very noisy	Ouvert la nuit. Très bruyant
 Open the last tower	Ouvrir la dernière tour
+Open to visitors, %money%	Ouvrir au public, %money%
 Open tower	Ouvrir une tour
 Open tower…	Ouvrir une tour…
 Open until midnight. Noisy	Ouvert jusqu'à minuit. Bruyant
 Opens at %time%	Ouvre à %time%
 Other	Divers
+Out for a walk	En promenade
 Out in the city	En ville
 Out of money. Wait for income.	Plus d'argent. Attendez des revenus.
 Out of order	Hors service
@@ -481,6 +498,7 @@ Overview	Aperçu
 Own	Autre
 Own currency	Autre devise
 Paid per day. Closed at weekends	Payé à la journée. Fermé le week-end
+Paint only	Peinture seulement
 Panorama bar	Bar panoramique
 Parking garage	Parking à étages
 Parking ramp	Rampe de parking
@@ -511,9 +529,9 @@ Place of the sign	Place du symbole
 Platform	Quai
 Play	Pièce
 Poor	Mauvais
+Possible from three stars	À partir de trois étoiles
 Pound	Livre
 Power	Électricité
-Previous style	Style précédent
 Price	Prix
 Prices	Prix
 Profit in each season	Bénéfice par saison
@@ -535,6 +553,9 @@ Recycling center almost full. Build another one.	Recyclage presque plein. Constr
 Redo	Rétablir
 Rehearsing all day. Sorry, neighbors.	Je répète toute la journée. Désolé, les voisins.
 Relaxed	Détendu
+Remodel	Rénover
+Remodeling done: %number% × %room%	Travaux terminés : %number% × %room%
+Remodel…	Rénover…
 Remove stop	Supprimer l'arrêt
 Rename…	Renommer…
 Renovate, %money%	Rénover, %money%
@@ -571,6 +592,7 @@ Season %money%	Saison %money%
 Second track	Deuxième voie
 Security	Sécurité
 Sell	Vendre
+Sell the gold, %money%	Vendre l'or, %money%
 Sells tickets. Below the street, two floors high	Vend des billets. Sous la rue, sur deux étages
 Sells tickets. No noise	Vend des billets. Sans bruit
 Seniors	Seniors
@@ -591,6 +613,7 @@ Show condo	Montrer le logement
 Show files	Montrer les fichiers
 Show in the tower	Montrer dans la tour
 Show office	Montrer le bureau
+Show owner	Voir le propriétaire
 Show rents	Montrer les loyers
 Show room	Montrer la chambre
 Show satisfaction	Montrer la satisfaction
@@ -629,6 +652,7 @@ Start screen	Écran d'accueil
 Start with %money%	Départ avec %money%
 Start with %money%, no fire or bomb	Départ avec %money%, ni feu ni bombe
 Start with assignments	Commencer les missions
+Start, %money%	Commencer, %money%
 Station	Station
 Station hall	Hall de station
 Statistics	Statistiques
@@ -638,6 +662,7 @@ Still needed for star %number%	Encore nécessaires pour l'étoile %number%
 Still needed to become a true Tower	Encore nécessaires pour devenir une vraie Tour
 Still new	Encore nouveau
 Stop	Arrêter
+Stop after this floor	Arrêter après cet étage
 Stop the tour	Arrêter l'aide
 Stops	Arrêts
 Storage units	Box de stockage
@@ -656,8 +681,12 @@ The VIP hated the suite, but will be back.	Le VIP a détesté la suite, mais il 
 The VIP loved it!	Le VIP a adoré !
 The VIP waited too long, but will be back.	Le VIP a trop attendu, mais il reviendra.
 The VIP's suite is gone. Next time, then.	La suite du VIP n'existe plus. Ce sera pour une autre fois.
+The bank is gone. The gold is still here	La banque a disparu. L'or est toujours là
 The best room. VIPs sleep here	La meilleure chambre. Les VIP dorment ici
 The book is done	Le livre est fini
+The builders broke through a wall and found this.	Les ouvriers ont percé un mur et trouvé ceci.
+The builders come here later.	Les ouvriers viendront ici plus tard.
+The builders found something: %room%!	Les ouvriers ont trouvé quelque chose : %room% !
 The disk is full.	Le disque est plein.
 The disk is read-only.	Le disque est en lecture seule.
 The elevator is running again.	L'ascenseur fonctionne de nouveau.
@@ -670,6 +699,7 @@ The money never runs out	L'argent ne manque jamais
 The name is too long.	Le nom est trop long.
 The picture could not be saved.	La photo n'a pas pu être enregistrée.
 The picture is saved.	La photo est enregistrée.
+The room is closed while the builders are there.	La pièce est fermée pendant les travaux.
 The settings of TowerUp could not be saved.	Les réglages de TowerUp n'ont pas pu être enregistrés.
 The tower %name% can't be opened. Its file was not changed.	La tour %name% ne peut pas être ouverte. Son fichier n'a pas été modifié.
 The tower %name% was damaged and has been repaired. A copy of the old file is in %folder%.	La tour %name% était abîmée et a été réparée. Une copie de l'ancien fichier se trouve dans %folder%.
@@ -724,7 +754,6 @@ Unhappy	Mécontent
 Up to 30 floors. Drag up from the lobby	Jusqu'à 30 étages. Glissez vers le haut depuis le hall
 Upkeep	Entretien
 Use	Utiliser
-Use this style, %money%	Choisir, %money%
 VIP	VIP
 VIP in the hotel tonight!	Un VIP à l'hôtel cette nuit !
 Vacant	Libre
@@ -742,6 +771,7 @@ Waiting	En attente
 Waiting for an elevator	Attend l'ascenseur
 Waiting for housekeeping	Attendent le ménage
 Waiting now	Attendent
+Walks	Promenades
 Warm, no metro	Chaud, sans métro
 Way too crowded.	Beaucoup trop de monde.
 Weakest room	Pièce la plus faible
@@ -760,7 +790,10 @@ Wine cellar	Cave à vin
 Winter	Hiver
 Wish granted! You get %money%.	Souhait exaucé ! Vous recevez %money%.
 Wishes	Souhaits
+With a bit of work the water runs again	Avec quelques travaux, l'eau coulera à nouveau
+With crystals and a lake	Avec des cristaux et un lac
 With the doctor	Chez le médecin
+Without the gold the vault is an empty floor.	Sans l'or, il ne reste qu'un espace vide.
 Won	Won
 Workday	Semaine
 Workdays	Semaine
@@ -797,6 +830,7 @@ on the ground floor	au rez-de-chaussée
 {0, plural, one{# guest} other{# guests}} in your roof gardens in one day	{0, plural, one{# visiteur} other{# visiteurs}} dans vos toits-jardins en un jour
 {0, plural, one{# hotel guest} other{# hotel guests}} in one night	{0, plural, one{# client} other{# clients}} à l'hôtel en une nuit
 {0, plural, one{# hotel room} other{# hotel rooms}}	{0, plural, one{# chambre d'hôtel} other{# chambres d'hôtel}}
+{0, plural, one{# hour} other{# hours}}	{0, plural, one{# heure} other{# heures}}
 {0, plural, one{# is empty} other{# are empty}}	{0, plural, one{# est vide} other{# sont vides}}
 {0, plural, one{# more. Type more of the name.} other{# more. Type more of the name.}}	{0, plural, one{Encore #. Tapez la suite du nom.} other{Encore #. Tapez la suite du nom.}}
 {0, plural, one{# office} other{# offices}} rented out	{0, plural, one{# bureau loué} other{# bureaux loués}}

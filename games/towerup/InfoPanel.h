@@ -28,6 +28,9 @@ class FloorGrid;
 class PersonRow;
 class GlassLabel;
 class PlanView;
+class ChoiceRow;
+class StyleTile;
+class SwitchRow;
 class TaskCard;
 class TowerView;
 class PanelChoice;
@@ -73,6 +76,9 @@ public:
 			// Everyone, with a field to search in
 			void				ShowPeople();
 			void				ShowTasks();
+			void				ShowPet(int id);
+			// What the builders can do in this room
+			void				ShowRemodel(int room);
 			// Whether there was someone to open on the page with people
 			bool				OpenChosen(bool first);
 			void				SetTowerName(const BString& name);
@@ -95,7 +101,9 @@ private:
 		kPerson,
 		kKnown,
 		kPeoplePage,
-		kTasksPage
+		kTasksPage,
+		kPetPage,
+		kRemodelPage
 	};
 	// Someone in the list of people
 	struct Entry {
@@ -147,6 +155,16 @@ private:
 			void				_BuildTower(const World& world);
 			void				_BuildRoom(const World& world,
 									const Room& room);
+			void				_BuildFind(const Room& room);
+			void				_BuildRemodel(const World& world,
+									const Room& room);
+			void				_RefreshRemodel(const World& world,
+									const Room& room);
+			void				_ShowStyles(const Room& room);
+			void				_BuildPet(const World& world,
+									const Pet& pet);
+			void				_RefreshPet(const World& world,
+									const Pet& pet);
 			void				_BuildStation();
 			void				_BuildReviews(const Room& room);
 			void				_BuildCharacter(const World& world);
@@ -198,14 +216,22 @@ private:
 			std::vector<Line>	fLines;
 			BarView*			fBar;
 			BitmapView*			fPicture;
-			int					fLook;		// that the picture shows
 			bool				fSharp;		// the large one is there
 			int					fPictureMark; // of the shelf, or -1
-			BButton*			fUse;		// this interior
+			BButton*			fRemodel;	// to that page
+			std::vector<ChoiceRow*> fWorks;	// in the order of the values
+			std::vector<WorkKind> fWorkKinds;
+			std::vector<StyleTile*> fStyles;
+			std::vector<bool>	fSharpStyles;
+			SwitchRow*			fAll;		// all rooms like this one
+			WorkKind			fWork;		// that is chosen
+			int					fNewLook;
+			bool				fEverywhere;
+			BButton*			fStart;
+			BButton*			fOpen;		// what was found
 			BButton*			fRent;
 			BButton*			fMove;		// to another place
 			BButton*			fPlay;		// a new one
-			PanelChoice*		fClass;
 			PanelChoice*		fProgram;
 			DaysView*			fCustomers;
 			PanelChoice*		fDays;

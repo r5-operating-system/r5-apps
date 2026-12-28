@@ -1340,7 +1340,8 @@ test_older()
 			"games/tests/data/version-3.tower",
 			"games/tests/data/version-4.tower",
 			"games/tests/data/version-5.tower",
-			"games/tests/data/version-6.tower" }) {
+			"games/tests/data/version-6.tower",
+			"games/tests/data/version-7.tower" }) {
 		std::ifstream file(name, std::ios::binary);
 		std::stringstream data;
 		data << file.rdbuf();
@@ -1349,9 +1350,13 @@ test_older()
 		bool mended = false;
 		CHECK(world.Load(data.str(), &mended)
 			&& mended == (strstr(name, "1.0.1") != NULL));
+		// There is something under every tower.
+		CHECK(world.HiddenFinds() == 3 && world.Plans().empty()
+			&& world.Pets().empty());
 		// Nothing breaks down at once.
 		const bool isFive = strstr(name, "version-5") != NULL
-			|| strstr(name, "version-6") != NULL;
+			|| strstr(name, "version-6") != NULL
+			|| strstr(name, "version-7") != NULL;
 		const bool isFour = isFive || strstr(name, "version-4") != NULL;
 		const bool isNew = isFour || strstr(name, "version-3") != NULL;
 		for (const auto& pair : world.Lifts())
