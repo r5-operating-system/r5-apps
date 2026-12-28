@@ -120,6 +120,7 @@ POSES = {
     'carry': {**_arm('L', 47, 10, 82, 8), **_arm('R', 47, 10, 82, 8)},
     'signal': {**_arm('L', 47, 150, 10, 0), **_arm('R', 47, -6, 20, 0),
                'head': [('x', -14)]},
+    'wipe': {**_arm('L', 47, 84, 10, 4), **_arm('R', 47, 40, 10, 4)},
     'reach': {**_arm('L', 47, 128, 18, 4), **_arm('R', 47, 128, 18, 4),
               'head': [('x', -22)]},
 }
@@ -370,6 +371,27 @@ def _tool(posed, main, tool, parent):
         rod(hand + along * 0.2, hand + along * 1.6, 0.4,
             material('drill', rgb('e8b400'), 0.4))
         rod(hand + along * 1.6, hand + along * 3.0, 0.1, steel)
+    elif tool == 'squeegee':
+        top = hand + along * 1.5
+        rod(hand - along * 0.6, top, 0.12, material('handle', rgb('f2b800'),
+                                                    0.4))
+        rod(top - across * 1.7, top + across * 1.7, 0.14, steel)
+        rod(top - across * 1.75 + along * 0.2, top + across * 1.75
+            + along * 0.2, 0.09, material('rubber', rgb('1c1d20'), 0.6))
+    elif tool == 'bucket':
+        low = hand + np.array((0, -2.9, 0))
+        pail = material('pail', rgb('d83c34'), 0.35)
+        rod(hand + np.array((0, 0, -1.1)), hand + np.array((0, 0, 1.1)), 0.06,
+            steel)
+        for z in (-1.1, 1.1):
+            rod(hand + np.array((0, 0, z)), low + np.array((0, 1.6, z * 1.1)),
+                0.05, steel)
+        for i in range(8):
+            t = i / 8
+            rod(low + np.array((0, t * 1.7, 0)), low + np.array((
+                0, t * 1.7 + 0.24, 0)), 0.95 + t * 0.35, pail)
+        rod(low + np.array((0, 1.7, 0)), low + np.array((0, 1.95, 0)), 1.2,
+            material('foam', rgb('f4f8fc'), 0.9))
     elif tool == 'torch':
         rod(hand, hand + along * 1.7 + np.array((0, -0.5, 0)), 0.12, steel)
 
