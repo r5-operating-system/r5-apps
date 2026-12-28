@@ -27,10 +27,11 @@ enum {
 };
 
 
-// The tab on the bar, in the color of the tab of a window
+// The tab on the bar, in the color of the tab of a window, where R5 cannot put
+// a tab of the theme there (Panel::BecomeTab())
 class NameTab : public BView {
 public:
-								NameTab();
+								NameTab(const char* text);
 
 	virtual	void				Draw(BRect updateRect);
 	virtual	BSize				MinSize();

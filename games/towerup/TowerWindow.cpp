@@ -692,8 +692,12 @@ TowerWindow::_MakePanels()
 		false);
 	panel->SetFlat();
 	panel->SetNoShadow();
-	panel->SetPressMessage(kMsgTowerPage);
-	panel->Content()->AddView(new NameTab());
+	const char* const tower = B_TRANSLATE_COMMENT("Tower", "on the tab of the "
+		"bar at the bottom; a click opens the page about the player's tower");
+	if (!panel->BecomeTab(tower, kMsgTowerPage)) {
+		panel->SetPressMessage(kMsgTowerPage);
+		panel->Content()->AddView(new NameTab(tower));
+	}
 
 	// The last message, for a while, or what something costs
 	panel = fPanels[kNewsPanel] = new Panel(this, "news", B_HORIZONTAL,
@@ -856,6 +860,19 @@ TowerWindow::_PlaceLower(const BSize* sizes, BPoint* places)
 	const float top = all.bottom - bar.height;
 	places[kDockPanel] = BPoint(all.left, top);
 	places[kNamePanel] = BPoint(all.left, top - name.height);
+	float high = name.height;
+	fTabAbove = 0;
+	{
+		Panel* const tab = fPanels[kNamePanel];
+		BAutolock lock(tab);
+		if (tab->IsTab()) {
+			// Its tab ends where the bar begins.
+			const float border = tab->Border();
+			places[kNamePanel] = BPoint(all.left + border, top + border);
+			fTabAbove = tab->TabHeight();
+			high = fTabAbove - border;
+		}
+	}
 	// Above their buttons; the bar is in its place already.
 	BRect button;
 	{
@@ -864,9 +881,9 @@ TowerWindow::_PlaceLower(const BSize* sizes, BPoint* places)
 	}
 	places[kCardsPanel] = BPoint(std::max(area.left, std::min(button.left,
 		area.right - cards.width)), top - near - cards.height);
-	// Not over the name
+	// Not over the tab
 	if (places[kCardsPanel].x < all.left + name.width + near)
-		places[kCardsPanel].y -= name.height;
+		places[kCardsPanel].y -= high;
 }
 
 
@@ -1219,7 +1236,7 @@ TowerWindow::_PlaceGuide(const BSize* sizes, BPoint* places, float under)
 		button = about->ConvertToScreen(about->Bounds());
 	}
 	const float at = roundf((button.left + button.right) / 2);
-	float top = places[kNamePanel].y;
+	float top = places[kNamePanel].y - fTabAbove;
 	if (fShows[kCardsPanel])
 		top = std::min(top, places[kCardsPanel].y);
 	place.y = std::max(area.top, top - near - tip - size.height - 1);
@@ -1550,7 +1567,7 @@ TowerWindow::_FreePlace(const BSize* sizes, const BPoint* places,
 	const float near = roundf(kNear * unit);
 	BRect free = ConvertToScreen(Bounds()).InsetByCopy(gap, gap);
 	free.top = under;
-	free.bottom = places[kNamePanel].y - near;
+	free.bottom = places[kNamePanel].y - fTabAbove - near;
 	if (fShows[kCardsPanel])
 		free.bottom = std::min(free.bottom, places[kCardsPanel].y - near);
 	if (fShows[kInfoPanel])
