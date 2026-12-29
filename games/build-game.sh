@@ -2,12 +2,12 @@
 # SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
 # SPDX-License-Identifier: MIT
 #
-# Build one game of R5's store, or all ten:
-#   build-game.sh abombniball | bebattle | flood | hexvexed | nonogram |
-#                 peggy | rockfall | snake | towerup | untangle | all
+# Build one game of R5's store, or all eleven:
+#   build-game.sh abombniball | bebattle | flood | fourwins | hexvexed |
+#                 nonogram | peggy | rockfall | snake | towerup | untangle | all
 # What each comes from: README.md beside this script. Licences:
-# docs/LICENSING.md, "Seven small games", "TowerUp", "BeBattle" and
-# "Abombniball".
+# docs/LICENSING.md, "Seven small games", "TowerUp", "BeBattle",
+# "Abombniball" and "4 Wins".
 #
 # Run in WSL with R5OS set (scripts/r5os.sh), after a Haiku build that has
 # R5's libr5ui (it links the built libraries).
@@ -25,7 +25,7 @@ OUT_DIR=${OUT_DIR:-$R5APPS/packages/x86_64}
 
 GAME=${1:-}
 if [[ "$GAME" == all ]]; then
-	for game in abombniball bebattle flood hexvexed nonogram peggy rockfall snake towerup untangle; do
+	for game in abombniball bebattle flood fourwins hexvexed nonogram peggy rockfall snake towerup untangle; do
 		HERE="$HERE" bash "$0" "$game"
 	done
 	exit 0
@@ -38,6 +38,8 @@ REV=1
 # The first R5 build whose libr5ui has BAboutPanel::SetVersionNote().
 HAIKU_REQUIRES='haiku >= r1~beta6_r5_10121'
 
+TITLE=
+	# the name on the screen, when the program has another one
 PUZZLE=
 	# the file of the puzzle collection
 COPYRIGHTS=
@@ -62,6 +64,13 @@ case "$GAME" in
 		NAME=Flood VER=1.0 SIGNATURE=x-vnd.r5-Flood PUZZLE=flood
 		SUMMARY="Give the whole field one color"
 		DESCRIPTION="The area in the corner takes the color of any square that you click, and the squares of that color beside it join in. Give the whole field one color before your moves are used up."
+		;;
+	fourwins)
+		NAME=FourWins VER=1.0 SIGNATURE=x-vnd.r5-FourWins TITLE="4 Wins"
+		SUMMARY="Be the first with four in a row"
+		DESCRIPTION="Drop your discs into the board and be the first with four in a row: up, to the side or on a slope. Play with two or against the computer, which has three levels, and ask for a hint when you do not see it."
+		NOTE="Michael Pfeiffer made a 4 Wins for BeOS in 1999. This is a new version for R5 Operating System, with a program, drawings and sounds of its own."
+		URL=https://github.com/r5-operating-system/r5-apps
 		;;
 	hexvexed)
 		NAME=HexVexed VER=$HEXVEXED_VERSION.r5.1 SIGNATURE=x-vnd.wgp-HexVexed
@@ -108,7 +117,7 @@ case "$GAME" in
 		DESCRIPTION="Points are connected by lines, all in a tangle. Drag the points until no line crosses another one. There is always a way."
 		;;
 	*)
-		echo "usage: $0 abombniball|bebattle|flood|hexvexed|nonogram|peggy|rockfall|snake|towerup|untangle|all" >&2
+		echo "usage: $0 abombniball|bebattle|flood|fourwins|hexvexed|nonogram|peggy|rockfall|snake|towerup|untangle|all" >&2
 		exit 1
 		;;
 esac
@@ -130,7 +139,9 @@ SHARED="Atlas BestTimesCard ControllerInput GameClock GameSettings
 COMMON="ActionField GameApp GameCard GameDrawing GameField GamePictures
 	GameWindow HelpWindow PuzzleMaker TopView"
 MORE_LIBS=()
-[[ "$GAME" != abombniball && "$GAME" != bebattle ]] || SHARED+=" GameSounds"
+case "$GAME" in
+	abombniball|bebattle|fourwins) SHARED+=" GameSounds" ;;
+esac
 if [[ "$GAME" == towerup ]]; then
 	# It has a window of its own, and reads pictures.
 	SHARED="Atlas GameSettings GlassQuad GlassTiles"
@@ -249,7 +260,7 @@ APP="$STAGE/$FOLDER/$NAME"
 "$RC" -o "$WORK/$NAME.rsrc" "$WORK"/src/*.rdef
 "$XRES" -o "$APP" "$WORK/$NAME.rsrc"
 "$MIMESET" --mimedb "$MIMEDB" -f "$APP"
-ln -s "../../../../$FOLDER/$NAME" "$STAGE/data/deskbar/menu/Applications/$NAME"
+ln -s "../../../../$FOLDER/$NAME" "$STAGE/data/deskbar/menu/Applications/${TITLE:-$NAME}"
 
 # --- the translations ---
 # -P: collectcatkeys does not read past the line marks of a preprocessor
@@ -311,7 +322,7 @@ done
 
 # --- package ---
 {
-	echo "$NAME for R5 Operating System."
+	echo "${TITLE:-$NAME} for R5 Operating System."
 	if [[ -n "$PUZZLE" ]]; then
 		echo "The puzzles are made by $PUZZLE.c of Simon Tatham's Portable Puzzle"
 		echo "Collection, unchanged: $PUZZLES_URL"
@@ -322,6 +333,9 @@ done
 	elif [[ "$GAME" == abombniball ]]; then
 		echo "Written anew after the game of 2001 by Martin Donlon. No code, level,"
 		echo "picture or sound of it is in here."
+	elif [[ "$GAME" == fourwins ]]; then
+		echo "R5's own program, after the game of 1999 by Michael Pfeiffer. No code,"
+		echo "picture, sound or text of it is in here."
 	else
 		echo "The game it comes from: $URL"
 	fi

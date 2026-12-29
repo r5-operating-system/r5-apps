@@ -18,6 +18,7 @@
 #include "../abombniball/AbombLevels.cpp"
 #include "../bebattle/BattleGame.cpp"
 #include "../flood/FloodGame.cpp"
+#include "../fourwins/FourGame.cpp"
 #include "../hexvexed/HexGame.cpp"
 #include "../nonogram/NonogramGame.cpp"
 #include "../peggy/PeggyGame.cpp"
@@ -582,12 +583,107 @@ test_abombniball()
 }
 
 
+// Plays a whole game, and returns who won.
+static int
+play_four(int first, FourGame::Level yellow, FourGame::Level blue,
+	uint32_t& random)
+{
+	FourGame game;
+	game.Start(first);
+	while (!game.IsOver()) {
+		const int column = game.Choose(game.Turn() == FourGame::kYellow
+			? yellow : blue, random);
+		CHECK(game.Play(column));
+	}
+	CHECK(game.Choose(yellow, random) == -1);
+	return game.Winner();
+}
+
+
+static void
+test_fourwins()
+{
+	typedef FourGame F;
+	FourGame game;
+	CHECK(game.Turn() == F::kYellow && !game.TakeBack());
+	CHECK(!game.Play(-1) && !game.Play(7));
+
+	// The four ways to have four, and not from one column into the next
+	const struct {
+		const char*	moves;
+		int			winner;
+	} kGames[] = {
+		{ "0101010", F::kYellow },
+		{ "3041526", F::kYellow },
+		{ "01122323363", F::kYellow },
+		{ "65544343303", F::kYellow },
+		{ "60101010", F::kBlue },
+		{ "010101", F::kNobody },
+		{ "6050600502061", F::kNobody }
+	};
+	for (size_t i = 0; i < sizeof(kGames) / sizeof(kGames[0]); i++) {
+		CHECK(game.Restore(F::kYellow, kGames[i].moves));
+		CHECK(game.Winner() == kGames[i].winner);
+		CHECK(game.IsOver() == (kGames[i].winner != F::kNobody));
+		int four = 0;
+		for (int place = 0; place < F::kPlaces; place++) {
+			const int column = place / F::kHigh;
+			const int row = place % F::kHigh;
+			if (game.IsWinning(column, row)) {
+				four++;
+				CHECK(game.At(column, row) == game.Winner());
+			}
+		}
+		CHECK(four == (game.IsOver() ? 4 : 0));
+	}
+	// A full column, a game that goes on after its end, and nonsense
+	CHECK(game.Restore(F::kBlue, "000000") && !game.CanPlay(0));
+	CHECK(game.At(0, 0) == F::kBlue && game.At(0, 5) == F::kYellow);
+	CHECK(!game.Restore(F::kYellow, "0000000") && game.Count() == 0);
+	CHECK(!game.Restore(F::kYellow, "01010101") && game.Count() == 0);
+	CHECK(!game.Restore(F::kYellow, "0x") && game.Count() == 0);
+	CHECK(game.Restore(F::kYellow, "0101010") && game.TakeBack());
+	CHECK(!game.IsOver() && game.Turn() == F::kYellow
+		&& game.CountOf(F::kYellow) == 3 && game.Moves() == "010101");
+
+	// Normal and Hard take a four, and stop one; Easy always takes it.
+	uint32_t random = 1;
+	for (int i = 0; i < 40; i++) {
+		CHECK(game.Restore(F::kYellow, "010101"));
+		CHECK(game.Choose((F::Level)(i % 3), random) == 0);
+		CHECK(game.Restore(F::kYellow, "01010"));
+		CHECK(game.Choose((F::Level)(1 + i % 2), random) == 0);
+	}
+	// Two in the middle with room at both sides: Hard sees what comes.
+	CHECK(game.Restore(F::kYellow, "233"));
+	const int answer = game.Choose(F::kHard, random);
+	CHECK(answer >= 1 && answer <= 4);
+
+	int wins[2][2] = {};
+	for (int i = 0; i < 40; i++) {
+		const int first = i % 2;
+		const int easy = play_four(first, F::kNormal, F::kEasy, random);
+		if (easy != F::kNobody)
+			wins[0][easy]++;
+		if (i >= 6)
+			continue;
+		const int hard = play_four(first, F::kHard, F::kNormal, random);
+		if (hard != F::kNobody)
+			wins[1][hard]++;
+	}
+	printf("4 wins: normal %d, easy %d; hard %d, normal %d\n", wins[0][0],
+		wins[0][1], wins[1][0], wins[1][1]);
+	CHECK(wins[0][0] > 2 * wins[0][1] && wins[1][0] > wins[1][1]);
+}
+
+
 int
 main()
 {
 	test_abombniball();
 	test_bebattle();
 	test_flood();
+	test_fourwins();
 	test_untangle();
 	test_nonogram();
 	test_peggy();
