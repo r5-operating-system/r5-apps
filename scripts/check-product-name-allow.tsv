@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
+# SPDX-License-Identifier: MIT
+#
+# Texts of the apps that may say Haiku or BeOS, for the check product-name of
+# r5os:scripts/check-pr-policy.py --apps. One line per text, three fields
+# separated by one tab: path (or a pattern with *), the part of the text that
+# may stay, reason. A name for this system is not an exception: it says R5.
+games/bebattle/BeBattle.cpp	for BeOS in	who made the first BeBattle, in About
