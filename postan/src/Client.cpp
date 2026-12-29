@@ -8,6 +8,7 @@
 
 #include "Client.h"
 
+#include <Json.h>
 #include <OS.h>
 
 #include <stdio.h>
@@ -23,6 +24,8 @@ static const int32 kMostNames = 100;
 static const size_t kLongestSource = 1024 * 1024;
 static const size_t kLongestLine = 1024 * 1024;
 static const bigtime_t kUploadTimeout = 10 * 60 * 1000000LL;
+static const bigtime_t kKeyLife = 30 * 60 * 1000000LL;
+	// a server forgets an Idempotency-Key, Mastodon after an hour
 static const bigtime_t kSilence = 90 * 1000000LL;
 
 
@@ -345,28 +348,131 @@ load_source(const BString& account, const BString& post, BString* text,
 }
 
 
-// Looks whether the post of an earlier try is there after all.
+Answer
+load_post(const BString& account, const BString& id, PostRef* post,
+	int32* cancelled)
+{
+	Answer answer;
+	answer.status = B_BAD_VALUE;
+	if (!is_id(id))
+		return answer;
+	BString path("/api/v1/statuses/");
+	path << id;
+	answer = call_server(account, Call(path), cancelled);
+	if (answer.IsOk()) {
+		*post = read_post(answer.json);
+		if (*post == NULL || (*post)->id != id)
+			answer.status = B_BAD_DATA;
+	}
+	return answer;
+}
+
+
+void
+fill_draft(Draft* draft, const Post& post)
+{
+	draft->visibility = post.visibility;
+	draft->sensitive = post.sensitive;
+	draft->language = post.language;
+	draft->replyTo = post.replyTo;
+	draft->quote = post.quote != NULL ? post.quote->id : BString();
+	draft->media.clear();
+	for (size_t i = 0; i < post.media.size(); i++) {
+		DraftMedia media;
+		media.id = post.media[i].id;
+		media.path = media.id;
+		media.description = post.media[i].description;
+		media.sentDescription = media.description;
+		media.existing = true;
+		draft->media.push_back(media);
+	}
+}
+
+
+static BString
+trimmed(const BString& text)
+{
+	BString result(text);
+	result.Trim();
+	return result;
+}
+
+
+bool
+is_worth_keeping(const Draft& draft, const BString& text,
+	const BString& start)
+{
+	if (draft.unsure)
+		return true;
+	const BString written(trimmed(text));
+	if (!written.IsEmpty() && written != trimmed(start))
+		return true;
+	for (size_t i = 0; i < draft.media.size(); i++) {
+		// of a post that is only changed, they are safe at the server
+		if (!draft.media[i].existing || draft.edit.IsEmpty())
+			return true;
+	}
+	return false;
+}
+
+
+std::vector<DraftMedia>
+move_draft(Draft* draft, const BString& account, const BString& me)
+{
+	std::vector<DraftMedia> again;
+	std::vector<DraftMedia> stay;
+	for (size_t i = 0; i < draft->media.size(); i++) {
+		if (draft->media[i].existing)
+			stay.push_back(draft->media[i]);
+		else
+			again.push_back(draft->media[i]);
+	}
+	draft->media = stay;
+	draft->account = account;
+	draft->me = me;
+	draft->key.Truncate(0);
+	draft->edit.Truncate(0);
+	draft->unsure = false;
+	return again;
+}
+
+
+// Looks whether the post of an earlier try is there after all: one of after
+// that try, and the same in what a person would call the same post.
 static status_t
 find_sent(const Draft& draft, BString* id, int32* cancelled)
 {
 	if (!is_id(draft.me))
 		return B_BAD_VALUE;
 	BString path("/api/v1/accounts/");
-	path << draft.me << "/statuses?limit=5&exclude_reblogs=true";
+	path << draft.me << "/statuses?limit=20&exclude_reblogs=true";
 	const Page page = load_page(draft.account, path, PAGE_POSTS, cancelled);
 	if (!page.answer.IsOk())
 		return page.answer.status;
+	// By the clock of the server, which may be another one than ours: how
+	// long ago the first try was, and a little for a clock without parts of
+	// seconds.
+	time_t now = read_http_time(page.answer.date);
+	if (now == 0)
+		now = time(NULL);
+	const time_t since = now - (system_time() - draft.firstTry) / 1000000 - 5;
 	for (size_t i = 0; i < page.posts.size(); i++) {
-		if (page.posts[i]->replyTo != draft.replyTo)
+		const Post& post = *page.posts[i];
+		// a server may make "unlisted" of "public" for some people
+		if (post.created < since || post.replyTo != draft.replyTo
+			|| (post.visibility != draft.sentVisibility
+				&& (draft.sentVisibility != VISIBLE_PUBLIC
+					|| post.visibility != VISIBLE_UNLISTED))) {
 			continue;
+		}
 		BString text;
 		BString warning;
-		const Answer answer = load_source(draft.account, page.posts[i]->id,
-			&text, &warning, cancelled);
+		const Answer answer = load_source(draft.account, post.id, &text,
+			&warning, cancelled);
 		if (!answer.IsOk())
 			return answer.status;
-		if (text == draft.sentText) {
-			*id = page.posts[i]->id;
+		if (trimmed(text) == trimmed(draft.sentText)) {
+			*id = post.id;
 			return B_OK;
 		}
 	}
@@ -414,40 +520,50 @@ publish(const Draft& draft, int32* cancelled)
 	result.draft = draft;
 	Draft& next = result.draft;
 
-	// Descriptions that were written after the picture went up.
-	for (size_t i = 0; i < next.media.size(); i++) {
+	bool changed = body_of(next) != next.sentBody;
+	for (size_t i = 0; i < next.media.size(); i++)
+		changed |= next.media[i].description != next.media[i].sentDescription;
+	if (next.unsure && next.edit.IsEmpty() && (changed
+			|| next.key.IsEmpty() || system_time() - next.firstTry > kKeyLife)) {
+		// Something was changed after a try of which nobody knows whether it
+		// arrived. The key is of what was sent then, and a new one could
+		// place the post twice: so look first.
+		BString sent;
+		result.answer.status = find_sent(next, &sent, cancelled);
+		if (!result.answer.IsOk())
+			return result;
+		next.key.Truncate(0);
+		if (!sent.IsEmpty()) {
+			if (next.visibility != next.sentVisibility
+				|| next.quote != next.sentQuote) {
+				result.alreadyThere = true;
+				result.answer.status = B_NOT_ALLOWED;
+				return result;
+			}
+			next.edit = sent;
+		}
+		next.unsure = false;
+	}
+
+	// Descriptions that were written after the picture went up. Those of a
+	// post that is there go with its text.
+	for (size_t i = 0; i < next.media.size() && next.edit.IsEmpty(); i++) {
 		DraftMedia& media = next.media[i];
-		if (media.existing || media.description == media.sentDescription)
+		if (media.description == media.sentDescription)
 			continue;
-		JsonText body;
-		body.Add("description", media.description);
+		JsonText description;
+		description.Add("description", media.description);
 		BString path("/api/v1/media/");
 		path << media.id;
 		Call call("PUT", path);
-		call.body = body.Finish();
+		call.body = description.Finish();
 		result.answer = call_server(draft.account, call, cancelled);
 		if (!result.answer.IsOk())
 			return result;
 		media.sentDescription = media.description;
 	}
 
-	BString body = body_of(next);
-	if (next.unsure && next.edit.IsEmpty() && body != next.sentBody) {
-		// The text was changed after a try of which nobody knows whether it
-		// arrived. The key is of the old text, and a new one could place the
-		// post twice: so look first.
-		BString sent;
-		result.answer.status = find_sent(next, &sent, cancelled);
-		if (!result.answer.IsOk())
-			return result;
-		next.unsure = false;
-		next.key.Truncate(0);
-		if (!sent.IsEmpty()) {
-			next.edit = sent;
-			body = body_of(next);
-		}
-	}
-
+	const BString body = body_of(next);
 	BString path("/api/v1/statuses");
 	if (!next.edit.IsEmpty())
 		path << '/' << next.edit;
@@ -462,8 +578,12 @@ publish(const Draft& draft, int32* cancelled)
 		}
 		call.key = next.key;
 	}
+	if (!next.unsure)
+		next.firstTry = system_time();
 	next.sentText = next.text;
 	next.sentBody = body;
+	next.sentQuote = next.quote;
+	next.sentVisibility = next.visibility;
 	result.answer = call_server(draft.account, call, cancelled);
 	next.unsure = result.answer.MayHaveArrived();
 	if (result.answer.IsOk())
@@ -551,6 +671,12 @@ EventReader::_Line()
 	if (fLine.EndsWith("\r"))
 		fLine.Truncate(fLine.Length() - 1);
 	if (fLine.IsEmpty()) {
+		if (fName == "status.update") {
+			// the whole post; it is asked for again, so only the id
+			BMessage post;
+			const bool good = BPrivate::BJson::Parse(fData, post) == B_OK;
+			fData = good ? post.GetString("id", "") : "";
+		}
 		if (!fName.IsEmpty())
 			fEvent(fName, is_id(fData) ? fData : BString());
 		fName.Truncate(0);
@@ -559,7 +685,10 @@ EventReader::_Line()
 		fName = clean_line(fLine.String() + 6, 40);
 	} else if (fLine.StartsWith("data:")) {
 		// only an id is used from here; the rest is asked for
-		fData = clean_line(fLine.String() + 5, 65);
+		if (fName == "status.update")
+			fData = fLine.String() + 5;
+		else
+			fData = clean_line(fLine.String() + 5, 65);
 	}
 }
 

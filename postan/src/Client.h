@@ -120,7 +120,7 @@ struct DraftMedia {
 	BString				sentDescription;
 	BString				error;
 	bool				existing = false;
-		// of the post that is edited
+		// at the server with a post that is edited, or written again
 };
 
 
@@ -143,8 +143,25 @@ struct Draft {
 	BString				key;
 	BString				sentText;
 	BString				sentBody;
+	BString				sentQuote;
+	post_visibility		sentVisibility = VISIBLE_PUBLIC;
+	bigtime_t			firstTry = 0;
 	bool				unsure = false;
 };
+
+
+// A post as it is at the server, to change it or to write it again.
+void		fill_draft(Draft* draft, const Post& post);
+
+// Whether something is gone when nobody publishes this. "start" is what was
+// in the text before the person wrote anything.
+bool		is_worth_keeping(const Draft& draft, const BString& text,
+				const BString& start);
+
+// Files are at one server only. Gives back those that have to go to the new
+// one, with their descriptions.
+std::vector<DraftMedia> move_draft(Draft* draft, const BString& account,
+				const BString& me);
 
 
 struct Published {
@@ -152,6 +169,10 @@ struct Published {
 	PostRef				post;
 	Draft				draft;
 		// with what has to be kept for the next try
+	bool				alreadyThere = false;
+		// An earlier try did arrive, and who sees the post or what it quotes
+		// was changed since. A server cannot change that, so nothing was
+		// done. The next try looks again: the person may have deleted it.
 };
 
 
@@ -172,12 +193,16 @@ Answer		change(const BString& account, const char* method,
 Answer		load_source(const BString& account, const BString& post,
 				BString* text, BString* warning, int32* cancelled);
 
+// The post as it is now.
+Answer		load_post(const BString& account, const BString& id,
+				PostRef* post, int32* cancelled);
+
 
 // #pragma mark - new posts by themselves
 
 
 // Keeps a connection open and calls "event" with the name of what happened,
-// and with the id for "delete". Returns when it is cancelled, or when the
+// and with the id for "delete" and "status.update". Returns when it is cancelled, or when the
 // server does not do this at this address.
 void		listen(const BString& account,
 				const std::function<void(const char* event,

@@ -76,3 +76,5 @@ The server does not take this kind of file.	Le serveur n’accepte pas ce type d
 Sign in to %server% there	Connectez-vous à %server% là-bas
 Show notifications	Afficher les notifications
 The file is too large for the server.	Le fichier est trop volumineux pour le serveur.
+The server already has this post, as %visibility%. That cannot be changed. Delete it first, and then publish this one.	Le serveur a déjà ce message, avec la visibilité %visibility%. Cela ne peut plus changer. Supprimez-le d’abord, puis publiez celui-ci.
+The server did not answer. The old post may still be there: look before you publish this one.	Le serveur n’a pas répondu. L’ancien message est peut-être encore là : vérifiez avant de publier celui-ci.

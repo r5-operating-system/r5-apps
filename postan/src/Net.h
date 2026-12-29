@@ -74,6 +74,8 @@ struct Answer {
 	BString				older;
 	BString				newer;
 		// the ids for the pages after and before this one
+	BString				date;
+		// what time it is at the server, as it says that
 
 	bool				IsOk() const { return status == B_OK; }
 	bool				MayHaveArrived() const;

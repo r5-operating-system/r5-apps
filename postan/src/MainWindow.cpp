@@ -28,12 +28,14 @@
 #include <Screen.h>
 #include <ScrollView.h>
 #include <SeparatorItem.h>
+#include <SeparatorView.h>
 #include <StringView.h>
 #include <TextView.h>
 #include <TimeFormat.h>
 
 #include <ChromeView.h>
 #include <OnlineAccounts.h>
+#include <R5IconView.h>
 #include <R5Icons.h>
 #include <R5UI.h>
 #include <SegmentedControl.h>
@@ -330,7 +332,7 @@ MainWindow::MainWindow()
 
 	BGroupView* const note = new BGroupView(B_HORIZONTAL, px(10));
 	fNote = note;
-	fNoteIcon = new IconView(ICON_WARNING, px(16));
+	fNoteIcon = new BIconView("note icon");
 	fNoteText = make_label("note text", "");
 	fNoteButton = new BButton("note button", "", new BMessage(kMsgNote));
 	BLayoutBuilder::Group<>(note)
@@ -357,7 +359,7 @@ MainWindow::MainWindow()
 			.Add(fPublicTabs)
 			.AddGlue()
 		.End()
-		.Add(new LineView(B_HORIZONTAL));
+		.Add(new BSeparatorView(B_HORIZONTAL, B_PLAIN_BORDER));
 
 	fNewItems = new NewItemsView;
 	fList = new PostList("posts", this);
@@ -392,7 +394,7 @@ MainWindow::MainWindow()
 	BGroupView* const bar = new BGroupView(B_VERTICAL, 0);
 	fReplyBar = bar;
 	BLayoutBuilder::Group<>(bar)
-		.Add(new LineView(B_HORIZONTAL))
+		.Add(new BSeparatorView(B_HORIZONTAL, B_PLAIN_BORDER))
 		.AddGroup(B_VERTICAL)
 			.SetInsets(px(14), px(10), px(14), px(10))
 			.Add(fReply)
@@ -400,7 +402,7 @@ MainWindow::MainWindow()
 	BGroupView* const side = new BGroupView(B_HORIZONTAL, 0);
 	fSideView = side;
 	BLayoutBuilder::Group<>(side)
-		.Add(new LineView(B_VERTICAL))
+		.Add(new BSeparatorView(B_VERTICAL, B_PLAIN_BORDER))
 		.AddGroup(B_VERTICAL, 0)
 			.AddGroup(B_HORIZONTAL, px(6))
 				.SetInsets(px(14), px(4), px(8), px(4))
@@ -408,7 +410,7 @@ MainWindow::MainWindow()
 				.Add(fSideTitle, 1)
 				.Add(close)
 			.End()
-			.Add(new LineView(B_HORIZONTAL))
+			.Add(new BSeparatorView(B_HORIZONTAL, B_PLAIN_BORDER))
 			.Add(sideScroll, 1)
 			.Add(fReplyBar)
 		.End();
@@ -417,7 +419,7 @@ MainWindow::MainWindow()
 	BGroupView* const columns = new BGroupView(B_HORIZONTAL, 0);
 	fColumns = columns->GroupLayout();
 	fColumns->AddView(fSources, 0);
-	fColumns->AddView(new LineView(B_VERTICAL), 0);
+	fColumns->AddView(new BSeparatorView(B_VERTICAL, B_PLAIN_BORDER), 0);
 	fColumns->AddView(fCenter, 1);
 	fSideItem = fColumns->AddView(fSideView, 1);
 
@@ -596,8 +598,9 @@ MainWindow::_UpdatePostMenu(BMenu* menu, const Target& target)
 		{ kMsgMute, word_with("mute", "name", name), any && !own },
 		{ kMsgBlock, word_with("block", "name", name), any && !own },
 		{ kMsgReport, word_with("report", "name", name), any && !own },
-		{ kMsgEdit, word("editPost"), own },
-		{ kMsgRedraft, word("redraft"), own },
+		// a server takes the poll and its votes away with both
+		{ kMsgEdit, word("editPost"), own && post->poll == NULL },
+		{ kMsgRedraft, word("redraft"), own && post->poll == NULL },
 		{ kMsgDelete, word("delete"), own }
 	};
 	for (size_t i = 0; i < B_COUNT_OF(kItems); i++) {
@@ -623,6 +626,7 @@ MainWindow::_UpdateIcons()
 	fBackButton->SetIcon(icon(ICON_BACK, px(16)),
 		B_CREATE_DISABLED_ICON_BITMAPS);
 	fSearch->SetIcon(icon(ICON_SEARCH, px(16)));
+	fNoteIcon->SetIcon(icon(ICON_WARNING, px(16)));
 }
 
 
@@ -707,18 +711,15 @@ MainWindow::QuitRequested()
 	if (fReply->IsBusy())
 		return false;
 	// Windows with a post that was begun ask for themselves.
-	for (int32 i = be_app->CountWindows() - 1; i >= 0; i--) {
-		ComposeWindow* const window = dynamic_cast<ComposeWindow*>(
-			be_app->WindowAt(i));
-		if (window == NULL)
-			continue;
-		window->PostMessage(B_QUIT_REQUESTED);
-		const BMessenger messenger(window);
+	while (!fComposing.empty()) {
+		const BMessenger window(fComposing.back());
+		window.SendMessage(B_QUIT_REQUESTED);
 		const bigtime_t end = system_time() + 500000;
-		while (messenger.IsValid() && system_time() < end)
+		while (window.IsValid() && system_time() < end)
 			snooze(10000);
-		if (messenger.IsValid())
+		if (window.IsValid())
 			return false;
+		fComposing.pop_back();
 	}
 	if (fReply->HasText()) {
 		BAlert* const alert = new BAlert(word("discardTitle"),
@@ -1350,8 +1351,10 @@ MainWindow::_Load(const FeedRef& page, bool more)
 			if (loaded.answer.IsOk()) {
 				_Merge(page, loaded, more);
 				page->loaded = true;
-				if (!more)
+				if (!more) {
 					page->fresh.clear();
+					page->freshCut = false;
+				}
 			}
 			_ShowPage(page);
 		};
@@ -1685,6 +1688,7 @@ MainWindow::_Refresh(const FeedRef& page, bool asked)
 					if (ids.insert(page->fresh[i]->id).second)
 						rows.push_back(page->fresh[i]);
 				}
+				page->freshCut |= cut_list(&rows, kMostRows);
 				page->fresh = rows;
 			}
 			if (show && page == fPage)
@@ -1706,17 +1710,16 @@ MainWindow::_ShowFresh()
 		std::set<BString> ids;
 		for (size_t i = 0; i < rows.size(); i++)
 			ids.insert(rows[i]->id);
-		for (size_t i = 0; i < fPage->rows.size(); i++) {
+		for (size_t i = 0; i < fPage->rows.size() && !fPage->freshCut; i++) {
 			if (ids.insert(fPage->rows[i]->id).second)
 				rows.push_back(fPage->rows[i]);
 		}
-		if (rows.size() > kMostRows) {
-			// what is cut off can be loaded again
-			rows.resize(kMostRows);
+		// what is cut off can be loaded again
+		if (cut_list(&rows, kMostRows) || fPage->freshCut)
 			fPage->older = rows.back()->post->timelineId;
-		}
 		fPage->rows = rows;
 		fPage->fresh.clear();
+		fPage->freshCut = false;
 	}
 	_ShowPage(fPage);
 	fList->ScrollToTop();
@@ -2103,7 +2106,11 @@ MainWindow::_StreamEvent(BMessage* message)
 		}
 	} else if (event == "delete")
 		_RemovePost(account, message->GetString("id", ""));
-	else if (event == "update" || event == "notification"
+	else if (event == "status.update") {
+		const BString post(message->GetString("id", ""));
+		if (is_id(post) && _HasPost(account, post))
+			_LoadPost(account, post);
+	} else if (event == "update" || event == "notification"
 		|| event == "conversation") {
 		_LookAt(id, event);
 	}
@@ -2242,16 +2249,21 @@ MainWindow::_Target() const
 
 void
 MainWindow::_ForEachPost(const AccountRef& account, const BString& id,
-	const std::function<void(Post&)>& change)
+	const std::function<void(Post& post, bool quoted)>& change)
 {
 	std::set<Post*> done;
 	const auto each = [&](const FeedRef& page) {
 		if (page == NULL || page->account != account)
 			return;
 		const auto look = [&](const PostRef& post) {
-			for (PostRef at = post; at != NULL; at = at->quote) {
-				if (at->id == id && done.insert(at.get()).second)
-					change(*at);
+			if (post == NULL)
+				return;
+			if (post->id == id && done.insert(post.get()).second)
+				change(*post, false);
+			const PostRef quote(post->quote);
+			if (quote != NULL && quote->id == id
+				&& done.insert(quote.get()).second) {
+				change(*quote, true);
 			}
 		};
 		for (size_t i = 0; i < page->rows.size(); i++) {
@@ -2279,11 +2291,53 @@ MainWindow::_ReplacePost(const AccountRef& account, const PostRef& post)
 	if (post == NULL)
 		return;
 	const Post fresh(*post);
-	_ForEachPost(account, post->id, [&](Post& old) {
+	_ForEachPost(account, post->id, [&](Post& old, bool quoted) {
 		Post next(fresh);
+		if (quoted) {
+			// what is quoted shows no quote of its own
+			next.quote = old.quote;
+			next.quoteGone = old.quoteGone;
+		}
 		next.booster = old.booster;
 		next.timelineId = old.timelineId;
 		old = next;
+	});
+}
+
+
+bool
+MainWindow::_HasPost(const AccountRef& account, const BString& id)
+{
+	bool found = false;
+	_ForEachPost(account, id, [&](Post&, bool) { found = true; });
+	return found;
+}
+
+
+// Somebody changed it: the rows show it as it is now.
+void
+MainWindow::_LoadPost(const AccountRef& account, const BString& id)
+{
+	const BString accountID(account->id);
+	const BString busy = BString(accountID) << "/post/" << id;
+	const BString again = BString(busy) << "/again";
+	if (!is_id(id))
+		return;
+	if (!fBusy.insert(busy).second) {
+		// changed once more while it was on its way
+		fBusy.insert(again);
+		return;
+	}
+	fCourier.Do([=](int32* cancelled) -> Finish {
+		PostRef post;
+		const Answer answer = load_post(accountID, id, &post, cancelled);
+		return [=] {
+			fBusy.erase(busy);
+			if (answer.IsOk())
+				_ReplacePost(account, post);
+			if (fBusy.erase(again) != 0)
+				_LoadPost(account, id);
+		};
 	});
 }
 
@@ -2342,7 +2396,7 @@ MainWindow::_Toggle(const Target& target, const char* on, const char* off,
 		return;
 	const bool turnOn = !((*target.post).*flag);
 	const auto set = [=](bool value) {
-		_ForEachPost(account, id, [=](Post& post) {
+		_ForEachPost(account, id, [=](Post& post, bool) {
 			if (post.*flag == value)
 				return;
 			post.*flag = value;
@@ -2473,7 +2527,9 @@ MainWindow::_Vote(const Target& target)
 				_ActionFailed(account, answer);
 				return;
 			}
-			_ForEachPost(account, id, [&](Post& post) { post.poll = poll; });
+			_ForEachPost(account, id, [&](Post& post, bool) {
+				post.poll = poll;
+			});
 		};
 	});
 }
@@ -2580,6 +2636,19 @@ MainWindow::_Compose(const AccountRef& account, const PostRef& post,
 		window->View()->SetQuote(std::make_shared<Post>(*post));
 		window->KeepAccount();
 	}
+	_ShowCompose(window);
+}
+
+
+void
+MainWindow::_ShowCompose(ComposeWindow* window)
+{
+	for (size_t i = fComposing.size(); i-- > 0;) {
+		if (!fComposing[i].IsValid())
+			fComposing.erase(fComposing.begin() + i);
+	}
+	// a messenger, because the window goes away by itself
+	fComposing.push_back(BMessenger(window));
 	window->Show();
 }
 
@@ -2589,42 +2658,60 @@ MainWindow::_DeletePost(const AccountRef& account, const PostRef& post,
 	bool redraft)
 {
 	const BString accountID(account->id);
-	const PostRef copy = std::make_shared<Post>(*post);
+	const BString id(post->id);
 	fActions.Do([=](int32* cancelled) -> Finish {
+		PostRef now;
 		BString text;
 		BString warning;
 		Answer answer;
 		if (redraft) {
-			// the text first: without it nothing is taken away
-			answer = load_source(accountID, copy->id, &text, &warning,
-				cancelled);
+			// all of it first: without it nothing is taken away
+			answer = load_post(accountID, id, &now, cancelled);
+			if (answer.IsOk() && now->poll != NULL) {
+				// the votes would be gone
+				answer.status = B_NOT_SUPPORTED;
+			}
+			if (answer.IsOk()) {
+				answer = load_source(accountID, id, &text, &warning,
+					cancelled);
+			}
 		}
-		if (answer.IsOk()) {
+		const bool loaded = answer.IsOk();
+		if (loaded) {
 			BString path("/api/v1/statuses/");
-			path << copy->id;
+			path << id;
 			answer = change(accountID, "DELETE", path, cancelled);
 		}
 		return [=] {
-			if (!answer.IsOk()) {
+			const bool unsure = redraft && loaded && answer.MayHaveArrived();
+			if (!answer.IsOk() && !unsure) {
 				_ActionFailed(account, answer);
 				return;
 			}
-			_RemovePost(account, copy->id);
-			if (!fSide.empty() && fSide.back()->place
-					== (BString("thread/") << copy->id)) {
-				if (fSide.size() > 1)
-					_Back();
-				else
-					_CloseSide();
+			if (unsure)
+				_CheckAnswer(account, answer);
+			else {
+				_RemovePost(account, id);
+				if (!fSide.empty() && fSide.back()->place
+						== (BString("thread/") << id)) {
+					if (fSide.size() > 1)
+						_Back();
+					else
+						_CloseSide();
+				}
 			}
 			if (!redraft)
 				return;
-			std::vector<AccountRef> accounts(1, account);
-			ComposeWindow* const window = new ComposeWindow(this, accounts,
-				account);
+			ComposeWindow* const window = new ComposeWindow(this,
+				std::vector<AccountRef>(1, account), account);
 			window->KeepAccount();
-			window->View()->SetRedraft(copy, text, warning);
-			window->Show();
+			window->View()->SetRedraft(now, text, warning);
+			if (unsure) {
+				window->View()->ShowMessage(B_TRANSLATE("The server did not "
+					"answer. The old post may still be there: look before "
+					"you publish this one."));
+			}
+			_ShowCompose(window);
 		};
 	});
 }
@@ -2698,14 +2785,22 @@ MainWindow::_PostCommand(uint32 command, const Target& target)
 		}
 		case kMsgEdit:
 		{
-			if (!own)
+			if (!own || post->poll != NULL)
 				break;
-			const PostRef copy = std::make_shared<Post>(*post);
+			const BString accountID(account->id);
+			const BString id(post->id);
 			fActions.Do([=](int32* cancelled) -> Finish {
+				// as it is now: it may have been changed elsewhere
+				PostRef now;
 				BString text;
 				BString warning;
-				const Answer answer = load_source(account->id, copy->id,
-					&text, &warning, cancelled);
+				Answer answer = load_post(accountID, id, &now, cancelled);
+				if (answer.IsOk() && now->poll != NULL)
+					answer.status = B_NOT_SUPPORTED;
+				if (answer.IsOk()) {
+					answer = load_source(accountID, id, &text, &warning,
+						cancelled);
+				}
 				return [=] {
 					if (!answer.IsOk()) {
 						_ActionFailed(account, answer);
@@ -2715,8 +2810,8 @@ MainWindow::_PostCommand(uint32 command, const Target& target)
 						std::vector<AccountRef>(1, account), account);
 					window->KeepAccount();
 					window->SetTitle(word("composeEdit"));
-					window->View()->SetEdit(copy, text, warning);
-					window->Show();
+					window->View()->SetEdit(now, text, warning);
+					_ShowCompose(window);
 				};
 			});
 			break;
@@ -2724,9 +2819,9 @@ MainWindow::_PostCommand(uint32 command, const Target& target)
 		case kMsgRedraft:
 		case kMsgDelete:
 		{
-			if (!own)
-				break;
 			const bool redraft = command == kMsgRedraft;
+			if (!own || (redraft && post->poll != NULL))
+				break;
 			BMessage* const answer = new BMessage(kMsgDeleteAnswer);
 			answer->AddString("account", account->id);
 			answer->AddString("post", post->id);
@@ -2910,7 +3005,7 @@ MainWindow::ProfileButton(PostList* list, RowRef row, bool follow)
 		std::vector<AccountRef>(1, target.account), target.account);
 	window->View()->SetVisibility(VISIBLE_DIRECT);
 	window->View()->SetText(BString("@") << row->person->address << " ");
-	window->Show();
+	_ShowCompose(window);
 }
 
 
@@ -3123,6 +3218,7 @@ MainWindow::MessageReceived(BMessage* message)
 			fPage->tab = tab;
 			fPage->rows.clear();
 			fPage->fresh.clear();
+			fPage->freshCut = false;
 			fPage->older.Truncate(0);
 			fPage->loading = false;
 			fPage->loaded = false;
@@ -3163,7 +3259,11 @@ MainWindow::MessageReceived(BMessage* message)
 				message->GetString("account", ""));
 			if (account == NULL)
 				break;
-			_Refresh(_PageFor(account, "home"), true);
+			const BString post(message->GetString("post", ""));
+			if (is_id(post) && _HasPost(account, post))
+				_LoadPost(account, post);
+			else
+				_Refresh(_PageFor(account, "home"), true);
 			if (!fSide.empty())
 				_LoadThread(fSide.back());
 			break;

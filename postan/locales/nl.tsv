@@ -76,3 +76,5 @@ The server does not take this kind of file.	De server accepteert dit soort besta
 Sign in to %server% there	Log daar in op %server%
 Show notifications	Meldingen tonen
 The file is too large for the server.	Het bestand is te groot voor de server.
+The server already has this post, as %visibility%. That cannot be changed. Delete it first, and then publish this one.	De server heeft dit bericht al, als %visibility%. Dat kan niet meer veranderen. Verwijder het eerst en publiceer dit dan.
+The server did not answer. The old post may still be there: look before you publish this one.	De server gaf geen antwoord. Het oude bericht staat er misschien nog: kijk dat na voordat je dit publiceert.

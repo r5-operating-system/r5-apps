@@ -70,9 +70,15 @@ public:
 			IconMenuField*		VisibilityField() const
 									{ return fVisibility; }
 
+	// Something to know before publishing.
+			void				ShowMessage(const char* text)
+									{ _ShowError(text); }
+
 	// The window's buttons and menus.
 			void				ChooseFiles();
-			void				AddFile(const entry_ref& ref);
+			bool				AddFile(const entry_ref& ref,
+									const char* description = "");
+				// false when it cannot go along; the view says why
 			void				ToggleWarning();
 			bool				HasWarning() const { return fShowWarning; }
 			void				Publish();
@@ -115,6 +121,8 @@ private:
 			bool				fBusy;
 			bool				fShowWarning;
 			bool				fColoring;
+			bool				fKeepVisibility;
+				// the person chose it, or what it is about asks for it
 			BString				fPublishing;
 				// which draft is on its way
 			std::map<BString, Kept> fKept;
@@ -131,6 +139,7 @@ private:
 			BAppearanceKit::BTextField* fPlaceholder;
 			BAppearanceKit::BTextField* fWarning;
 			BAppearanceKit::BNote* fError;
+			BString				fErrorText;
 			BView*				fEditor;
 			BAppearanceKit::BRichTextView* fText;
 			BScrollView*		fScroll;

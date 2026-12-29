@@ -63,31 +63,6 @@ private:
 };
 
 
-class IconView : public BView {
-public:
-								IconView(icon_id icon, float side);
-
-			void				SetIcon(icon_id icon);
-	virtual	void				Draw(BRect updateRect);
-	virtual	BSize				MinSize();
-	virtual	BSize				MaxSize();
-	virtual	BSize				PreferredSize();
-
-private:
-			icon_id				fIcon;
-			float				fSide;
-};
-
-
-// One pixel, in the colour of the lines between the parts of a window.
-class LineView : public BView {
-public:
-								LineView(orientation direction);
-
-	virtual	void				Draw(BRect updateRect);
-};
-
-
 void			show_view(BView* view, bool show);
 
 // The items of the menu go to the view that has the focus. BTextView has one

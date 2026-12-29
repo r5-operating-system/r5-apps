@@ -212,6 +212,7 @@ struct Server {
 
 PersonRef	read_person(const BMessage& json);
 PostRef		read_post(const BMessage& json);
+	// What it quotes has no quote of its own, and is never the post itself.
 bool		read_media(const BMessage& json, Media* media);
 std::shared_ptr<Poll> read_poll(const BMessage& json);
 bool		read_conversation(const BMessage& json, Conversation* conversation);
@@ -227,6 +228,20 @@ void		each_in_list(const BMessage& list, int32 most,
 
 // "2026-12-29T09:30:00.000Z", in seconds; 0 when it is not a time.
 time_t		read_time(const char* text);
+time_t		read_http_time(const char* text);
+	// "Tue, 29 Dec 2026 09:30:00 GMT"; 0 when it is something else
+
+
+// Keeps the first "most". True when something was cut off.
+template<typename Type>
+bool
+cut_list(std::vector<Type>* list, size_t most)
+{
+	if (list->size() <= most)
+		return false;
+	list->resize(most);
+	return true;
+}
 
 
 #endif	// MODEL_H

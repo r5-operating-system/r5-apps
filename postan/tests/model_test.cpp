@@ -289,10 +289,40 @@ test_server()
 }
 
 
+static void
+test_repairs()
+{
+	const std::string author = "\"account\":{\"id\":\"1\"}";
+	// a post that quotes itself, in both ways a server writes it
+	PostRef post = read_post(parse("{\"id\":\"7\"," + author
+		+ ",\"quote\":{\"id\":\"7\"," + author + "}}"));
+	CHECK(post != NULL && post->quote == NULL && post->quoteGone);
+	post = read_post(parse("{\"id\":\"7\"," + author
+		+ ",\"quote\":{\"state\":\"accepted\",\"quoted_status\":"
+		"{\"id\":\"7\"," + author + "}}}"));
+	CHECK(post != NULL && post->quote == NULL && post->quoteGone);
+	// two that quote each other end after one
+	post = read_post(parse("{\"id\":\"7\"," + author
+		+ ",\"quote\":{\"id\":\"8\"," + author
+		+ ",\"quote\":{\"id\":\"7\"," + author + "}}}"));
+	CHECK(post != NULL && post->quote != NULL && post->quote->quote == NULL);
+
+	std::vector<int> list(900);
+	CHECK(cut_list(&list, 800) && list.size() == 800);
+	CHECK(!cut_list(&list, 800) && list.size() == 800);
+
+	CHECK(read_http_time("Tue, 29 Dec 2026 09:30:00 GMT")
+		== read_time("2026-12-29T09:30:00Z"));
+	CHECK(read_http_time("") == 0 && read_http_time(NULL) == 0);
+	CHECK(read_http_time("Tue, 29 anF 2026 09:30:00 GMT") == 0);
+}
+
+
 int
 main()
 {
 	test_checks();
+	test_repairs();
 	test_text();
 	test_posts();
 	test_notifications();

@@ -20,6 +20,7 @@
 #include <ChromeView.h>
 #include <Note.h>
 #include <OnlineAccounts.h>
+#include <R5IconView.h>
 #include <TextField.h>
 
 #include <string.h>
@@ -79,7 +80,7 @@ SignInWindow::SignInWindow(BWindow* main, const char* account,
 	fTry(0),
 	fRequest(NULL)
 {
-	fIcon = new IconView(ICON_LOGIN, px(48));
+	fIcon = new BIconView("icon", icon(ICON_LOGIN, px(48)));
 	fTitle = make_label("title", "");
 	BFont font(be_bold_font);
 	font.SetSize(be_plain_font->Size() * 1.5f);
@@ -157,7 +158,7 @@ SignInWindow::_Show(state state)
 	const bool browser = state == STATE_BROWSER;
 	BString subtitle;
 	if (server) {
-		fIcon->SetIcon(ICON_LOGIN);
+		fIcon->SetIcon(icon(ICON_LOGIN, px(48)));
 		fTitle->SetText(word("login"));
 		subtitle = B_TRANSLATE("Use your Mastodon account");
 		fLabel->SetText(B_TRANSLATE("Server:"));
@@ -165,14 +166,14 @@ SignInWindow::_Show(state state)
 			"address."));
 		fLeft->SetLabel(word("createAccount"));
 	} else if (browser) {
-		fIcon->SetIcon(ICON_BROWSER);
+		fIcon->SetIcon(icon(ICON_BROWSER, px(48)));
 		fTitle->SetText(B_TRANSLATE("Continue in your browser"));
 		subtitle = B_TRANSLATE("Sign in to %server% there");
 		fHint->SetText(B_TRANSLATE("This window continues by itself when you "
 			"are done."));
 		fLeft->SetLabel(B_TRANSLATE("Enter a code" B_UTF8_ELLIPSIS));
 	} else {
-		fIcon->SetIcon(ICON_CODE);
+		fIcon->SetIcon(icon(ICON_CODE, px(48)));
 		fTitle->SetText(B_TRANSLATE("Enter the code"));
 		subtitle = B_TRANSLATE("%server% shows it after you sign in");
 		fLabel->SetText(B_TRANSLATE("Code:"));
@@ -209,7 +210,7 @@ SignInWindow::_ShowError(const char* text)
 	show_view(fError, show);
 	show_view(fHint, !show && fState != STATE_CODE);
 	if (fState == STATE_SERVER)
-		fIcon->SetIcon(show ? ICON_NOT_FOUND : ICON_LOGIN);
+		fIcon->SetIcon(icon(show ? ICON_NOT_FOUND : ICON_LOGIN, px(48)));
 }
 
 
