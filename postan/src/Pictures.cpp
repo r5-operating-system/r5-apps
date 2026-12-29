@@ -128,6 +128,15 @@ decode_picture(const void* data, size_t size, float width, float height)
 }
 
 
+void
+free_pictures()
+{
+	BAutolock locker(sLock);
+	sEntries.clear();
+	sSize = 0;
+}
+
+
 Pictures::Pictures(BHandler* window, const std::function<void()>& changed)
 	:
 	fChanged(changed),

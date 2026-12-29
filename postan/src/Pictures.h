@@ -60,5 +60,9 @@ private:
 BBitmap*	decode_picture(const void* data, size_t size, float width,
 				float height);
 
+// At the end of the program, when no window and no work is left and the
+// application still exists: a bitmap cannot be deleted without it.
+void		free_pictures();
+
 
 #endif	// PICTURES_H

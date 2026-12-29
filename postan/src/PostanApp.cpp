@@ -19,7 +19,9 @@
 
 #include "AppParts.h"
 #include "Courier.h"
+#include "Icons.h"
 #include "MainWindow.h"
+#include "Pictures.h"
 #include "Postan.h"
 #include "Words.h"
 
@@ -134,13 +136,17 @@ PostanApp::AboutRequested()
 int
 main()
 {
-	{
-		PostanApp app;
-		app.Run();
-	}
-	// A call may still wait for a server. Nothing of the program is used
-	// after this, so it does not hold the person up.
+	PostanApp app;
+	app.Run();
+	// All windows are gone. Work that is on its way may still make or delete a
+	// bitmap, and that needs the application, unlocked: Run() leaves it locked.
+	if (app.IsLocked())
+		app.Unlock();
+	// A call may still wait for a server. That does not hold the person up,
+	// and nothing is freed under it: the system cleans up.
 	if (!Courier::WaitForAll(3000000))
 		_exit(0);
+	free_pictures();
+	free_icons();
 	return 0;
 }

@@ -87,3 +87,12 @@ forget_icons()
 	}
 	sIcons.clear();
 }
+
+
+void
+free_icons()
+{
+	BAutolock locker(sLock);
+	sIcons.clear();
+	sOld.clear();
+}

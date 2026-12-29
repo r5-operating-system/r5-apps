@@ -54,5 +54,9 @@ const BBitmap*	icon(icon_id id, float side, bool faded = false);
 // old ones stay, because a window may still draw them.
 void		forget_icons();
 
+// At the end of the program, when no window is left and the application still
+// exists: a bitmap cannot be deleted without it.
+void		free_icons();
+
 
 #endif	// ICONS_H
