@@ -16,6 +16,7 @@
 #include <string.h>
 
 #include <chrono>
+#include <set>
 
 #include "../towerup/DemoTower.h"
 #include "../towerup/Photo.h"
@@ -254,10 +255,50 @@ build_rooms(World& world)
 				continue;
 			}
 			if (floor > 6 && can_be_fine(kind))
-				NEED(world.SetFine(world.RoomAt(floor, x)->id, true));
+				NEED(world.Remodel(world.RoomAt(floor, x)->id, kLuxuryWork,
+					floor % 2, false));
 			x += room_type(kind).cells;
 		}
 	}
+}
+
+
+// All that can be found, once as it was and once for visitors
+static void
+build_finds(World& world)
+{
+	world.SetMoney(500000000);
+	world.SetStars(5);
+	NEED(world.BuildGround(kLobby, 0, 60, 60) == kBuilt);
+	world.SetFind(kVault, kLowestFloor, 1000);
+	int floor = -1;
+	for (const RoomKind kind : { kVault, kBath, kOldStation, kCave }) {
+		const int lowest = floor - room_type(kind).floors + 1;
+		for (int f = floor; f >= lowest; f--)
+			NEED(world.BuildGround(kFloor, f, 60, 60) == kBuilt);
+		// One at the right and one at the left
+		for (int i = 0; i < 2; i++) {
+			NEED(world.Remove(lowest, 60));
+			world.SetFind(kind, -1, 1);
+			NEED(world.BuildGround(kFloor, lowest, 60, 1) == kBuilt);
+			world.Tick();
+			NEED(world.Count(kind) == i + 1);
+			world.SetFind(kVault, kLowestFloor, 1000);
+		}
+		floor = lowest - 1;
+	}
+	NEED(world.BuildLift(kNormalLift, -7, 0, 84) == kBuilt);
+	// The second one of each kind
+	std::set<int> seen;
+	std::vector<int> open;
+	for (const auto& pair : world.Rooms()) {
+		if (is_find(pair.second.kind)
+			&& !seen.insert(pair.second.kind).second) {
+			open.push_back(pair.first);
+		}
+	}
+	for (const int id : open)
+		world.OpenFind(id);
 }
 
 
@@ -287,7 +328,7 @@ main(int argc, char** argv)
 			"|mountains|mountains-winter|market|party|dinner|lights"
 			"|celebration|rainbow|star|ghost|guide|keys"
 			"|city-card|coast-card|mountains-card|island-card\n"
-			"|desert-card|works<ticks>]]\n", argv[0]);
+			"|desert-card|works<ticks>|remodel<ticks>|finds|pets]]\n", argv[0]);
 		return 1;
 	}
 	Canvas canvas;
@@ -316,6 +357,8 @@ main(int argc, char** argv)
 		build_basement(made);
 	else if (rooms)
 		build_rooms(made);
+	else if (what == "finds")
+		build_finds(made);
 	else if (what != "title")
 		build(made);
 	World* const demo = what == "title" ? make_demo_tower() : NULL;
@@ -417,6 +460,47 @@ main(int argc, char** argv)
 			scene.Build(world, view, width, height, 0, 1, hand);
 		}
 		NEED(world.Build(kHomeMedium, 19, 83) == kBuilt);
+	}
+	// The same rooms get another interior.
+	if (what.compare(0, 7, "remodel") == 0) {
+		const WorkKind kinds[] = { kStyleWork, kLuxuryWork, kPaintWork };
+		int next = 0;
+		std::vector<int> ids;
+		for (const auto& pair : world.Rooms()) {
+			if (pair.second.floor == (int)view.floor + 1)
+				ids.push_back(pair.first);
+		}
+		for (const int id : ids)
+			next += world.Remodel(id, kinds[next % 3], 1, false);
+		printf("%d rooms\n", next);
+		for (int i = atoi(what.c_str() + 7); i > 0; i--)
+			world.Tick();
+	}
+	if (what == "pets") {
+		int next = 0;
+		for (const auto& pair : world.Rooms())
+			next += world.AddPet(pair.first, next % kPetLooks) > 0;
+		for (int i = 0; i < kDayTicks; i++)
+			world.Tick();
+		int out = 0;
+		while (out < 3) {
+			world.Tick();
+			out = 0;
+			for (const auto& pair : world.Pets()) {
+				const Person& person = *world.FindPerson(pair.second.person);
+				out += pair.second.out && person.state == kOutside;
+			}
+		}
+		for (int i = 0; i < 5; i++)
+			world.Tick();
+		printf("%d pets, minute %d\n", next, world.Minute());
+		for (const auto& pair : world.Pets()) {
+			const Person& person = *world.FindPerson(pair.second.person);
+			if (pair.second.out && person.state == kOutside) {
+				printf("a dog on the street, from %.0f, %d ticks\n",
+					person.x, world.Now() - person.waitedSince);
+			}
+		}
 	}
 	std::vector<uint32_t> pixels(width * height);
 	// A shooting star is gone before that.

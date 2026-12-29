@@ -3209,6 +3209,7 @@ TowerWindow::_TakeNews()
 	int sound = -1;
 	BString done;
 	int64_t reward = 0;
+	int found = -1;
 	for (const News& news : all) {
 		OldNews item;
 		if (!news_text(world, news, item.text))
@@ -3241,7 +3242,13 @@ TowerWindow::_TakeNews()
 			case kNewsJudgeHappy:
 				sound = std::max(sound, (int)kSoundMoney);
 				break;
+			case kNewsFind:
+				found = news.room;
+				sound = std::max(sound, (int)kSoundStar);
+				break;
 			case kNewsWish:
+			case kNewsPet:
+			case kNewsPlanDone:
 			case kNewsJudgeComes:
 			case kNewsSanta:
 				sound = std::max(sound, (int)kSoundNews);
@@ -3258,6 +3265,9 @@ TowerWindow::_TakeNews()
 		_Sound((OnceSound)sound);
 	if (!done.IsEmpty())
 		_ShowDone(done, reward);
+	// It is beside where they dig, so the view stays as it is.
+	if (found >= 0)
+		_Pick(found, -1, -1);
 	if (!all.empty())
 		_Update();
 }
@@ -3545,12 +3555,13 @@ TowerWindow::_GoTo(const BMessage& message)
 	fTower->LockWorld();
 	const World& world = fTower->TheWorld();
 	const Room* const room = world.FindRoom(id);
-	const Person* const person = world.FindPerson(who);
+	const bool person = world.FindPerson(who) != NULL
+		|| world.FindPet(who) != NULL;
 	const Lift* const lift = world.FindLift(shaft);
 	if (room != NULL) {
 		x = room->x + room->Cells() / 2.0f;
 		floor = room->floor + 0.5f;
-	} else if (person != NULL) {
+	} else if (person) {
 		// Where he or she is drawn, or in a lift
 		if (fTower->PlaceOf(who, x, floor))
 			floor += 0.5f;
@@ -3559,14 +3570,14 @@ TowerWindow::_GoTo(const BMessage& message)
 		floor = (lift->bottom + lift->top + 1) / 2.0f;
 	}
 	fTower->UnlockWorld();
-	if (room == NULL && person == NULL && lift == NULL)
+	if (room == NULL && !person && lift == NULL)
 		return;
 	_SetFront(-1);
 	if (x >= 0)
 		fTower->LookAt(x, floor);
 	_Pick(room != NULL ? id : -1, lift != NULL ? shaft : -1,
-		person != NULL ? who : -1);
-	if (person != NULL && message.GetBool("follow", false))
+		person ? who : -1);
+	if (person && message.GetBool("follow", false))
 		fTower->Follow(who);
 }
 

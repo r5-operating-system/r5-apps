@@ -38,7 +38,8 @@ def pack(source, folder):
         os.makedirs(os.path.join(folder, size), exist_ok=True)
     files = glob.glob(os.path.join(source, '*.png')) \
         + glob.glob(os.path.join(source, 'people', 'person-*.png')) \
-        + glob.glob(os.path.join(source, 'people', 'builder-*.png'))
+        + [path for name in ('builder', 'cleaner', 'dog', 'cat') for path
+           in glob.glob(os.path.join(source, 'people', name + '-*.png'))]
     jobs = []
     for path in sorted(files):
         name = os.path.splitext(os.path.basename(path))[0] + '.webp'

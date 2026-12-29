@@ -4182,6 +4182,7 @@ def write_places(path):
         f.write(text)
 
 
+import finds  # noqa: E402
 import lands  # noqa: E402
 import more  # noqa: E402
 import offices  # noqa: E402
@@ -4189,7 +4190,7 @@ import venues  # noqa: E402
 import works  # noqa: E402
 
 BOOKS = (offices, venues, more)
-for book in BOOKS + (lands, works):
+for book in BOOKS + (finds, lands, works):
     book.room = sys.modules[__name__]
 
 
@@ -4206,8 +4207,9 @@ def with_new(name, make, w, floors, looks):
 
 
 ROOMS = [with_new(*r) for r in ROOMS] + lands.ROOMS + works.ROOMS
+ROOMS += finds.ROOMS
 CUT += tuple(r[0] for r in lands.ROOMS) + works.CUT
-ONE_TIME += tuple(r[0] for r in works.ROOMS)
+ONE_TIME += tuple(r[0] for r in finds.ROOMS + works.ROOMS)
 
 args = sys.argv[sys.argv.index('--') + 1:]
 if args[0] == '--places':

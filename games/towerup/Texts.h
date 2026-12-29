@@ -54,6 +54,9 @@ BString		stars_text(int stars);
 BString		person_text(const World& world, const Person& person);
 BString		state_text(const World& world, const Person& person);
 BString		full_name(const Person& person);
+// "Dog of Noor Visser"
+BString		pet_text(const World& world, const Pet& pet);
+BString		pet_state_text(const World& world, const Pet& pet);
 // A place that the player can name
 bool		can_have_name(RoomKind kind);
 // Its own name, or what it is

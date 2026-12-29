@@ -132,3 +132,23 @@ person_bitmap(Shelf& shelf, int look, int width, int height, bool* _sharp)
 	item.from = portrait_frame(*sheet, (float)width / height);
 	return draw(std::vector<Item>(1, item), width, height);
 }
+
+
+BBitmap*
+pet_bitmap(Shelf& shelf, int look, int width, int height, bool* _sharp)
+{
+	const int index = shelf.Find(pet_picture(look));
+	const PictureRef sheet = shelf.Get(index, 0);
+	if (sheet == NULL)
+		return NULL;
+	if (_sharp != NULL)
+		*_sharp = shelf.HasRead(index, 0);
+	const float one = sheet->width / (kPetLies + 1);
+	const float wide = height * one / sheet->height;
+	Item item;
+	item.picture = sheet;
+	item.from = { one * kPetSits, 0, one * (kPetSits + 1),
+		(float)sheet->height };
+	item.to = { (width - wide) / 2, 0, (width + wide) / 2, (float)height };
+	return draw(std::vector<Item>(1, item), width, height);
+}

@@ -73,6 +73,40 @@ private:
 };
 
 
+// One of a few, with two lines
+class ChoiceRow : public PageItem {
+public:
+								ChoiceRow(const BString& name,
+									const BString& note, BMessage* message);
+
+	virtual	void				Draw(BRect updateRect);
+
+private:
+			BString				fName;
+			BString				fNote;
+};
+
+
+// The picture of an interior; the one that is chosen has a blue line round it.
+class StyleTile : public PageItem {
+public:
+								StyleTile(int look, BMessage* message);
+	virtual						~StyleTile();
+
+	static	BSize				TileSize();
+	static	float				Gap();
+			int					Look() const { return fLook; }
+			void				SetPicture(BBitmap* bitmap);
+				// it takes the bitmap
+
+	virtual	void				Draw(BRect updateRect);
+
+private:
+			int					fLook;
+			std::unique_ptr<BBitmap> fPicture;
+};
+
+
 // A step of a story: done, now, or later
 class StepView : public BView {
 public:

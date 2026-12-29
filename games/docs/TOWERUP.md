@@ -8,7 +8,7 @@ TowerUp is a game about a city tower and the people in it, seen from the side. Y
 
 | Class | What it does |
 |---|---|
-| `World` | the rules: rooms, lifts, money, time, goals. It has no picture and no Haiku header. `WorldPlay.cpp` has the part about assignments, known guests, reviews and feasts |
+| `World` | the rules: rooms, lifts, money, time, goals. It has no picture and no Haiku header. `WorldPlay.cpp` has the part about assignments, known guests, reviews and feasts, `WorldWork.cpp` remodeling and what is found under the ground, `WorldPets.cpp` the dogs and cats |
 | `People` | names, days and moods |
 | `Shelf` | reads the pictures when they are needed, and forgets the ones that were not used for a while |
 | `Scene` | turns the world and a view into a list of pictures to draw |
@@ -104,7 +104,15 @@ Visitors leave when a place closes (`World::OpensAt()` says when it opens again)
 
 Most kinds have several interiors, up to 14 for a shop. A new room gets one of them, and the arrows in the panel of the room choose another.
 
+## Remodeling
+
+"Remodel" on the page of a room shows every style as a picture and three kinds of work (`WorkKind`): paint for an hour, another style for three hours, luxury for six. `World::WorkCost()` and `WorkTicks()` have the prices and the times. The room is closed and its people go out (`_SendHome()`), and when the builders are done they come back. Fresh paint and a new style please people for a season (`IsFresh()`). A luxury room that gets one of the usual styles is a standard room again.
+
+"All rooms like this one" makes a `Plan`: paid at once, then one floor at a time from the lowest. "Stop after this floor" gives back the money for the rooms that still had to come, and so does a room that is demolished or burns in the meantime. `RoomsFor()` says which rooms take part. It leaves out those that look like that already.
+
 ## Underground
+
+Three of four things are hidden under every tower: an old station, a bank vault, a bathhouse and a cave (`is_find()`). Which ones, and how deep, follows from the number the tower began with and not from its row of chances, so nothing else changes by it (`World::_HideFinds()`). There is no station on a site without a metro. The builders break through when enough has been dug below the depth of the next one, and it lies beside the place where they dug. `Room::look` is 0 as it was found and 1 when it is open for visitors. The gold of the vault can be sold instead; then the vault is empty floor. A tower from an older version gets its three too.
 
 The metro station, the longer platform and the second track are three kinds of room with one picture: `kMetro`, `kPlatform` and `kTrack` (`is_station()`). The page of the station builds the last two with `World::ExtendStation()`, which finds the place itself and goes through the ground where nothing is built. Platforms beside each other get one train, as long as they are. `World::HallPlace()` is the one place where a hall fits.
 
@@ -132,6 +140,8 @@ Offices, hotel rooms, shops and places to eat or go out can have a name too. The
 
 Everyone has a name, a home or a job, a day and a mood. You can click someone, give them another name and follow them. The mood comes from waiting, noise next door, the rent, vermin and what is near. The button with the smiling face colors the rooms by mood, the one with the coin and the paper by rent. A hotel room that waits for housekeeping is blue. The map has the same colors (`overlay_color()`).
 
+Some homes have a dog or a cat (`Pet`). It lives with one of the residents and has a name that you can change. Dogs are walked in the evening, and in the morning too when their owner is free; cats stay at home. The household is a bit happier with it. A pet has a number from the same row as people and rooms, so clicking, following and the news use the same calls for both.
+
 ## Time, money and seasons
 
 - A day has a morning, lunch, afternoon, evening and night. Two workdays and a weekend day are a season, and four seasons a year.
@@ -156,7 +166,7 @@ Everyone has a name, a home or a job, a day and a mood. You can click someone, g
 
 Every picture was made beforehand in Blender (`towerup/art`), by day and in the evening, in two sizes. The game mixes the two by the hour, and reads the large size when you come close. A portrait is the head and the shoulders of the standing picture; `portrait_frame()` looks for the head, because not everyone is as tall.
 
-A room that is being built shows its walls, then a scaffold with builders on it, and in the last part the room itself behind them (`Scene::_AddWorks()`). They hammer, weld, carry and look at the ceiling, in work clothes with a vest and a helmet. When the floors of the room were laid with it, its walls come up from the floor. A crane stands on the roof as long as something is built near the top, and brings beams, plates and glass. On dry days window cleaners hang in a cradle at the side of a high tower. All of it follows from the time of the game, so it stands still in a pause and goes faster with the speed.
+A room that is being built shows its walls, then a scaffold with builders on it, and in the last part the room itself behind them (`Scene::_AddWorks()`). They hammer, weld, carry and look at the ceiling, in work clothes with a vest and a helmet. When the floors of the room were laid with it, its walls come up from the floor. A crane stands on the roof as long as something is built near the top, and brings beams, plates and glass. On dry days two window cleaners hang in a cradle at the side of a high tower, and a third one comes down on a rope at the other side. A room that is remodeled keeps its old interior until the builders get there: bare walls and then the new one move from the left to the right (`_AddRemodeling()`). Where a pet is at home follows from its number and the hour, and is not saved. All of it follows from the time of the game, so it stands still in a pause and goes faster with the speed.
 
 With Vulkan and a real graphics card the card draws. Without one the processor draws the same list; that is also what happens when Vulkan stops working. "Graphics card" in the settings turns the card off; off and on again tries a card that stopped. `tests/towerup_picture.cpp` compares the two.
 
@@ -240,7 +250,7 @@ On the start screen up, down and Enter choose a button. The keys work in `TowerV
 
 ## Saving
 
-A tower saves itself, in the settings folder of the person. Several towers can exist beside each other. The file of version 1.7 starts with `TowerUp7 `; it has two fields more for each room, `ready` and `rises`, and in an older file every room is finished. Those of version 1.5 and 1.6 start with `TowerUp6 `, of 1.4 with `TowerUp5 `, of 1.3 with `TowerUp4 `, of 1.2 with `TowerUp3 `, of 1.1 with `TowerUp2 ` and older ones with `TowerUp1 `. New versions must keep reading it:
+A tower saves itself, in the settings folder of the person. Several towers can exist beside each other. The file of version 1.8 starts with `TowerUp8 `; it has the remodeling of each room, and at the end the pets, what is still hidden and the plans. That of 1.7 starts with `TowerUp7 `; it was the first with `ready` and `rises` for each room, and in an older file every room is finished. Those of version 1.5 and 1.6 start with `TowerUp6 `, of 1.4 with `TowerUp5 `, of 1.3 with `TowerUp4 `, of 1.2 with `TowerUp3 `, of 1.1 with `TowerUp2 ` and older ones with `TowerUp1 `. New versions must keep reading it:
 
 - add a new `RoomKind` only at the end of the list, and raise the number: an older version does not open a kind that it does not know;
 - never give a picture another number;

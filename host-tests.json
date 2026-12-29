@@ -77,7 +77,9 @@
 			"games/towerup/Scene.cpp",
 			"games/towerup/Shelf.cpp",
 			"games/towerup/World.cpp",
-			"games/towerup/WorldPlay.cpp"
+			"games/towerup/WorldPets.cpp",
+			"games/towerup/WorldPlay.cpp",
+			"games/towerup/WorldWork.cpp"
 		]
 	},
 	{
@@ -90,7 +92,9 @@
 			"games/towerup/People.cpp",
 			"games/towerup/Preferences.cpp",
 			"games/towerup/World.cpp",
-			"games/towerup/WorldPlay.cpp"
+			"games/towerup/WorldPets.cpp",
+			"games/towerup/WorldPlay.cpp",
+			"games/towerup/WorldWork.cpp"
 		]
 	},
 	{

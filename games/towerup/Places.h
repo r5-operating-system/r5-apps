@@ -1842,6 +1842,38 @@ static const Place kHotelSuiteFine1[] = {
 	{ 6.6f, 1.4f, kStand, -1, 0.0f, false, 0.0f }
 };
 
+static const Place kOldStation1[] = {
+	{ 4.0f, 2.9f, kHold, 2, 0.0f, false, 1.0f },
+	{ 8.0f, 2.9f, kHold, 2, 0.0f, false, 1.0f },
+	{ 11.0f, 2.9f, kHold, 2, 0.0f, false, 1.0f },
+	{ 17.4f, 2.9f, kBack, 2, 0.0f, false, 1.0f },
+	{ 19.6f, 2.9f, kBack, 2, 0.0f, false, 1.0f },
+	{ 22.0f, 2.9f, kBack, 2, 0.0f, false, 1.0f }
+};
+
+static const Place kVault1[] = {
+	{ 1.6f, 0.9f, kBack, 2, 0.0f, false, 0.0f },
+	{ 3.0f, 0.9f, kBack, 2, 0.0f, false, 0.0f },
+	{ 7.4f, 0.9f, kBack, 2, 0.0f, false, 0.0f },
+	{ 9.9f, 0.9f, kBack, 2, 0.0f, false, 0.0f }
+};
+
+static const Place kBath1[] = {
+	{ 1.8f, 1.0f, kStand, 1, 0.0f, false, 0.62f },
+	{ 15.4f, 1.0f, kStand, 1, 0.0f, false, 0.62f },
+	{ 16.6f, 1.0f, kStand, 1, 0.0f, false, 0.62f },
+	{ 6.0f, 1.6f, kFront, 0, 0.0f, false, 0.0f },
+	{ 8.4f, 1.6f, kFront, 0, 0.0f, false, 0.0f },
+	{ 11.0f, 1.6f, kFront, 0, 0.0f, false, 0.0f }
+};
+
+static const Place kCave1[] = {
+	{ 1.4f, 1.0f, kBack, 2, 0.0f, false, 0.17f },
+	{ 3.4f, 1.0f, kBack, 2, 0.0f, false, 0.17f },
+	{ 14.2f, 1.0f, kBack, 2, 0.0f, false, 0.17f },
+	{ 16.2f, 1.0f, kBack, 2, 0.0f, false, 0.17f }
+};
+
 
 static const struct {
 	const char*		picture;
@@ -2058,7 +2090,11 @@ static const struct {
 	{ "hotel-double-fine", 0, kHotelDoubleFine0, 2 },
 	{ "hotel-double-fine", 1, kHotelDoubleFine1, 2 },
 	{ "hotel-suite-fine", 0, kHotelSuiteFine0, 2 },
-	{ "hotel-suite-fine", 1, kHotelSuiteFine1, 2 }
+	{ "hotel-suite-fine", 1, kHotelSuiteFine1, 2 },
+	{ "old-station", 1, kOldStation1, 6 },
+	{ "vault", 1, kVault1, 4 },
+	{ "bath", 1, kBath1, 6 },
+	{ "cave", 1, kCave1, 4 }
 };
 
 

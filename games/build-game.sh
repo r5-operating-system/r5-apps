@@ -80,7 +80,7 @@ case "$GAME" in
 		URL=$SNAKE_URL
 		;;
 	towerup)
-		NAME=TowerUp VER=1.7 SIGNATURE=x-vnd.r5-TowerUp
+		NAME=TowerUp VER=1.8 SIGNATURE=x-vnd.r5-TowerUp
 		SUMMARY="Build a city tower and see how people live in it"
 		DESCRIPTION="Build a tower of up to 163 floors with condos, offices, a hotel, shops, restaurants, a theater and elevators, and a metro station deep below. Everyone in it has a name and a day of their own. Zoom in to see what they are doing."
 		URL=https://github.com/r5-operating-system/r5-apps
@@ -263,7 +263,7 @@ if [[ "$GAME" == towerup ]]; then
 	# no others
 	g++ -std=c++17 -O1 -I "$WORK/src" -o "$WORK/names" \
 		-x c++ - "$WORK"/src/Shelf.cpp \
-		"$WORK"/src/{World,WorldPlay,People,Canvas}.cpp -lpthread \
+		"$WORK"/src/{World,WorldPets,WorldPlay,WorldWork,People,Canvas}.cpp -lpthread \
 		< <(tr -d "\r" < "$HERE/tests/towerup_names.cpp")
 	for size in small large; do
 		diff <("$WORK/names" | LC_ALL=C sort) \

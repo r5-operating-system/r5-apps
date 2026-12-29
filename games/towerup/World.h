@@ -85,6 +85,11 @@ enum RoomKind {
 	kObservatory,
 	kTurbine,
 	kLobbyArt,		// stands in a lobby; its look says what it is
+	// What is found while digging: look 0 as it was found, 1 for visitors
+	kOldStation,
+	kVault,
+	kBath,
+	kCave,
 		// New kinds go here, at the end: saved towers hold these numbers.
 	kRoomKinds
 };
@@ -145,6 +150,8 @@ bool			is_ground(RoomKind kind);
 bool			is_venue(RoomKind kind);
 // Where trains stop
 bool			is_station(RoomKind kind);
+// Was there before the tower
+bool			is_find(RoomKind kind);
 
 
 enum RoomState {
@@ -180,6 +187,18 @@ enum ReviewReason {
 	kTooLoud,
 	kReviewReasons
 };
+
+// What the builders do in a room
+enum WorkKind {
+	kNewWork = 0,		// the room itself
+	kPaintWork,
+	kStyleWork,
+	kLuxuryWork,
+	kOpeningWork,		// what was found gets ready for visitors
+	kStandardWork,		// a luxury room gets the usual class again
+	kWorkKinds
+};
+
 
 struct Review {
 	int			name;	// of the person
@@ -218,12 +237,20 @@ struct Room {
 	std::string	ownName;	// given by the player
 	int			ready;		// the tick at which the builders are done, or 0
 	bool		rises;		// its floors are built with it
+	WorkKind	work;		// that is done until then
+	int			toLook;		// how it will look
+	bool		toFine;
+	int			fresh;		// the paint is, until this day
 	std::vector<int> people;	// who belong here
 	std::vector<int> inside;	// who is there
 
 	int			Cells() const { return room_type(kind).cells; }
 	int			Floors() const { return room_type(kind).floors; }
 	bool		IsReady() const { return ready == 0; }
+	// Being built, and not remodeled
+	bool		IsNew() const { return ready != 0 && work == kNewWork; }
+	// Found, and not yet for visitors
+	bool		IsClosedFind() const { return is_find(kind) && look == 0; }
 };
 
 
@@ -276,6 +303,49 @@ struct Person {
 	int			known;		// a KnownGuest + 1, or 0
 	int			legs;		// that are left before giving up; not kept
 };
+
+
+// Lives in a home, and is of one of the people there
+struct Pet {
+	int			id;
+	int			look;
+	int			name;
+	std::string	ownName;	// given by the player
+	int			person;
+	int			room;
+	bool		out;		// for a walk, with that person
+};
+
+// The pictures of art/animals.py: dogs, and then cats
+enum {
+	kDogLooks = 4,
+	kPetLooks = 7
+};
+
+
+// Something under the ground that nobody has seen yet
+struct Find {
+	RoomKind	kind;
+	int			depth;		// the floor below which it can be
+	int			left;		// cells that are dug before it is found
+};
+
+
+// The same work in all rooms of a kind, one floor at a time
+struct Plan {
+	RoomKind	kind;
+	WorkKind	work;
+	int			look;
+	int64_t		price;		// for each, paid when it began
+	std::vector<int> busy;	// rooms
+	std::vector<int> rest;	// that come later, from the lowest floor up
+	int			done;
+};
+
+
+// In Person::errand: this one was at home or in the office when the builders
+// came, or a fire. The other bits are in World.cpp and WorldPets.cpp.
+static const int kSentOut = 2048;
 
 
 // How long the doors of a lift stay open
@@ -451,7 +521,10 @@ enum NewsKind {
 	kNewsTaskDone,		// value: a TaskKind, money: 0 for a free car
 	kNewsStory,			// value: KnownGuest * 4 + step, money
 	kNewsCharacter,		// choose
-	kNewsFeast			// value: a Feast
+	kNewsFeast,			// value: a Feast
+	kNewsFind,			// room
+	kNewsPet,			// room, person, value: the pet
+	kNewsPlanDone		// what, value: how many rooms
 };
 
 enum JudgeReason {
@@ -603,12 +676,42 @@ public:
 			// Another interior; for a shop also another trade
 	static	int64_t				LookCost(RoomKind kind)
 									{ return room_type(kind).cost / 10; }
-			bool				SetLook(int room, int look);
 			// The finer class costs more once, and brings half as much again.
 	static	int64_t				FineCost(RoomKind kind)
 									{ return room_type(kind).cost * 3 / 5; }
 			bool				CanSetFine(const Room& room) const;
-			bool				SetFine(int room, bool fine);
+			// Builders paint a room, give it another style or another
+			// class. It is closed meanwhile. Only kLuxuryWork and
+			// kStandardWork change the class.
+	static	bool				CanRemodel(RoomKind kind);
+			bool				CanRemodel(const Room& room, WorkKind work)
+									const;
+			// The class of the room after the work
+	static	bool				IsFineAfter(const Room& room, WorkKind work);
+	static	int64_t				WorkCost(const Room& room, WorkKind work);
+	static	int					WorkTicks(RoomKind kind, WorkKind work);
+			// Those that would get it: this one, or all of its kind that do
+			// not look like that yet. A style is for rooms of its own class.
+			std::vector<int>	RoomsFor(int room, WorkKind work, int look,
+									bool all) const;
+			bool				Remodel(int room, WorkKind work, int look,
+									bool all);
+			const std::vector<Plan>& Plans() const { return fPlans; }
+			const Plan*			PlanFor(int room) const;
+			// The rooms that wait stay as they are, and are paid back.
+			void				StopPlan(RoomKind kind);
+			// Fresh paint is liked for a season.
+			bool				IsFresh(const Room& room) const
+									{ return Day() < room.fresh; }
+
+			// What was found under the ground
+	static	int64_t				OpenCost(RoomKind kind)
+									{ return room_type(kind).cost; }
+			bool				OpenFind(int room);
+	static	int64_t				GoldValue() { return 300000; }
+			bool				SellGold(int room);
+				// The vault is empty floor after that.
+			int					HiddenFinds() const { return fFinds.size(); }
 	static	int64_t				ArtCost(int look);
 			// How many different pieces of art the lobbies have
 			int					ArtPieces() const;
@@ -626,6 +729,13 @@ public:
 			const Room*			FindRoom(int id) const;
 			Lift*				FindLift(int id);
 			const Lift*			FindLift(int id) const;
+			const std::map<int, Pet>& Pets() const { return fPets; }
+			Pet*				FindPet(int id);
+			const Pet*			FindPet(int id) const;
+			// Of a home, or NULL
+			const Pet*			PetIn(int room) const;
+			// Goes to work or to school on working days
+	static	bool				HasJob(const Person& person);
 			Person*				FindPerson(int id);
 			const Person*		FindPerson(int id) const;
 			const std::map<int, Room>& Rooms() const { return fRooms; }
@@ -903,6 +1013,9 @@ public:
 			void				SetStory(KnownGuest guest, int step);
 			void				SetParty() { fPartyDay = Day(); }
 			void				SetTask(int index, TaskKind kind, int goal);
+			void				SetFind(RoomKind kind, int depth, int left)
+									{ fFinds.assign(1, { kind, depth, left }); }
+			int					AddPet(int room, int look);
 
 private:
 	// A way from one floor to another: "id" is a room (stairs) or a lift.
@@ -941,6 +1054,8 @@ private:
 		std::vector<Person> people;
 		Lift			lift;		// as it was
 		bool			reward;		// a car that was free
+		bool			gold;		// was sold
+		std::vector<Pet> pets;
 	};
 	struct Done {
 		int				until;		// the tick
@@ -968,6 +1083,17 @@ private:
 			void				_Place(Room& room, int floor, int x);
 			void				_Reroute(int room, bool isGone);
 			void				_Dress(Room& room, int look, bool fine);
+			void				_StartWork(Room& room, WorkKind work, int look);
+			void				_EndWork(Room& room);
+			void				_ContinuePlans();
+			void				_HideFinds();
+			void				_BreakThrough();
+			Pet&				_AddPet(Room& room);
+			void				_MayGetPet(Room& room);
+			void				_MorePets();
+			void				_ForgetPets(int room);
+			bool				_WalksDog(Person& person);
+			void				_MendMore();
 			bool				_BuildFloors(RoomKind kind, int floor, int x);
 			BuildResult			_Check(RoomKind kind, int floor, int x,
 									int64_t& cost) const;
@@ -1139,6 +1265,9 @@ private:
 			int					fSwapDay;
 			int					fFreeCars;
 			Story				fStories[kKnownGuests];
+			std::map<int, Pet>	fPets;
+			std::vector<Find>	fFinds;		// the next one first
+			std::vector<Plan>	fPlans;
 
 			// not kept
 			std::set<int>		fWorks;		// rooms that are being built
@@ -1150,6 +1279,11 @@ private:
 			bool				fJoins;
 			bool				fNewStep;	// the next change is not joined
 			std::set<int>		fSearched;	// cells that were dug before
+			struct {
+				int				floor;
+				int				x;
+				int				cells;		// 0: nothing is found now
+			} fBreak;
 			std::vector<float>	fWaits;		// of each floor
 			int					fTrash;		// what was told, or -1
 

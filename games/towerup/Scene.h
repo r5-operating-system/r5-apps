@@ -144,7 +144,7 @@ public:
 			// Another tower comes.
 			void				Forget();
 
-			// Who is at this place on the screen, or -1
+			// Which person or pet is at this place on the screen, or -1
 			int					PersonAt(float left, float top) const;
 			// Only who was drawn, or would be there, in the last Build()
 			bool				PlaceOf(int person, float& x,
@@ -205,6 +205,12 @@ private:
 			void				_AddCranes(const World& world, float ticks);
 			void				_AddRope(float x, float top, float bottom);
 			void				_AddCradle(const World& world);
+			void				_AddCleaner(int which, int picture, float x,
+									float floor, float y, int way, float light);
+			void				_AddNewRoom(const World& world,
+									const Room& room, float done, float light);
+			void				_AddRemodeling(const World& world,
+									const Room& room, float done, float light);
 			void				_FindFacade(const World& world);
 			bool				_Rises(const World& world, const Room* room)
 									const;
@@ -219,6 +225,16 @@ private:
 			void				_AddPerson(std::vector<Item>& items,
 									int look, const Pose& pose, float light);
 			void				_AddStaff(const Room& room, float light);
+			void				_AddPet(const Pet& pet, float x, float floor,
+									float y, float z, int picture, int way,
+									float light);
+			// Where it is at home
+			void				_AddPets(const World& world);
+			// Beside who takes it for a walk
+			void				_AddDog(const Pet& pet, const Pose& person,
+									float light);
+			const Pet*			_DogWith(const Person& person) const;
+			void				_AddDogWalkers(const World& world, float part);
 			// People who are there for a feast, and who go nowhere
 			void				_AddCrowd(float x, float cells, int floor,
 									int count, bool sits, float light,
@@ -269,7 +285,8 @@ private:
 			int					fSkyline[kSites][4][2][2];
 				// the near one and the far one
 			int					fFeasts[4][2];
-			int					fLooks[kLooks + kBuilders];
+			int					fLooks[kLooks + kBuilders + kCleaners];
+			int					fPets[kPetLooks];
 			int					fSites[2];		// bare, and with walls
 			int					fScaffold;
 			int					fMast;
@@ -344,6 +361,8 @@ private:
 			int					fLayerHeight;
 
 			std::unordered_map<int, Shown> fShown;
+			// The dogs that are out, by who is with them: for this image only
+			std::unordered_map<int, const Pet*> fWalked;
 			std::vector<Spot>	fSpots;
 			std::set<int>		fUnreached;	// rooms
 			int					fChanges;

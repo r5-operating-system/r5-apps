@@ -12,6 +12,8 @@
 %number% people in the tower. Party tonight!	%number% mensen in de toren. Vanavond feest!
 %number% per sec	%number% per sec
 %number%%	%number%%
+%person% has a cat now: %pet%	%person% heeft nu een kat: %pet%
+%person% has a dog now: %pet%	%person% heeft nu een hond: %pet%
 %person% moved in with a partner %place%.	%person% woont nu samen %place%.
 %person% wants: %wish%	%person% wil: %wish%
 %room%, basement %number%	%room%, kelder %number%
@@ -45,6 +47,7 @@ About TowerUp…	Over TowerUp…
 Add a car, %money%	Cabine erbij, %money%
 Afternoon	Middag
 All power from sun and wind, {0, plural, one{# summer day} other{# summer days}} in a row	Alle stroom uit zon en wind, {0, plural, one{# zomerdag} other{# zomerdagen}} achter elkaar
+All rooms like this one	Alle ruimtes zoals deze
 Almost empty	Bijna leeg
 Almost full. Build another one.	Bijna vol. Bouw er nog een.
 Also needed: %room%	Ook nodig: %room%
@@ -55,6 +58,7 @@ Art	Kunst
 Art gallery	Kunstgalerie
 As last season	Zelfde als vorig seizoen
 Ask before demolishing	Vragen voor sloop
+Asleep	Slaapt
 Assignments	Opdrachten
 Assignments and guests	Opdrachten en gasten
 Astronomer	Sterrenkundige
@@ -65,6 +69,7 @@ Audience	Publiek
 Autumn	Herfst
 Average wait	Wachttijd
 Baby %place%: %person%!	Baby %place%: %person%!
+Bank vault	Bankkluis
 Basement %number%	Kelder %number%
 Beach hotel	Strandhotel
 Beautiful place.	Mooi hier.
@@ -109,6 +114,9 @@ Cars	Cabines
 Cars in service	Cabines in dienst
 Cars in service at each time of day	Cabines in dienst per dagdeel
 Cars parked	Geparkeerde auto's
+Cat	Kat
+Cat of %person%	Kat van %person%
+Cave	Grot
 Character	Karakter
 Choose	Kiezen
 Choose Lobby & elevators, then Lobby. Drag along the street until the frame is full.	Kies Lobby en liften, dan Lobby. Sleep over de straat tot het kader vol is.
@@ -135,6 +143,7 @@ Click to jump there	Klik om erheen te springen
 Clock	Klok
 Close	Sluiten
 Closed	Gesloten
+Closed long ago. The train never left	Al heel lang dicht. De trein staat er nog
 Closer to the stars	Dichter bij de sterren
 Cloudy	Bewolkt
 Coffee bar	Koffiebar
@@ -167,6 +176,8 @@ Demolish %name%?	%name% slopen?
 Did something just fly over the roof?	Vloog daar iets over het dak?
 Disco	Discotheek
 Display	Beeld
+Dog	Hond
+Dog of %person%	Hond van %person%
 Dollar	Dollar
 Don't save	Niet bewaren
 Done	Klaar
@@ -207,8 +218,10 @@ Evenings only. Plays or concerts, you choose	Alleen 's avonds. Toneel of concert
 Every 10 min	Elke 10 min
 Every 30 min	Elke 30 min
 Every 5 min	Elke 5 min
+Every evening	Elke avond
 Every hotel room clean at the end of the day, {0, plural, one{# day} other{# days}} in a row	Elke hotelkamer schoon aan het eind van de dag, {0, plural, one{# dag} other{# dagen}} achter elkaar
 Every minute	Elke minuut
+Every morning and evening	Elke ochtend en avond
 Everyone is coming	Iedereen komt langs
 Everything	Alles
 Express elevator	Snellift
@@ -352,8 +365,6 @@ Low	Laag
 Lunch	Lunch
 Lunchtime	Lunchtijd
 Luxury	Luxe
-Luxury costs %money% once.	Luxe kost eenmalig %money%.
-Luxury is possible from three stars.	Luxe kan vanaf drie sterren.
 Machine room	Technische ruimte
 Made for TowerUp in Blender	Gemaakt voor TowerUp in Blender
 Maintenance	Onderhoud
@@ -404,11 +415,11 @@ New neighbors	Nieuwe buren
 New play, %money%	Nieuw stuk, %money%
 New residents: %room% · %floor%	Nieuwe bewoners: %room% · %floor%
 New star! There is more to build now.	Nieuwe ster! Je kunt nu meer bouwen.
+New style	Nieuwe stijl
 New tower	Nieuwe toren
 New tower…	Nieuwe toren…
 News	Nieuws
 Next star at %number%	Volgende ster bij %number%
-Next style	Volgende stijl
 Nice	Mooi
 Nice stuff.	Leuke spullen.
 Night	Nacht
@@ -432,6 +443,7 @@ Not enough stars.	Te weinig sterren.
 Not in the tower	Niet in de toren
 Not on this floor.	Niet op deze verdieping.
 Not one star to be seen down here. No roof garden?	Hier beneden zie ik geen ster. Heb je geen daktuin?
+Not open yet	Nog niet open
 Not ready yet! A few more days.	Nog niet klaar! Paar dagen nog.
 Nothing here.	Hier staat niets.
 Nothing to redo.	Niets om opnieuw te doen.
@@ -447,6 +459,8 @@ Office	Kantoor
 Offices	Kantoren
 Offices & condos	Kantoren en woningen
 Offices pay a tenth more	Kantoren betalen een tiende meer
+Old bathhouse	Oud badhuis
+Old station	Oud station
 On a roof. Most power in summer	Op een dak. In de zomer de meeste stroom
 On a roof. Open on clear evenings	Op een dak. Open op heldere avonden
 On a roof. Power all year round	Op een dak. Het hele jaar stroom
@@ -462,6 +476,7 @@ On the street next to the tower	Op straat, naast de toren
 On the way	Onderweg
 On top of a lobby, up to three floors high	Boven op een lobby, tot drie verdiepingen hoog
 On top of the metro station. More travelers	Boven op het metrostation. Meer reizigers
+One floor at a time	Eén verdieping tegelijk
 One is the maximum.	Er mag er maar één staan.
 One or two people. You sell it once	Een of twee mensen. Je verkoopt hem één keer
 Only in a lobby.	Alleen in een lobby.
@@ -469,11 +484,13 @@ Open	Open
 Open Lobby & elevators, pick Lobby and drag along the street.	Open Lobby en liften, kies Lobby en sleep over de straat.
 Open at night. Very noisy	's Nachts open. Heel veel lawaai
 Open the last tower	Laatste toren openen
+Open to visitors, %money%	Openstellen, %money%
 Open tower	Toren openen
 Open tower…	Toren openen…
 Open until midnight. Noisy	Open tot middernacht. Veel lawaai
 Opens at %time%	Open vanaf %time%
 Other	Overig
+Out for a walk	Wordt uitgelaten
 Out in the city	In de stad
 Out of money. Wait for income.	Je geld is op. Wacht op inkomsten.
 Out of order	Buiten gebruik
@@ -481,6 +498,7 @@ Overview	Overzicht
 Own	Eigen
 Own currency	Eigen valuta
 Paid per day. Closed at weekends	Betaald per dag. In het weekend dicht
+Paint only	Alleen verven
 Panorama bar	Panoramabar
 Parking garage	Parkeergarage
 Parking ramp	Parkeerinrit
@@ -511,9 +529,9 @@ Place of the sign	Plaats van het teken
 Platform	Perron
 Play	Toneel
 Poor	Slecht
+Possible from three stars	Kan vanaf drie sterren
 Pound	Pond
 Power	Stroom
-Previous style	Vorige stijl
 Price	Prijs
 Prices	Prijzen
 Profit in each season	Winst per seizoen
@@ -535,6 +553,9 @@ Recycling center almost full. Build another one.	Afvalstation bijna vol. Bouw er
 Redo	Opnieuw
 Rehearsing all day. Sorry, neighbors.	De hele dag repeteren. Sorry, buren.
 Relaxed	Ontspannen
+Remodel	Verbouwen
+Remodeling done: %number% × %room%	Verbouwing klaar: %number% × %room%
+Remodel…	Verbouwen…
 Remove stop	Stop weghalen
 Rename…	Naam wijzigen…
 Renovate, %money%	Renoveren, %money%
@@ -571,6 +592,7 @@ Season %money%	Seizoen %money%
 Second track	Tweede spoor
 Security	Beveiliging
 Sell	Verkopen
+Sell the gold, %money%	Goud verkopen, %money%
 Sells tickets. Below the street, two floors high	Verkoopt kaartjes. Onder de straat, twee verdiepingen hoog
 Sells tickets. No noise	Verkoopt kaartjes. Geen lawaai
 Seniors	Senioren
@@ -591,6 +613,7 @@ Show condo	Toon woning
 Show files	Toon bestanden
 Show in the tower	Toon in de toren
 Show office	Toon kantoor
+Show owner	Toon baasje
 Show rents	Toon huren
 Show room	Toon kamer
 Show satisfaction	Toon tevredenheid
@@ -629,6 +652,7 @@ Start screen	Startscherm
 Start with %money%	Begin met %money%
 Start with %money%, no fire or bomb	Begin met %money%, geen brand of bom
 Start with assignments	Begin met opdrachten
+Start, %money%	Start, %money%
 Station	Station
 Station hall	Stationshal
 Statistics	Statistieken
@@ -638,6 +662,7 @@ Still needed for star %number%	Nog nodig voor ster %number%
 Still needed to become a true Tower	Nog nodig voor een echte Toren
 Still new	Nog nieuw
 Stop	Stop
+Stop after this floor	Stop na deze verdieping
 Stop the tour	Stop de uitleg
 Stops	Stops
 Storage units	Opslagboxen
@@ -656,8 +681,12 @@ The VIP hated the suite, but will be back.	De VIP vond de suite niks, maar komt 
 The VIP loved it!	De VIP vond het geweldig!
 The VIP waited too long, but will be back.	De VIP moest te lang wachten, maar komt terug.
 The VIP's suite is gone. Next time, then.	De suite van de VIP is weg. Volgende keer dan maar.
+The bank is gone. The gold is still here	De bank is weg. Het goud ligt er nog
 The best room. VIPs sleep here	De beste kamer. Hier slapen VIP's
 The book is done	Haar boek is af
+The builders broke through a wall and found this.	De bouwvakkers braken door een muur en vonden dit.
+The builders come here later.	De bouwvakkers komen hier later.
+The builders found something: %room%!	De bouwvakkers vonden iets: %room%!
 The disk is full.	De schijf is vol.
 The disk is read-only.	Op deze schijf kan niet worden geschreven.
 The elevator is running again.	De lift doet het weer.
@@ -670,6 +699,7 @@ The money never runs out	Het geld raakt nooit op
 The name is too long.	De naam is te lang.
 The picture could not be saved.	De foto kon niet worden bewaard.
 The picture is saved.	De foto is bewaard.
+The room is closed while the builders are there.	Tijdens het werk is de ruimte dicht.
 The settings of TowerUp could not be saved.	De instellingen van TowerUp konden niet worden bewaard.
 The tower %name% can't be opened. Its file was not changed.	De toren %name% kan niet worden geopend. Het bestand is niet veranderd.
 The tower %name% was damaged and has been repaired. A copy of the old file is in %folder%.	De toren %name% was beschadigd en is hersteld. Een kopie van het oude bestand staat in %folder%.
@@ -724,7 +754,6 @@ Unhappy	Ontevreden
 Up to 30 floors. Drag up from the lobby	Tot 30 verdiepingen. Sleep vanaf de lobby omhoog
 Upkeep	Onderhoud
 Use	Gebruiken
-Use this style, %money%	Kies deze stijl, %money%
 VIP	VIP
 VIP in the hotel tonight!	Vannacht een VIP in het hotel!
 Vacant	Leeg
@@ -742,6 +771,7 @@ Waiting	Wacht
 Waiting for an elevator	Wacht op de lift
 Waiting for housekeeping	Wachten op schoonmaak
 Waiting now	Wachten nu
+Walks	Uitlaten
 Warm, no metro	Warm, geen metro
 Way too crowded.	Veel te druk.
 Weakest room	Slechtste ruimte
@@ -760,7 +790,10 @@ Wine cellar	Wijnkelder
 Winter	Winter
 Wish granted! You get %money%.	Wens vervuld! Je krijgt %money%.
 Wishes	Wensen
+With a bit of work the water runs again	Met wat werk stroomt het water weer
+With crystals and a lake	Met kristallen en een meer
 With the doctor	Bij de dokter
+Without the gold the vault is an empty floor.	Zonder het goud blijft er een lege ruimte over.
 Won	Won
 Workday	Werkdag
 Workdays	Werkdagen
@@ -797,6 +830,7 @@ on the ground floor	op de begane grond
 {0, plural, one{# guest} other{# guests}} in your roof gardens in one day	{0, plural, one{# gast} other{# gasten}} in je daktuinen op één dag
 {0, plural, one{# hotel guest} other{# hotel guests}} in one night	{0, plural, one{# hotelgast} other{# hotelgasten}} in één nacht
 {0, plural, one{# hotel room} other{# hotel rooms}}	{0, plural, one{# hotelkamer} other{# hotelkamers}}
+{0, plural, one{# hour} other{# hours}}	{0, plural, one{# uur} other{# uur}}
 {0, plural, one{# is empty} other{# are empty}}	{0, plural, one{# staat leeg} other{# staan leeg}}
 {0, plural, one{# more. Type more of the name.} other{# more. Type more of the name.}}	{0, plural, one{Nog #. Typ meer van de naam.} other{Nog #. Typ meer van de naam.}}
 {0, plural, one{# office} other{# offices}} rented out	{0, plural, one{# kantoor} other{# kantoren}} verhuurd
