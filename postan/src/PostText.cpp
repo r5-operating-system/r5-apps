@@ -86,6 +86,7 @@ Reader::Reader(PostText& result, bool hideQuoteLine)
 	fPre(false),
 	fInQuoteLine(false),
 	fLinkOpen(false),
+	fLink(),
 	fSpanCount(0),
 	fDeeper(0),
 	fHidden(0)

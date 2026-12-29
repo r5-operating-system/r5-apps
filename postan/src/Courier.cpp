@@ -80,6 +80,8 @@ Courier::Do(const Work& work)
 	fState->threads++;
 	atomic_add(&sThreads, 1);
 	resume_thread(thread);
+	// the thread deletes it
+	// cppcheck-suppress memleak
 }
 
 
