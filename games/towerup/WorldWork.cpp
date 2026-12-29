@@ -34,8 +34,18 @@ World::CanRemodel(const Room& room, WorkKind work) const
 	return CanRemodel(room.kind) && room.IsReady() && room.fire == 0
 		&& (judge == NULL || judge->room != room.id)
 		&& (work == kPaintWork
-			|| (work == kStyleWork && looks_of(room.kind, false) > 1)
-			|| (work == kLuxuryWork && (room.fine || CanSetFine(room))));
+			|| (work == kStyleWork && looks_of(room.kind, room.fine) > 1)
+			|| (work == kLuxuryWork && !room.fine && CanSetFine(room))
+			|| (work == kStandardWork && room.fine
+				&& (!is_home(room.kind) || room.rented
+					|| room.state != kUsed)));
+}
+
+
+bool
+World::IsFineAfter(const Room& room, WorkKind work)
+{
+	return work == kLuxuryWork || (work != kStandardWork && room.fine);
 }
 
 
@@ -43,7 +53,7 @@ int64_t
 World::WorkCost(const Room& room, WorkKind work)
 {
 	return work == kPaintWork ? LookCost(room.kind) / 3
-		: work == kLuxuryWork && !room.fine ? FineCost(room.kind)
+		: work == kLuxuryWork ? FineCost(room.kind)
 		: LookCost(room.kind);
 }
 
@@ -55,6 +65,7 @@ World::WorkTicks(RoomKind kind, WorkKind work)
 		case kPaintWork:
 			return kHour;
 		case kStyleWork:
+		case kStandardWork:
 			return 3 * kHour;
 		case kLuxuryWork:
 		case kOpeningWork:
@@ -86,14 +97,13 @@ World::RoomsFor(int id, WorkKind work, int look, bool all) const
 	const Room* const first = FindRoom(id);
 	if (first == NULL || (work != kPaintWork
 			&& (look < 0 || look >= looks_of(first->kind,
-				work == kLuxuryWork)))) {
+				IsFineAfter(*first, work))))) {
 		return rooms;
 	}
 	const auto check = [&](const Room& room) {
-		const bool same = room.look == look
-			&& room.fine == (work == kLuxuryWork);
 		if (CanRemodel(room, work) && PlanFor(room.id) == NULL
-			&& (work == kPaintWork || !same)) {
+			&& (work != kStyleWork
+				|| (room.fine == first->fine && room.look != look))) {
 			rooms.push_back(room.id);
 		}
 	};
@@ -117,7 +127,7 @@ World::_StartWork(Room& room, WorkKind work, int look)
 {
 	room.work = work;
 	room.toLook = work == kPaintWork ? room.look : look;
-	room.toFine = work == kLuxuryWork || (work == kPaintWork && room.fine);
+	room.toFine = IsFineAfter(room, work);
 	room.rises = false;
 	room.ready = fTick + WorkTicks(room.kind, work);
 	fWorks.insert(room.id);
@@ -167,21 +177,13 @@ World::Remodel(int id, WorkKind work, int look, bool all)
 	if (rooms.size() == 1)
 		_StartWork(*FindRoom(rooms[0]), work, look);
 	else {
-		// Those that are of the finer class already cost less.
-		for (const bool fine : { false, true }) {
-			Plan plan = Plan();
-			plan.kind = FindRoom(id)->kind;
-			plan.work = work;
-			plan.look = look;
-			for (const int room : rooms) {
-				if (work != kLuxuryWork ? !fine : FindRoom(room)->fine == fine)
-					plan.rest.push_back(room);
-			}
-			if (plan.rest.empty())
-				continue;
-			plan.price = WorkCost(*FindRoom(plan.rest[0]), work);
-			fPlans.push_back(plan);
-		}
+		Plan plan = Plan();
+		plan.kind = FindRoom(id)->kind;
+		plan.work = work;
+		plan.look = look;
+		plan.rest = rooms;
+		plan.price = WorkCost(*FindRoom(id), work);
+		fPlans.push_back(plan);
 		_ContinuePlans();
 	}
 	if (sAtOnce) {

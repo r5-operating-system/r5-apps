@@ -38,7 +38,9 @@
 static bool
 restyle(World& world, int room, int look, bool fine = false)
 {
-	return world.Remodel(room, fine ? kLuxuryWork : kStyleWork, look, false);
+	const Room* const now = world.FindRoom(room);
+	return now != NULL && world.Remodel(room, now->fine == fine ? kStyleWork
+		: fine ? kLuxuryWork : kStandardWork, look, false);
 }
 
 
@@ -2968,10 +2970,32 @@ test_remodel()
 		&& world.FindRoom(home)->people == family);
 	run(world, 600);
 	CHECK(!world.FindRoom(home)->inside.empty());
-	// Back to the usual class
-	CHECK(world.Remodel(home, kStyleWork, 6, false));
+	// Another style: it stays a luxury room, and has the styles of those.
+	money = world.Money();
+	CHECK(!world.Remodel(home, kStyleWork, 6, false)
+		&& !world.Remodel(home, kLuxuryWork, 0, false));
+	CHECK(world.Remodel(home, kStyleWork, 0, false));
+	CHECK(world.Money() == money - World::LookCost(kHomeLarge));
 	run(world, World::WorkTicks(kHomeLarge, kStyleWork));
-	CHECK(!world.FindRoom(home)->fine && world.FindRoom(home)->look == 6);
+	CHECK(world.FindRoom(home)->fine && world.FindRoom(home)->look == 0);
+	// Back to the usual class
+	CHECK(world.Remodel(home, kStandardWork, 6, false));
+	run(world, World::WorkTicks(kHomeLarge, kStandardWork));
+	CHECK(!world.FindRoom(home)->fine && world.FindRoom(home)->look == 6
+		&& !world.Remodel(home, kStandardWork, 5, false));
+
+	// A style for all of them leaves the other class alone.
+	CHECK(copy.Load(world.Save(), &mended) && !mended);
+	CHECK(copy.Remodel(offices[0], kLuxuryWork, 1, false));
+	run(copy, World::WorkTicks(kOffice, kLuxuryWork));
+	CHECK(copy.FindRoom(offices[0])->fine);
+	const std::vector<int> usual = copy.RoomsFor(offices[1], kStyleWork, 5,
+		true);
+	CHECK(!usual.empty() && std::find(usual.begin(), usual.end(), offices[0])
+		== usual.end());
+	CHECK(copy.RoomsFor(offices[0], kStyleWork, 0, true)
+		== std::vector<int>({ offices[0] }));
+	CHECK(copy.RoomsFor(offices[1], kLuxuryWork, 0, true).size() == 7);
 
 	// All of them, from the lowest floor up; those that look like it already
 	// are left out.

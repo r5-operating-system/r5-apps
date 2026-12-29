@@ -1447,7 +1447,7 @@ Scene::_AddLifts(World& world, float part)
 				shown.seen = fImage;
 				const Spot spot = { person->id, fMoving.back().to };
 				fSpots.push_back(spot);
-				const Pet* const pet = _DogWith(world, *person);
+				const Pet* const pet = _DogWith(*person);
 				if (pet != NULL)
 					dog = pet;
 			}
@@ -1463,15 +1463,12 @@ Scene::_AddLifts(World& world, float part)
 
 // The dog that is out with this person
 const Pet*
-Scene::_DogWith(const World& world, const Person& person)
+Scene::_DogWith(const Person& person) const
 {
 	if (person.kind != kResident)
 		return NULL;
-	for (const auto& pair : world.Pets()) {
-		if (pair.second.out && pair.second.person == person.id)
-			return world.FindPet(pair.first);
-	}
-	return NULL;
+	const auto found = fWalked.find(person.id);
+	return found != fWalked.end() ? found->second : NULL;
 }
 
 
@@ -2095,7 +2092,7 @@ Scene::_AddPeople(World& world, float part, float ticks)
 		return a.pose.y > b.pose.y;
 	});
 	for (const Drawn& drawn : all) {
-		const Pet* const dog = _DogWith(world, *drawn.person);
+		const Pet* const dog = _DogWith(*drawn.person);
 		if (dog != NULL)
 			_AddDog(*dog, drawn.pose, drawn.light);
 		const size_t before = fMoving.size();
@@ -3118,6 +3115,11 @@ Scene::Build(World& world, const View& view, int width, int height,
 	fStill.clear();
 	fMoving.clear();
 	fSpots.clear();
+	fWalked.clear();
+	for (const auto& pair : world.Pets()) {
+		if (pair.second.out)
+			fWalked.emplace(pair.second.person, world.FindPet(pair.first));
+	}
 	fSigns.clear();
 	fLabels.clear();
 	_AddSky(world);
