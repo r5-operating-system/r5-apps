@@ -317,10 +317,84 @@ test_count()
 }
 
 
+// The server to look at Postan with gives what Postan can read.
+static void
+test_demo()
+{
+	Account account;
+	account.id = "demo";
+	CHECK(load_account(&account, &sNever).IsOk());
+	CHECK(account.me != NULL && account.me->id == "1");
+	CHECK(account.limits.version == 7 && account.limits.translates);
+	CHECK(account.feeds.size() == 1 && account.tags.size() == 1);
+	CHECK(account.readUpTo == "2");
+	const Page home = load_page("demo", kHome, PAGE_POSTS, &sNever);
+	CHECK(home.posts.size() == 40 && !home.answer.older.IsEmpty());
+	bool boost = false;
+	bool quote = false;
+	bool poll = false;
+	bool media = false;
+	PostRef thread;
+	for (size_t i = 0; i < home.posts.size(); i++) {
+		const PostRef& post = home.posts[i];
+		boost |= post->booster != NULL;
+		quote |= post->quote != NULL;
+		poll |= post->poll != NULL;
+		if (post->media.size() == 4 && post->booster == NULL) {
+			media = true;
+			thread = post;
+		}
+		for (size_t j = 0; j < post->text.links.size(); j++)
+			CHECK(is_web_address(post->text.links[j].address));
+	}
+	CHECK(boost && quote && poll && media);
+	if (thread != NULL) {
+		const ::Thread loaded = load_thread("demo", thread->id, &sNever);
+		CHECK(loaded.before.empty() && loaded.after.size() == 3);
+	}
+	Page page = load_notifications("demo", false, "", &sNever);
+	CHECK(page.notifications.size() == 5);
+	page = load_page("demo", "/api/v1/conversations?limit=40",
+		PAGE_CONVERSATIONS, &sNever);
+	CHECK(page.conversations.size() == 1);
+	page = load_page("demo", "/api/v2/suggestions?limit=5", PAGE_PEOPLE,
+		&sNever);
+	CHECK(page.people.size() == 2);
+	page = load_page("demo", "/api/v1/trends/tags?limit=5", PAGE_TAGS,
+		&sNever);
+	CHECK(page.tags.size() == 2);
+	const Profile profile = load_profile("demo", "2", false, &sNever);
+	CHECK(profile.answer.IsOk() && profile.relation.following);
+	const Found found = search("demo", "bread", &sNever);
+	CHECK(found.answer.IsOk() && found.tags.size() == 1
+		&& !found.posts.empty());
+	if (thread == NULL)
+		return;
+	BString path("/api/v1/statuses/");
+	path << thread->id << "/favourite";
+	const Answer answer = change("demo", "POST", path, &sNever);
+	const PostRef liked = read_post(answer.json);
+	CHECK(liked != NULL && liked->liked && liked->likes == 13);
+	Draft draft;
+	draft.account = "demo";
+	draft.text = "One < two";
+	draft.replyTo = thread->id;
+	const Published published = publish(draft, &sNever);
+	CHECK(published.answer.IsOk() && published.post != NULL
+		&& published.post->replyTo == thread->id
+		&& published.post->text.text == "One < two");
+}
+
+
 int
 main(int argc, char** argv)
 {
 	gServerPort = atoi(argv[1]);
+	if (argc > 2 && strcmp(argv[2], "demo") == 0) {
+		test_demo();
+		printf(sFailed == 0 ? "demo: ok\n" : "demo: %d failed\n", sFailed);
+		return sFailed == 0 ? 0 : 1;
+	}
 	test_count();
 	test_pages();
 	test_broken();
