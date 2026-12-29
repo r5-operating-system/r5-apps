@@ -169,10 +169,9 @@ World::_MendMore()
 		[](const Plan& plan) {
 			return !CanRemodel(plan.kind) || plan.price < 0
 				|| plan.price > FineCost(plan.kind) || plan.look < 0
-				|| (plan.work != kPaintWork && plan.look >= looks_of(plan.kind,
-					plan.work == kLuxuryWork))
 				|| plan.work == kNewWork || plan.work == kOpeningWork
-				|| (plan.work == kLuxuryWork && !can_be_fine(plan.kind));
+				|| ((plan.work == kLuxuryWork || plan.work == kStandardWork)
+					&& !can_be_fine(plan.kind));
 		}), fPlans.end());
 	std::set<int> listed;
 	for (Plan& plan : fPlans) {
@@ -182,6 +181,9 @@ World::_MendMore()
 				[&](int id) {
 					const Room* const room = FindRoom(id);
 					return room == NULL || room->kind != plan.kind
+						|| (plan.work != kPaintWork
+							&& plan.look >= looks_of(plan.kind,
+								IsFineAfter(*room, plan.work)))
 						|| !listed.insert(id).second;
 				}), rooms->end());
 		}

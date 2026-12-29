@@ -233,8 +233,7 @@ private:
 			// Beside who takes it for a walk
 			void				_AddDog(const Pet& pet, const Pose& person,
 									float light);
-	static	const Pet*			_DogWith(const World& world,
-									const Person& person);
+			const Pet*			_DogWith(const Person& person) const;
 			void				_AddDogWalkers(const World& world, float part);
 			// People who are there for a feast, and who go nowhere
 			void				_AddCrowd(float x, float cells, int floor,
@@ -362,6 +361,8 @@ private:
 			int					fLayerHeight;
 
 			std::unordered_map<int, Shown> fShown;
+			// The dogs that are out, by who is with them: for this image only
+			std::unordered_map<int, const Pet*> fWalked;
 			std::vector<Spot>	fSpots;
 			std::set<int>		fUnreached;	// rooms
 			int					fChanges;

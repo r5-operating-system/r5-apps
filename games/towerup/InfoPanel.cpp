@@ -2187,14 +2187,13 @@ InfoPanel::_BuildRemodel(const World& world, const Room& room)
 	BString where(full_name(room));
 	where << " \xC2\xB7 " << floor_text(room.floor);
 	_AddNote(where);
-	const int usual = looks_of(room.kind, false);
+	const int own = looks_of(room.kind, room.fine);
 	if (fNewLook < 0) {
 		// The next one, so that there is something to start with
-		fWork = room.fine ? kLuxuryWork : usual > 1 ? kStyleWork : kPaintWork;
-		fNewLook = (room.look + 1) % looks_of(room.kind, room.fine);
+		fWork = own > 1 ? kStyleWork : kPaintWork;
+		fNewLook = (room.look + 1) % own;
 	}
-	const bool fine = fWork == kLuxuryWork
-		|| (fWork == kPaintWork && room.fine);
+	const bool fine = World::IsFineAfter(room, fWork);
 	const int looks = looks_of(room.kind, fine);
 	if (looks > 1) {
 		BGridView* const grid = new BGridView(StyleTile::Gap(),
@@ -2214,9 +2213,11 @@ InfoPanel::_BuildRemodel(const World& world, const Room& room)
 		fSharpStyles.assign(looks, false);
 		GroupLayout()->AddView(grid);
 	}
-	for (const WorkKind work : { kPaintWork, kStyleWork, kLuxuryWork }) {
-		if ((work == kStyleWork && usual < 2)
-			|| (work == kLuxuryWork && !can_be_fine(room.kind))) {
+	for (const WorkKind work : { kPaintWork, kStyleWork, kLuxuryWork,
+			kStandardWork }) {
+		if ((work == kStyleWork && own < 2)
+			|| (work == kLuxuryWork && (room.fine || !can_be_fine(room.kind)))
+			|| (work == kStandardWork && !room.fine)) {
 			continue;
 		}
 		static CountFormat hours(B_TRANSLATE("{0, plural, one{# hour} "
@@ -2235,7 +2236,8 @@ InfoPanel::_BuildRemodel(const World& world, const Room& room)
 		ChoiceRow* const row = new ChoiceRow(work == kPaintWork
 				? B_TRANSLATE("Paint only")
 			: work == kStyleWork ? B_TRANSLATE("New style")
-			: B_TRANSLATE("Luxury"), note, message);
+			: work == kLuxuryWork ? B_TRANSLATE("Luxury")
+			: B_TRANSLATE("Standard"), note, message);
 		row->SetTarget(this);
 		GroupLayout()->AddView(row);
 		fWorks.push_back(row);
@@ -2297,8 +2299,7 @@ InfoPanel::_ShowStyles(const Room& room)
 	if (r5_window_scale(Window(), &scale) != B_OK || scale <= 0)
 		scale = 1;
 	const BSize size = StyleTile::TileSize();
-	const bool fine = fWork == kLuxuryWork
-		|| (fWork == kPaintWork && room.fine);
+	const bool fine = World::IsFineAfter(room, fWork);
 	for (size_t i = 0; i < fStyles.size(); i++) {
 		if (fSharpStyles[i])
 			continue;
@@ -3466,7 +3467,7 @@ InfoPanel::MessageReceived(BMessage* message)
 			fNewLook = 0;
 			fTower->LockWorld();
 			const Room* const room = fTower->TheWorld().FindRoom(fId);
-			if (room != NULL && (work == kLuxuryWork) == room->fine)
+			if (room != NULL && World::IsFineAfter(*room, work) == room->fine)
 				fNewLook = (room->look + 1) % looks_of(room->kind, room->fine);
 			fTower->UnlockWorld();
 			ShowRemodel(fId);
@@ -3478,13 +3479,8 @@ InfoPanel::MessageReceived(BMessage* message)
 			if (fWhat != kRemodelPage)
 				return;
 			fNewLook = message->GetInt32("look", 0);
-			const bool paints = fWork == kPaintWork;
-			if (paints) {
-				fTower->LockWorld();
-				const Room* const room = fTower->TheWorld().FindRoom(fId);
-				fWork = room != NULL && room->fine ? kLuxuryWork : kStyleWork;
-				fTower->UnlockWorld();
-			}
+			if (fWork == kPaintWork)
+				fWork = kStyleWork;
 			Refresh();
 			return;
 		}

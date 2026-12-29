@@ -195,6 +195,7 @@ enum WorkKind {
 	kStyleWork,
 	kLuxuryWork,
 	kOpeningWork,		// what was found gets ready for visitors
+	kStandardWork,		// a luxury room gets the usual class again
 	kWorkKinds
 };
 
@@ -679,16 +680,18 @@ public:
 	static	int64_t				FineCost(RoomKind kind)
 									{ return room_type(kind).cost * 3 / 5; }
 			bool				CanSetFine(const Room& room) const;
-			// Builders paint a room, give it another style or make it finer.
-			// It is closed meanwhile. The style of a finer room is
-			// one of the usual class again after kStyleWork.
+			// Builders paint a room, give it another style or another
+			// class. It is closed meanwhile. Only kLuxuryWork and
+			// kStandardWork change the class.
 	static	bool				CanRemodel(RoomKind kind);
 			bool				CanRemodel(const Room& room, WorkKind work)
 									const;
+			// The class of the room after the work
+	static	bool				IsFineAfter(const Room& room, WorkKind work);
 	static	int64_t				WorkCost(const Room& room, WorkKind work);
 	static	int					WorkTicks(RoomKind kind, WorkKind work);
 			// Those that would get it: this one, or all of its kind that do
-			// not look like that yet
+			// not look like that yet. A style is for rooms of its own class.
 			std::vector<int>	RoomsFor(int room, WorkKind work, int look,
 									bool all) const;
 			bool				Remodel(int room, WorkKind work, int look,
@@ -1084,7 +1087,6 @@ private:
 			void				_EndWork(Room& room);
 			void				_ContinuePlans();
 			void				_HideFinds();
-			void				_CountDug(int floor, int x, int cells);
 			void				_BreakThrough();
 			Pet&				_AddPet(Room& room);
 			void				_MayGetPet(Room& room);
