@@ -186,9 +186,10 @@ void		listen(const BString& account,
 // Takes the lines of such a connection, in pieces of any size.
 class EventReader {
 public:
-								EventReader(const std::function<void(
-									const char* event, const BString& id)>&
-									event);
+			typedef std::function<void(const char* event,
+				const BString& id)> Listener;
+
+								EventReader(const Listener& event);
 
 			bool				Read(const char* data, size_t size);
 

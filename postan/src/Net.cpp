@@ -538,7 +538,7 @@ read_picture_size(const uint8* data, size_t size, uint32* width,
 		}
 	} else
 		return false;
-	return *width > 0 && *height > 0;
+	return width[0] > 0 && height[0] > 0;
 }
 
 

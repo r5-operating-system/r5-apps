@@ -668,6 +668,7 @@ kept_name(const Draft& draft)
 	return BString(draft.account) << '/' << draft.replyTo;
 }
 
+
 void
 ComposeView::SetAccount(const AccountRef& account)
 {
