@@ -250,14 +250,20 @@ GameWindow::Begin()
 	_LoadSettings();
 	if (fPlaced)
 		keep_game_window_on_screen(this);
-	else {
-		ResizeToPreferred();
-		BSize largest;
-		const BRect room = game_window_room(this, largest);
-		ResizeTo(std::min(Frame().Width(), largest.width),
-			std::min(Frame().Height(), largest.height));
-		CenterIn(room);
-	}
+	else
+		place_new_game_window(this, fCards, fField);
+}
+
+
+void
+GameWindow::ResizeToField()
+{
+	// Not ResizeToPreferred(): a group layout with more than one row takes
+	// the smallest height of each row for its preferred one.
+	const BPoint corner = Frame().LeftTop();
+	place_new_game_window(this, fCards, fField);
+	MoveTo(corner);
+	keep_game_window_on_screen(this);
 }
 
 
