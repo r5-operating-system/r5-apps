@@ -85,6 +85,16 @@ load_account(Account* account, int32* cancelled)
 		who.status = B_BAD_DATA;
 		return who;
 	}
+	BMessage source;
+	if (who.json.FindMessage("source", &source) == B_OK) {
+		const char* const visibility = source.GetString("privacy", "");
+		for (int32 i = VISIBLE_PUBLIC; i <= VISIBLE_DIRECT; i++) {
+			if (strcmp(visibility, visibility_name((post_visibility)i)) == 0)
+				account->visibility = (post_visibility)i;
+		}
+		account->sensitive = source.GetBool("sensitive", false);
+		account->language = clean_line(source.GetString("language", ""), 20);
+	}
 	Answer answer = call_server(account->id, Call("/api/v2/instance"),
 		cancelled);
 	if (answer.IsOk())
@@ -301,6 +311,18 @@ load_profile(const BString& account, const BString& person, bool own,
 
 
 // #pragma mark - writing
+
+
+Answer
+change(const BString& account, const char* method, const char* path,
+	int32* cancelled, const BString& body)
+{
+	Call call(method, path);
+	call.body = body;
+	if (body.IsEmpty() && strcmp(method, "POST") == 0)
+		call.body = "{}";
+	return call_server(account, call, cancelled);
+}
 
 
 Answer
