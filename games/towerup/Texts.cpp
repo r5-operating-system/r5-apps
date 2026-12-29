@@ -138,7 +138,15 @@ static const KindTexts kRooms[kRoomKinds] = {
 	{ B_TRANSLATE_MARK("Wind turbine"),
 		B_TRANSLATE_MARK("On a roof. Power all year round") },
 	{ B_TRANSLATE_MARK("Art"),
-		B_TRANSLATE_MARK("For in a lobby. Makes people happier") }
+		B_TRANSLATE_MARK("For in a lobby. Makes people happier") },
+	{ B_TRANSLATE_MARK("Old station"),
+		B_TRANSLATE_MARK("Closed long ago. The train never left") },
+	{ B_TRANSLATE_MARK("Bank vault"),
+		B_TRANSLATE_MARK("The bank is gone. The gold is still here") },
+	{ B_TRANSLATE_MARK("Old bathhouse"),
+		B_TRANSLATE_MARK("With a bit of work the water runs again") },
+	{ B_TRANSLATE_MARK("Cave"),
+		B_TRANSLATE_MARK("With crystals and a lake") }
 };
 
 // In the order of the looks
@@ -506,7 +514,7 @@ can_have_name(RoomKind kind)
 		|| kind == kSpa || kind == kTheater || kind == kDisco
 		|| kind == kLibrary || kind == kArtGallery || kind == kConference
 		|| kind == kSharedOffice || kind == kPanoramaBar
-		|| kind == kObservatory || is_food(kind) || is_hotel(kind);
+		|| kind == kObservatory || is_find(kind) || is_food(kind) || is_hotel(kind);
 }
 
 
@@ -596,6 +604,28 @@ state_text(const World& world, const Person& person)
 		}
 	}
 	return B_TRANSLATE("Leaving the tower");
+}
+
+
+BString
+pet_text(const World& world, const Pet& pet)
+{
+	BString text(pet.look < kDogLooks ? B_TRANSLATE("Dog of %person%")
+		: B_TRANSLATE("Cat of %person%"));
+	const Person* const person = world.FindPerson(pet.person);
+	text.ReplaceFirst("%person%", person != NULL ? full_name(*person)
+		: BString("\xE2\x80\x93"));
+	return text;
+}
+
+
+BString
+pet_state_text(const World& world, const Pet& pet)
+{
+	return pet.out ? B_TRANSLATE_COMMENT("Out for a walk", "a dog")
+		: world.Minute() < 390 || world.Minute() > 1350
+			? B_TRANSLATE_COMMENT("Asleep", "a dog or a cat")
+		: B_TRANSLATE("At home");
 }
 
 
@@ -702,6 +732,24 @@ news_text(const World& world, const News& news, BString& text)
 			break;
 		case kNewsFewCustomers:
 			text = B_TRANSLATE("Too few customers: %room% \xC2\xB7 %floor%");
+			break;
+		case kNewsFind:
+			text = B_TRANSLATE("The builders found something: %room%!");
+			break;
+		case kNewsPet:
+		{
+			const Pet* const pet = world.FindPet(news.value);
+			if (pet == NULL)
+				return false;
+			text = pet->look < kDogLooks
+				? B_TRANSLATE("%person% has a dog now: %pet%")
+				: B_TRANSLATE("%person% has a cat now: %pet%");
+			text.ReplaceFirst("%pet%", pet_name(*pet));
+			break;
+		}
+		case kNewsPlanDone:
+			text = B_TRANSLATE("Remodeling done: %number% \xC3\x97 %room%");
+			text.ReplaceFirst("%number%", number_text(news.value));
 			break;
 		default:
 			return false;

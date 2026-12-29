@@ -84,6 +84,15 @@ BUILDERS = [
 WORK = [('strike', 'hammer'), ('struck', 'hammer'), ('kneel', 'torch'),
         ('reach', 'drill'), ('carry', None), ('signal', None)]
 
+# Who cleans the windows, with two pictures more
+CLEANERS = [
+    p(M, 'young', B, '4ca0d0', '2c4a78', '14100e', 'crop', helmet='f0f0ec',
+      shoes='2c3038'),
+    p(F, 'young', C, '4ca0d0', '2c4a78', 'b8783c', 'bun', helmet='f0f0ec',
+      shoes='2c3038'),
+]
+WASH = [('wipe', 'squeegee'), ('carry', 'bucket')]
+
 # Eight of a step, and one for each value of "Doing" after kStand in Places.h
 SIDE = 72
 PICTURES = [(walking(i / 8), SIDE) for i in range(8)] + [
@@ -136,6 +145,9 @@ def main(folder, samples, part, wanted):
     everyone += [('builder-%d' % i, look, [(q, s, None) for q, s in PICTURES]
                   + [(q, SIDE, tool) for q, tool in WORK])
                  for i, look in enumerate(BUILDERS)]
+    everyone += [('cleaner-%d' % i, look, [(q, s, None) for q, s in PICTURES]
+                  + [(q, SIDE, tool) for q, tool in WASH])
+                 for i, look in enumerate(CLEANERS)]
     for number, (name, look, pictures) in enumerate(everyone):
         if number % of != which or wanted and name not in wanted:
             continue

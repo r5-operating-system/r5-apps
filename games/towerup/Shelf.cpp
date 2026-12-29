@@ -48,6 +48,14 @@ picture_name(RoomKind kind, int look, bool fine)
 }
 
 
+std::string
+pet_picture(int look)
+{
+	return look < kDogLooks ? "dog-" + std::to_string(look)
+		: "cat-" + std::to_string(look - kDogLooks);
+}
+
+
 std::vector<std::pair<std::string, bool>>
 Shelf::Names()
 {
@@ -61,7 +69,7 @@ Shelf::Names()
 		"passage", "museum", "aquarium", "spa", "archive", "wine-cellar",
 		"storage", "machine-room", "station-hall", "theater", "disco",
 		"library", "art-gallery", "conference", "shared-office",
-		"lobby-art" };
+		"lobby-art", "old-station", "vault", "bath", "cave" };
 	static const struct {
 		const char*	name;
 		int			looks;
@@ -144,6 +152,10 @@ Shelf::Names()
 	}
 	for (int i = 0; i < kBuilders; i++)
 		add("builder-" + std::to_string(i), true);
+	for (int i = 0; i < kCleaners; i++)
+		add("cleaner-" + std::to_string(i), true);
+	for (int i = 0; i < kPetLooks; i++)
+		add(pet_picture(i), true);
 	return names;
 }
 

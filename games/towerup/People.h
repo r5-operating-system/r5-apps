@@ -52,12 +52,31 @@ enum {
 };
 
 
+// Those who clean the windows come after them, with two more pictures.
+enum {
+	kFirstCleaner = kFirstBuilder + kBuilders,
+	kCleaners = 2,
+
+	kWipePicture = kPictures,
+	kBucketPicture
+};
+
+
+// The pictures of a dog or a cat, beside each other: a step, and then
+enum {
+	kPetStands = kStepPictures,
+	kPetSits,
+	kPetLies
+};
+
+
 const std::vector<Place>&	places_of(const Room& room);
 // Who stands at a place for the staff
 int							staff_look(const Room& room, int place);
 int							picture_of(Doing doing);
 // The first name for the number of a person
 const char*					person_name(const Person& person);
+const char*					pet_name(const Pet& pet);
 
 
 #endif	// PEOPLE_H
