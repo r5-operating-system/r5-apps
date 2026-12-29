@@ -20,6 +20,7 @@
 #include <StringView.h>
 
 #include <OnlineAccounts.h>
+#include <R5IconView.h>
 
 #include <string.h>
 
@@ -186,7 +187,7 @@ SettingsWindow::_FillAccounts()
 		BButton* const outButton = new BButton("out", word("logout"), out);
 		BGroupView* const row = new BGroupView(B_HORIZONTAL, px(10));
 		BLayoutBuilder::Group<>(row)
-			.Add(new IconView(ICON_PERSON, px(32)))
+			.Add(new BIconView("person", icon(ICON_PERSON, px(32))))
 			.AddGroup(B_VERTICAL, 0)
 				.Add(name)
 				.Add(make_label("address", account.Address()))

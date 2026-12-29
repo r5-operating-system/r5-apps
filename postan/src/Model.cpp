@@ -127,6 +127,27 @@ read_time(const char* text)
 }
 
 
+time_t
+read_http_time(const char* text)
+{
+	static const char* const kMonths = "JanFebMarAprMayJunJulAugSepOctNovDec";
+	int day, year, hour, minute, second;
+	char name[4];
+	if (text == NULL || sscanf(text, "%*3s, %2d %3s %4d %2d:%2d:%2d", &day,
+			name, &year, &hour, &minute, &second) != 6
+		|| strlen(name) != 3) {
+		return 0;
+	}
+	const char* const found = strstr(kMonths, name);
+	if (found == NULL || (found - kMonths) % 3 != 0)
+		return 0;
+	char iso[80];
+	snprintf(iso, sizeof(iso), "%04d-%02d-%02dT%02d:%02d:%02d", year,
+		(int)(found - kMonths) / 3 + 1, day, hour, minute, second);
+	return read_time(iso);
+}
+
+
 // #pragma mark - people
 
 
@@ -317,6 +338,9 @@ read_post(const BMessage& json, bool inside)
 		const bool wrapped = quote.FindMessage("quoted_status", &quoted) == B_OK;
 		if (!inside && (wrapped || quote.HasMessage("account")))
 			post->quote = read_post(wrapped ? quoted : quote, true);
+		// one that quotes itself would have no end
+		if (post->quote != NULL && post->quote->id == post->id)
+			post->quote = NULL;
 		post->quoteGone = post->quote == NULL;
 	}
 

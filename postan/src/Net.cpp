@@ -302,8 +302,10 @@ bool
 Answer::MayHaveArrived() const
 {
 	// an error of the server itself, or of what stands before it, says
-	// nothing about how far it came
-	return status != B_OK && (code == 0 || code == 408 || code >= 500);
+	// nothing about how far it came; and with a code that says "done" and a
+	// text that is broken it did arrive
+	return status != B_OK && (code == 0 || (code >= 200 && code < 300)
+		|| code == 408 || code >= 500);
 }
 
 
@@ -357,6 +359,7 @@ call_address(const BString& address, const char* token, const Call& call,
 		return answer;
 	}
 
+	answer.date = clean_line(got["Date"], 40);
 	answer.older = page_id(got["Link"], "next", "max_id");
 	answer.newer = page_id(got["Link"], "prev", "min_id");
 	const bool good = answer.code >= 200 && answer.code < 300;

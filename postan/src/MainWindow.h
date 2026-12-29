@@ -32,11 +32,11 @@ class BScrollView;
 class BStringView;
 class ComposeView;
 class ComposeWindow;
-class IconView;
 class NewItemsView;
 class StatusView;
 
 namespace BAppearanceKit {
+	class BIconView;
 	class BChromeMenuBar;
 	class BChromeView;
 	class BSegmentedControl;
@@ -87,6 +87,8 @@ private:
 				int32			tab = 0;
 				std::vector<RowRef> rows;
 				std::vector<RowRef> fresh;
+				bool			freshCut = false;
+					// there are posts between them and the rows
 					// came by themselves, and wait until somebody asks
 				BString			older;
 				BString			selected;
@@ -196,7 +198,13 @@ private:
 									const RowRef& row) const;
 			void				_ForEachPost(const AccountRef& account,
 									const BString& id,
-									const std::function<void(Post&)>& change);
+									const std::function<void(Post& post,
+										bool quoted)>& change);
+			void				_LoadPost(const AccountRef& account,
+									const BString& id);
+			bool				_HasPost(const AccountRef& account,
+									const BString& id);
+			void				_ShowCompose(ComposeWindow* window);
 			void				_ReplacePost(const AccountRef& account,
 									const PostRef& post);
 			void				_RemovePost(const AccountRef& account,
@@ -247,7 +255,7 @@ private:
 			BAppearanceKit::BSourceListView* fPlaces;
 			BAppearanceKit::BTextField* fSearch;
 			BView*				fNote;
-			IconView*			fNoteIcon;
+			BAppearanceKit::BIconView* fNoteIcon;
 			BStringView*		fNoteText;
 			BButton*			fNoteButton;
 			BView*				fHeader;
@@ -278,6 +286,7 @@ private:
 			BMenuItem*			fRedo;
 			BMenu*				fPostMenu;
 			Target				fMenuTarget;
+			std::vector<BMessenger> fComposing;
 			PostRef				fDelete;
 				// the one that was asked about
 			BMessageRunner*		fTimer;

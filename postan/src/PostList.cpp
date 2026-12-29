@@ -1703,9 +1703,15 @@ PostList::MouseUp(BPoint where)
 			break;
 		case SPOT_CHOICE:
 		{
-			row->votes.resize(row->post->poll->options.size(), false);
+			// the post may have been loaded again since the button went down
+			const std::shared_ptr<Poll> poll(row->post->poll);
+			if (poll == NULL || spot.index < 0
+				|| spot.index >= (int32)poll->options.size()) {
+				break;
+			}
+			row->votes.resize(poll->options.size(), false);
 			const bool on = !row->votes[spot.index];
-			if (!row->post->poll->multiple)
+			if (!poll->multiple)
 				row->votes.assign(row->votes.size(), false);
 			row->votes[spot.index] = on;
 			_InvalidateRow(index);

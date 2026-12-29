@@ -180,6 +180,49 @@ placed(const char* account)
 
 
 static void
+test_drafts()
+{
+	Post post;
+	post.visibility = VISIBLE_FOLLOWERS;
+	Media picture;
+	picture.id = "5";
+	picture.description = "A loaf";
+	Draft draft;
+
+	// written again: the post is gone, so its text is all there is
+	fill_draft(&draft, post);
+	CHECK(draft.visibility == VISIBLE_FOLLOWERS && draft.media.empty());
+	CHECK(is_worth_keeping(draft, "Hello", ""));
+	CHECK(!is_worth_keeping(draft, " \n", ""));
+	post.media.push_back(picture);
+	fill_draft(&draft, post);
+	CHECK(is_worth_keeping(draft, "", ""));
+	// only changed: it is safe at the server
+	draft.edit = "9";
+	CHECK(!is_worth_keeping(draft, "Hello", "Hello "));
+	CHECK(is_worth_keeping(draft, "Hello!", "Hello"));
+	draft.unsure = true;
+	CHECK(is_worth_keeping(draft, "Hello", "Hello"));
+
+	// another account: files go up again there, with their descriptions
+	Draft moved;
+	moved.account = "a";
+	moved.key = "key";
+	moved.unsure = true;
+	DraftMedia file;
+	file.id = "77";
+	file.path = "/loaf.png";
+	file.description = "A loaf";
+	moved.media.push_back(file);
+	const std::vector<DraftMedia> files = move_draft(&moved, "b", "2");
+	CHECK(moved.account == "b" && moved.me == "2" && moved.media.empty());
+	CHECK(moved.key.IsEmpty() && !moved.unsure);
+	CHECK(files.size() == 1 && files[0].path == "/loaf.png"
+		&& files[0].description == "A loaf");
+}
+
+
+static void
 test_publish()
 {
 	const char* const kText = "First \"loaf\" \\ \n\xc3\xa9 \xf0\x9f\x8d\x9e";
@@ -204,6 +247,51 @@ test_publish()
 	BString warning;
 	CHECK(load_source("drop2", "1002", &text, &warning, &sNever).IsOk());
 	CHECK(text == "Hello");
+
+	// who sees it was changed after a try that arrived: nothing in silence
+	Draft shown = draft_for("drop3", "Hello ");
+	shown.quote = "7";
+	result = publish(shown, &sNever);
+	CHECK(!result.answer.IsOk() && result.draft.unsure);
+	result.draft.visibility = VISIBLE_FOLLOWERS;
+	result = publish(result.draft, &sNever);
+	CHECK(!result.answer.IsOk() && result.alreadyThere);
+	CHECK(result.draft.sentVisibility == VISIBLE_PUBLIC);
+	CHECK(placed("drop3") == 1);
+	// what it quotes neither
+	Draft other(result.draft);
+	other.visibility = VISIBLE_PUBLIC;
+	other.quote = "8";
+	CHECK(publish(other, &sNever).alreadyThere && placed("drop3") == 1);
+	// back to what it was: it is that post, and not a second one
+	other.quote = "7";
+	CHECK(publish(other, &sNever).answer.IsOk() && placed("drop3") == 1);
+	// the person took the old one away: now it is placed
+	const Page there = load_page("drop3", "/api/v1/accounts/1/statuses",
+		PAGE_POSTS, &sNever);
+	CHECK(there.posts.size() == 1);
+	CHECK(change("drop3", "DELETE", BString("/api/v1/statuses/")
+		<< there.posts[0]->id, &sNever).IsOk());
+	result = publish(result.draft, &sNever);
+	CHECK(result.answer.IsOk() && !result.alreadyThere
+		&& result.post->visibility == VISIBLE_FOLLOWERS);
+	CHECK(placed("drop3") == 1);
+
+	// an older post with the same text is another post, and stays
+	result = publish(draft_for("dropold", "Good morning"), &sNever);
+	CHECK(!result.answer.IsOk() && result.draft.unsure);
+	result.draft.text = "Good morning!";
+	result = publish(result.draft, &sNever);
+	CHECK(result.answer.IsOk() && placed("dropold") == 2);
+	CHECK(load_source("dropold", "900", &text, &warning, &sNever).IsOk());
+	CHECK(text == "Good morning");
+
+	// the post as it is now
+	PostRef now;
+	CHECK(load_post("dropold", "900", &now, &sNever).IsOk()
+		&& now->id == "900");
+	CHECK(!load_post("dropold", "901", &now, &sNever).IsOk());
+	CHECK(!load_post("dropold", "../x", &now, &sNever).IsOk());
 
 	// it never arrived: then it is placed, once
 	Draft draft = draft_for("good", "New text");
@@ -296,7 +384,8 @@ test_events()
 		events += std::string(event) + ":" + id.String() + " ";
 	}, &cancelled);
 	stop.join();
-	CHECK(events == "open: update: delete:109 delete: close: ");
+	CHECK(events == "open: update: delete:109 delete: "
+		"status.update:8 status.update: close: ");
 	// another server has it: the token stays, and it ends by itself
 	listen("redirect", [](const char*, const BString&) {}, &sNever);
 	CHECK(log_text().find("thief.example") == std::string::npos);
@@ -398,6 +487,7 @@ main(int argc, char** argv)
 	test_count();
 	test_pages();
 	test_broken();
+	test_drafts();
 	test_publish();
 	test_pictures();
 	test_events();

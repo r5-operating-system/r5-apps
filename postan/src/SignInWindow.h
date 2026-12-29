@@ -16,9 +16,9 @@
 class BButton;
 class BStringView;
 class BarberPole;
-class IconView;
 
 namespace BAppearanceKit {
+	class BIconView;
 	class BAccentButton;
 	class BNote;
 	class BTextField;
@@ -54,7 +54,7 @@ private:
 			int32				fTry;
 				// an answer of an earlier one is not looked at
 			BOnlineKit::BServerSignInRequest* fRequest;
-			IconView*			fIcon;
+			BAppearanceKit::BIconView* fIcon;
 			BStringView*		fTitle;
 			BStringView*		fSubtitle;
 			BStringView*		fLabel;

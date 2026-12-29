@@ -38,6 +38,17 @@ def status(number: int, text: str = "Hi") -> dict:
             "created_at": "2026-12-29T09:30:00.000Z"}
 
 
+def now(ago: int = 0) -> str:
+    return time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime(
+        time.time() - ago))
+
+
+def kept(post: dict) -> dict:
+    """A post that was placed here."""
+    return {**status(int(post["id"]), "placed"), "created_at": post["created"],
+            "visibility": post["visibility"]}
+
+
 def png(width: int, height: int) -> bytes:
     def part(kind: bytes, data: bytes) -> bytes:
         return struct.pack(">I", len(data)) + kind + data \
@@ -51,7 +62,9 @@ class Request(socketserver.StreamRequestHandler):
 
     def send(self, code: int, body: bytes, *headers: str,
              kind: str = "application/json", length: int = -1) -> None:
-        lines = [f"HTTP/1.1 {code} X", f"Content-Type: {kind}", *headers,
+        date = time.strftime("%a, %d %b %Y %H:%M:%S GMT", time.gmtime())
+        lines = [f"HTTP/1.1 {code} X", f"Content-Type: {kind}",
+                 f"Date: {date}", *headers,
                  f"Content-Length: {len(body) if length < 0 else length}"]
         self.wfile.write(("\r\n".join(lines) + "\r\n\r\n").encode() + body)
 
@@ -151,7 +164,16 @@ class Request(socketserver.StreamRequestHandler):
             self.json({"id": number, "text": text[0], "spoiler_text": ""}
                       if text else {}, 200 if text else 404)
         elif path == "/api/v1/accounts/1/statuses":
-            self.json([status(int(p["id"])) for p in POSTS.get(host, [])])
+            self.json([kept(p) for p in POSTS.get(host, [])])
+        elif path.startswith("/api/v1/statuses/") and method == "GET":
+            found = [kept(p) for p in POSTS.get(host, [])
+                     if p["id"] == path.rsplit("/", 1)[1]]
+            self.json(found[0] if found else {}, 200 if found else 404)
+        elif path.startswith("/api/v1/statuses/") and method == "DELETE":
+            with LOCK:
+                POSTS[host] = [p for p in POSTS.get(host, [])
+                               if p["id"] != path.rsplit("/", 1)[1]]
+            self.json({})
         elif path == "/api/v2/media":
             good = b'name="file"; filename="file"' in body
             self.json({"id": "77", "type": "image"}, 202 if good else 422)
@@ -166,7 +188,10 @@ class Request(socketserver.StreamRequestHandler):
                              b"Content-Type: text/event-stream\r\n\r\n")
             for part in (b":)\n", b"event: upd", b"ate\ndata: {\"id\"",
                          b":\"5\"}\n\nevent: delete\ndata: 109\n\n",
-                         b"event: delete\ndata: ../x\n\n"):
+                         b"event: delete\ndata: ../x\n\n",
+                         b"event: status.update\ndata: {\"id\":\"8\",\"a\":\"",
+                         b"x" * 300, b"\"}\n\nevent: status.update\n"
+                         b"data: {\"id\":\"../8\"}\n\n"):
                 self.wfile.write(part)
                 self.wfile.flush()
                 time.sleep(0.05)
@@ -177,15 +202,24 @@ class Request(socketserver.StreamRequestHandler):
         key = (host, headers.get("idempotency-key", ""))
         with LOCK:
             post = KEYS.get(key)
+            first = host.startswith("drop") and host not in STATE
+            if host.startswith("dropold") and first:
+                # it never arrives, and there is an old one with that text
+                STATE[host] = 1
+                POSTS[host] = [{"id": "900", "text": body["status"],
+                                "visibility": body["visibility"],
+                                "created": now(3600)}]
+                return
             if post is None:
                 number = 1000 + sum(len(p) for p in POSTS.values())
-                post = {"id": str(number), "text": body["status"]}
+                post = {"id": str(number), "text": body["status"].strip(),
+                        "visibility": body["visibility"], "created": now()}
                 KEYS[key] = post
                 POSTS.setdefault(host, []).insert(0, post)
-            drop = host.startswith("drop") and host not in STATE
+            drop = first
             STATE[host] = 1
         if not drop:
-            self.json(status(int(post["id"]), "placed"))
+            self.json(kept(post))
 
     def picture(self, path: str) -> None:
         moves = {"/moved": "https://files.example/good.png",

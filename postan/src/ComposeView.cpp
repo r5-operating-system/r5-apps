@@ -328,6 +328,7 @@ class AltTextWindow : public SideWindow {
 public:
 								AltTextWindow(BWindow* main,
 									const BMessenger& target,
+									const BString& draft,
 									const DraftMedia& media,
 									const std::shared_ptr<BBitmap>& picture,
 									int32 most);
@@ -336,6 +337,8 @@ public:
 
 private:
 			BMessenger			fTarget;
+			BString				fDraft;
+				// which one, as in kept_name()
 			BString				fPath;
 			int32				fMost;
 			BRichTextView*		fText;
@@ -389,11 +392,12 @@ private:
 
 
 AltTextWindow::AltTextWindow(BWindow* main, const BMessenger& target,
-	const DraftMedia& media, const std::shared_ptr<BBitmap>& picture,
-	int32 most)
+	const BString& draft, const DraftMedia& media,
+	const std::shared_ptr<BBitmap>& picture, int32 most)
 	:
 	SideWindow(main, word("altTitle")),
 	fTarget(target),
+	fDraft(draft),
 	fPath(media.path),
 	fMost(most)
 {
@@ -444,6 +448,7 @@ AltTextWindow::MessageReceived(BMessage* message)
 		case B_OK:
 		{
 			BMessage answer(kMsgDescription);
+			answer.AddString("draft", fDraft);
 			answer.AddString("path", fPath);
 			answer.AddString("text", fText->Text());
 			fTarget.SendMessage(&answer);
@@ -504,6 +509,7 @@ ComposeView::ComposeView(bool bar)
 	fBusy(false),
 	fShowWarning(false),
 	fColoring(false),
+	fKeepVisibility(false),
 	fUploads(0),
 	fCourier(this)
 {
@@ -588,6 +594,15 @@ ComposeView::~ComposeView()
 }
 
 
+static const char*
+visibility_label(post_visibility visibility)
+{
+	return word(visibility == VISIBLE_PUBLIC ? "public"
+		: visibility == VISIBLE_UNLISTED ? "unlisted"
+		: visibility == VISIBLE_FOLLOWERS ? "followersOnly" : "private");
+}
+
+
 void
 ComposeView::_BuildVisibilityMenu()
 {
@@ -637,8 +652,7 @@ ComposeView::_UpdateVisibility()
 			: visibility == fDraft.visibility);
 	}
 	const bool followers = fDraft.visibility == VISIBLE_FOLLOWERS;
-	fVisibility->Set(word(hidden ? "unlisted" : isPublic ? "public"
-		: followers ? "followersOnly" : "private"), isPublic ? ICON_GLOBE
+	fVisibility->Set(visibility_label(fDraft.visibility), isPublic ? ICON_GLOBE
 		: followers ? ICON_LOCK : ICON_MAIL);
 	// who sees a post cannot be changed later
 	fVisibility->SetEnabled(!fBusy && fDraft.edit.IsEmpty());
@@ -677,30 +691,29 @@ ComposeView::SetAccount(const AccountRef& account)
 		fAccount = account;
 		return;
 	}
-	if (fAccount != NULL && account != NULL && fAccount->id != account->id) {
-		// pictures are at the server of the other account
-		for (size_t i = fDraft.media.size(); i-- > 0;) {
-			DraftMedia media = fDraft.media[i];
-			if (media.existing)
-				continue;
-			fDraft.media.erase(fDraft.media.begin() + i);
-			entry_ref ref;
-			if (get_ref_for_path(media.path, &ref) == B_OK)
-				AddFile(ref);
-		}
-		fDraft.key.Truncate(0);
-		fDraft.unsure = false;
-	}
+	if (fAccount != NULL && account != NULL && fAccount->id == account->id)
+		return;
+	const bool first = fAccount == NULL;
 	fAccount = account;
-	if (account != NULL) {
-		fDraft.account = account->id;
-		if (account->me != NULL)
-			fDraft.me = account->me->id;
-		if (fDraft.replyTo.IsEmpty() && fDraft.edit.IsEmpty()
-			&& !_HasText()) {
-			_TakeDefaults();
-		}
+	if (account == NULL) {
+		_Update();
+		return;
 	}
+	const std::vector<DraftMedia> files = move_draft(&fDraft, account->id,
+		account->me != NULL ? account->me->id : BString());
+	if (first || !_HasText())
+		_TakeDefaults();
+	BString error;
+	for (size_t i = 0; i < files.size(); i++) {
+		entry_ref ref;
+		if (get_ref_for_path(files[i].path, &ref) != B_OK) {
+			error = strerror(B_ENTRY_NOT_FOUND);
+			error << ": " << files[i].name;
+		} else if (!AddFile(ref, files[i].description))
+			error = fErrorText;
+	}
+	if (!files.empty())
+		_ShowError(error);
 	_Update();
 }
 
@@ -711,7 +724,8 @@ ComposeView::_TakeDefaults()
 {
 	if (fAccount == NULL)
 		return;
-	fDraft.visibility = fAccount->visibility;
+	if (!fKeepVisibility)
+		fDraft.visibility = fAccount->visibility;
 	fDraft.sensitive = fAccount->sensitive;
 	fDraft.language = fAccount->language;
 }
@@ -731,6 +745,7 @@ void
 ComposeView::SetVisibility(post_visibility visibility)
 {
 	fDraft.visibility = visibility;
+	fKeepVisibility = true;
 	_UpdateVisibility();
 }
 
@@ -811,8 +826,10 @@ ComposeView::SetQuote(const PostRef& post)
 {
 	fDraft.quote = post->id;
 	// a quote cannot be seen by more people than what it quotes
-	if (post->visibility > fDraft.visibility)
+	if (post->visibility > fDraft.visibility) {
 		fDraft.visibility = post->visibility;
+		fKeepVisibility = true;
+	}
 	_UpdateVisibility();
 	_Update();
 }
@@ -824,6 +841,8 @@ ComposeView::SetEdit(const PostRef& post, const char* text,
 {
 	fDraft.edit = post->id;
 	SetRedraft(post, text, warning);
+	// what is at the server is not lost when nobody saves this
+	fStartText = text;
 	fPublish->SetLabel(word("saveEdit"));
 }
 
@@ -832,27 +851,17 @@ void
 ComposeView::SetRedraft(const PostRef& post, const char* text,
 	const char* warning)
 {
-	fDraft.visibility = post->visibility;
-	fDraft.sensitive = post->sensitive;
-	fDraft.language = post->language;
-	fDraft.replyTo = post->replyTo;
-	if (post->quote != NULL)
-		fDraft.quote = post->quote->id;
-	for (size_t i = 0; i < post->media.size(); i++) {
-		DraftMedia media;
-		media.id = post->media[i].id;
-		media.path = media.id;
-		media.name = word("mediaTab");
-		media.description = post->media[i].description;
-		media.sentDescription = media.description;
-		media.existing = true;
-		fDraft.media.push_back(media);
-	}
+	fill_draft(&fDraft, *post);
+	fKeepVisibility = true;
+	for (size_t i = 0; i < fDraft.media.size(); i++)
+		fDraft.media[i].name = word("mediaTab");
 	if (warning != NULL && warning[0] != '\0') {
 		fWarning->SetText(warning);
 		fShowWarning = true;
 	}
 	SetText(text);
+	// the post is gone: all of this is only here
+	fStartText.Truncate(0);
 	_UpdateVisibility();
 }
 
@@ -896,14 +905,8 @@ ComposeView::_ForEachDraft(const std::function<void(Draft& draft)>& change)
 bool
 ComposeView::_HasText() const
 {
-	BString text(fText->Text());
-	text.Trim();
-	BString start(fStartText);
-	start.Trim();
-	bool pictures = false;
-	for (size_t i = 0; i < fDraft.media.size(); i++)
-		pictures |= !fDraft.media[i].existing;
-	return (text != start && !text.IsEmpty()) || pictures || fDraft.unsure;
+	return is_worth_keeping(fDraft, BString(fText->Text(),
+		fText->TextLength()), fStartText);
 }
 
 
@@ -914,6 +917,7 @@ ComposeView::Clear()
 	fDraft = Draft();
 	fDraft.account = old.account;
 	fDraft.me = old.me;
+	fKeepVisibility = false;
 	_TakeDefaults();
 	fReply = NULL;
 	fThumbnails.clear();
@@ -1014,6 +1018,7 @@ void
 ComposeView::_ShowError(const char* text)
 {
 	const bool show = text != NULL && text[0] != '\0';
+	fErrorText = show ? text : "";
 	if (show)
 		fError->SetText(text);
 	show_view(fError, show);
@@ -1067,11 +1072,13 @@ ComposeView::MessageReceived(BMessage* message)
 		case kMsgVisibility:
 			fDraft.visibility = (post_visibility)message->GetInt32(
 				"visibility", VISIBLE_PUBLIC);
+			fKeepVisibility = true;
 			_UpdateVisibility();
 			break;
 		case kMsgHide:
 			fDraft.visibility = fDraft.visibility == VISIBLE_UNLISTED
 				? VISIBLE_PUBLIC : VISIBLE_UNLISTED;
+			fKeepVisibility = true;
 			_UpdateVisibility();
 			break;
 		case kMsgPublish:
@@ -1080,12 +1087,21 @@ ComposeView::MessageReceived(BMessage* message)
 		case kMsgDescription:
 		{
 			const BString path(message->GetString("path", ""));
-			for (size_t i = 0; i < fDraft.media.size() && !fBusy; i++) {
-				if (fDraft.media[i].path == path) {
-					fDraft.media[i].description
-						= message->GetString("text", "");
+			const BString name(message->GetString("draft", ""));
+			// the bar may be under another post by now
+			_ForEachDraft([&](Draft& draft) {
+				if ((fBar && kept_name(draft) != name)
+					|| (!fPublishing.IsEmpty()
+						&& kept_name(draft) == fPublishing)) {
+					return;
 				}
-			}
+				for (size_t i = 0; i < draft.media.size(); i++) {
+					if (draft.media[i].path == path) {
+						draft.media[i].description
+							= message->GetString("text", "");
+					}
+				}
+			});
 			fStrip->Changed();
 			break;
 		}
@@ -1117,11 +1133,11 @@ ComposeView::ChooseFiles()
 }
 
 
-void
-ComposeView::AddFile(const entry_ref& _ref)
+bool
+ComposeView::AddFile(const entry_ref& _ref, const char* description)
 {
 	if (fAccount == NULL)
-		return;
+		return false;
 	const Server& limits = fAccount->limits;
 	BEntry entry(&_ref, true);
 	BPath path;
@@ -1130,7 +1146,7 @@ ComposeView::AddFile(const entry_ref& _ref)
 	char type[B_MIME_TYPE_LENGTH] = "";
 	if (entry.GetPath(&path) != B_OK || !entry.IsFile()
 		|| node.GetSize(&size) != B_OK) {
-		return;
+		return false;
 	}
 	if (BNodeInfo(&node).GetType(type) != B_OK || type[0] == '\0') {
 		// a file from elsewhere that Tracker has not looked at yet
@@ -1145,26 +1161,26 @@ ComposeView::AddFile(const entry_ref& _ref)
 	if (!picture && !kind.StartsWith("video/") && !kind.StartsWith("audio/")) {
 		_ShowError(B_TRANSLATE("Only pictures, video and sound can go with a "
 			"post."));
-		return;
+		return false;
 	}
 	if (!limits.types.empty() && std::find(limits.types.begin(),
 			limits.types.end(), kind) == limits.types.end()) {
 		_ShowError(B_TRANSLATE("The server does not take this kind of "
 			"file."));
-		return;
+		return false;
 	}
 	if ((int32)fDraft.media.size() >= limits.mostMedia) {
 		_ShowError(B_TRANSLATE("There are as many files as the server "
 			"takes."));
-		return;
+		return false;
 	}
 	if (size > (picture ? limits.largestPicture : limits.largestVideo)) {
 		_ShowError(B_TRANSLATE("The file is too large for the server."));
-		return;
+		return false;
 	}
 	for (size_t i = 0; i < fDraft.media.size(); i++) {
 		if (fDraft.media[i].path == path.Path())
-			return;
+			return false;
 	}
 	_ShowError(NULL);
 
@@ -1172,6 +1188,7 @@ ComposeView::AddFile(const entry_ref& _ref)
 	media.path = path.Path();
 	media.name = path.Leaf();
 	media.type = kind;
+	media.description = description;
 	fDraft.media.push_back(media);
 	fUploads++;
 	if (picture)
@@ -1197,6 +1214,7 @@ ComposeView::AddFile(const entry_ref& _ref)
 		};
 	});
 	_Update();
+	return true;
 }
 
 
@@ -1238,7 +1256,7 @@ void
 ComposeView::_EditDescription(int32 index)
 {
 	const DraftMedia& media = fDraft.media[index];
-	(new AltTextWindow(Window(), BMessenger(this), media,
+	(new AltTextWindow(Window(), BMessenger(this), kept_name(fDraft), media,
 		fThumbnails[media.path], fAccount != NULL
 			? fAccount->limits.longestDescription : 1500))->Show();
 }
@@ -1293,7 +1311,13 @@ ComposeView::_Published(const Published& result)
 		return;
 	}
 	BString text = error_text(result.answer);
-	if (text.IsEmpty()) {
+	if (result.alreadyThere) {
+		text = B_TRANSLATE("The server already has this post, as "
+			"%visibility%. That cannot be changed. Delete it first, and then "
+			"publish this one.");
+		text.ReplaceAll("%visibility%",
+			visibility_label(result.draft.sentVisibility));
+	} else if (text.IsEmpty()) {
 		text = result.answer.status == B_NOT_ALLOWED
 			? B_TRANSLATE("The server did not accept this. Sign in again in "
 				"Settings.")
