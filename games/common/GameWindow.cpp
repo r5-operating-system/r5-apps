@@ -25,6 +25,7 @@
 #include <ToolButton.h>
 #include <WindowEffects.h>
 
+#include <math.h>
 #include <string.h>
 
 #include <algorithm>
@@ -251,7 +252,8 @@ GameWindow::Begin()
 	if (fPlaced)
 		keep_game_window_on_screen(this);
 	else
-		place_new_game_window(this, fCards, fField);
+		_PlaceNew();
+	_UpdateZoom();
 }
 
 
@@ -261,9 +263,63 @@ GameWindow::ResizeToField()
 	// Not ResizeToPreferred(): a group layout with more than one row takes
 	// the smallest height of each row for its preferred one.
 	const BPoint corner = Frame().LeftTop();
-	place_new_game_window(this, fCards, fField);
+	_PlaceNew();
 	MoveTo(corner);
 	keep_game_window_on_screen(this);
+	_UpdateZoom();
+}
+
+
+// The size of the window with the field at its largest, up to `most`, and
+// only the margin beside it. False when the field fills any window.
+bool
+GameWindow::_SizeForField(BSize most, BSize& size)
+{
+	Layout(false);
+	const BSize around(2 * kInset, GetLayout()->MinSize().height
+		- fCards->MinSize().height);
+	BSize largest;
+	game_window_room(this, largest);
+	size.Set(std::min(most.width, largest.width - around.width),
+		std::min(most.height, largest.height - around.height));
+	if (!fField->FittingSize(size))
+		return false;
+	size.width += around.width;
+	size.height += around.height;
+	return true;
+}
+
+
+void
+GameWindow::_PlaceNew()
+{
+	BSize size;
+	if (!_SizeForField(fField->PreferredSize(), size)) {
+		place_new_game_window(this, fCards, fField);
+		return;
+	}
+	ResizeTo(size.width, size.height);
+	BSize largest;
+	CenterIn(game_window_room(this, largest));
+}
+
+
+// The zoom button gives the largest size that fits the field.
+void
+GameWindow::_UpdateZoom()
+{
+	BSize size;
+	if (!_SizeForField(BSize(B_SIZE_UNLIMITED, B_SIZE_UNLIMITED), size))
+		return;
+	// BWindow::Zoom() takes the same whole number off on both sides, so an
+	// odd rest would cost the field a pixel.
+	BSize largest;
+	game_window_room(this, largest);
+	if (fmodf(largest.width - size.width, 2) != 0)
+		size.width++;
+	if (fmodf(largest.height - size.height, 2) != 0)
+		size.height++;
+	SetZoomLimits(size.width, size.height);
 }
 
 
@@ -300,12 +356,21 @@ GameWindow::QuitRequested()
 
 
 void
+GameWindow::ScreenChanged(BRect frame, color_space mode)
+{
+	BWindow::ScreenChanged(frame, mode);
+	_UpdateZoom();
+}
+
+
+void
 GameWindow::WindowActivated(bool active)
 {
 	fActive = active;
 	if (active) {
 		// Another theme may have been chosen meanwhile.
 		_UpdateGlass();
+		_UpdateZoom();
 	} else {
 		fController.StopRumble();
 		fController.Reset();

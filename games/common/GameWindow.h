@@ -51,6 +51,8 @@ public:
 	virtual	void				Show();
 	virtual	bool				QuitRequested();
 	virtual	void				WindowActivated(bool active);
+	virtual	void				ScreenChanged(BRect frame,
+									color_space mode);
 	virtual	void				Minimize(bool minimize);
 	virtual	void				MessageReceived(BMessage* message);
 
@@ -174,6 +176,9 @@ private:
 			void				_ShowScores();
 			void				_CloseScores();
 			void				_UpdateGlass();
+			bool				_SizeForField(BSize most, BSize& size);
+			void				_PlaceNew();
+			void				_UpdateZoom();
 			void				_UpdateClock();
 			void				_PollController();
 

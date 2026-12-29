@@ -373,3 +373,10 @@ GameField::PreferredSize()
 	return BSize(roundf(fLikedWidth * Unit()) - 1,
 		roundf(fLikedHeight * Unit()) - 1);
 }
+
+
+bool
+GameField::FittingSize(BSize&)
+{
+	return false;
+}

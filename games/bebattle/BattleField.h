@@ -49,6 +49,7 @@ public:
 
 	virtual	BSize				MinSize();
 	virtual	BSize				PreferredSize();
+	virtual	bool				FittingSize(BSize& size);
 	virtual	void				MouseMoved(BPoint where, uint32 transit,
 									const BMessage* dragMessage);
 
@@ -64,6 +65,18 @@ protected:
 									uint32 buttons);
 
 private:
+	// Everything in units of the view, for one size of the squares
+	struct Shape {
+		float			unit;
+		float			step;
+		float			gap;
+		float			padding;
+		float			board;
+		float			width;
+		float			height;
+	};
+			Shape				_ShapeIn(float width, float height) const;
+
 	// The times of a turn that is shown, in microseconds from its start
 	struct Plan {
 		bool			flies;
