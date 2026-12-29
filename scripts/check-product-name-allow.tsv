@@ -6,3 +6,4 @@
 # separated by one tab: path (or a pattern with *), the part of the text that
 # may stay, reason. A name for this system is not an exception: it says R5.
 games/bebattle/BeBattle.cpp	for BeOS in	who made the first BeBattle, in About
+games/fourwins/FourWins.cpp	for BeOS in	who made the first 4 Wins, in About

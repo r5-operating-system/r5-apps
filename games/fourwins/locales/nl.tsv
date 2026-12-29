@@ -1,0 +1,50 @@
+# SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
+# SPDX-License-Identifier: MIT
+Easy	Makkelijk
+Normal	Normaal
+Hard	Moeilijk
+Two players	Twee spelers
+Take back	Terugnemen
+Hint	Hint
+New game	Nieuw spel
+Who you play against	Tegen wie je speelt
+Play again	Nog een keer
+A draw	Gelijkspel
+The board is full, and nobody has four in a row.	Het bord is vol en niemand heeft er vier op een rij.
+Turns: %count%	Beurten: %count%
+The computer won	De computer heeft gewonnen
+Yellow won!	Geel heeft gewonnen!
+Blue won!	Blauw heeft gewonnen!
+You won!	Je hebt gewonnen!
+In %count% turns, against %level%	In %count% beurten, niveau %level%
+the board is full	het bord is vol
+has four in a row	heeft vier op een rij
+to move	is aan de beurt
+Your turn	Jouw beurt
+you are yellow	jij bent geel
+Computer	Computer
+it is blue	is blauw
+games won	gewonnen
+You begin	Jij begint
+The computer begins	De computer begint
+Sound	Geluid
+The game	Het spel
+Two players drop discs into the board by turns. Whoever has four in a row first wins: up, to the side or on a slope.	Twee spelers laten om de beurt een schijf in het bord vallen. Wie het eerst vier op een rij heeft, wint: omhoog, opzij of schuin.
+A turn	Een beurt
+Click a column. The disc falls to the lowest free place.	Klik op een kolom. De schijf valt naar de laagste vrije plek.
+The computer	De computer
+Easy overlooks things now and then. Normal looks a few turns ahead. Hard looks as far as it can.	Makkelijk ziet af en toe iets over het hoofd. Normaal kijkt een paar beurten vooruit. Moeilijk kijkt zo ver als het kan.
+Who begins	Wie begint
+Choose it in the menu with the three dots. Two players begin by turns.	Kies het in het menu met de drie puntjes. Twee spelers beginnen om de beurt.
+The light bulb shows where Hard would play. You can also take your last turn back, until the game is over.	Het lampje laat zien waar Moeilijk zou spelen. Je kunt je laatste beurt ook terugnemen, tot het spel voorbij is.
+Keyboard	Toetsenbord
+The keys 1 to 7 drop a disc into that column. Or choose one with the left and right arrow keys, and press the down arrow, Enter or the space bar. Backspace takes a turn back.	De toetsen 1 tot en met 7 laten een schijf in die kolom vallen. Of kies er een met de pijltjes naar links en rechts, en druk op pijl omlaag, Enter of de spatiebalk. Backspace neemt een beurt terug.
+Game controller	Gamecontroller
+The stick or the direction buttons choose a column, and A drops the disc. B takes a turn back and X gives a hint.	De stick of de richtingsknoppen kiezen een kolom, en A laat de schijf vallen. B neemt een beurt terug en X geeft een hint.
+Yellow	Geel
+Blue	Blauw
+4 Wins	4 Wins
+New version for R5 Operating System	Nieuwe versie voor R5 Operating System
+Be the first with four in a row.	Heb als eerste vier op een rij.
+The original is %years% years old	Het origineel is %years% jaar oud
+%name%, for BeOS in %year%	%name%, voor BeOS in %year%

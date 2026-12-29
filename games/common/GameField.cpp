@@ -195,7 +195,7 @@ GameField::_Build(bigtime_t now, Atlas& atlas, std::vector<Quad>& quads,
 		} else
 			fPartying = false;
 	}
-	return fCard.Add(fBoard, now, alpha, atlas, quads, state);
+	return fCard.Add(CardArea(), now, alpha, atlas, quads, state);
 }
 
 
