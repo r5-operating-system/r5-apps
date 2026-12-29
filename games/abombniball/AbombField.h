@@ -49,6 +49,7 @@ public:
 
 	virtual	BSize				MinSize();
 	virtual	BSize				PreferredSize();
+	virtual	bool				FittingSize(BSize& size);
 
 protected:
 	virtual	void				LayoutField();
@@ -60,6 +61,18 @@ protected:
 									uint32 buttons);
 
 private:
+	// Everything in units of the view, for one size of the squares
+	struct Shape {
+		float			unit;
+		float			step;
+		float			gap;
+		float			padding;
+		float			board;
+		float			width;
+		float			height;
+	};
+			Shape				_ShapeIn(float width, float height) const;
+
 	struct Scene {
 		bigtime_t			now;
 		float				alpha;
