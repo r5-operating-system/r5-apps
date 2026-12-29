@@ -1,0 +1,78 @@
+# SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
+# SPDX-License-Identifier: MIT
+Your text is still here.	Votre texte est toujours là.
+It took too long. Try again.	Cela a pris trop de temps. Réessayez.
+Use your Mastodon account	Utilisez votre compte Mastodon
+%server% shows it after you sign in	%server% l’affiche une fois que vous êtes connecté
+The Mastodon accounts that you use here	Les comptes Mastodon que vous utilisez ici
+Back	Retour
+Close	Fermer
+Redo	Rétablir
+Postan settings	Réglages de Postan
+Quit	Quitter
+Updated %time%	Mis à jour à %time%
+The part after the last @ in your address.	La partie après le dernier @ de votre adresse.
+File	Fichier
+Add account…	Ajouter un compte…
+The server did not accept this. Sign in again in Settings.	Le serveur a refusé. Reconnectez-vous dans les réglages.
+Search	Rechercher
+Post	Message
+Edit	Édition
+Accounts	Comptes
+Copy	Copier
+%count% unread	%count% non lus
+The server did not do this.	Le serveur ne l’a pas fait.
+Server:	Serveur :
+Likes	Favoris
+Settings…	Réglages…
+Only pictures, video and sound can go with a post.	Seuls des images, des vidéos et du son peuvent accompagner un message.
+Close side	Fermer le côté
+Code:	Code :
+Check for new posts	Chercher de nouveaux messages
+Account:	Compte :
+About Postan	À propos de Postan
+The program	Le programme
+Show boosts in Home	Afficher les partages dans l’accueil
+Enter a code…	Saisir un code…
+Boosts	Partages
+Always show posts with a content warning	Toujours afficher les messages avec un avertissement
+Replies, mentions and quotes	Réponses, mentions et citations
+No Mastodon server found at %server%. Check the name.	Aucun serveur Mastodon trouvé à %server%. Vérifiez le nom.
+The words	Les textes
+Undo	Annuler
+Signing in did not work: %error%	La connexion a échoué : %error%
+Polls and other news	Sondages et autres nouvelles
+Enter the code	Saisissez le code
+Select all	Tout sélectionner
+Read and write on Mastodon.	Lire et écrire sur Mastodon.
+Sending…	Envoi…
+This window continues by itself when you are done.	Cette fenêtre continue d’elle-même quand vous avez terminé.
+Sign in again	Se reconnecter
+View	Affichage
+What the timelines show	Ce que les fils affichent
+Open in browser	Ouvrir dans le navigateur
+Continue in your browser	Continuez dans votre navigateur
+Always show sensitive pictures	Toujours afficher les images sensibles
+Paste	Coller
+Notifications	Notifications
+Cut	Couper
+Not connected	Non connecté
+The server did not let you in, or you signed in with another account.	Le serveur vous a refusé l’accès, ou vous avez utilisé un autre compte.
+Show replies in Home	Afficher les réponses dans l’accueil
+Reading	Lecture
+You have to sign in again.	Vous devez vous reconnecter.
+You will not see each other's posts any more.	Vous ne verrez plus les messages l’un de l’autre.
+The server did not let you in.	Le serveur vous a refusé l’accès.
+Made for R5 Operating System	Conçu pour R5 Operating System
+The server is busy. Try again in a few minutes.	Le serveur est occupé. Réessayez dans quelques minutes.
+Log out of %account%?\n\nThe account also goes out of Online accounts. Your posts stay at the server.	Se déconnecter de %account% ?\n\nLe compte disparaît aussi des comptes en ligne. Vos messages restent sur le serveur.
+New followers	Nouveaux abonnés
+That is not a code of the server.	Ce n’est pas un code du serveur.
+Open again	Rouvrir
+Check	Relever
+There are as many files as the server takes.	Il y a déjà autant de fichiers que le serveur en accepte.
+What you get a notification of	Ce qui vous est notifié
+The server does not take this kind of file.	Le serveur n’accepte pas ce type de fichier.
+Sign in to %server% there	Connectez-vous à %server% là-bas
+Show notifications	Afficher les notifications
+The file is too large for the server.	Le fichier est trop volumineux pour le serveur.

@@ -31,6 +31,10 @@ struct Account {
 		// the newest notification that was seen, on any computer
 	int32				unread = 0;
 	int32				unreadMessages = 0;
+	post_visibility		visibility = VISIBLE_PUBLIC;
+	bool				sensitive = false;
+	BString				language;
+		// what was chosen at the server for new posts
 	bool				loaded = false;
 	bool				signedOut = false;
 	bool				streams = false;
@@ -157,6 +161,12 @@ Published	publish(const Draft& draft, int32* cancelled);
 // Sends a picture; "id" or "error" is then set.
 Answer		upload_media(const BString& account, DraftMedia* media,
 				int32* cancelled);
+
+// Something that is done with a post or a person: "POST", with no body, or
+// "DELETE".
+Answer		change(const BString& account, const char* method,
+				const char* path, int32* cancelled,
+				const BString& body = BString());
 
 // The text of a post as it was written, to change it.
 Answer		load_source(const BString& account, const BString& post,
