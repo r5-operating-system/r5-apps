@@ -21,6 +21,7 @@ Apps and games made or enhanced for [R5 Operating System](https://github.com/r5-
 | Peggy | Find the hidden row of colors | `games/peggy` | MIT |
 | PhotoGrabber | Copy your photos, day by day | `photograbber` | MIT |
 | Pogger | Read the news of websites with a feed | `pogger` | MIT and Open Tracker License |
+| Postan | Read and write on Mastodon | `postan` | MIT; the words are AGPL-3.0-or-later |
 | R5 ToDo | What you have to do, today first | `todo` | MIT |
 | Randomizer | Make passwords that nobody can guess | `randomizer` | MIT |
 | Red Rocks | Play the first Commander Keen episode with your own files | `redrocks` | MIT |

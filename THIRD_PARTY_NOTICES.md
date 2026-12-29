@@ -4,6 +4,12 @@
 
 What the apps have from other people. The rules and the full reports are in `docs/LICENSING.md`. A path that starts with `r5os:` is a file in https://github.com/r5-operating-system/r5os. Red Rocks has no code or data from someone else, so it is not in this list.
 
+### Icons in Postan
+
+Location: `postan/src/Postan.icons.rdef`, built by `postan/build-postan.sh`. It is a package that a person installs, `postan-1.0-1`, and not part of the image.
+
+Icons of Haiku, unchanged, from `data/artwork/icons`. License: MIT. Copyright 2006-2011 Haiku, Inc. The other icons are R5's (MIT).
+
 ### The words of Mastodon
 
 Location: `postan/words`, one file for each language, for the package of Postan. Not part of the image.

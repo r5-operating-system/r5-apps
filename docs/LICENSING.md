@@ -8,6 +8,18 @@ A path that starts with `r5os:` is a file in https://github.com/r5-operating-sys
 
 ## Reports
 
+### Postan, report of 29 Dec 2026
+
+1. **Project and source.** R5's own program, `postan` in this repository.
+2. **Licence.** MIT. The words of Mastodon's website, which it reads from files, are AGPL-3.0-or-later: see "The words of Mastodon".
+3. **Copyright holders.** R5 Operating System Contributors (2026). Haiku, Inc. (2006-2011) for some of the icons.
+4. **What R5 uses.** Icons of Haiku, unchanged (MIT). No code or picture of Mastodon or of another client.
+5. **Combination.** The program and the words are separate works side by side in one package. The words are not compiled in and not in a catalog.
+6. **Dependencies.** libbe, libroot, libtracker, libtranslation, libbnetapi, libnetwork, `libr5ui.so`, `libr5icons.so`, `libr5online.so`, `libr5security.so`, and Haiku's static `libnetservices.a`, `liblocalestub.a` and `libshared.a` (MIT). The script stops at any other library.
+7. **Integration.** `postan`: the program and a build script.
+8. **Patents, trademarks.** "Mastodon" is a trademark of Mastodon gGmbH. The package text says that Postan is not made by Mastodon.
+9. **What a binary release must ship.** The MIT text (Haiku has it, the package names it), the text of the AGPL (in the package), and the credits in About.
+
 ### ClipUp, report of 26 Dec 2026
 
 1. **Project and source.** ClipUp 2.0.3, https://github.com/HaikuArchives/ClipUp, commit `3194969712796b4298c1ad4a88ef19a0c40b41f9`.
@@ -255,6 +267,7 @@ The repository, the package and the tests have no file of the game and nothing m
 | ClipUp 2.0.3 (name) | R5's programs and build script in `clipup`. Package `clipup-2.0.3.r5.1-1` | MIT (Werner Freytag; R5's programs). Report above, "ClipUp" | An app that a person installs, in place of HaikuPorts' clipup-2.0.3-3 |
 | Randomizer 1.2.2 (name, icon) | R5's program and build script in `randomizer`; the archive is fetched by sha256, not stored in git. Package `randomizer-1.2.2.r5.1-1` | MIT (Sergey S. Kazenyuk, Humdinger, Janus, HaikuArchives Team; R5's program). Report above, "Randomizer" | An app that a person installs, in place of HaikuPorts' randomizer-1.2.2-1 |
 | PecoBeat 1.0 (name, song file) | R5's program and build script in `pecobeat`. Package `pecobeat-1.0.r5.1-1` | MIT (Werner Freytag; two icons from Haiku; R5's program). Report above, "PecoBeat" | An app that a person installs, in place of HaikuPorts' pecobeat-1.0-2 |
+| Postan 1.0 | R5's program and build script in `postan`. Package `postan-1.0-1` | MIT (R5's program; icons from Haiku) and AGPL-3.0-or-later for the words. Reports above, "Postan" and "The words of Mastodon" | An app that a person installs |
 | R5 ToDo 1.0 | R5's programs and build script in `todo`. Package `r5todo-1.0-1` | MIT (R5's programs). Report above, "R5 ToDo" | An app that a person installs. It reads the tasks of HaikuToDo |
 | PhotoGrabber 2.3.4 (name) | R5's program and build script in `photograbber`. Package `photograbber-2.3.4.r5.1-1`, a GitHub Release | MIT (Jan-Rixt Van Hoye; icon from Haiku; R5's program). Report above, "PhotoGrabber" | An app that a person installs, in place of HaikuPorts' photograbber-2.3.4-2 |
 | A-Book 1.1 (name) | R5's programs and build script in `abook`. Package `a_book-1.1.r5.1-1`, a GitHub Release | MIT (Maurice Michalski; icon from Haiku; R5's programs). Report above, "A-Book" | An app that a person installs, in place of HaikuPorts' a_book-1.1-5 |
