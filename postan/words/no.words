@@ -1,0 +1,108 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/no.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Hjem
+notifications	Varslinger
+newPost	Nytt Innlegg
+reply	Svar
+boost	Fremhev
+unboost	Fjern fremheving
+more	Mer
+translate	Oversett
+quoteGone	Innlegg utilgjengelig
+sensitive	Følsomt innhold
+edited	Sist endret %date%
+showOriginal	Vis original
+copyLink	Kopier lenken til innlegget
+muteConversation	Demp samtale
+unmuteConversation	Ikke demp samtale
+editPost	Rediger
+redraft	Slett og skriv på nytt
+delete	Slett
+boosted	Fremhevet av %name%
+newItems	{0, plural,one {# ny gjenstand} other {# nye gjenstander}}
+showBoosts	Vis fremhevinger
+showReplies	Vis svar
+all	Alle
+mentions	Nevnelser
+isReply	Svar
+isMention	Nevn
+didBoost	%name% fremhevet ditt innlegg
+didBoostMany	%name% og {0, plural, one {# andre} other {# andre}} framhevet innlegget ditt
+didFollow	%name% fulgte deg
+wantsFollow	%name% har bedt om å få følge deg
+didPost	%name% la nettopp ut
+didUpdate	%name% redigerte et innlegg
+pollEnded	En avstemning du stemte på er avsluttet
+ownPollEnded	Avstemningen din er ferdig
+public	Offentlig
+media	Legg til media
+altTitle	Legg til bildebeskrivelse
+altHint	Beskriv dette for folk med synsproblemer…
+altHintSound	Beskriv dette for folk med hørselsproblemer…
+cancel	Avbryt
+done	Ferdig
+deleteTitle	Slett innlegg?
+deleteBody	Er du sikker på at du vil slette dette innlegget?
+redraftTitle	Slett og skriv på nytt?
+redraftBody	Er du sikker på at du vil slette dette innlegget og lagre det på nytt? Favoritter og fremhevinger vil gå tapt, og svar til det originale innlegget vil bli foreldreløse.
+follow	Følg
+followBack	Følg tilbake
+unfollow	Slutt å følge
+cancelRequest	Avbryt forespørsel
+followsYou	Følger deg
+blocked	Blokkert
+muted	Dempet
+bot	Automatisert
+mute	Demp @%name%
+unmute	Opphev demping av @%name%
+block	Blokker @%name%
+unblock	Opphev blokkering av @%name%
+report	Rapporter @%name%
+posts	{0, plural, one {%counter% innlegg} other {%counter% innlegg}}
+following	{0, plural, one {%counter% som følges} other {%counter% som følges}}
+followers	{0, plural, one {%counter% følger} other {%counter% følgere}}
+activity	Aktivitet
+mediaTab	Media
+featured	Utvalgt
+trendingPosts	Innlegg
+trendingTags	Emneknagger
+people	Personer
+feedAll	Alt
+feedLocal	Denne serveren
+feedRemote	Andre servere
+whoToFollow	Hvem du kan følge
+noNotifications	Du har ingen varsler ennå. Kommuniser med andre for å begynne samtalen.
+noExplore	Ingenting er populært akkurat nå. Prøv igjen senere!
+noPublic	Det er ingenting her! Skriv noe offentlig, eller følg brukere manuelt fra andre instanser for å fylle den opp
+noSaved	Du har ikke noen bokmerkede innlegg enda. Når du har noen bokmerkede innlegg, vil de dukke opp her.
+noTag	Det er ingenting i denne emneknaggen ennå.
+noPosts	Ingen innlegg her!
+noResults	Ingen resultater.
+loading	Laster…
+networkError	Nettverksfeil
+retry	Prøv igjen
+now	nå
+minutes	%number%m
+hours	%number%t
+days	%number%d
+pollClosed	Lukket
+pollResults	Vis resultater
+pollPeople	{0, plural, one {# person} other {# personer}}
+pollVotes	{0, plural, one {# stemme} other {# stemmer}}
+vote	Stem
+voted	Du stemte på dette svaret
+reportHint	Velg det som passer best
+reportDislike	Jeg liker det ikke
+reportSpam	Det er spam
+reportLegal	Det er ulovlig
+reportOther	Det er noe annet
+reportComment	Tilleggskommentarer
+reportForward	Videresend til %target%
+reportSend	Send inn
+login	Logg inn
+createAccount	Opprett konto

@@ -1,0 +1,157 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/gd.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Dachaigh
+messages	Teachdaireachdan
+notifications	Brathan
+explore	Rùraich
+feeds	Loidhnichean-ama poblach
+saved	Postaichean air an sàbhaladh
+liked	Nas toil leam
+custom	Loidhnichean-ama gnàthaichte
+tags	Tagaichean hais ’gan leantainn
+newPost	Post ùr
+reply	Freagair
+boost	Brosnaich
+unboost	Na brosnaich tuilleadh
+like	’S toigh leam seo
+unlike	Cha toil leam seo tuilleadh
+save	Sàbhail am post
+unsave	Thoir air falbh o na shàbhail thu
+more	Barrachd
+quote	Luaidh
+translate	Eadar-theangaich
+quoteGone	Chan eil am post ri fhaighinn
+sensitive	Susbaint fhrionasach
+edited	An deasachadh mu dheireadh %date%
+showOriginal	Seall an tionndadh tùsail
+copyLink	Dèan lethbhreac dhen cheangal dhan phost
+muteConversation	Mùch an còmhradh
+unmuteConversation	Dì-mhùch an còmhradh
+editPost	Deasaich
+redraft	Sguab às ⁊ dèan dreachd ùr
+delete	Sguab às
+boosted	’Ga bhrosnachadh le %name%
+postBy	Post le %name%
+replyingTo	A’ freagairt gu %name%
+showPost	Seall am post
+hidePost	Falaich am post
+showMedia	Seall na meadhanan
+alt	TEACSA
+newItems	{0, plural, one {# nì ùr} two {# nì ùr} few {# nithean ùra} other {# nì ùr}}
+markRead	Cuir comharra gun deach na h-uile a leughadh
+toTop	Sgrolaich dhan bhàrr
+showBoosts	Seall na brosnachaidhean
+showReplies	Seall na freagairtean
+all	Na h-uile
+mentions	Iomraidhean
+isReply	Freagairt
+isMessage	Teachdaireachd
+isMention	Iomradh
+isQuote	Luaidh %name% am post agad
+didLike	Is toil le %name% am post agad
+didLikeMany	Is toil le %name% ’s {0, plural, one {# eile} two {# eile} few {# eile} other {# eile}} am post agad
+didBoost	Bhrosnaich %name% am post agad
+didBoostMany	Bhrosnaich %name% ’s {0, plural, one {# eile} two {# eile} few {# eile} other {# eile}} am post agad
+didFollow	Tha %name% ’gad leantainn a-nis
+didFollowMany	Lean %name% ’s {0, plural, one {# eile} two {# eile} few {# eile} other {# eile}} thu
+wantsFollow	Dh’iarr %name% ’gad leantainn
+didPost	Phostaich %name% rud
+didUpdate	Dheasaich %name% post
+pollEnded	Thàinig cunntas-bheachd sa bhòt thu gu crìoch
+ownPollEnded	Thàinig an cunntas-bheachd agad gu crìoch
+compose	Post ùr
+composeEdit	Deasaich am post
+publish	Foillsich
+saveEdit	Sàbhail
+visibility	Faicsinneachd
+public	Poblach
+followersOnly	Luchd-leantainn (+ iomraidhean)
+hide	Falaich o thoraidhean luirg
+hideHint	Bidh seo an sàs air loidhnichean-ama an rùrachaidh cuideachd
+unlisted	Poblach, falaichte on lorg
+toMessage	Iompaich ’na theachdaireachd phrìobhaideach
+media	Cuir ris dealbhan, video no faidhle fuaime
+missingAlt	Tha roghainn teacsa a dhìth air a’ cheanglachan agad.
+tooLong	Tha cus caractaran aig a phost
+discardTitle	Tilg air falbh an dreachd
+discardBody	Bha thu ri dreachd mu thràth. Dè am bu toigh leat dèanamh?
+keepDraft	Lean air adhart leis an dreachd sin
+deleteDraft	Sguab às an dreachd
+altTitle	Cuir roghainn teacsa ris
+altHint	Mìnich seo dhan fheadhainn air a bheil cion-lèirsinne…
+altHintSound	Mìnich seo dhan fheadhainn air a bheil ciorram claisneachd…
+cancel	Sguir dheth
+done	Deiseil
+deleteTitle	A bheil thu airson am post a sguabadh às?
+deleteBody	A bheil thu cinnteach gu bheil thu airson am post seo a sguabadh às?
+redraftTitle	A bheil thu airson am post a sguabadh às ⁊ dreachd ùr a dhèanamh dheth?
+redraftBody	A bheil thu cinnteach gu bheil thu airson am post seo a sguabadh às agus dreachd ùr a thòiseachadh? Caillidh tu gach annsachd is brosnachadh air agus thèid freagairtean dhan phost thùsail ’nan dìlleachdanan.
+follow	Lean
+followBack	Lean air ais
+unfollow	Na lean tuilleadh
+requestFollow	Iarr leantainn
+cancelRequest	Sguir dhen iarrtas
+followsYou	’Gad leantainn
+blocked	’Ga bhacadh
+muted	’Ga mhùchadh
+bot	Fèin-obrachail
+mute	Mùch @%name%
+unmute	Dì-mhùch @%name%
+block	Bac @%name%
+unblock	Dì-bhac @%name%
+report	Dèan gearan mu @%name%
+posts	{0, plural, one {%counter% phost} two {%counter% phost} few {%counter% postaichean} other {%counter% post}}
+following	{0, plural, one {A’ leantainn %counter%} other {A’ leantainn %counter%}}
+followers	{0, plural, one {%counter% neach-leantainn} other {%counter% luchd-leantainn}}
+activity	Gnìomhachd
+mediaTab	Meadhanan
+featured	’Ga bhrosnachadh
+trendingPosts	Postaichean
+trendingTags	Tagaichean hais
+people	Daoine
+feedAll	Na h-uile
+feedLocal	Am frithealaiche seo
+feedRemote	Frithealaichean eile
+whoToFollow	Molaidhean leantainn
+noHome	Tha loidhne-ama na dachaigh agad falamh! Lean barrachd dhaoine gus a lìonadh.
+noMessages	Chan eil teachdaireachd agad fhathast. Nuair a chuireas no a gheibh thu tè, nochdaidh i an-seo.
+noNotifications	Cha d’ fhuair thu brath sam bith fhathast. Nuair a nì càch conaltradh leat, chì thu an-seo e.
+noExplore	Chan eil dad a’ treandadh an-dràsta fhèin. Thoir sùil a-rithist an ceann greis!
+noPublic	Chan eil dad an-seo! Sgrìobh rudeigin gu poblach no lean càch o fhrithealaichean eile a làimh airson seo a lìonadh
+noSaved	Chan eil comharra-lìn ri post agad fhathast. Nuair a nì thu comharra-lìn de dh’fhear, nochdaidh e an-seo.
+noLiked	Cha do thoil leat post sam bith fhathast. Nuair a nì thu sin, nochdaidh e an-seo.
+noTag	Chan eil dad san taga hais seo fhathast.
+noFeed	Chan eil dad air an loidhne-ama ghnàthaichte seo fhathast. Nuair a phostaicheas buill a tha air an loidhne-ama seo rudan ùra, nochdaidh iad an-seo.
+noPosts	Chan eil post an-seo!
+noFeatured	Chan eil an cunntas seo a’ brosnachadh dad fhathast.
+noResults	Gun toradh.
+loading	’Ga luchdadh…
+networkError	Mearachd lìonraidh
+retry	Feuch ris a-rithist
+now	an-dràsta
+minutes	%number%m
+hours	%number%u
+days	%number%l
+pollClosed	Dùinte
+pollResults	Faic na toraidhean
+pollPeople	{0, plural, one {# neach} two {# neach} few {# daoine} other {# duine}}
+pollVotes	{0, plural, one {# bhòt} two {# bhòt} few {# bhòtaichean} other {# bhòt}}
+vote	Bhòt
+voted	Bhòt thu dhan fhreagairt seo
+reportTitle	Innis dhuinn dè tha a’ dol leis a’ phost seo
+reportHint	Tagh an roghainn as iomchaidhe
+reportDislike	Cha toigh leam e
+reportSpam	’S e spama a th’ ann
+reportLegal	Tha e mì-laghail
+reportOther	Adhbhar eile
+reportComment	Beachdan a bharrachd
+reportForward	Sìn air adhart gu %target%
+reportSend	Cuir a-null
+login	Clàraich a-steach
+createAccount	Cruthaich cunntas
+logout	Clàraich a-mach

@@ -1,0 +1,67 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/kk.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Басты бет
+notifications	Ескертпелер
+reply	Жауап
+boost	Бөлісу
+unboost	Бөліспеу
+more	Тағы
+sensitive	Нәзік контент
+copyLink	Жазба сілтемесін көшір
+muteConversation	Пікірталасты үнсіз қылу
+unmuteConversation	Пікірталасты үнсіз қылмау
+redraft	Өшіру & қайта қарастыру
+delete	Өшіру
+boosted	%name% бөлісті
+newItems	{0, plural, one {# жаңа нәрсе} other {# жаңа нәрсе}}
+showBoosts	Бөлісулерді көрсету
+showReplies	Жауаптарды көрсету
+all	Барлығы
+mentions	Аталымдар
+didBoost	%name% жазбаңызды бөлісті
+didFollow	%name% сізге жазылды
+wantsFollow	%name% сізге жазылғысы келеді
+ownPollEnded	Сауалнама аяқталды
+public	Ашық
+media	Медиа қосу (JPEG, PNG, GIF, WebM, MP4, MOV)
+done	Дайын
+deleteBody	Бұл жазбаны өшіресіз бе?
+follow	Жазылу
+followBack	Кері жазылу
+unfollow	Оқымау
+followsYou	Сізге жазылған
+bot	Бот
+mute	@%name% дегенді елемеу
+unmute	@%name% ескертпелерін қосу
+block	@%name% дегенді бұғаттау
+unblock	Бұғаттан шығару @%name%
+report	Шағым @%name%
+posts	{0, plural, one {%counter% жазба} other {%counter% жазба}}
+following	{0, plural, one {%counter% жазылған} other {%counter% жазылған}}
+followers	{0, plural, one {%counter% жазылушы} other {%counter% жазылушы}}
+mediaTab	Медиа
+featured	Ерекшеленген
+noNotifications	Әзірше ешқандай ескертпе жоқ. Басқалармен араласуды бастаңыз және пікірталастарға қатысыңыз.
+noPublic	Ештеңе жоқ бұл жерде! Өзіңіз бастап жазып көріңіз немесе басқаларға жазылыңыз
+noSaved	Ешқандай жазба Бетбелгілер тізіміне қосылмапты. Қосылғаннан кейін осында жинала бастайды.
+noTag	Бұндай хэштегпен әлі ешкім жазбапты.
+noPosts	Жазба жоқ ешқандай!
+retry	Қайтадан көріңіз
+now	жаңа
+minutes	%number%мин
+hours	%number%сағ
+days	%number%күн
+pollClosed	Жабық
+pollPeople	{0, plural, one {# адам} other {# адам}}
+pollVotes	{0, plural, one {# дауыс} other {# дауыс}}
+vote	Дауыс беру
+voted	Бұл сұраққа жауап бердіңіз
+reportComment	Қосымша пікірлер
+reportForward	Жіберу %target%
+reportSend	Жіберу
+login	Sign in

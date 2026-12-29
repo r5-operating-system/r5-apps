@@ -1,0 +1,88 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/ro.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Acasă
+notifications	Notificări
+reply	Răspunde
+boost	Impuls
+unboost	Repuls
+more	Mai mult
+translate	Traduce
+sensitive	Conținut sensibil
+showOriginal	Afișează originalul
+copyLink	Copiează link-ul postării
+muteConversation	Ignoră conversația
+unmuteConversation	Repornește conversația
+editPost	Modifică
+redraft	Șterge și adaugă la ciorne
+delete	Șterge
+boosted	%name% a distribuit
+newItems	{0, plural, one {# element nou} other {# elemente noi}}
+showBoosts	Afișează distribuirile
+showReplies	Afișează răspunsurile
+all	Toate
+mentions	Mențiuni
+didBoost	%name% ți-a distribuit postarea
+didFollow	%name% s-a abonat la tine
+wantsFollow	%name% a trimis o cerere de abonare
+didPost	%name% tocmai a postat
+didUpdate	%name% și-a modificat o postare
+ownPollEnded	Sondajul tău s-a încheiat
+public	Public
+media	Adaugă media (JPEG, PNG, GIF, WebM, MP4, MOV)
+deleteBody	Ești sigur că vrei să elimini această postare?
+follow	Urmărește
+followBack	Urmăreşte înapoi
+unfollow	Nu mai urmări
+blocked	Blocat
+muted	Silențios
+bot	Robot
+mute	Pune pe @%name% pe silențios
+unmute	Nu mai ignora pe @%name%
+block	Blochează pe @%name%
+unblock	Deblochează pe @%name%
+report	Raportează pe @%name%
+posts	{0, plural, one {%counter% postare} few {%counter% postări} other {%counter% postări}}
+following	{0, plural, one {%counter% urmărit} few {%counter% urmărit} other {%counter% urmărit}}
+followers	{0, plural, one {%counter% urmăritor} few {%counter% urmăritori} other {%counter% urmăritori}}
+activity	Activități
+mediaTab	Media
+trendingPosts	Postări
+trendingTags	Hastaguri
+people	Persoane
+feedAll	Toate
+feedLocal	Acest Server
+feedRemote	Alte servere
+whoToFollow	Pe cine să urmăriți
+noNotifications	Momentan nu ai nicio notificare. Când alte persoane vor interacționa cu tine, îl vei vedea aici.
+noExplore	Nimic nu figurează în tendințe în acest moment. Verifică din nou mai târziu!
+noPublic	Nu există nimic aici! Postează ceva public, sau abonează-te manual la utilizatori din alte servere pentru a umple cronologia
+noSaved	Momentan nu ai nicio postare marcată. Când vei marca una, va apărea aici.
+noTag	Acest hashtag încă nu a fost folosit.
+noPosts	Nicio postare aici!
+networkError	Eroare de rețea
+retry	Încearcă din nou
+now	acum
+minutes	%number%m
+hours	%number%o
+days	%number%z
+pollClosed	Închis
+pollResults	Vezi rezultatele
+pollPeople	{0, plural, one {# persoană} other {# persoane}}
+pollVotes	{0, plural, one {# vot} other {# voturi}}
+vote	Votează
+voted	Ai votat pentru acest răspuns
+reportHint	Alege varianta care se potrivește cel mai bine
+reportDislike	Nu-mi place
+reportSpam	Este spam
+reportLegal	Este ilegal
+reportOther	Este altceva
+reportComment	Comentarii adiționale
+reportForward	Redirecționează către %target%
+reportSend	Trimite
+login	Conectează-te
+createAccount	Creează-ți un cont

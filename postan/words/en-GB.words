@@ -1,0 +1,123 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/en-GB.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Home
+messages	Messages
+notifications	Notifications
+feeds	Public Feeds
+tags	Followed Hashtags
+newPost	New Post
+reply	Reply
+boost	Boost
+unboost	Unboost
+more	More
+quote	Quote
+translate	Translate
+quoteGone	Post unavailable
+sensitive	Sensitive content
+edited	Last edited %date%
+showOriginal	Show original
+copyLink	Copy link to post
+muteConversation	Mute conversation
+unmuteConversation	Unmute conversation
+editPost	Edit
+redraft	Delete & re-draft
+delete	Delete
+boosted	%name% boosted
+alt	ALT
+newItems	{0, plural, one {# new item} other {# new items}}
+toTop	Scroll to top
+showBoosts	Show boosts
+showReplies	Show replies
+all	All
+mentions	Mentions
+isReply	Reply
+isMention	Mention
+isQuote	%name% quoted your post
+didBoost	%name% boosted your post
+didBoostMany	%name% and {0, plural, one {# other} other {# others}} boosted your post
+didFollow	%name% followed you
+didFollowMany	%name% and {0, plural, one {# other} other {# others}} followed you
+wantsFollow	%name% has requested to follow you
+didPost	%name% just posted
+didUpdate	%name% edited a post
+pollEnded	A poll in which you voted has ended
+ownPollEnded	Your poll has ended
+public	Public
+media	Add images, a video or an audio file
+discardBody	You have a draft already in progress. What would you like to do?
+keepDraft	Continue draft
+deleteDraft	Delete draft
+altTitle	Add alt text
+altHint	Describe this for people with visual impairments…
+altHintSound	Describe this for people with hearing impairments…
+cancel	Cancel
+done	Done
+deleteTitle	Delete post?
+deleteBody	Are you sure you want to delete this post?
+redraftTitle	Delete and redraft post?
+redraftBody	Are you sure you want to delete this post and re-draft it? Favourites and boosts will be lost, and replies to the original post will be orphaned.
+follow	Follow
+followBack	Follow back
+unfollow	Unfollow
+requestFollow	Request to follow
+cancelRequest	Cancel request
+followsYou	Follows you
+blocked	Blocked
+muted	Muted
+bot	Automated
+mute	Mute @%name%
+unmute	Unmute @%name%
+block	Block @%name%
+unblock	Unblock @%name%
+report	Report @%name%
+posts	{0, plural, one {%counter% post} other {%counter% posts}}
+following	{0, plural, one {%counter% following} other {%counter% following}}
+followers	{0, plural, one {%counter% follower} other {%counter% followers}}
+activity	Activity
+mediaTab	Media
+featured	Featured
+trendingPosts	Posts
+trendingTags	Hashtags
+people	People
+feedAll	All
+feedLocal	This server
+feedRemote	Other servers
+whoToFollow	Who to follow
+noHome	Your home timeline is empty! Follow more people to fill it up.
+noNotifications	You don't have any notifications yet. When other people interact with you, you will see it here.
+noExplore	Nothing is trending right now. Check back later!
+noPublic	There is nothing here! Write something publicly, or manually follow users from other servers to fill it up
+noSaved	You don't have any bookmarked posts yet. When you bookmark one, it will show up here.
+noTag	There is nothing in this hashtag yet.
+noPosts	No posts here!
+noFeatured	This account hasn’t featured anything yet.
+noResults	No results.
+loading	Loading…
+networkError	Network error
+retry	Try again
+now	now
+minutes	%number%m
+hours	%number%h
+days	%number%d
+pollClosed	Closed
+pollResults	See results
+pollPeople	{0, plural, one {# person} other {# people}}
+pollVotes	{0, plural, one {# vote} other {# votes}}
+vote	Vote
+voted	You voted for this answer
+reportTitle	Tell us what's going on with this post
+reportHint	Choose the best match
+reportDislike	I don't like it
+reportSpam	It's spam
+reportLegal	It's illegal
+reportOther	It's something else
+reportComment	Additional comments
+reportForward	Forward to %target%
+reportSend	Submit
+login	Sign in
+createAccount	Create account

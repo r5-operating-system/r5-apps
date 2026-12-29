@@ -1,0 +1,90 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/ku.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Rûpela sereke
+notifications	Agahdarî
+reply	Bersivê bide
+boost	Bilind bike
+unboost	Bilind neke
+more	Bêtir
+translate	Wergerîne
+sensitive	Naveroka hestiyarî
+showOriginal	A resen nîşan bide
+copyLink	Girêdanê jê bigire bo weşankirinê
+muteConversation	Axaftinê bêdeng bike
+unmuteConversation	Axaftinê bêdeng neke
+editPost	Serrast bike
+redraft	Jê bibe & ji nû ve reşnivîs bike
+delete	Jê bibe
+boosted	%name% bilind kir
+newItems	{0, plural, one {# hêmaneke nû} other {#hêmaneke nû}}
+showBoosts	Bilindkirinan nîşan bike
+showReplies	Bersivan nîşan bide
+all	Hemû
+mentions	Gotin
+didBoost	%name% şandiya te bilind kir
+didFollow	%name% te şopand
+wantsFollow	%name% dixwazê te bişopîne
+didPost	%name% niha şand
+didUpdate	%name% şandiyek serrast kir
+ownPollEnded	Rapirsîya te qediya
+public	Gelemperî
+media	Wêne, vîdeoyek an jî pelê dengî tevlî bike
+cancel	Têk bibe
+done	Qediya
+deleteTitle	Şandiyê jê bibe?
+deleteBody	Ma tu dixwazî vê şandiyê jê bibî?
+redraftBody	Bi rastî tu dixwazî şandî ye jê bibî û ji nû ve reşnivîsek çê bikî? Bijarte û şandî wê wenda bibin û bersivên ji bo şandiyê resen wê sêwî bimînin.
+follow	Bişopîne
+followBack	Bişopîne
+unfollow	Neşopîne
+requestFollow	Bo şopandinê daxwaz bike
+cancelRequest	Daxwazê têk bibe
+followsYou	Te dişopîne
+bot	Bot
+mute	@%name% bêdeng bike
+unmute	@%name% bêdeng neke
+block	@%name% asteng bike
+unblock	Astengê li ser @%name% rake
+report	@%name% ragihîne
+posts	{0, plural,one {%counter% şandî}other {%counter% şandî}}
+following	{0, plural, one {%counter% dişopîne} other {%counter% dişopîne}}
+followers	{0, plural, one {%counter% şopîner} other {%counter% şopîner}}
+activity	Çalakî
+mediaTab	Medya
+trendingPosts	Şandî
+trendingTags	Hashtag
+feedAll	Tevahî
+feedLocal	Ev rajekar
+feedRemote	Rajekarên din
+noHome	Rojeva demnameya te vala ye! Bo tijîkirina wê bêtir mirovan bişopîne.
+noNotifications	Hêj hişyariyên te tunene. Dema ku mirovên din bi we re têkilî danîn, hûn ê wê li vir bibînin.
+noExplore	Tiştek niha di rojevê de tune. Paşê vegere!
+noPublic	Li vir tiştekî tuneye! Ji raya giştî re tiştekî binivîsîne, an ji bo tijîkirinê ji rajekerên din bikarhêneran bi destan bişopînin
+noSaved	Hîn tu peyamên te yên şûnpelkirî tune ne. Dema ku tu yekî şûnpel bikî, ew ê li vir xuya bibe.
+noTag	Di vê hashtagê de hêj tiştekî tune.
+noPosts	Li vir şandî tune!
+networkError	Çewtiya torê
+retry	Dîsa biceribîne
+now	niha
+minutes	%number%x
+hours	%number%d
+days	%number%r
+pollClosed	Girtî
+pollPeople	{0, plural, one {# kes} other {# kes}}
+pollVotes	{0, plural, one {# deng} other {# deng}}
+vote	Deng bide
+voted	Te dengê xwe da vê bersivê
+reportHint	Baştirîn lihevhatin hilbijêre
+reportDislike	Ez jê hez nakim
+reportSpam	Ew spam e
+reportOther	Tiştekî din e
+reportComment	Şiroveyên zêde
+reportForward	Biçe bo %target%
+reportSend	Bişîne
+login	Têkeve
+createAccount	Ajimêr biafirîne

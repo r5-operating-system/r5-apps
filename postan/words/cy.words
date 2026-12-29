@@ -1,0 +1,161 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/cy.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Cartref
+messages	Negeseuon
+notifications	Hysbysiadau
+explore	Darganfod
+feeds	Ffrydiau Cyhoeddus
+saved	Postiadau wedi'u Cadw
+liked	Postiadau wedi'u Hoffi
+account	Cyfrif­­­
+custom	Ffrydiau Cyfaddas
+tags	Hashnodau'n cael eu Dilyn
+newPost	Postiad Newydd
+search	Chwilio neu gludo dolen…
+reply	Ymateb
+boost	Hybu
+unboost	Dadhybu
+like	Hoffi
+unlike	Dad-hoffi
+save	Cadw postiad
+unsave	Dileu o'r Cadw
+more	Rhagor
+quote	Dyfynnu
+translate	Cyfieithu
+quoteGone	Postiad ddim ar gael
+sensitive	Cynnwys sensitif
+edited	Golygwyd ddiwethaf %date%
+showOriginal	Dangos y gwreiddiol
+copyLink	Copïo dolen i'r post
+muteConversation	Anwybyddu sgwrs
+unmuteConversation	Dad-dewi sgwrs
+editPost	Golygu
+redraft	Dileu ac ail lunio
+delete	Dileu
+boosted	Hybodd %name%
+postBy	Postiad gan %name%
+replyingTo	Yn ateb i %name%
+showPost	Dangos postiad
+hidePost	Cuddio'r postiad
+showMedia	Dangos cyfryngau
+alt	AMGEN
+newItems	{0, plural, one {# eitem newydd} other {# eitem newydd}}
+markRead	Marcio'r cyfan wedi'u darllen
+toTop	Sgroliwch i'r brig
+showBoosts	Dangos hybiau
+showReplies	Dangos ymatebion
+all	Popeth
+mentions	Crybwylliadau
+isReply	Ymateb
+isMessage	Neges
+isMention	Crybwyll
+isQuote	Mae %name% wedi dyfynnu eich postiad
+didLike	Hoffodd %name% eich postiad
+didLikeMany	Hoffodd %name% a {0, plural, one {# arall} other {# eraill}} eich postiad
+didBoost	Hybodd %name% eich post
+didBoostMany	Mae %name% a {0, plural, one {# arall} other {# arall}} wedi hybu eich postiad
+didFollow	Dilynodd %name% chi
+didFollowMany	Mae %name% a {0, plural, zero {}one {# arall} two {# arall} few {# arall} many {# others} other {# arall}} nawr yn eich dilyn chi
+wantsFollow	Mae %name% wedi gwneud cais i'ch dilyn
+didPost	%name% newydd ei bostio
+didUpdate	Golygodd %name% bostiad
+pollEnded	Mae arolwg rydych wedi pleidleisio ynddo wedi dod i ben
+ownPollEnded	Mae eich pleidlais wedi dod i ben
+compose	Postiad newydd
+composeEdit	Golygu'r post
+publish	Cyhoeddi
+saveEdit	Cadw
+visibility	Preifatrwydd
+public	Cyhoeddus
+followersOnly	Dilynwyr (+ crybwylliadau)
+hide	Cuddio o ganlyniadau'r chwilio
+hideHint	Hefyd yn berthnasol i ffrydiau darganfod
+unlisted	Cyhoeddus, wedi'i guddio rhag chwilio
+toMessage	Trosi i neges breifat
+private	Preifat
+warning	Ychwanegu rhybudd cynnwys…
+media	Ychwanegwch delweddau, fideo neu ffeil sain
+blurMedia	Pylu'r holl gyfryngau
+missingAlt	Mae eich ychwanegiad yn methu testyn amgen.
+discardTitle	Disgyn y drafft
+discardBody	Mae gennych chi ddrafft ar y gweill eisoes. Beth hoffech chi ei wneud?
+keepDraft	Parhau â'r drafft
+deleteDraft	Dileu'r drafft
+altTitle	Ychwanegu testun amgen
+altHint	Disgrifiwch hyn ar gyfer pobl â nam ar eu golwg…
+altHintSound	Disgrifiwch hyn ar gyfer pobl â nam ar eu clyw…
+cancel	Diddymu
+done	Gorffen
+deleteTitle	Dileu postiad?
+deleteBody	Ydych chi'n sicr eich bod eisiau dileu y post hwn?
+redraftTitle	Dileu ac ail lunio'r postiad?
+redraftBody	Ydych chi wir eisiau'r dileu'r postiad hwn a'i ail lunio? Bydd ffefrynnau a hybiau'n cael eu colli, a bydd atebion i'r postiad gwreiddiol yn mynd yn amddifad.
+follow	Dilyn
+followBack	Dilyn nôl
+unfollow	Dad-ddilyn
+requestFollow	Cais i ddilyn
+cancelRequest	Diddymu cais
+followsYou	Yn eich dilyn chi
+blocked	Rhwystrwyd
+muted	Wedi'i Dewi
+bot	Awtomataidd
+mute	Tewi @%name%
+unmute	Dad-dewi %name%
+block	Rhwystro @%name%
+unblock	Dadrwystro @%name%
+report	Adrodd ar @%name%
+posts	{0, plural, one {%counter% postiad} two {%counter% bostiad} few {%counter% phostiad} many {%counter% postiad} other {%counter% postiad}}
+following	{0, plural, one {Yn dilyn %counter%} other {Yn dilyn %counter% arall}}
+followers	{0, plural, one {%counter% dilynwr} two {%counter% ddilynwr} other {%counter% dilynwr}}
+activity	Gweithgaredd
+mediaTab	Cyfryngau
+featured	Nodwedd
+trendingPosts	Postiadau
+trendingTags	Hashnodau
+people	Pobl
+feedAll	Popeth
+feedLocal	Y gweinydd hwn
+feedRemote	Gweinyddion eraill
+whoToFollow	Pwy i ddilyn
+noHome	Mae eich ffrwd gartref yn wag! Dilynwch ragor o bobl i'w llenwi.
+noMessages	Does gennych chi ddim negeseuon eto. Pan fyddwch chi'n anfon neu'n derbyn un, bydd yn ymddangos yma.
+noNotifications	Does gennych chi ddim hysbysiadau eto. Pan fyddwch chi'n rhyngweithio ag eraill, byddwch yn ei weld yma.
+noExplore	Does dim pynciau llosg ar hyn o bryd. Dewch nôl nes ymlaen!
+noPublic	Does dim byd yma! Ysgrifennwch rywbeth cyhoeddus, neu dilynwch ddefnyddwyr o weinyddion eraill i'w lanw
+noSaved	Does gennych chi ddim unrhyw bostiad wedi'u cadw fel nod tudalen eto. Pan fyddwch yn gosod nod tudalen i un, mi fydd yn ymddangos yma.
+noLiked	Does gennych chi ddim pbostiadau rydych chi wedi'u hoffi eto. Pan fyddwch chi'n hoffi un, bydd yn ymddangos yma.
+noTag	Does dim ar yr hashnod hwn eto.
+noFeed	Does dim byd yn y ffrwd arferol hon eto. Pan fydd aelodau'r ffrwd hon yn postio statws newydd, byddan nhw'n ymddangos yma.
+noPosts	Dim postiadau yma!
+noFeatured	Dyw'r cyfrif hwn ddim wedi cynnwys unrhyw beth eto.
+noResults	Dim canlyniadau.
+loading	Yn llwytho…
+networkError	Gwall rhwydwaith
+retry	Ceisiwch eto
+now	nawr
+minutes	%number% munud
+hours	%number% awr
+days	%number%d
+pollClosed	Ar gau
+pollResults	Gweld y canlyniadau
+pollPeople	{0, plural, one {# person} other {# person}}
+pollVotes	{0, plural, one {# bleidlais} other {# pleidlais}}
+vote	Pleidleisio
+voted	Fe wnaethoch chi bleidleisio dros yr ateb hwn
+reportTitle	Dywedwch wrthym beth sy'n digwydd gyda'r postiad hwn
+reportHint	Dewiswch yr ateb gorau
+reportDislike	Dydw i ddim yn ei hoffi
+reportSpam	Sbam yw e
+reportLegal	Mae'n anghyfreithlon
+reportOther	Mae'n rhywbeth arall
+reportComment	Sylwadau ychwanegol
+reportForward	Ymlaen i %target%
+reportSend	Cyflwyno
+login	Mewngofnodi
+createAccount	Creu cyfrif
+logout	Allgofnodi

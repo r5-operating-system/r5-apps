@@ -1,0 +1,73 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/sco.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Hame
+notifications	Notes
+reply	Reply
+boost	Heeze
+unboost	Unheeze
+more	Mair
+translate	Owerset
+sensitive	Sensitive content
+showOriginal	Shaw original
+copyLink	Copy link tae post
+muteConversation	Wheesht conversation
+unmuteConversation	Unwheesht conversation
+editPost	Edit
+redraft	Delete & re-dae
+delete	Delete
+boosted	%name% heezed
+newItems	{0, plural, one {# new item} other {# new items}}
+showBoosts	Shaw boosts
+showReplies	Shaw replies
+all	Aw
+mentions	Menshies
+didBoost	%name% heezed yer post
+didFollow	%name% follaed ye
+wantsFollow	%name% is wantin tae follae ye
+didPost	%name% juist postit
+didUpdate	%name% editit a post
+ownPollEnded	Yer poll is duin
+public	Public
+media	Add images, a video or a audio file
+deleteBody	Ye shair thit ye'r wantin tae delete this post?
+follow	Follae
+unfollow	Unfollae
+bot	Bot
+mute	Wheesht@%name%
+unmute	Unwheesht @%name%
+block	Dingie @%name%
+unblock	Undingie @%name%
+report	Clype @%name%
+mediaTab	Media
+noHome	Yer hame timeline is toum! Follae mair fowk fir tae full it up.
+noNotifications	Ye dinnae hae onie notes yit. Whan ither fowk interacks wi ye, ye'll see it here.
+noExplore	Naethin is trendin the noo. Check back efter!
+noPublic	There naethin here! Scrieve socht public, or follae uisers fae ither servers fir tae full it up
+noSaved	Ye dinnae hae onie buikmairkt posts yit. Efter ye buikmairk ane, it'll shaw up here.
+noTag	There naethin in this hashtag yit.
+noPosts	Nae posts here!
+networkError	Netwirk error
+retry	Gie it anither shot
+now	noo
+minutes	%number%m
+hours	%number%o
+days	%number%t
+pollClosed	Shut
+pollPeople	{0, plural, one {# fowk} other {# fowk}}
+pollVotes	{0, plural, one {# vote} other {# votes}}
+vote	Vote
+voted	Ye votit fir this answer
+reportHint	Pick the best match
+reportDislike	A dinnae like it
+reportSpam	It's mince
+reportOther	It's anither hing
+reportComment	Mair comments
+reportForward	Forret tae %target%
+reportSend	Pit in
+login	Sign in
+createAccount	Mak accoont

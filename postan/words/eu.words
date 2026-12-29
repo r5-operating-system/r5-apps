@@ -1,0 +1,162 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/eu.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Hasiera
+messages	Mezuak
+notifications	Jakinarazpenak
+explore	Arakatu
+feeds	Jario publikoak
+saved	Gordetako bidalketak
+liked	Gogoko bidalketak
+account	Kontua
+custom	Jario pertsonalak
+tags	Jarraitutako traolak
+newPost	Bidalketa berria
+search	Bilatu edo itsatsi esteka…
+reply	Erantzun
+boost	Bultzada
+unboost	Kendu bultzada
+like	Gogoko
+unlike	Kendu gogokoetatik
+save	Gorde bidalketa
+unsave	Kendu gordetakoetatik
+more	Gehiago
+quote	Aipua
+translate	Itzuli
+quoteGone	Bidalketa ez dago eskuragarri
+sensitive	Kontuz: Eduki hunkigarria
+edited	Azken edizioa: %date%
+showOriginal	Erakutsi jatorrizkoa
+copyLink	Kopiatu bidalketaren esteka
+muteConversation	Mututu elkarrizketa
+unmuteConversation	Desmututu elkarrizketa
+editPost	Editatu
+redraft	Ezabatu eta berridatzi
+delete	Ezabatu
+boosted	%name%(r)en bultzada
+postBy	%name%(r)en bidalketa
+replyingTo	%name%(r)i erantzuten
+showPost	Erakutsi bidalketa
+hidePost	Ezkutatu bidalketa
+showMedia	Erakutsi multimedia
+alt	ALT
+newItems	{0, plural, one {elementu berri #} other {# elementu berri}}
+markRead	Markatu guztiak irakurritzat
+toTop	Joan gora
+showBoosts	Erakutsi bultzadak
+showReplies	Erakutsi erantzunak
+all	Denak
+mentions	Aipamenak
+isReply	Erantzuna
+isMessage	Mezua
+isMention	Aipamena
+isQuote	%name% erabiltzaileak zure bidalketa aipatu du
+didLike	%name%(e)k zure bidalketa gogoko du
+didLikeMany	%name% eta {0, plural, one {erabiltzaile # gehiagok} other {# erabiltzaile gehiagok}} zure bidalketa gogoko dute
+didBoost	%name%(e)k bultzada eman dio zure bidalketari
+didBoostMany	%name% eta {0, plural, one {erabiltzaile # gehiagok} other {# erabiltzaile gehiagok}} bultzada eman diote zure bidalketari
+didFollow	%name%(e)k jarraitzen dizu
+didFollowMany	%name% erabiltzaileak eta {0, plural, one {# gehiagok} other {# gehiagok}} jarraitu dizute
+wantsFollow	%name%(e)k zu jarraitzeko eskaera egin du
+didPost	%name% erabiltzaileak bidalketa egin berri du
+didUpdate	%name% erabiltzaileak bidalketa bat editatu du
+pollEnded	Zuk erantzun duzun inkesta bat bukatu da
+ownPollEnded	Zure inkesta amaitu da
+compose	Bidalketa berria
+composeEdit	Editatu bidalketa
+publish	Argitaratu
+saveEdit	Gorde
+visibility	Ikusgarritasuna
+public	Publikoa
+followersOnly	Jarraitzaileak (+ aipamenak)
+hide	Ezkutatu bilaketa-emaitzetatik
+hideHint	Aurkikuntza-jarioei ere aplikatzen zaie
+unlisted	Publikoa, bilaketetatik ezkutatua
+toMessage	Bihurtu mezu pribatu
+private	Pribatua
+warning	Gehitu eduki-abisua…
+media	Gehitu multimedia  (JPEG, PNG, GIF, WebM, MP4, MOV)
+blurMedia	Lausotu multimedia guztia
+missingAlt	Zure eranskinak ez du testu alternatiborik.
+tooLong	Bidalketak gehieneko karaktere kopurua gainditzen du
+discardTitle	Baztertu zirriborroa
+discardBody	Badaukazu zirriborro bat abian. Zer egin nahi duzu?
+keepDraft	Jarraitu zirriborroarekin
+deleteDraft	Ezabatu zirriborroa
+altTitle	Gehitu testu alternatiboa
+altHint	Deskribatu hau ikusmen arazoak dituzten pertsonentzat…
+altHintSound	Deskribatu hau entzumen arazoak dituzten pertsonentzat…
+cancel	Utzi
+done	Egina
+deleteTitle	Ezabatu bidalketa?
+deleteBody	Ziur bidalketa hau ezabatu nahi duzula?
+redraftTitle	Ezabatu eta berridatzi bidalketa?
+redraftBody	Ziur argitalpen hau ezabatu eta zirriborroa berriro egitea nahi duzula? Gogokoak eta bultzadak galduko dira, eta jatorrizko argitalpenaren erantzunak zurtz geratuko dira.
+follow	Jarraitu
+followBack	Jarraitu bueltan
+unfollow	Utzi jarraitzeari
+requestFollow	Eskatu jarraitzeko
+cancelRequest	Ezeztatu eskaera
+followsYou	Jarraitzen zaitu
+blocked	Blokeatuta
+muted	Mutututa
+bot	Bot-a
+mute	Mututu @%name%
+unmute	Desmututu @%name%
+block	Blokeatu @%name%
+unblock	Desblokeatu @%name%
+report	Salatu @%name%
+posts	{0, plural, one {%counter% bidalketa} other {%counter% bidalketa}}
+following	{0, plural, one {%counter% jarraitzen} other {%counter% jarraitzen}}
+followers	{0, plural, one {%counter% jarraitzaile} other {%counter% jarraitzaile}}
+activity	Jarduera
+mediaTab	Multimedia
+featured	Gailenak
+trendingPosts	Tutak
+trendingTags	Traolak
+people	Jendea
+feedAll	Guztiak
+feedLocal	Zerbitzari hau
+feedRemote	Beste zerbitzariak
+whoToFollow	Zein jarraitu
+noHome	Zure hasierako denbora-lerroa hutsik dago! Jarraitu jende gehiago betetzeko.
+noMessages	Oraindik ez duzu mezurik. Bat bidali edo jasotzen duzunean, hemen agertuko da.
+noNotifications	Ez duzu jakinarazpenik oraindik. Jarri besteekin harremanetan elkarrizketa abiatzeko.
+noExplore	Ez dago joerarik une honetan. Begiratu beranduago!
+noPublic	Ez dago ezer hemen! Idatzi zerbait publikoki edo jarraitu eskuz beste zerbitzari batzuetako erabiltzaileei hau betetzen joateko
+noSaved	Oraindik ez dituzu bidalketa laster-markatutarik. Bat laster-markatzerakoan, hemen agertuko da.
+noLiked	Oraindik ez duzu bidalketarik gogoko egin. Bat gogoko egiten duzunean, hemen agertuko da.
+noTag	Ez dago ezer traola honetan oraindik.
+noFeed	Oraindik ez dago ezer jario pertsonal honetan. Jario honetako kideek bidalketa berriak egiten dituztenean, hemen azalduko dira.
+noPosts	Ez dago bidalketarik hemen!
+noFeatured	Kontu honek ez du ezer nabarmendu oraindik.
+noResults	Emaitzarik ez.
+loading	Kargatzen…
+networkError	Sareko errorea
+retry	Saiatu berriro
+now	orain
+minutes	%number%m
+hours	%number%h
+days	%number%e
+pollClosed	Itxita
+pollResults	Ikusi emaitzak
+pollPeople	{0, plural, one {pertsona #} other {# pertsona}}
+pollVotes	{0, plural, one {boto #} other {# boto}}
+vote	Bozkatu
+voted	Erantzun honi eman diozu botoa
+reportTitle	Kontaiguzu zer gertatzen den bidalketa honekin
+reportHint	Aukeratu egokiena
+reportDislike	Ez dut gustukoa
+reportSpam	Spama da
+reportLegal	Ilegala da
+reportOther	Beste zerbait da
+reportComment	Iruzkin gehigarriak
+reportForward	Birbidali hona: %target%
+reportSend	Bidali
+login	Hasi saioa
+createAccount	Sortu kontua
+logout	Amaitu saioa

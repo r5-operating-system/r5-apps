@@ -1,0 +1,94 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/sr-Latn.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Početna
+notifications	Obaveštenja
+reply	Odgovori
+boost	Podrži
+unboost	Ukloni podršku
+more	Još
+translate	Prevedi
+sensitive	Osetljiv sadržaj
+edited	Poslednje uređivanje %date%
+showOriginal	Prikaži orginal
+copyLink	Kopiraj vezu u objavu
+muteConversation	Ignoriši razgovor
+unmuteConversation	Ne ignoriši razgovor
+editPost	Uredi
+redraft	Izbriši i preoblikuj
+delete	Izbriši
+boosted	%name% je podržao/la
+newItems	{0, plural, one {# nova stavka} few {# nove stavke} other {# novih stavki}}
+showBoosts	Prikaži podržavanja
+showReplies	Prikaži odgovore
+all	Sve
+mentions	Pominjanja
+didBoost	%name% je podržao vašu objavu
+didFollow	%name% vas je zapratio
+wantsFollow	%name% je zatražio da vas prati
+didPost	%name% je upravo objavio
+didUpdate	%name% je uredio objavu
+ownPollEnded	Vaša anketa je završena
+public	Javno
+media	Dodaj slike, video ili audio datoteku
+deleteBody	Da li ste sigurni da želite da izbrišete ovu objavu?
+redraftBody	Da li ste sigurni da želite da izbrišete ovu objavu i da je prepravite? Podržavanja i oznake kao omiljenih će biti izgubljeni, a odgovori će ostati bez originalne objave.
+follow	Prati
+followBack	Uzvrati praćenje
+unfollow	Otprati
+requestFollow	Zahtevaj praćenje
+cancelRequest	Poništi zahtev
+followsYou	Prati te
+blocked	Blokiran
+bot	Automatizovano
+mute	Ignoriši korisnika @%name%
+unmute	Ne ignoriši @%name%
+block	Blokiraj @%name%
+unblock	Odblokiraj korisnika @%name%
+report	Prijavi @%name%
+posts	{0, plural, one {%counter% objava} few {%counter% objave} other {%counter% objava}}
+following	{0, plural, one {%counter% prati} few {%counter% prati} other {%counter% prati}}
+followers	{0, plural, one {%counter% pratilac} few {%counter% pratioca} other {%counter% pratilaca}}
+activity	Aktivnosti
+mediaTab	Multimedija
+trendingPosts	Objave
+trendingTags	Heš oznake
+people	Ljudi
+feedAll	Sve
+feedLocal	Ovaj server
+feedRemote	Ostali serveri
+whoToFollow	Koga pratiti
+noHome	Vaša početna vremenska linija je prazna! Pratite više ljudi da biste je popunili.
+noNotifications	Još uvek nemate nikakva obaveštenja. Kada drugi ljudi budu u interakciji sa vama, videćete to ovde.
+noExplore	Trenutno ništa nije u trendu. Proverite ponovo kasnije!
+noPublic	Ovde nema ničega! Napišite nešto javno ili ručno pratite korisnike sa drugih servera da biste ovo popunili
+noSaved	Još uvek nemate objava dodanih u obeleživače. Kada dodate neku, pojaviće se ovde.
+noTag	Još uvek nema ničega u ovoj heš oznaci.
+noPosts	Nema objava ovde!
+loading	Učitavanje…
+networkError	Greška na mreži
+retry	Pokušajte ponovo
+now	sada
+minutes	%number% min.
+hours	%number% čas.
+days	%number% dan.
+pollClosed	Zatvoreno
+pollResults	Vidi rezultate
+pollPeople	{0, plural, one {# osoba} few {# osobe} other {# osoba}}
+pollVotes	{0, plural, one {# glas} few {# glasa} other {# glasova}}
+vote	Glasajte
+voted	Glasali ste za ovaj odgovor
+reportHint	Odaberite najpribližnije
+reportDislike	Ne sviđa mi se
+reportSpam	Ovo je spam
+reportLegal	To je protivzakonito
+reportOther	Nešto drugo
+reportComment	Dodatni komentari
+reportForward	Proslediti %target%
+reportSend	Pošalji
+login	Prijavite se
+createAccount	Napravite nalog

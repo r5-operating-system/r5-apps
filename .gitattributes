@@ -1,5 +1,6 @@
 *.sh text eol=lf
 *.ref text eol=lf
+*.words text eol=lf
 *.patch -text
 # The author's text, as it is.
 filwip/LICENSE.filwip -whitespace

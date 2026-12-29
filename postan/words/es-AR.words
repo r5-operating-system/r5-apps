@@ -1,0 +1,161 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/es-AR.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Cronología principal
+messages	Mensajes privados
+notifications	Notificaciones
+explore	Explorar
+feeds	Cronologías públicas
+saved	Mensajes guardados
+liked	Mensajes que te gustaron
+account	Cuenta
+custom	Cronologías personalizadas
+tags	Etiquetas seguidas
+newPost	Nuevo mensaje
+search	Buscar o pegar enlace…
+reply	Responder
+boost	Adherir
+unboost	Quitar adhesión
+like	Darle «Me gusta»
+unlike	Quitarle «Me gusta»
+save	Guardar mensaje
+unsave	Quitar de los mensajes guardados
+more	Más
+quote	Citar
+translate	Traducir
+quoteGone	Mensaje no disponible
+sensitive	Contenido sensible
+edited	Última edición: %date%
+showOriginal	Mostrar original
+copyLink	Copiar enlace al mensaje
+muteConversation	Silenciar conversación
+unmuteConversation	Dejar de silenciar conversación
+editPost	Editar
+redraft	Eliminar mensaje original y editarlo
+delete	Eliminar
+boosted	%name% adhirió
+postBy	Mensaje de @%name%
+replyingTo	Respondiendo a %name%
+showPost	Mostrar mensaje
+hidePost	Ocultar mensaje
+showMedia	Mostrar medios
+alt	TEXTO ALTERNATIVO
+newItems	{0, plural, one {# elemento nuevo} other {# elementos nuevos}}
+markRead	Marcar todo como leído
+toTop	Desplazar hasta arriba
+showBoosts	Mostrar adhesiones
+showReplies	Mostrar respuestas
+all	Todas
+mentions	Menciones
+isReply	Respuesta
+isMessage	Mensaje privado
+isMention	Mención
+isQuote	%name% citó tu mensaje
+didLike	A %name% le gustó tu mensaje
+didLikeMany	A %name% y a {0, plural, one {# más} other {# más}} les gustaron tu mensaje
+didBoost	%name% adhirió a tu mensaje
+didBoostMany	%name% y {0, plural, one {# cuenta más} other {# cuentas más}} marcaron tu mensaje como favorito
+didFollow	%name% te empezó a seguir
+didFollowMany	%name% y {0, plural, one {# cuenta más} other {# cuentas más}} te están siguiendo
+wantsFollow	%name% solicitó seguirte
+didPost	%name% acaba de enviar un mensaje
+didUpdate	%name% editó un mensaje
+pollEnded	Finalizó una encuesta en la que votaste
+ownPollEnded	Tu encuesta finalizó
+compose	Nuevo mensaje
+composeEdit	Editar mensaje
+publish	Enviar
+saveEdit	Guardar
+visibility	Visibilidad
+public	Visibilidad pública
+followersOnly	Seguidores (+ menciones)
+hide	Ocultar de los resultados de búsqueda
+hideHint	También se aplica a las cronologías de descubrimiento
+unlisted	Público, oculto de la búsqueda
+toMessage	Convertir a mensaje privado
+private	Mensaje privado
+warning	Agregar advertencia de contenido…
+media	Agregá imágenes, o un archivo de audio o video
+blurMedia	Difumar todos los medios
+missingAlt	Tu archivo adjunto no tiene texto alternativo.
+tooLong	El mensaje excede el máximo de caracteres
+discardTitle	Descartar el borrador
+discardBody	Ya tenés un borrador creado. ¿Qué te gustaría hacer?
+keepDraft	Continuar con el borrador
+deleteDraft	Eliminar el borrador
+altTitle	Agregar texto alternativo
+altHint	Describí esto para personas con dificultades visuales…
+altHintSound	Describí esto para personas con dificultades auditivas…
+cancel	Cancelar
+done	Listo
+deleteTitle	¿Eliminar mensaje?
+deleteBody	¿De verdad querés eliminar este mensaje?
+redraftTitle	¿Eliminar y volver a redactar mensaje?
+redraftBody	¿De verdad querés eliminar este mensaje y volver a editarlo? Se perderán las veces marcadas como favorito y sus adhesiones, y las respuestas al mensaje original quedarán huérfanas.
+follow	Seguir
+followBack	Seguir
+unfollow	Dejar de seguir
+requestFollow	Solicitud para seguir
+cancelRequest	Cancelar solicitud
+followsYou	Te sigue
+blocked	Cuenta bloqueada
+muted	Cuenta silenciada
+bot	Automatizada
+mute	Silenciar a @%name%
+unmute	Dejar de silenciar a @%name%
+block	Bloquear a @%name%
+unblock	Desbloquear a @%name%
+report	Denunciar a @%name%
+posts	{0, plural, one {%counter% mensaje} other {%counter% mensajes}}
+following	{0, plural, one {siguiendo a %counter%} other {siguiendo a %counter%}}
+followers	{0, plural, one {%counter% seguidor} other {%counter% seguidores}}
+activity	Actividad
+mediaTab	Medios
+featured	Destacados
+trendingPosts	Mensajes
+trendingTags	Etiquetas
+people	Cuentas
+feedAll	Todos
+feedLocal	Este servidor
+feedRemote	Otros servidores
+whoToFollow	A quién seguir
+noHome	¡Tu cronología principal está vacía! Seguí a más cuentas para llenarla.
+noMessages	Todavía no tenés ningún mensaje privado. Cuando enviés o recibás uno, se mostrará acá.
+noNotifications	Todavía no tenés ninguna notificación. Cuando otras cuentas interactúen con vos, vas a ver la notificación acá.
+noExplore	No hay nada en tendencia ahora mismo. ¡Volvé a revisar más tarde!
+noPublic	¡Naranja! Escribí algo públicamente, o seguí usuarios manualmente de otros servidores para ir llenando esta cronología
+noSaved	Todavía no tenés mensajes guardados en "Marcadores". Cuando guardés uno en "Marcadores", se mostrará acá.
+noLiked	Todavía no tenés ningún mensaje que te haya gustado. Cuando eso suceda, se mostrará acá.
+noTag	Todavía no hay nada con esta etiqueta.
+noFeed	Todavía no hay nada en esta lista temporal personalizada. Cuando miembros de esta lista temporal envíen nuevos mensajes, se mostrarán acá.
+noPosts	¡No hay mensajes acá!
+noFeatured	Esta cuenta todavía no destacó nada.
+noResults	Sin resultados.
+loading	Cargando…
+networkError	Error de red
+retry	Intentá de nuevo
+now	ahora
+minutes	%number%m
+hours	%number%h
+days	%number%d
+pollClosed	Cerrada
+pollResults	Ver resultados
+pollPeople	{0, plural, one {# persona} other {# personas}}
+vote	Votar
+voted	Votaste esta opción
+reportTitle	Contanos lo que pasa con este mensaje
+reportHint	Elegí la mejor coincidencia
+reportDislike	No me gusta
+reportSpam	Es spam
+reportLegal	Es ilegal
+reportOther	Es otra cosa
+reportComment	Comentarios adicionales
+reportForward	Reenviar a %target%
+reportSend	Enviar
+login	Iniciar sesión
+createAccount	Crear cuenta
+logout	Cerrar sesión
