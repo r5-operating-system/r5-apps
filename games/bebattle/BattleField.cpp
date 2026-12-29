@@ -474,30 +474,52 @@ BattleField::MinSize()
 }
 
 
+// Whole steps, so that every square has the same size, and everything else
+// follows from the step: the largest one that has room.
+BattleField::Shape
+BattleField::_ShapeIn(float width, float height) const
+{
+	const float base = fOld ? kOldStep : kNewStep;
+	float step = floorf(base * std::min(
+		width / (fOld ? kOldWidth : kNewWidth), height / (fOld ? kOldHeight : kNewHeight))) + 1;
+	Shape shape;
+	for (step = std::max(1.0f, step);; step--) {
+		shape.unit = step / base;
+		shape.step = step;
+		shape.gap = fOld ? 0 : std::max(1.0f, floorf(kGap * shape.unit));
+		shape.padding = fOld ? 0 : floorf(kBoardPadding * shape.unit);
+		shape.board = B::kSide * step - shape.gap + 2 * shape.padding;
+		shape.width = shape.board + (fOld ? kOldWidth - kOldHeight
+			: kSpace + kSideWidth) * shape.unit;
+		shape.height = shape.board
+			+ (fOld ? 0 : (kSpace + kQueueHeight) * shape.unit);
+		if (step <= 1 || (shape.width <= width && shape.height <= height))
+			return shape;
+	}
+}
+
+
+bool
+BattleField::FittingSize(BSize& size)
+{
+	const Shape shape = _ShapeIn(size.width + 1, size.height + 1);
+	size.Set(ceilf(shape.width) - 1, ceilf(shape.height) - 1);
+	return true;
+}
+
+
 void
 BattleField::LayoutField()
 {
-	const float width = fOld ? kOldWidth : kNewWidth;
-	const float height = fOld ? kOldHeight : kNewHeight;
-	fUnit = std::min(Room().Width() / width, Room().Height() / height);
-	if (fUnit <= 0)
-		return;
-	// Whole steps, so that every square has the same size
-	fStep = std::max(1.0f, floorf((fOld ? kOldStep : kNewStep) * fUnit));
-	const float gap = fOld ? 0 : std::max(1.0f, floorf(kGap * fUnit));
-	const float padding = fOld ? 0 : floorf(kBoardPadding * fUnit);
-	if (fOld)
-		fUnit = fStep / kOldStep;
-	fSide = fStep - gap;
-	const float board = B::kSide * fStep - gap + 2 * padding;
-	const float whole = board + (fOld ? kOldWidth - kOldHeight
-		: kSpace + kSideWidth) * fUnit;
-	const float tall = board + (fOld ? 0 : (kSpace + kQueueHeight) * fUnit);
-	const float left = floorf((Room().Width() - whole) / 2);
-	const float top = floorf((Room().Height() - tall) / 2);
-	fArea.Set(left, top, left + whole, top + tall);
-	SetBoard(BRect(left, top, left + board, top + board));
-	fOrigin.Set(left + padding, top + padding);
+	const Shape shape = _ShapeIn(Room().Width(), Room().Height());
+	fUnit = shape.unit;
+	fStep = shape.step;
+	fSide = fStep - shape.gap;
+	const float left = floorf((Room().Width() - shape.width) / 2);
+	const float top = floorf((Room().Height() - shape.height) / 2);
+	fArea.Set(left, top, left + shape.width, top + shape.height);
+	SetBoard(BRect(left, top, left + shape.board, top + shape.board));
+	fOrigin.Set(left + shape.padding, top + shape.padding);
 }
 
 

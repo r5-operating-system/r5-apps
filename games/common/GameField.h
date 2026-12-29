@@ -66,6 +66,10 @@ public:
 	virtual	BSize				MinSize();
 	virtual	BSize				MaxSize();
 	virtual	BSize				PreferredSize();
+			// Makes `size` as small as the field at its largest in there,
+			// with no room left beside it. False when any size will do;
+			// the window then does not follow the field.
+	virtual	bool				FittingSize(BSize& size);
 	virtual	void				AttachedToWindow();
 	virtual	void				MouseDown(BPoint where);
 	virtual	void				KeyDown(const char* bytes, int32 numBytes);
