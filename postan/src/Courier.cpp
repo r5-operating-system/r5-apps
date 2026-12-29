@@ -80,7 +80,7 @@ Courier::Do(const Work& work)
 	fState->threads++;
 	atomic_add(&sThreads, 1);
 	// the thread deletes it
-	state.release();
+	(void)state.release();
 	resume_thread(thread);
 }
 
