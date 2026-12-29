@@ -19,7 +19,8 @@ A Mastodon client for R5 Operating System. The design, with pictures, is in r5os
 | `src/Words.cpp` | reads the words of Mastodon from `words/` |
 | `words/` | the words of Mastodon's website in 93 languages, with their own licence |
 | `locales/` | the translations of Postan's own texts |
-| `tests/` | `test-model.sh` reads made-up answers; `test-net.sh` talks to `fake_server.py` on this computer |
+| `tests/` | `test-model.sh` reads made-up answers; `test-net.sh` talks to `fake_server.py` and `demo_server.py` on this computer |
+| `tests/demo_server.py` | a made-up server to look at Postan in QEMU, without an account; it says what to do |
 | `build-postan.sh` | builds the package, in WSL, after a Haiku build |
 
 `../common` has the parts that it shares with other apps.
