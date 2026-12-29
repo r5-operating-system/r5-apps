@@ -8,18 +8,17 @@
 
 #include "BattleField.h"
 
-#include <Bitmap.h>
-
 #include <math.h>
-#include <string.h>
 
 #include <algorithm>
 
 #include <GameDrawing.h>
+#include <GamePictures.h>
 
 
 using namespace BattlePictures;
 using namespace GameDrawing;
+using namespace GamePictures;
 using namespace GlassTiles;
 
 
@@ -568,71 +567,21 @@ BattleField::_Pointed(int& x, int& y) const
 // #pragma mark - pictures
 
 
-// The place of a picture made before, and its side in pixels of the screen
-BRect
-BattleField::_Picture(Atlas& atlas, const BString& key, int& side) const
-{
-	BString name(key);
-	name << "|" << side;
-	return atlas.Find(name);
-}
-
-
-static BRect
-add_picture(Atlas& atlas, const BString& key, const Pixels& pixels, int side)
-{
-	BBitmap bitmap(BRect(0, 0, side - 1, side - 1), B_RGBA32);
-	if (bitmap.InitCheck() != B_OK)
-		return BRect();
-	for (int y = 0; y < side; y++) {
-		memcpy((uint8*)bitmap.Bits() + y * bitmap.BytesPerRow(),
-			&pixels[y * side], side * sizeof(uint32_t));
-	}
-	BString name(key);
-	name << "|" << side;
-	return atlas.AddPicture(name, &bitmap);
-}
-
-
-static int
-pixels_for(const Atlas& atlas, float side)
-{
-	return std::max(1, (int)roundf(side * atlas.Scale()));
-}
-
-
-bool
-BattleField::_AddPicture(Scene& scene, BRect source, BPoint middle,
-	float alpha) const
-{
-	if (!source.IsValid())
-		return false;
-	// On whole pixels, so that it stays sharp
-	const float scale = scene.atlas.Scale();
-	const BSize size = scene.atlas.SizeOf(source);
-	const float left = roundf((middle.x - size.width / 2) * scale) / scale;
-	const float top = roundf((middle.y - size.height / 2) * scale) / scale;
-	scene.quads.push_back(image_quad(scene.atlas, source,
-		left + size.width / 2, top + size.height / 2, 1,
-		alpha * scene.alpha));
-	return true;
-}
-
-
 bool
 BattleField::_AddFigure(Scene& scene, int kind,
 	BattlePictures::Frame frame, int player,
 	bool flipped, float side, BPoint middle, float alpha) const
 {
-	int pixels = pixels_for(scene.atlas, side);
+	const int pixels = picture_side(scene.atlas, side);
 	BString key;
 	key.SetToFormat("figure|%d|%d|%d|%d", kind, frame, player, flipped);
-	BRect source = _Picture(scene.atlas, key, pixels);
+	BRect source = find_picture(scene.atlas, key, pixels);
 	if (!source.IsValid()) {
-		source = add_picture(scene.atlas, key,
+		source = make_picture(scene.atlas, key,
 			draw_figure(kind, frame, player, flipped, pixels), pixels);
 	}
-	return _AddPicture(scene, source, middle, alpha);
+	return add_picture(scene.atlas, scene.quads, source,
+		middle, alpha * scene.alpha);
 }
 
 
@@ -640,18 +589,19 @@ bool
 BattleField::_AddPiece(Scene& scene, int kind, int player, float side,
 	BPoint middle, float alpha) const
 {
-	int pixels = pixels_for(scene.atlas, side);
+	const int pixels = picture_side(scene.atlas, side);
 	BString key;
 	key.SetToFormat("piece|%d|%d", kind, player);
-	BRect source = _Picture(scene.atlas, key, pixels);
+	BRect source = find_picture(scene.atlas, key, pixels);
 	if (!source.IsValid()) {
-		source = add_picture(scene.atlas, key,
+		source = make_picture(scene.atlas, key,
 			draw_piece(kind, player, pixels), pixels);
 	}
 	scene.quads.push_back(make_quad(kQuadShadow, centered(middle.x,
 		middle.y + 1, side, side), kDarkSlate, 0.45f * alpha * scene.alpha,
 		side / 2, 2));
-	return _AddPicture(scene, source, middle, alpha);
+	return add_picture(scene.atlas, scene.quads, source,
+		middle, alpha * scene.alpha);
 }
 
 
@@ -659,17 +609,18 @@ bool
 BattleField::_AddSign(Scene& scene, Sign sign, rgb_color color, float side,
 	BPoint middle) const
 {
-	int pixels = pixels_for(scene.atlas, side);
+	const int pixels = picture_side(scene.atlas, side);
 	const uint32_t value = 0xff000000 | (uint32_t)color.red << 16
 		| (uint32_t)color.green << 8 | color.blue;
 	BString key;
 	key.SetToFormat("sign|%d|%06x", sign, (unsigned)(value & 0xffffff));
-	BRect source = _Picture(scene.atlas, key, pixels);
+	BRect source = find_picture(scene.atlas, key, pixels);
 	if (!source.IsValid()) {
-		source = add_picture(scene.atlas, key,
+		source = make_picture(scene.atlas, key,
 			draw_sign(sign, value, pixels), pixels);
 	}
-	return _AddPicture(scene, source, middle, 1);
+	return add_picture(scene.atlas, scene.quads, source,
+		middle, scene.alpha);
 }
 
 
@@ -677,15 +628,16 @@ bool
 BattleField::_AddFlyingSign(Scene& scene, Sign sign, float side,
 	BPoint middle, float alpha) const
 {
-	int pixels = pixels_for(scene.atlas, side);
+	const int pixels = picture_side(scene.atlas, side);
 	BString key;
 	key.SetToFormat("flying|%d|%d", sign, fOld);
-	BRect source = _Picture(scene.atlas, key, pixels);
+	BRect source = find_picture(scene.atlas, key, pixels);
 	if (!source.IsValid()) {
-		source = add_picture(scene.atlas, key,
+		source = make_picture(scene.atlas, key,
 			draw_flying_sign(sign, fOld, pixels), pixels);
 	}
-	return _AddPicture(scene, source, middle, alpha);
+	return add_picture(scene.atlas, scene.quads, source,
+		middle, alpha * scene.alpha);
 }
 
 
@@ -700,8 +652,9 @@ BattleField::_AddLabel(Scene& scene, const char* text, BFont font,
 		fitting_font(font, text, width), color);
 	if (!source.IsValid())
 		return false;
-	return _AddPicture(scene, source, BPoint(left
-		+ scene.atlas.SizeOf(source).width / 2, middle), 1);
+	return add_picture(scene.atlas, scene.quads, source,
+		BPoint(left + scene.atlas.SizeOf(source).width / 2, middle),
+		scene.alpha);
 }
 
 
@@ -1150,16 +1103,17 @@ BattleField::_DrawOldLook(Scene& scene) const
 		for (int i = 0; i < B::kActionCount; i++) {
 			const BRect frame = _ActionFrame(i);
 			const Sign sign = sign_for(kind, i);
-			int pixels = pixels_for(scene.atlas, frame.Width());
+			const int pixels = picture_side(scene.atlas, frame.Width());
 			BString key;
 			key.SetToFormat("button|%d|%d", sign, i == fAction);
-			BRect source = _Picture(scene.atlas, key, pixels);
+			BRect source = find_picture(scene.atlas, key, pixels);
 			if (!source.IsValid()) {
-				source = add_picture(scene.atlas, key,
+				source = make_picture(scene.atlas, key,
 					draw_button(sign, i == fAction, pixels), pixels);
 			}
-			if (!_AddPicture(scene, source, frame.LeftTop()
-					+ BPoint(frame.Width() / 2, frame.Height() / 2), 1))
+			if (!add_picture(scene.atlas, scene.quads, source,
+					frame.LeftTop() + BPoint(frame.Width() / 2,
+						frame.Height() / 2), scene.alpha))
 				return false;
 		}
 		// The lower box: the one that is pointed at, and the action

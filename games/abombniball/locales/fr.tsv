@@ -1,0 +1,54 @@
+# SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
+# SPDX-License-Identifier: MIT
+jumps left	sauts restants
+Paused	En pause
+Press P to go on	Appuyez sur P pour continuer
+Level %number%	Niveau %number%
+Start this level again	Recommencer ce niveau
+Levels	Niveaux
+High scores	Meilleurs scores
+HIGH SCORES	MEILLEURS SCORES
+POINTS	POINTS
+Bombs left: %count%	Bombes restantes : %count%
+The clock starts when you move	Le temps démarre à votre premier déplacement
+New look	Nouveau style
+Look of 2001	Style de 2001
+Sound	Son
+The game	Le jeu
+Roll the ball onto the bombs to defuse them. Only the bomb with the number can be defused. Touch another one and it goes off.	Faites rouler la balle sur les bombes pour les désamorcer. Seule la bombe avec le nombre peut l'être. Si vous en touchez une autre, elle explose.
+Time	Temps
+The number counts down in seconds. The next bomb has a thin ring. Look at the floor first: the clock starts when you move.	Le nombre décompte les secondes. La bombe suivante a un fin contour. Regardez d'abord le sol : le temps ne démarre qu'à votre premier déplacement.
+The floor	Le sol
+Blue, green and red tiles fall away when you leave them. A tile with a 2 holds twice. Gray tiles stay.	Les dalles bleues, vertes et rouges tombent quand vous les quittez. Une dalle avec un 2 tient deux fois. Les dalles grises restent.
+Arrows	Flèches
+An arrow pushes the ball one tile on. A double arrow makes it jump, and that costs you nothing.	Une flèche pousse la balle d'une dalle. Une double flèche la fait sauter, et cela ne vous coûte rien.
+Jumping	Sauter
+A jump goes over one tile, or over a hole. Every level has its own number of jumps.	Un saut passe par-dessus une dalle ou un trou. Chaque niveau a son propre nombre de sauts.
+Points	Points
+Each second left on a bomb gives 10 points, and each jump left at the end 100. Every level has its own high scores.	Chaque seconde restante sur une bombe donne 10 points, et chaque saut restant à la fin 100. Chaque niveau a ses propres meilleurs scores.
+Keyboard	Clavier
+The arrow keys roll the ball. Hold Shift to jump, or press the space bar first. P pauses the game. It also pauses when you go to another window.	Les flèches du clavier font rouler la balle. Maintenez Maj pour sauter, ou appuyez d'abord sur la barre d'espace. P met le jeu en pause. Il se met aussi en pause quand vous passez à une autre fenêtre.
+Mouse	Souris
+Click a tile beside the ball to roll there. Click two tiles away to jump.	Cliquez sur une dalle à côté de la balle pour y rouler. Cliquez deux dalles plus loin pour sauter.
+Game controller	Manette de jeu
+The stick rolls the ball. Press A first to jump. X pauses the game and Y shows the high scores.	Le stick fait rouler la balle. Appuyez d'abord sur A pour sauter. X met le jeu en pause et Y affiche les meilleurs scores.
+The ball fell	La balle est tombée
+There was no floor there.	Il n'y avait pas de sol à cet endroit.
+Too late!	Trop tard !
+The time of this bomb was up.	Le temps de cette bombe était écoulé.
+The wrong bomb!	La mauvaise bombe !
+First the one with the number.	D'abord celle avec le nombre.
+Try again	Réessayer
+Points: %count%	Points : %count%
+That was the last level!	C'était le dernier niveau !
+All bombs defused!	Toutes les bombes désamorcées !
+Back to level 1	Retour au niveau 1
+Next level	Niveau suivant
+New version for R5 Operating System	Nouvelle version pour R5 Operating System
+Defuse the bombs before the floor is gone.	Désamorcez les bombes avant que le sol ne disparaisse.
+The original is %years% years old	L'original a %years% ans
+%name%, in %year%, after a game for the Atari ST	%name%, en %year%, d'après un jeu pour l'Atari ST
+Best	Record
+Level	Niveau
+Jumps	Sauts
+Abombniball	Abombniball

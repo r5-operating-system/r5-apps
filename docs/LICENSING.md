@@ -189,6 +189,20 @@ The owner chose BeBattle, a BeOS game of 1999, for a new version in R5's store.
 8. **What a binary release must ship.** `Readme.txt` with the licence, in `data/licenses`, and the credit in About. No source offer.
 9. **Lawyer.** Not a legal review.
 
+### Abombniball, report of 29 Dec 2026
+
+The owner chose Abombniball, a game of 2001 that was also made for BeOS, for a new version in R5's store.
+
+1. **Project and source.** Abombniball 0.2b, from the archive that the owner gave. Its `README` says that it was made after a game of the same name on the cover disk of ST Format.
+2. **Licence.** The program, levels and pictures: GPL-2.0-or-later (`LICENSE`). Its `README` says that the licence of the four tunes is not known. R5's program, levels, drawings, sounds, icon and translations: MIT.
+3. **Copyright holders.** Martin Donlon (2001), for the original. R5 Operating System Contributors (2026), for this one.
+4. **What R5 uses.** The name and the idea. The rules were written from the part "Playing" of the `README`. Before that, for the choice of the games, the start of `main.c` and the lines about bombs of `game.c` were read; nothing was copied from them. `make-levels.py` makes 24 levels of R5's own, `AbombPictures.cpp` draws the pictures and `make-sounds.py` calculates the sounds.
+5. **Dependencies.** As the seven small games. The script stops at any other library.
+6. **Integration.** `games/abombniball`: R5's program. Nothing is fetched at build time.
+7. **Names.** The owner keeps the name. About and the package text say who made the first one, when, and that this is a new version. Trademark registers were not searched.
+8. **What a binary release must ship.** Nothing of the original is in it, so no text of the GPL and no source offer. The credit in About.
+9. **Lawyer.** Not a legal review.
+
 ### TowerUp, report of 26 Dec 2026
 
 The owner asked for a game about a city tower, with work of our own.
@@ -290,6 +304,7 @@ The repository, the package and the tests have no file of the game and nothing m
 | LibreSprite 1.1-dev | R5's patch, two files and build script in `libresprite`; seven archives, fetched by sha256, not stored in git. Package `libresprite-1.1.r5.1-1`, a GitHub Release | GPL-2.0-only (David Capello, Aseprite and LibreSprite contributors), MIT for R5's new files. Report above, "LibreSprite" | An app that a person installs, in place of HaikuPorts' libresprite-1.1~git-7. Offer the seven archives next to the package. Open point: OpenSSL through curl |
 | TakeNotes 1.5 (name, icons) | R5's program and build script in `takenotes`; the archive is fetched by sha256, not stored in git. Package `takenotes-1.5.0.r5.1-1`, a GitHub Release | GPL-2.0-only for the icons (Meanwhile, for Ilio Catallo, Stefano Celentano and Eleonora Ciceri), MIT for R5's program. Report above, "TakeNotes" | An app that a person installs, in place of HaikuPorts' takenotes-1.0.1~git-2. Offer the source archive next to the package |
 | TowerUp | R5's program, pictures and build script in `games`. One package, a GitHub Release | MIT. The people in the pictures are made from MakeHuman's shapes (CC0-1.0), one icon is made from Haiku's (MIT). Report above, "TowerUp" | A game that a person installs. Not in the image |
+| Abombniball 0.2b (name, idea) | R5's program, levels, drawings, sounds and build script in `games`. Package `abombniball-1.0-1` | MIT. The original is GPL-2.0-or-later, and nothing of it is used. Report above, "Abombniball" | A game that a person installs. Not in the image |
 | BeBattle 2.1 (name, rules) | R5's program, drawings, sounds and build script in `games`. Package `bebattle-2.1.r5.1-1` | "You can do what you want with this code", with credit (Jonathan Villemure), and MIT for R5's parts. Report above, "BeBattle" | A game that a person installs. Not in the image |
 | Seven small games (Snake, Rockfall, Peggy, HexVexed, Nonogram, Flood, Untangle) | R5's programs and build script in `games`; two icons are in git, Simon Tatham's puzzle collection is fetched by its commit. Seven packages, a GitHub Release | MIT (Simon Tatham and others, Andi Machovec, HaikuArchives, Alexey Kutepov, Tsotchke) and MIT for R5's parts. Report above, "Seven small games" | Games that a person installs. Peggy and HexVexed take the place of HaikuPorts' peggy-0.7.5-2 and hexvexed-1.8-1. Not in the image |
 | Lights Off 1.1 (puzzles, sounds, icon) | R5's program and build script in `lightsoff`; the puzzles and the icon are in git, the archive with the sounds is fetched by sha256. Package `lightsoff-1.1.r5.1-1`, a GitHub Release | MIT (DarkWyrm, Owen Pan, Humdinger) and MIT for R5's parts. Report above, "Lights Off" | A game that a person installs, in place of HaikuPorts' lightsoff-1.1-1. Not in the image |
