@@ -157,6 +157,11 @@ protected:
 			fField->Pause();
 	}
 
+	virtual void MenuOpened()
+	{
+		fField->Pause();
+	}
+
 	virtual void HandleController(uint32 pressed, int32 direction)
 	{
 		if (IsDown(pressed, B_CONTROLLER_BUTTON_A)) {
@@ -179,8 +184,9 @@ protected:
 		SetTop(SizeName(), status.waits
 				? B_TRANSLATE("The clock starts when you move")
 				: bombs.String(),
-			BString() << status.jumps, B_TRANSLATE_COMMENT("jumps left",
-				"Under a number"));
+			status.hasJumps ? BString() << status.jumps : BString(),
+			status.hasJumps ? B_TRANSLATE_COMMENT("jumps left",
+				"Under a number") : "");
 	}
 
 	virtual void AddToMenu(BMenu* menu)
