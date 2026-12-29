@@ -505,8 +505,8 @@ test_abombniball()
 	}
 
 	// A row: solid, blue, twice, a push down, a fling to the right
-	const char* const kTiles =
-		"sb2b......"
+	const char* const kTiles
+		= "sb2b......"
 		"...b......"
 		"...R.vs..."
 		".....b...."
