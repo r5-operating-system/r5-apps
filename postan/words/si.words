@@ -1,0 +1,104 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/si.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	මුල් පිටුව
+notifications	දැනුම්දීම්
+reply	පිළිතුරු
+boost	බූස්ට් කරන්න
+unboost	බූස්ට් ඉවත් කරන්න
+more	තව
+translate	පරිවර්තනය
+sensitive	සංවේදී අන්තර්ගතයකි
+edited	අවසන් වරට සංස්කරණය කරන ලද්දේ %date%
+showOriginal	මුල් පිටපත පෙන්වන්න
+copyLink	ලිපියට සබැඳියේ පිටපතක්
+muteConversation	සංවාදය නිහඬව
+unmuteConversation	සංවාදය නොනිහඬ
+editPost	සංස්කරණය
+redraft	& නැවත කෙටුම්පත මකන්න
+delete	මකන්න
+boosted	%name% වැඩි කරන ලදී
+newItems	{0, plural, one {# අලුත් අයිතමය} other {# අලුත් අයිතම}}
+showBoosts	බූස්ට් පෙන්වන්න
+showReplies	පිළිතුරු පෙන්වන්න
+all	සියල්ල
+mentions	සැඳහුම්
+isReply	පිළිතුරු දෙන්න
+isMention	සඳහන් කිරීම
+didBoost	%name% ඔබේ සටහන වැඩි කළා
+didBoostMany	%name% සහ {0, plural, one {# වෙනත්} other {# වෙනත්}} ඔබේ සටහන බූස්ට් කළා
+didFollow	%name% ඔබව අනුගමනය කළා
+didFollowMany	%name% සහ {0, plural, one {# වෙනත්} other {# වෙනත්}} ඔබව අනුගමනය කළා
+wantsFollow	%name% ඔබව අනුගමනය කිරීමට ඉල්ලා ඇත.
+didPost	%name% දැන් පළ කළා
+didUpdate	%name% ලිපියක් සංස්කරණය කළා
+pollEnded	ඔබ ඡන්දය දුන් මත විමසුමක් අවසන් විය.
+ownPollEnded	ඔබගේ මත විමසුම නිමයි
+public	ප්‍රසිද්ධ
+media	රූප, දෘශ්‍යක හෝ හඬපට අමුණන්න
+altTitle	විකල්ප පෙළ එක් කරන්න
+altHint	දෘශ්‍යාබාධිත පුද්ගලයින් සඳහා මෙය විස්තර කරන්න…
+altHintSound	ශ්‍රවණාබාධ ඇති පුද්ගලයින් සඳහා මෙය විස්තර කරන්න…
+cancel	අවලංගු කරන්න
+done	කළා
+deleteTitle	පළ කිරීම මකන්නද?
+deleteBody	ඔබට මෙම ලිපිය මැකීමට වුවමනා ද?
+redraftTitle	& නැවත කෙටුම්පත් කළ පළ කිරීම මකන්නද?
+redraftBody	ඔබට මෙම පළ කිරීම මකා දමා නැවත කෙටුම්පත් කිරීමට අවශ්‍ය බව ඔබට විශ්වාසද? ප්‍රියතමයන් සහ වැඩි කිරීම් අහිමි වනු ඇති අතර, මුල් පළ කිරීමට පිළිතුරු අනාථ වනු ඇත.
+follow	අනුගමනය
+followBack	ආපසු අනුගමනය කරන්න
+unfollow	අනුගමනය නොකරන්න
+followsYou	ඔබව අනුගමනය කරයි
+bot	ස්වයංක්‍රියයි
+mute	@%name% නිහඬ කරන්න
+unmute	නිහඬ නොකරන්න @%name%
+block	@%name% අවහිර කරන්න
+unblock	@%name% අනවහිර කරන්න
+report	@%name% වාර්තා කරන්න
+posts	{0, plural, one {%counter% සටහන} other {%counter% සටහන්}}
+following	{0, plural, one {%counter% අනුගමනය කරනවා} other {%counter% අනුගමනය කරනවා}}
+followers	{0, plural, one {%counter% අනුගාමිකයා} other {%counter% අනුගාමිකයින්}}
+mediaTab	මාධ්‍ය
+featured	විශේෂාංග සහිත
+trendingPosts	ලිපි
+trendingTags	හැෂ් ටැග්
+people	පුද්ගලයින්
+feedAll	සියල්ල
+feedLocal	මෙම සේවාදායකය
+feedRemote	වෙනත් සේවාදායක
+whoToFollow	කාවද අනුගමනය කරන්න ඕනේ
+noHome	මුල් පිටුව හිස් ය! මෙය පිරවීමට බොහෝ පුද්ගලයින් අනුගමනය කරන්න.
+noNotifications	ඔබට දැනුම්දීම් ලැබී නැත. අන් අය සහ ඔබ අතර අන්‍යෝන්‍ය බලපවත්වන දෑ මෙහි දිස්වනු ඇත.
+noExplore	දැන් කිසිවක් නැඹුරු නොවේ. පසුව නැවත පරීක්ෂා කරන්න!
+noPublic	මෙහි කිසිවක් නැත! ප්‍රසිද්ධියේ යමක් ලියන්න, නැතහොත් එය පිරවීම සඳහා වෙනත් සේවාදායකයන්ගෙන් පරිශීලකයින් අතින් අනුගමනය කරන්න.
+noSaved	ඔබ සතුව පොත්යොමු තබන ලද ලිපි කිසිවක් නැත. ඔබ පොත්යොමුවක් තබන විට, එය මෙහි දිස්වනු ඇත.
+noTag	මෙම හැෂ් ටැගයේ තවමත් කිසිවක් නොමැත.
+noPosts	මෙහි ලිපි නැත!
+noResults	ප්‍රති results ල නැහැ.
+loading	…පූරණය වෙමින් පවතී
+networkError	ජාලයේ දෝෂයකි
+retry	නැවත උත්සාහ කරන්න
+now	දැන්
+minutes	වි. %number%
+hours	පැය %number%
+days	ද. %number%
+pollClosed	වසා ඇත
+pollResults	ප්‍රතිඵල බලන්න
+pollPeople	{0, plural, one {# පුද්ගලයා} other {# පුද්ගලයින්}}
+pollVotes	{0, plural, one {# ඡන්දය} other {# ඡන්ද}}
+vote	ඡන්දය
+voted	ඔබ මෙම උත්තරයට ඡන්දය දී ඇත
+reportHint	හොඳම ගැලපීම තෝරන්න
+reportDislike	මම එයට අකැමතියි
+reportSpam	එය අයාචිතයි
+reportLegal	එය නීති විරෝධීයි.
+reportOther	එය වෙනත් දෙයක්
+reportComment	අමතර අදහස්
+reportForward	%target% වෙත හරවන්න
+reportSend	යොමන්න
+login	පිවිසෙන්න
+createAccount	ගිණුමක් සාදන්න

@@ -1,0 +1,157 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/sq.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Kreu
+messages	Mesazhe
+notifications	Njoftime
+explore	Eksploroni
+feeds	Prurje Publike
+account	Llogari
+custom	Prurje Vetjake
+newPost	Postimi i Ri
+search	Kërkoni, ose ngitni një lidhje…
+reply	Përgjigjuni
+boost	Përforcojeni
+unboost	Shpërforcojeni
+like	Pëlqim
+unlike	Hiqi pëlqimin
+save	Ruaje postimin
+unsave	Hiqe nga të Ruajturit
+more	Më tepër
+quote	Citojeni
+translate	Përktheje
+quoteGone	Postim që s’mund të kihet
+sensitive	Lëndë rezervat
+edited	Përpunuar së fundi më %date%
+showOriginal	Shfaq origjinalin
+copyLink	Kopjoje lidhjen për te mesazhi
+muteConversation	Heshtoje bisedën
+unmuteConversation	Ktheji zërin bisedës
+editPost	Përpunojeni
+redraft	Fshijeni & rihartojeni
+delete	Fshije
+boosted	%name% përforcoi
+postBy	Postim nga %name%
+replyingTo	Përgjigje për %name%
+showPost	Shfaqe postimin
+hidePost	Fshihe postimin
+showMedia	Shfaq media
+alt	ALT
+newItems	{0, plural,one {# objekt i ri }other {# objekte të rinj }}
+markRead	Vëru shenjë krejt si të lexuar
+toTop	Rrëshqit për në krye
+showBoosts	Shfaq përforcime
+showReplies	Shfaq përgjigje
+all	Krejt
+mentions	Përmendje
+isReply	Përgjigje
+isMessage	Mesazh
+isMention	Përmendje
+isQuote	%name% citoi postimin tuaj
+didLike	%name% pëlqeu postimin tuaj
+didLikeMany	%name% dhe {0, plural, one {# tjetër} other {# të tjerë}} pëlqyen postimin tuaj
+didBoost	%name% përforcoi mesazhin tuaj
+didBoostMany	Ju ka përforcuar %name% dhe {0, plural, one {# tjetër} other {# të tjerë}}
+didFollow	%name% zuri t’ju ndjekë
+didFollowMany	Ju ndoqi %name% dhe {0, plural, one {# tjetër} other {# të tjerë}}
+wantsFollow	%name% ka kërkuar t’ju ndjekë
+didPost	%name% sapo postoi
+didUpdate	%name% përpunoi një postim
+pollEnded	Ka përfunduar një pyetësor në të cilin keni marrë pjesë
+ownPollEnded	Pyetësori juaj ka përfunduar
+compose	Postim i ri
+composeEdit	Përpunojeni postimin
+publish	Botoje
+saveEdit	Ruaje
+visibility	Dukshmëri
+public	Publik
+followersOnly	Ndjekës (+ përmendje)
+hide	Fshihe nga përfundime kërkimi
+hideHint	Vlen edhe për prurje të zbuluara
+unlisted	Publik, i fshehur ndaj kërkimesh
+toMessage	Shndërroje në mesazh privat
+private	Privat
+warning	Shtoni sinjalizim lënde…
+media	Shtoni figura, një video ose një kartelë audio
+blurMedia	Trubullo krejt mediat
+missingAlt	Bashkëngjitjes tuaj i mungon tekst alternativ.
+tooLong	Postimi tejkalon maksimum shenjash
+discardTitle	Të hidhet tej skica
+discardBody	Keni tashmë një skicë në përpunim e sipër. Ç’do të donit të bënit?
+keepDraft	Të vazhdohet skica
+deleteDraft	Fshije skicën
+altTitle	Shtoni tekst alternativ
+altHint	Përshkruajeni këtë për persona me mangësi shikimi…
+altHintSound	Përshkruajeni këtë për persona me mangësi dëgjimi…
+cancel	Anuloje
+done	U bë
+deleteTitle	Të fshihet postimi?
+deleteBody	Jeni i sigurt se doni të fshihet kjo gjendje?
+redraftTitle	Të fshihet & riharothet postimi?
+redraftBody	Jeni i sigurt se doni të fshihet kjo gjendje dhe të rihartohet? Të parapëlqyerit dhe përforcimet do të humbin, ndërsa përgjigjet te postimi origjinal do të bëhen jetime.
+follow	Ndiqeni
+followBack	Ndiqe gjithashtu
+unfollow	Resht së ndjekuri
+requestFollow	Kërkoni ta ndiqni
+cancelRequest	Anuloje kërkesën
+followsYou	Ju ndjek
+blocked	E bllokuar
+muted	E heshtuar
+bot	Robot
+mute	Heshtoje @%name%
+unmute	Ktheji zërin @%name%
+block	Blloko @%name%
+unblock	Zhbllokoje @%name%
+report	Raportojeni @%name%
+posts	{0, plural, one {%counter% postim} other {%counter% postime}}
+following	{0, plural, one {%counter% i ndjekur} other {%counter% të ndjekur}}
+followers	{0, plural, one {%counter% ndjekës} other {%counter% ndjekës}}
+activity	Veprimtari
+mediaTab	Media
+featured	Të zgjedhur
+trendingPosts	Postime
+trendingTags	Hashtagë
+people	Persona
+feedAll	Krejt
+feedLocal	Këtë shërbyes
+feedRemote	Shërbyes të tjerë
+whoToFollow	Cilët të ndiqen
+noMessages	S’keni ende ndonjë mesazh. Kur dërgoni, ose merrni një të tillë, do të shfaqet këtu.
+noNotifications	Ende s’keni ndonjë njoftim. Ndërveproni me të tjerët që të nisë biseda.
+noExplore	Asgjë në modë tani. Kontrolloni më vonë!
+noPublic	S’ka gjë këtu! Shkruani diçka publikisht, ose ndiqni dorazi përdorues prej instancash të tjera, që kjo të mbushet
+noSaved	S’keni faqeruajtur ende ndonjë mesazh. Kur faqeruani një të tillë, ai do të shfaqet këtu.
+noLiked	S’keni ende ndonjë postim të pëlqyer. Kur të pëlqeni një, do të shfaqet këtu.
+noTag	Ende s’ka gjë nën këtë hashtag.
+noPosts	S’ka mesazhe këtu!
+noFeatured	Kjo llogari s’ka zgjedhur gjë ende.
+noResults	S’ka përfundime.
+loading	Po ngarkohet…
+networkError	Gabim rrjeti
+retry	Riprovoni
+now	tani
+minutes	%number%m
+hours	%number%o
+days	%number%d
+pollClosed	I mbyllur
+pollResults	Shihni përfundimet
+pollPeople	{0, plural,one {# person }other {# vetë }}
+pollVotes	{0, plural,one {# votë }other {# vota }}
+vote	Votoni
+voted	Votuat për këtë përgjigje
+reportTitle	Tregonani ç’po ndodh me këtë postim
+reportHint	Zgjidhni përputhjen më të mirë
+reportDislike	S’më pëlqen
+reportSpam	Është mesazh i padëshiruar
+reportLegal	Është i paligjshëm
+reportOther	Është tjetër gjë
+reportComment	Komente shtesë
+reportForward	Përcillja %target%
+reportSend	Parashtroje
+login	Hyni
+createAccount	Krijoni llogari
+logout	Dilni

@@ -1,0 +1,76 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/hy.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Հիմնական
+notifications	Ծանուցումներ
+reply	Պատասխանել
+boost	Տարածել
+unboost	Ապատարածել
+more	Աւելին
+translate	Թարգմանել
+sensitive	Կասկածելի բովանդակութիւն
+showOriginal	Ցոյց տալ բնօրինակը
+copyLink	Պատճէնել գրառման յղումը
+muteConversation	Լռեցնել խօսակցութիւնը
+unmuteConversation	Ապալռեցնել խօսակցութիւնը
+editPost	Խմբագրել
+redraft	Ջնջել եւ վերակազմել
+delete	Ջնջել
+boosted	%name% տարածել է
+newItems	{0, plural, one {# նոր նիւթ} other {# նոր նիւթ}}
+showBoosts	Ցուցադրել տարածածները
+showReplies	Ցուցադրել պատասխանները
+all	Բոլորը
+mentions	Նշումները
+didBoost	%name% տարածեց գրառումդ
+didFollow	%name% սկսեց հետեւել քեզ
+wantsFollow	%name% քեզ հետեւելու հայց է ուղարկել
+didPost	%name% հենց նոր գրառում արեց
+didUpdate	%name%-ը փոխել է գրառումը
+ownPollEnded	Հարցումդ աւարտուեց
+public	Հրապարակային
+media	Աւելացնել մեդիա
+deleteBody	Վստա՞հ ես, որ ուզում ես ջնջել այս գրառումը։
+follow	Հետեւել
+unfollow	Ապահետեւել
+bot	Բոտ
+mute	Լռեցնել @%name%֊ին
+unmute	Ապալռեցնել @%name%֊ին
+block	Արգելափակել @%name%֊ին
+unblock	Ապաարգելափակել @%name%֊ին
+report	Բողոքել @%name%֊ից
+mediaTab	Մեդիա
+trendingPosts	Գրառումներ
+trendingTags	Պիտակներ
+people	Մարդիկ
+feedAll	Բոլորը
+feedLocal	Այս հանգոյցը
+feedRemote	Այլ հանգոյցներ
+noNotifications	Ոչ մի ծանուցում դեռ չունես։ Բզիր միւսներին՝ խօսակցութիւնը սկսելու համար։
+noPublic	Այստեղ բան չկա՛յ։ Հրապարակային մի բան գրիր կամ հետեւիր այլ հանգոյցներից էակների՝ այն լցնելու համար։
+noSaved	Դու դեռ չունես որեւէ էջանշուած գրառում։ Երբ էջանշես, դրանք կը երեւան այստեղ։
+noTag	Այս պիտակով դեռ ոչինչ չկայ։
+noPosts	Այստեղ գրառումներ չկա՛ն։
+networkError	Ցանցի սխալ
+retry	Կրկին փորձել
+now	նոր
+minutes	%number%ր
+hours	%number%ժ
+days	%number%օր
+pollClosed	Փակ
+pollPeople	{0, plural, one {# հոգի} other {# հոգի}}
+pollVotes	{0, plural, one {# ձայն} other {# ձայն}}
+vote	Քուէարկել
+voted	Դու քուէարկել ես այս տարբերակի համար
+reportDislike	Ինձ դուր չի գալիս
+reportSpam	Սպամ է
+reportOther	Այլ բան է
+reportComment	Լրացուցիչ մեկնաբանութիւններ
+reportForward	Փոխանցել %target%֊ին
+reportSend	Ուղարկել
+login	Մուտք
+createAccount	Ստեղծել հաշիւ

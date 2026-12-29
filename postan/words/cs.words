@@ -1,0 +1,162 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/cs.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Domů
+messages	Zprávy
+notifications	Oznámení
+explore	Objevovat
+feeds	Veřejné odběry
+saved	Uložené příspěvky
+liked	Oblíbené příspěvky
+account	Účet
+custom	Vlastní odběry
+tags	Sledované hashtagy
+newPost	Nový příspěvek
+search	Hledat nebo vložit odkaz...
+reply	Odpovědět
+boost	Boostnout
+unboost	Zrušit boostnutí
+like	Líbí se mi
+unlike	Už se mi nelíbí
+save	Uložit příspěvek
+unsave	Odstranit z uložených
+more	Více
+quote	Citovat
+translate	Přeložit
+quoteGone	Příspěvek není dostupný
+sensitive	Citlivý obsah
+edited	Naposledy upraveno %date%
+showOriginal	Zobrazit originál
+copyLink	Zkopírovat odkaz na příspěvek
+muteConversation	Skrýt konverzaci
+unmuteConversation	Zrušit skrytí konverzace
+editPost	Upravit
+redraft	Smazat a přepsat
+delete	Smazat
+boosted	Uživatel %name% boostnul
+postBy	Příspěvek od %name%
+replyingTo	Odpověď pro %name%
+showPost	Zobrazit příspěvek
+hidePost	Skrýt příspěvek
+showMedia	Zobrazit média
+alt	ALT
+newItems	{0, plural, one {# nová položka} few {# nové položky} many {# nových položek} other {# nových položek}}
+markRead	Označit vše jako přečtené
+toTop	Scrollovat nahoru
+showBoosts	Zobrazit boosty
+showReplies	Zobrazit odpovědi
+all	Vše
+mentions	Zmínky
+isReply	Odpověď
+isMessage	Zpráva
+isMention	Zmínka
+isQuote	%name% citovali váš příspěvek
+didLike	%name% si oblíbil/a tvůj příspěvek
+didLikeMany	%name% a {0, plural, one {# další} few {# další} other {# dalších}} si oblíbil/i tvůj příspěvek
+didBoost	Uživatel %name% boostnul váš příspěvek
+didBoostMany	%name% a {0, plural, one {# další boostnul} few {# další boostnuli} other {# dalších boostnulo}} Váš příspěvek
+didFollow	Uživatel %name% vás začal sledovat
+didFollowMany	%name% a {0, plural, one {# další Vás začal sledovat} few {# další Vás začali sledovat} other {# dalších Vás začalo sledovat}}
+wantsFollow	Uživatel %name% požádal o povolení vás sledovat
+didPost	Uživatel %name% právě přidal příspěvek
+didUpdate	Uživatel %name% upravil příspěvek
+pollEnded	Anketa, ve které jste hlasovali, skončila
+ownPollEnded	Vaše anketa skončila
+compose	Nový příspěvek
+composeEdit	Upravit příspěvek
+publish	Zveřejnit
+saveEdit	Uložit
+visibility	Viditelnost
+public	Veřejné
+followersOnly	Sledující (+ zmínky)
+hide	Skrýt ve výsledcích hledání
+hideHint	Týká se také objevovaných odběrů
+unlisted	Veřejné, skryté před vyhledáváním
+toMessage	Převést na soukromou zprávu
+private	Soukromé
+warning	Přidat varování o obsahu...
+media	Přidat obrázky, video nebo audio soubor
+blurMedia	Rozostřit všechna média
+missingAlt	Vaší příloze chybí alt text.
+tooLong	Příspěvek přesahuje maximální délku
+discardTitle	Zahodit koncept
+discardBody	Již máte rozpracovaný koncept. Co si přejete udělat?
+keepDraft	Pokračovat v konceptu
+deleteDraft	Smazat koncept
+altTitle	Přidat popisek
+altHint	Popište to pro osoby se zrakovým postižením…
+altHintSound	Popište to pro osoby se sluchovým postižením…
+cancel	Zrušit
+done	Hotovo
+deleteTitle	Smazat příspěvek?
+deleteBody	Opravdu chcete smazat tento příspěvek?
+redraftTitle	Smazat a přepracovat příspěvek na koncept?
+redraftBody	Jste si jistí, že chcete odstranit tento příspěvek a vytvořit z něj koncept? Oblíbené a boosty budou ztraceny a odpovědi na původní příspěvek ztratí kontext.
+follow	Sledovat
+followBack	Také sledovat
+unfollow	Přestat sledovat
+requestFollow	Požádat o sledování
+cancelRequest	Zrušit požadavek
+followsYou	Sleduje vás
+blocked	Zablokovaný
+muted	Ztišeno
+bot	Bot
+mute	Skrýt @%name%
+unmute	Zrušit skrytí @%name%
+block	Blokovat @%name%
+unblock	Odblokovat @%name%
+report	Nahlásit @%name%
+posts	{0, plural, one {%counter% příspěvek} few {%counter% příspěvky} many {%counter% příspěvků} other {%counter% příspěvků}}
+following	{0, plural, one {%counter% sledovaný} few {%counter% sledovaní} many {%counter% sledovaných} other {%counter% sledovaných}}
+followers	{0, plural, one {%counter% sledující} few {%counter% sledující} many {%counter% sledujících} other {%counter% sledujících}}
+activity	Aktivita
+mediaTab	Média
+featured	Zvýrazněné
+trendingPosts	Příspěvky
+trendingTags	Hashtagy
+people	Lidé
+feedAll	Vše
+feedLocal	Tento server
+feedRemote	Ostatní servery
+whoToFollow	Koho sledovat
+noHome	Vaše domovská časová osa je prázdná! Naplňte ji sledováním dalších lidí.
+noMessages	Nemáte ještě žádné zprávy. Jakmile nějakou pošlete nebo přijmete, objeví se zde.
+noNotifications	Zatím nemáte žádná oznámení. Až s vámi někdo bude interagovat, uvidíte to zde.
+noExplore	Momentálně není nic populární. Vraťte se později!
+noPublic	Tady nic není! Napište něco veřejně, nebo začněte ručně sledovat uživatele z jiných serverů, aby tu něco přibylo
+noSaved	Zatím v záložkách nemáte žádné příspěvky. Až si do nich nějaký přidáte, zobrazí se zde.
+noLiked	Zatím jste si neoblíbil/a žádný příspěvek. Až tak učiníte, objeví se zde.
+noTag	Pod tímto hashtagem zde zatím nic není.
+noFeed	V tomto uživatelském odběru ještě nic není. Jakmile členové tohoto odběru odešlou nové statusy, objeví se zde.
+noPosts	Nejsou tu žádné příspěvky!
+noFeatured	Tento účet zatím nic nezvýraznil.
+noResults	Nelze najít.
+loading	Načítání…
+networkError	Chyba sítě
+retry	Zkusit znovu
+now	teď
+minutes	%number% m
+hours	%number% h
+days	%number% d
+pollClosed	Uzavřeno
+pollResults	Zobrazit výsledky
+pollPeople	{0, plural, one {# člověk} few {# lidé} many {# lidí} other {# lidí}}
+pollVotes	{0, plural, one {# hlas} few {# hlasy} many {# hlasů} other {# hlasů}}
+vote	Hlasovat
+voted	Hlasovali jste pro tuto odpověď
+reportTitle	Povězte nám, co se děje s tímto příspěvkem
+reportHint	Vyberte nejbližší možnost
+reportDislike	Nelíbí se mi to
+reportSpam	Je to spam
+reportLegal	Je to nezákonné
+reportOther	Je to něco jiného
+reportComment	Další komentáře
+reportForward	Přeposlat do %target%
+reportSend	Odeslat
+login	Přihlásit se
+createAccount	Vytvořit účet
+logout	Odhlásit se

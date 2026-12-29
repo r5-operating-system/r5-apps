@@ -1,0 +1,58 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/tt.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Баш бит
+notifications	Белдерүләр
+reply	Җавап бирү
+boost	Уртаклашу
+more	Күбрәк
+translate	Тәрҗемә итү
+copyLink	Copy link to status
+editPost	Үзгәртү
+delete	Бетерү
+newItems	{0, plural, one {# яңа элемент} other {# яңа элемент}}
+showBoosts	Табышмаклау
+showReplies	Җаваплар күрсәтү
+all	Бөтенесе
+mentions	Искә алулар
+didBoost	%name% boosted your status
+public	Һәркемгә ачык
+deleteBody	Are you sure you want to delete this status?
+follow	Язылу
+unfollow	Язылуны туктату
+blocked	Блокланган
+muted	Тавышсыз
+bot	Бот
+mute	@%name% кулланучыга әһәмият бирмәү
+unmute	Kабызыгыз @%name%
+block	@%name% кулланучыны блоклау
+unblock	@%name% бикләвен чыгу
+activity	Активлык
+mediaTab	Медиа
+trendingPosts	Язмалар
+trendingTags	Хәштәгләр
+people	Кешеләр
+noSaved	You don't have any bookmarked toots yet. When you bookmark one, it will show up here.
+noPosts	Монда язмалар юк!
+networkError	Челтәр хатасы
+retry	Тагын сынап кара
+now	хәзер
+minutes	%number%м
+hours	%number%с
+days	%number%к
+pollClosed	Ябык
+pollPeople	{0, plural, one {# кеше} other {# кеше}}
+pollVotes	{0, plural, one {# тавыш} other {# тавыш}}
+vote	Тавыш бирү
+reportDislike	Миңа бу ошамый
+reportSpam	Бу спам
+reportOther	Башка нәрсә
+reportComment	Type or paste additional comments
+reportForward	%target%-га тапшыру
+reportSend	Җибәрү
+login	Керү
+createAccount	Аккаунтны ясау

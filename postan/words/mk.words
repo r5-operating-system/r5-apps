@@ -1,0 +1,45 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/mk.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Дома
+notifications	Нотификации
+copyLink	Copy link to status
+showBoosts	Прикажи бустирања
+showReplies	Прикажи одговори
+all	Сите
+mentions	Спомнувања
+didBoost	%name% boosted your status
+public	Јавно
+deleteBody	Сигурни сте дека го бришите статусот?
+follow	Следи
+followBack	Заследи назад
+unfollow	Одследи
+blocked	Блокиран
+muted	Исклучен глас
+bot	Бот
+mute	Зачути го @%name%
+unmute	Зачути го @%name%
+block	Блокирај @%name%
+unblock	Одблокирај @%name%
+activity	Активност
+mediaTab	Медија
+noSaved	You don't have any bookmarked toots yet. When you bookmark one, it will show up here.
+noPosts	No toots here!
+retry	Обидете се повторно
+now	сега
+minutes	%number%м
+hours	%number%ч
+days	%number%д
+pollClosed	Затворени
+pollPeople	{0, plural, one {# човек} other {# луѓе}}
+pollVotes	{0, plural, one {# глас} other {# гласа}}
+vote	Гласај
+voted	Вие гласавте за овој одговор
+reportComment	Додатни коментари
+reportForward	Проследи до %target%
+reportSend	Испрати
+login	Sign in

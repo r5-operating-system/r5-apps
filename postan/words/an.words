@@ -1,0 +1,74 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/an.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Inicio
+notifications	Notificacions
+reply	Responder
+boost	Retutar
+unboost	Desfer retut
+more	Más
+translate	Traducir
+sensitive	Conteniu sensible
+showOriginal	Amostrar orichinal
+copyLink	Copiar vinclo a lo estau
+muteConversation	Silenciar conversación
+unmuteConversation	Deixar de silenciar conversación
+editPost	Editar
+redraft	Borrar y tornar ta borrador
+delete	Borrar
+boosted	Retutau per %name%
+newItems	{0, plural, one {# nuevo elemento} other {# nuevos elementos}}
+showBoosts	Amostrar retutz
+showReplies	Amostrar respuestas
+all	Totz
+mentions	Mencions
+didBoost	%name% ha retutau la tuya publicación
+didFollow	%name% t'empecipió a seguir
+wantsFollow	%name% ha solicitau seguir-te
+didPost	%name% acaba de publicar
+didUpdate	%name% editó una publicación
+ownPollEnded	La tuya enqüesta ha rematau
+public	Publico
+media	Puyar imachens, un vido u un fichero d'audio
+deleteBody	Yes seguro que quiers borrar esta publicación?
+follow	Seguir
+unfollow	Deixar de seguir
+bot	Bot
+mute	Silenciar a @%name%
+unmute	Deixar de silenciar a @%name%
+block	Blocar a @%name%
+unblock	Desblocar a @%name%
+report	Denunciar €%name%
+mediaTab	Multimedia
+trendingPosts	Publicacions
+trendingTags	Etiquetas
+noNotifications	No tiens garra notificación encara. Interactúa con atros pa empecipiar una conversación.
+noExplore	Cosa ye en tendencia en este momento. Revisa mas tarde!
+noPublic	No i hai cosa aquí! Escribe bella cosa publicament, u sigue usuarios d'atras instancias manualment pa emplir-lo
+noSaved	Encara no tiens garra publicación alzada como marcador. Quan alces una, s'amostrará aquí.
+noTag	No i hai cosa en este hashtag encara.
+noPosts	No i hai publicacions aquí!
+networkError	Error de ret
+retry	Intenta-lo de nuevo
+now	agora
+minutes	%number% m
+hours	%number% h
+days	%number% d
+pollClosed	Zarrada
+pollPeople	{0, plural, one {# persona} other {# personas}}
+pollVotes	{0, plural, one {# voto} other {# votos}}
+vote	Votar
+voted	Has votau a favor d'esta respuesta
+reportHint	Tría la millor coincidencia
+reportDislike	No me fa goyo
+reportSpam	Ye spam
+reportOther	Ye unatra coseta
+reportComment	Comentarios adicionals
+reportForward	Reninviar a %target%
+reportSend	Ninviar
+login	Iniciar sesión
+createAccount	Creyar cuenta

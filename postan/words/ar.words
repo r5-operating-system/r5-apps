@@ -1,0 +1,112 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/ar.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	الرئيسية
+notifications	الإشعارات
+newPost	منشور جديد
+reply	ردّ
+boost	إعادة النشر
+unboost	إلغاء إعادة النشر
+more	المزيد
+quote	اقتباس
+translate	ترجمة
+quoteGone	المنشور غير متوفر
+sensitive	محتوى حساس
+edited	آخر تعديل يوم %date%
+showOriginal	إظهار الأصل
+copyLink	انسخ رابط الرسالة
+muteConversation	كتم المحادثة
+unmuteConversation	فك الكتم عن المحادثة
+editPost	تعديل
+redraft	إزالة وإعادة الصياغة
+delete	احذف
+boosted	شارَكَه %name%
+newItems	{0, plural, one {# عنصر جديد} other {# عناصر جديدة}}
+showBoosts	اعرض المعاد نشرها
+showReplies	اعرض الردود
+all	الكل
+mentions	الإشارات
+isReply	ردّ
+isMention	إشارة
+isQuote	اقتبس %name% منشورا لك
+didBoost	قام %name% بمشاركة منشورك
+didBoostMany	%name% و{0, plural, zero {}one {شخص آخر} two {شخصان آخرين} few {# أشخاص آخرون} many {# أشخاص آخرون} other {# أشخاص آخرون}} قاموا بإعادة نشر منشورك
+didFollow	يتابعك %name%
+didFollowMany	%name% و{0, plural, zero {}one {شخص آخر} two {شخصان آخرين} few {# أشخاص آخرون} many {# أشخاص آخرون} other {# أشخاص آخرون}} قاموا بمتابعتك
+wantsFollow	لقد طلب %name% متابعتك
+didPost	%name% نشر للتو
+didUpdate	عدّلَ %name% منشورًا
+pollEnded	لقد انتهى استطلاع رأي صوتت فيه
+ownPollEnded	انتهى استطلاعك للرأي
+public	للعامة
+media	إضافة وسائط
+altTitle	أضف نصًا بديلًا
+altHint	قم بوصفها للأشخاص ذوي الإعاقة البصرية…
+altHintSound	قم بوصفها للأشخاص ذوي الإعاقة السمعية…
+cancel	إلغاء
+done	تمّ
+deleteTitle	أتريد حذف المنشور؟
+deleteBody	هل أنتَ مُتأكدٌ أنك تُريدُ حَذفَ هذا المنشور؟
+redraftTitle	أتريد حذف وإعادة صياغة المنشور؟
+redraftBody	هل أنت متأكد من أنك تريد حذف هذا المنشور و إعادة صياغته؟ سوف تفقد جميع الإعجابات و الترقيات أما الردود المتصلة به فستُصبِح يتيمة.
+follow	متابعة
+followBack	تابعه بالمثل
+unfollow	إلغاء المُتابعة
+requestFollow	طلب المتابعة
+cancelRequest	إلغاء الطلب
+followsYou	يتابعك
+blocked	محظور
+muted	مكتوم
+bot	آلي
+mute	أكتم @%name%
+unmute	إلغاء الكَتم عن @%name%
+block	احجب @%name%
+unblock	إلغاء الحَظر عن @%name%
+report	ابلِغ عن @%name%
+posts	{0, plural, zero {}one {%counter% مشور} two {%counter% منشور} few {%counter% منشور} many {%counter% منشور} other {%counter% منشور}}
+following	{0, plural, zero{لا يُتابِع أحدًا} one {يُتابِعُ واحد} two{يُتابِعُ اِثنان} few{يُتابِعُ %counter%} many{يُتابِعُ %counter%} other {يُتابِعُ %counter%}}
+followers	{0, plural, zero{لا مُتابع} one {مُتابعٌ واحِد} two {مُتابعانِ اِثنان} few {%counter% مُتابِعين} many {%counter% مُتابِعًا} other {%counter% مُتابع}}
+activity	النشاط
+mediaTab	وسائط
+featured	معروض
+trendingPosts	المنشورات
+trendingTags	وُسُوم
+people	أشخاص
+feedAll	الكل
+feedLocal	هذا الخادم
+feedRemote	خوادم أخرى
+whoToFollow	حسابات للمُتابَعة
+noHome	إنّ الخيط الزمني لصفحتك الرئيسة فارغ. قم بمتابعة المزيد من الناس كي يمتلأ.
+noNotifications	لم تتلق أي إشعار بعدُ. تفاعل مع المستخدمين الآخرين لإنشاء محادثة.
+noExplore	ليس هناك ما هو متداوَل الآن. عد في وقت لاحق!
+noPublic	لا يوجد أي شيء هنا! قم بنشر شيء ما للعامة، أو اتبع المستخدمين الآخرين المتواجدين على الخوادم الأخرى لملء خيط المحادثات
+noSaved	ليس لديك أية منشورات في الفواصل المرجعية بعد. عندما ستقوم بإضافة البعض منها، ستظهر هنا.
+noTag	ليس هناك بعدُ أي محتوى ذو علاقة بهذا الوسم.
+noPosts	لا توجد منشورات هنا!
+noResults	لا توجد نتائج.
+loading	جاري التحميل…
+networkError	خطأ في الشبكة
+retry	إعادة المُحاولة
+now	الآن
+minutes	%number%د
+hours	%number%سا
+days	%number%ي
+pollClosed	انتهى
+pollResults	عرض النتائج
+pollVotes	{0, plural, one {# صوت} other {# أصوات}}
+vote	صَوّت
+voted	لقد صوّتت على هذه الإجابة
+reportHint	اختر أفضل تطابق
+reportDislike	لايعجبني
+reportSpam	إنه منشور غير مرغوب فيه
+reportLegal	إنه مخالف للقانون
+reportOther	شيء آخر
+reportComment	تعليقات إضافية
+reportForward	التحويل إلى %target%
+reportSend	إرسال
+login	تسجيل الدخول
+createAccount	أنشئ حسابًا

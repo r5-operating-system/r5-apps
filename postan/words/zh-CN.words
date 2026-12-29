@@ -1,0 +1,162 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/zh-CN.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	主页
+messages	消息
+notifications	通知
+explore	探索
+feeds	公开动态
+saved	保存的嘟文
+liked	喜欢的嘟文
+account	账号
+custom	自定义动态
+tags	关注的话题
+newPost	新嘟文
+search	搜索或输入网址…
+reply	回复
+boost	转嘟
+unboost	取消转嘟
+like	喜欢
+unlike	取消喜欢
+save	保存嘟文
+unsave	从已保存中移除
+more	更多
+quote	引用
+translate	翻译
+quoteGone	嘟文不可用
+sensitive	敏感内容
+edited	最后编辑于 %date%
+showOriginal	显示原文
+copyLink	复制嘟文链接
+muteConversation	关闭此对话的通知
+unmuteConversation	恢复此对话的通知提醒
+editPost	编辑
+redraft	删除并重新编辑
+delete	删除
+boosted	%name% 转嘟了
+postBy	%name% 的嘟文
+replyingTo	回复 %name%
+showPost	显示嘟文
+hidePost	隐藏嘟文
+showMedia	显示媒体
+alt	替代文本
+newItems	%counter% 项
+markRead	全部标记为已读
+toTop	滚动至顶部
+showBoosts	显示转嘟
+showReplies	显示回复
+all	全部
+mentions	提及
+isReply	回复
+isMessage	消息
+isMention	提及
+isQuote	%name% 引用了你的嘟文
+didLike	%name% 喜欢了你的嘟文
+didLikeMany	%name% 和 {0, plural, other {另外 # 人}} 喜欢了你的嘟文
+didBoost	%name% 转发了你的嘟文
+didBoostMany	%name% 和 {0, plural, other {另外 # 人}} 转嘟了你的嘟文
+didFollow	%name% 关注了你
+didFollowMany	%name% 和 {0, plural, other {另外 # 人}} 关注了你
+wantsFollow	%name% 向你发送了关注请求
+didPost	%name% 刚刚发布嘟文
+didUpdate	%name% 编辑了嘟文
+pollEnded	你参与的一项投票已结束
+ownPollEnded	你的投票已经结束
+compose	新嘟文
+composeEdit	编辑嘟文
+publish	发布
+saveEdit	保存
+visibility	可见性
+public	公开
+followersOnly	关注者（+ 提及用户）
+hide	从搜索结果中隐藏
+hideHint	同时适用于发现功能
+unlisted	公开，不显示在搜索结果中
+toMessage	转换为私下消息
+private	私下
+warning	添加内容警告…
+media	上传图片、视频或音频
+blurMedia	模糊所有媒体
+missingAlt	你的附件缺少替代文本。
+tooLong	嘟文字数超出上限
+discardTitle	丢弃草稿
+discardBody	你目前有编辑中的草稿。你想怎么做？
+keepDraft	继续写草稿
+deleteDraft	删除草稿
+altTitle	添加替代文本
+altHint	请为视力障碍人士描述此内容…
+altHintSound	请为听力障碍人士描述此内容…
+cancel	取消
+done	完成
+deleteTitle	确定要删除嘟文？
+deleteBody	你确定要删除这条嘟文吗？
+redraftTitle	是否删除并重新编辑嘟文？
+redraftBody	确定删除这条嘟文并重写吗？所有相关的喜欢和转嘟都将丢失，嘟文的回复也会失去关联。
+follow	关注
+followBack	回关
+unfollow	取消关注
+requestFollow	请求关注
+cancelRequest	取消请求
+followsYou	关注了你
+blocked	已屏蔽
+muted	已停止提醒
+bot	机器人
+mute	隐藏 @%name%
+unmute	不再隐藏 @%name%
+block	屏蔽 @%name%
+unblock	取消屏蔽 @%name%
+report	举报 @%name%
+posts	{0, plural, other {%counter% 条嘟文}}
+following	{0, plural, other {%counter% 正在关注}}
+followers	{0, plural, other {%counter% 关注者}}
+activity	活动
+mediaTab	媒体
+featured	精选
+trendingPosts	嘟文
+trendingTags	话题
+people	用户
+feedAll	全部
+feedLocal	此服务器
+feedRemote	其他服务器
+whoToFollow	推荐关注
+noHome	你的主页时间线还没有内容！快去关注更多人吧。
+noMessages	你还未使用过消息。当你发出或者收到消息时，它将显示在此。
+noNotifications	你还没有收到过任何通知，快和其他用户互动吧。
+noExplore	目前没有热门内容，稍后再来看看吧！
+noPublic	这里什么都没有！写一些公开的嘟文，或者关注其他服务器的用户后，这里就会有嘟文出现了
+noSaved	你还没有给任何嘟文添加书签。添加书签后的嘟文会显示在这里。
+noLiked	你没有喜欢过任何嘟文。喜欢过的嘟文会显示在这里。
+noTag	该话题下暂无内容。
+noFeed	这个自定义动态中暂时没有内容。动态中用户所发送的的新嘟文将会在这里显示。
+noPosts	这里没有嘟文！
+noFeatured	此账号尚未设置任何精选。
+noResults	未找到结果。
+loading	加载中…
+networkError	网络错误
+retry	重试
+now	刚刚
+minutes	%number% 分钟前
+hours	%number% 小时前
+days	%number% 天前
+pollClosed	已关闭
+pollResults	查看结果
+pollPeople	%counter% 人
+pollVotes	%counter% 票
+vote	投票
+voted	你已经对这个答案投过票了
+reportTitle	告诉我们此嘟文存在的问题
+reportHint	选择最佳匹配
+reportDislike	令人反感
+reportSpam	垃圾信息
+reportLegal	非法信息
+reportOther	其他原因
+reportComment	备注
+reportForward	转发举报至 %target%
+reportSend	提交
+login	登录
+createAccount	创建账号
+logout	退出账户

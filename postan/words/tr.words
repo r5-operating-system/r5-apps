@@ -1,0 +1,162 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/tr.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Ana sayfa
+messages	İletiler
+notifications	Bildirimler
+explore	Keşfet
+feeds	Herkese Açık Akışlar
+saved	Kaydedilmiş Gönderiler
+liked	Beğenilen Gönderiler
+account	Hesap
+custom	Özel Akışlar
+tags	Takip Edilen Etiketler
+newPost	Yeni Gönderi
+search	Ara veya bağlantıyı yapıştır…
+reply	Yanıtla
+boost	Yeniden paylaş
+unboost	Yeniden paylaşımı geri al
+like	Beğen
+unlike	Beğenmekten Vazgeç
+save	Gönderiyi kaydet
+unsave	Kaydedilenlerden Kaldır
+more	Daha fazla
+quote	Teklif
+translate	Çevir
+quoteGone	Gönderi kullanılamıyor
+sensitive	Hassas içerik
+edited	Son düzenleme %date%
+showOriginal	Özgün içeriği göster
+copyLink	Gönderi bağlantısını kopyala
+muteConversation	Sohbeti sessize al
+unmuteConversation	Sohbet sesini aç
+editPost	Düzenle
+redraft	Sil,Düzenle ve yeniden-paylaş
+delete	Sil
+boosted	%name% yeniden paylaştı
+postBy	%name% gönderisi
+replyingTo	%name% yanıtlanıyor
+showPost	Gönderiyi göster
+hidePost	Gönderiyi gizle
+showMedia	Medyayı göster
+alt	ALT
+newItems	{0, plural, one {# yeni öğe} other {# yeni öğe}}
+markRead	Tümünü okundu olarak işaretle
+toTop	Başa dön
+showBoosts	Yeniden paylaşımları göster
+showReplies	Yanıtları göster
+all	Tümü
+mentions	Bahsetmeler
+isReply	Yanıt
+isMessage	İleti
+isMention	Bahsetme
+isQuote	%name% gönderini yeniden paylaştı
+didLike	%name% gönderini beğendi
+didLikeMany	%name% ve {0, plural, one {# diğer kişi} other {# diğer kişi}} gönderinizi beğendi
+didBoost	%name% gönderini yeniden paylaştı
+didBoostMany	%name% ve {0, plural, one {# diğer kişi} other {# diğer kişi}} gönderinizi yeniden paylaştı
+didFollow	%name% seni takip etti
+didFollowMany	%name% ve {0, plural, one {# diğer kişi} other {# diğer kişi}} sizi takip etti
+wantsFollow	%name% size takip isteği gönderdi
+didPost	%name% az önce gönderdi
+didUpdate	%name% bir gönderiyi düzenledi
+pollEnded	Oy verdiğiniz bir anket sona erdi
+ownPollEnded	Anketiniz sona erdi
+compose	Yeni gönderi
+composeEdit	Gönderiyi düzenle
+publish	Yayınla
+saveEdit	Kaydet
+visibility	Görünürlük
+public	Herkese açık
+followersOnly	Takipçiler (+ bahsetmeler)
+hide	Arama sonuçlarında gizle
+hideHint	Keşif akışlarına da uygulanır
+unlisted	Herkese açık, aramalara gizlenmiş
+toMessage	Özel iletiye çevir
+private	Özel
+warning	İçerik uyarısı ekle…
+media	Resim, video veya ses dosyası ekleyin
+blurMedia	Tüm medyayı bulanıklaştır
+missingAlt	Ekinizin alternatif metni yok.
+tooLong	Gönderi maksimum karakter sınırını aşıyor
+discardTitle	Taslağı sil
+discardBody	Zaten devam eden bir taslağınız var. Ne yapmak istersiniz?
+keepDraft	Taslağa devam et
+deleteDraft	Taslağı sil
+altTitle	Alternatif metin ekle
+altHint	Bunu görme bozukluğu yaşayan kişiler için betimleyin…
+altHintSound	Bunu işitme sorunu yaşayan kişiler için betimleyin…
+cancel	İptal et
+done	Tamamlandı
+deleteTitle	Gönderiyi sil?
+deleteBody	Bu tootu silmek istediğinden emin misin?
+redraftTitle	Gönderiyi sil veya taslağa dönüştür?
+redraftBody	Bu gönderiyi silip taslak haline getirmek istediğinize emin misiniz? Mevcut favoriler ve boostlar silinecek ve gönderiye verilen yanıtlar başıboş kalacak.
+follow	Takip et
+followBack	Geri takip et
+unfollow	Takibi bırak
+requestFollow	Takip isteği gönder
+cancelRequest	İsteği iptal et
+followsYou	Seni takip ediyor
+blocked	Engellendi
+muted	Sessize Alındı
+bot	Bot
+mute	@%name% adlı kişiyi sessize al
+unmute	@%name% adlı kişinin sesini aç
+block	@%name% adlı kişiyi engelle
+unblock	@%name% adlı kişinin engelini kaldır
+report	@%name% adlı kişiyi bildir
+posts	{0, plural, one {%counter% gönderi} other {%counter% gönderi}}
+following	{0, plural, one {%counter% takip edilen} other {%counter% takip edilen}}
+followers	{0, plural, one {%counter% takipçi} other {%counter% takipçi}}
+activity	Aktivite
+mediaTab	Medya
+featured	Öne çıkan
+trendingPosts	Gönderiler
+trendingTags	Etiketler
+people	Kullanıcılar
+feedAll	Tümü
+feedLocal	Bu sunucu
+feedRemote	Diğer sunucular
+whoToFollow	Takip edebileceklerin
+noHome	Ana zaman tünelin boş! Akışını doldurmak için daha fazla kişiyi takip ediniz.
+noMessages	Henüz bir iletiniz yok. Bir tane gönderdiğinizde veya aldığınız burada listelenecekler.
+noNotifications	Henüz bildiriminiz yok. Sohbete başlamak için başkalarıyla etkileşim kurun.
+noExplore	Şu an öne çıkan birşey yok. Daha sonra tekrar bakın!
+noPublic	Burada hiçbir şey yok! Herkese açık bir şeyler yazın veya burayı doldurmak için diğer sunuculardaki kullanıcıları takip edin
+noSaved	Henüz yer imine eklediğin toot yok. Bir tanesi yer imine eklendiğinde burada görünür.
+noLiked	Henüz beğenilmiş gönderin yok. Bir tane beğendiğinde burada görünür.
+noTag	Henüz bu etikete sahip hiçbir gönderi yok.
+noFeed	Bu özel akışta henüz hiçbir şey yok. Bu akışın üyeleri yeni durum güncellemeleri paylaştıklarında, bunlar burada görünecektir.
+noPosts	Burada hiç gönderi yok!
+noFeatured	Bu hesap henüz hiçbir şeyi öne çıkarmadı.
+noResults	Sonuç yok.
+loading	Yükleniyor…
+networkError	Ağ hatası
+retry	Tekrar deneyin
+now	şimdi
+minutes	%number%d
+hours	%number%s
+days	%number%g
+pollClosed	Kapandı
+pollResults	Sonuçları gör
+pollPeople	{0, plural, one {# kişi} other {# kişi}}
+pollVotes	{0, plural, one {# oy} other {# oy}}
+vote	Oyla
+voted	Bu cevap için oy kullandınız
+reportTitle	Bu gönderide neler olduğunu bizimle paylaşın
+reportHint	En uygun eşleşmeyi seçin
+reportDislike	Hoşlanmadım
+reportSpam	İstenmeyen
+reportLegal	Bu yasalara aykırı
+reportOther	Başka bir şey
+reportComment	Ek yorumlar
+reportForward	%target% ilet
+reportSend	Gönder
+login	Giriş yap
+createAccount	Hesap oluştur
+logout	Oturumu Kapat

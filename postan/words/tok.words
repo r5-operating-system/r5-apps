@@ -1,0 +1,83 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/tok.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	lipu open
+boost	o pana sin
+unboost	o pana ala
+more	kin
+translate	o ante pi nasin toki
+showOriginal	o lukin e mama
+muteConversation	o kute ala e ijo pi toki ni
+unmuteConversation	o ken kute e ijo pi toki ni
+editPost	o ante
+delete	o weka
+boosted	jan %name% li wawa
+newItems	{0, plural, other {ijo sin #}}
+showBoosts	o lukin e pana toki
+all	ale
+mentions	toki pi toki sina
+isReply	jan li toki tawa toki sina
+isMention	jan li toki e sina
+didBoost	%name% li wawa e toki sina
+didFollow	%name% li kute e sina
+wantsFollow	%name% li wile kute e sina
+didPost	%name% li toki
+didUpdate	%name% li ante e toki
+public	tawa ale
+media	o pana e sitelen anu kalama
+altTitle	o pana e toki pi sona lukin
+altHint	jan li ken ala lukin la o pana e toki pi sona lukin…
+altHintSound	jan li ken ala kute la o pana e toki pi sona kalama…
+cancel	o weka
+done	o pana
+deleteTitle	o weka ala weka e toki?
+deleteBody	sina wile ala wile weka e toki ni?
+redraftTitle	ni li weka li pali sin e toki ni.
+redraftBody	pali sin e toki ni la sina wile ala wile weka e ona? sina ni la suli pi toki ni en wawa pi toki ni li weka. kin la toki lon toki ni li jo e mama ala.
+follow	o kute
+followBack	jan ni li kute e sina. o kute
+unfollow	o kute ala
+requestFollow	o wile kute
+cancelRequest	o wile ala kute
+followsYou	ona li kute e sina
+bot	ilo nanpa li lawa e ni
+mute	o len e @%name%
+unmute	o len ala e @%name%
+block	o len e @%name%
+unblock	o len ala e %name%
+posts	{0, plural, other {toki %counter%}}
+following	{0, plural, other {ona li kute e jan %counter%}}
+followers	{0, plural, other {jan %counter% li kute e ona}}
+mediaTab	sitelen
+featured	suli
+trendingPosts	toki
+trendingTags	kulupu pi lipu suli
+people	jan
+feedAll	ale
+feedLocal	kulupu ni
+feedRemote	kulupu ante
+whoToFollow	sina o kute e ni
+noHome	ala a li lon lipu open sina! sina wile lon e ijo lon ni la o kute e jan pi toki suli.
+noExplore	tenpo ni la ala li namako. o lukin sin a lon tenpo ante!
+noTag	toki ala li lon kulupu ni.
+noPosts	toki ala li lon!
+loading	ni li kama…
+networkError	pakala la ilo sina li toki ala tawa ilo ante
+retry	o alasa sin
+now	tenpo ni
+minutes	%number%m
+hours	%number%h
+days	%number%d
+pollClosed	ona li pini
+pollPeople	{0, plural, other {jan #}}
+pollVotes	{0, plural, other {pana #}}
+vote	o pana
+voted	sina pana e ni
+reportDislike	ni li ike tawa mi
+reportSpam	ni li ike tan toki mute
+reportLegal	ni li ike tawa lawa
+reportOther	ni li ike tan ante
