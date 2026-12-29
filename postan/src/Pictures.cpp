@@ -117,6 +117,9 @@ decode_picture(const void* data, size_t size, float width, float height)
 		view->SetDrawingMode(B_OP_COPY);
 		view->SetHighColor(0, 0, 0, 0);
 		view->FillRect(next);
+		// not B_OP_COPY: with this filter it leaves the picture with alpha 0
+		view->SetDrawingMode(B_OP_ALPHA);
+		view->SetBlendingMode(B_PIXEL_ALPHA, B_ALPHA_COMPOSITE);
 		view->DrawBitmap(result, now, next, B_FILTER_BITMAP_BILINEAR);
 		view->Sync();
 		smaller->Unlock();
