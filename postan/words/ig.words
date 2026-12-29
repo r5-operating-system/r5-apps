@@ -1,0 +1,27 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/ig.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Be
+notifications	Nziọkwà
+translate	Tụgharịa
+copyLink	Copy link to status
+editPost	Dezie
+delete	Hichapụ
+showReplies	Gosi nzaghachị
+didBoost	%name% boosted your status
+deleteBody	Are you sure you want to delete this status?
+follow	Soro
+unfollow	Kwụsị iso
+bot	Bot
+mute	Mee ogbi @%name%
+feedAll	Ha niine
+noPosts	No posts found
+retry	Nwaa ọzọ
+now	kịta
+reportComment	Type or paste additional comments
+reportSend	Submit report
+login	Sign in

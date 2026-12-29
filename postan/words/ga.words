@@ -1,0 +1,161 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/ga.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Baile
+messages	Teachtaireachtaí
+notifications	Fógraí
+explore	Taiscéal
+feeds	Fothaí Poiblí
+saved	Poist Shábháilte
+liked	Poist a Thaitin Leat
+account	Cuntas
+custom	Fothaí Saincheaptha
+tags	Haischlibeanna Leanúna
+newPost	Post Nua
+search	Cuardaigh nó greamaigh nasc…
+reply	Freagair
+boost	Treisiú
+unboost	Dímhol
+like	Taitin
+unlike	Ní maith liom
+save	Sábháil an postáil
+unsave	Bain ó na nithe sábháilte
+more	Tuilleadh
+quote	Luachan
+translate	Aistrigh
+quoteGone	Níl an postáil ar fáil
+sensitive	Ábhar íogair
+edited	Arna chuir in eagar anuas %date%
+showOriginal	Taispeáin bunchóip
+copyLink	Cóipeáil an nasc chuig an bpostáil
+muteConversation	Balbhaigh comhrá
+unmuteConversation	Díbhalbhaigh comhrá
+editPost	Cuir in eagar
+redraft	Scrios ⁊ athdhréachtaigh
+delete	Scrios
+boosted	Mhol %name%
+postBy	Postáil le %name%
+replyingTo	Ag freagairt do %name%
+showPost	Taispeáin an postáil
+hidePost	Folaigh an postáil
+showMedia	Taispeáin na meáin
+alt	ALT
+newItems	{0, plural, one {# mír nua} two {# mír nua} few {# mír nua} many {# mír nua} other {# mír nua}}
+markRead	Marcáil gach rud mar léite
+toTop	Scrollaigh go dtí an barr
+showBoosts	Taispeáin moltaí
+showReplies	Taispeán freagraí
+all	Uile
+mentions	Tráchtanna
+isReply	Freagra
+isMessage	Teachtaireacht
+isMention	Luaigh
+isQuote	Luaigh %name% do phost
+didLike	Thaitin do phostáil le %name%
+didLikeMany	Thaitin do phostáil le %name% agus le {0, plural, one {# dhuine eile} two {# dhuine eile} few {# dhuine eile} many {# dhuine eile} other {# dhuine eile}}
+didBoost	Mhol %name% do phostáil
+didBoostMany	%name% agus {0, plural, one {# duine eile} other {# daoine eile}} a chuir borradh faoi do phost
+didFollow	Lean %name% thú
+didFollowMany	%name% agus {0, plural, one {# other} two {# eile} few {# eile} many {# eile} other {# others}} lean tú
+wantsFollow	D'iarr %name% ort do chuntas a leanúint
+didPost	Phostáil %name% díreach
+didUpdate	Chuir %name% postáil in eagar
+pollEnded	Tá deireadh le vótaíocht inar vótáil tú
+ownPollEnded	Tá do suirbhé críochnaithe
+compose	Post nua
+composeEdit	Cuir an post in eagar
+publish	Foilsigh
+saveEdit	Sábháil
+visibility	Infheictheacht
+public	Poiblí
+followersOnly	Leantóirí (+ luaiteanna)
+hide	Folaigh ó thorthaí cuardaigh
+hideHint	Baineann sé le fothaí fionnachtana freisin
+unlisted	Poiblí, i bhfolach ó chuardach
+toMessage	Tiontaigh go teachtaireacht phríobháideach
+private	Príobháideach
+warning	Cuir rabhadh ábhair leis…
+media	Cuir íomhánna, físeán nó comhad fuaime leis
+blurMedia	Déan gach meán doiléir
+missingAlt	Tá téacs alt in easnamh ar do cheangaltán.
+tooLong	Sáraíonn an postáil an teorainn uasta carachtar
+discardTitle	Scrios an dréacht
+discardBody	Tá dréacht ar siúl agat cheana féin. Cad ba mhaith leat a dhéanamh?
+keepDraft	Lean ar aghaidh leis an dréacht
+deleteDraft	Scrios dréacht
+altTitle	Cuir téacs alt leis
+altHint	Déan cur síos air seo do dhaoine a bhfuil lagú amhairc orthu…
+altHintSound	Déan cur síos air seo do dhaoine le lagú éisteachta…
+cancel	Cealaigh
+done	Déanta
+deleteTitle	Scrios postáil?
+deleteBody	An bhfuil tú cinnte gur mhaith leat an phostáil seo a scriosadh?
+redraftTitle	Scrios & athdhréachtú postáil?
+redraftBody	An bhfuil tú cinnte gur mhaith leat an postáil seo a scriosadh agus é a athdhréachtú? Caillfear ceanáin agus treisithe, agus dílleachtaí freagraí ar an mbunphostála.
+follow	Lean
+followBack	Lean ar ais
+unfollow	Ná lean a thuilleadh
+requestFollow	Iarratas chun leanúint
+cancelRequest	Cealaigh an t-iarratas
+followsYou	Leanann tú
+blocked	Blocáilte
+muted	Balbhaithe
+bot	Uathoibrithe
+mute	Balbhaigh @%name%
+unmute	Díbhalbhaigh @%name%
+block	Bac @%name%
+unblock	Bain bac de @%name%
+report	Tuairiscigh @%name%
+posts	{0, plural, one {%counter% post} other {%counter% poist}}
+following	{0, plural, one {%counter% ag leanúint} other {%counter% ag leanúint}}
+followers	{0, plural, one {%counter% leantóir} other {%counter% leantóirí}}
+activity	Gníomhaíocht
+mediaTab	Meáin
+featured	Faoi thrácht
+trendingPosts	Postálacha
+trendingTags	Haischlibeanna
+people	Daoine
+feedAll	Gach
+feedLocal	An freastalaí seo
+feedRemote	Freastalaithe eile
+whoToFollow	Cé le leanúint
+noMessages	Níl aon teachtaireacht agat go fóill. Nuair a sheolann tú ceann nó nuair a fhaigheann tú ceann, taispeánfar anseo é.
+noNotifications	Níl aon fógraí agat fós. Nuair a dhéanann daoine eile idirghníomhú leat, feicfear anseo é.
+noExplore	Níl rud ar bith ag treochtáil faoi láthair. Tar ar ais ar ball!
+noPublic	Faic anseo! Scríobh rud éigin go poiblí, nó lean úsáideoirí ar fhreastalaithe eile chun é a líonadh
+noSaved	Níl aon phostáil leabharmharcaithe agat fós. Nuair a dhéanann tú leabharmharc, beidh sé le feiceáil anseo.
+noLiked	Níl aon phostáil thaitneamhach agat go fóill. Nuair a thaitneoidh ceann leat, taispeánfar anseo é.
+noTag	Níl rud ar bith faoin haischlib seo go fóill.
+noFeed	Níl aon rud sa bheatha saincheaptha seo go fóill. Nuair a phostálann baill den bheatha seo stádais nua, beidh siad le feiceáil anseo.
+noPosts	Níl postálacha ar bith anseo!
+noFeatured	Níl aon rud le feiceáil ar an gcuntas seo go fóill.
+noResults	Gan torthaí.
+loading	Á lódáil…
+networkError	Earráid líonra
+retry	Bain triail as arís
+now	anois
+minutes	%number%n
+hours	%number%u
+days	%number%l
+pollClosed	Dúnta
+pollResults	Féach torthaí
+pollPeople	{0, plural, one {# duine} other {# duine}}
+pollVotes	{0, plural, one {# vóta} other {# vóta}}
+vote	Vótáil
+voted	Vótáil tú don freagra seo
+reportTitle	Inis dúinn cad atá ar siúl leis an bpost seo
+reportHint	Roghnaigh an toradh is fearr
+reportDislike	Ní maith liom é
+reportSpam	Is turscar é
+reportLegal	Tá sé mídhleathach
+reportOther	Is rud eile é
+reportComment	Ráitis bhreise
+reportForward	Seol ar aghaidh chun %target%
+reportSend	Cuir isteach
+login	Sinigh isteach
+createAccount	Cruthaigh cuntas
+logout	Logáil Amach

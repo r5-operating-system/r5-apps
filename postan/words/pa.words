@@ -1,0 +1,94 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/pa.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	ਘਰ
+notifications	ਸੂਚਨਾਵਾਂ
+newPost	ਨਵੀਂ ਪੋਸਟ
+reply	ਜਵਾਬ ਦੇਵੋ
+boost	ਬੂਸਟ
+more	ਹੋਰ
+quote	ਹਵਾਲਾ
+translate	ਉਲੱਥਾ ਕਰੋ
+sensitive	ਸੰਵੇਦਨਸ਼ੀਲ ਸਮੱਗਰੀ
+edited	ਆਖਰੀ ਸੋਧ ਦੀ ਤਾਰੀਖ %date%
+showOriginal	ਅਸਲ ਨੂੰ ਵੇਖਾਓ
+copyLink	ਪੋਸਟ ਲਈ ਲਿੰਕ ਕਾਪੀ ਕਰੋ
+muteConversation	ਗੱਲਬਾਤ ਨੂੰ ਮੌਨ ਕਰੋ
+editPost	ਸੋਧ
+redraft	ਹਟਾਓ ਤੇ ਮੁੜ-ਡਰਾਫਟ
+delete	ਹਟਾਓ
+boosted	%name% ਨੇ ਬੂਸਟ ਕੀਤਾ
+showBoosts	ਬੂਸਟਾਂ ਨੂੰ ਵੇਖੋ
+showReplies	ਜਵਾਬਾਂ ਨੂੰ ਵੇਖੋ
+all	ਸਭ
+mentions	ਜ਼ਿਕਰ
+isReply	ਜਵਾਬ
+isMention	ਜ਼ਿਕਰ
+didBoost	%name% boosted your status
+didFollow	%name% ਨੇ ਤੁਹਾਨੂੰ ਫ਼ਾਲੋ ਕੀਤਾ
+didFollowMany	%name% ਅਤੇ {0, plural, one {# ਹੋਰ} other {# ਹੋਰਾਂ}} ਨੇ ਤੁਹਾਨੂੰ ਫ਼ਾਲੋ ਕੀਤਾ
+wantsFollow	%name% ਨੇ ਤੁਹਾਨੂੰ ਫ਼ਾਲੋ ਕਰਨ ਦੀ ਬੇਨਤੀ ਕੀਤੀ ਹੈ
+didPost	%name% ਨੇ ਹੁਣੇ ਪੋਸਟ ਕੀਤਾ
+didUpdate	%name% ਨੋ ਪੋਸਟ ਨੂੰ ਸੋਧਿਆ
+public	ਜਨਤਕ
+media	ਚਿੱਤਰ, ਵੀਡੀਓ ਜਾਂ ਆਡੀਓ ਫਾਇਲ ਨੂੰ ਜੋੜੋ
+altTitle	ਬਦਲਵੀ ਲਿਖਤ ਨੂੰ ਜੋੜੋ
+cancel	ਰੱਦ ਕਰੋ
+done	ਮੁਕੰਮਲ
+deleteTitle	ਪੋਸਟ ਨੂੰ ਹਟਾਉਣਾ ਹੈ?
+deleteBody	ਕੀ ਤੁਸੀਂ ਇਹ ਪੋਸਟ ਨੂੰ ਹਟਾਉਣਾ ਚਾਹੁੰਦੇ ਹੋ?
+redraftTitle	ਪੋਸਟ ਨੂੰ ਹਟਾ ਕੇ ਮੁੜ-ਡਰਾਫਟ ਕਰਨਾ ਹੈ?
+follow	ਫ਼ਾਲੋ
+followBack	ਵਾਪਸ ਫਾਲ਼ੋ ਕਰੋ
+unfollow	ਅਣ-ਫ਼ਾਲੋ
+requestFollow	ਫ਼ਾਲੋ ਕਰਨ ਦੀ ਬੇਨਤੀ
+cancelRequest	ਮੰਗ ਰੱਦ ਕਰੋ
+followsYou	ਤੁਹਾਨੂੰ ਫ਼ਾਲੋ ਕਰਦੇ ਹਨ
+blocked	ਪਾਬੰਦੀਸ਼ੁਦਾ
+muted	ਮੌਨ ਕੀਤੇ
+bot	ਆਟੋਮੇਟ ਕੀਤਾ
+mute	%name% ਨੂੰ ਮੌਨ ਕਰੋ
+unmute	@%name% ਲਈ ਮੌਨ ਹਟਾਓ
+block	@%name% ਉੱਤੇ ਪਾਬੰਦੀ ਲਾਓ
+unblock	@%name% ਤੋਂ ਪਾਬੰਦੀ ਹਟਾਓ
+report	@%name% ਦੀ ਰਿਪੋਰਟ ਕਰੋ
+posts	{0, plural, one {%counter% ਪੋਸਟ} other {%counter% ਪੋਸਟਾਂ}}
+followers	{0, plural, one {%counter% ਫ਼ਾਲੋਅਰ} other {%counter% ਫ਼ਾਲੋਅਰ}}
+activity	ਸਰਗਰਮੀ
+mediaTab	ਮੀਡੀਆ
+featured	ਫ਼ੀਚਰ
+trendingPosts	ਪੋਸਟਾਂ
+trendingTags	ਹੈਸ਼ਟੈਗ
+people	ਲੋਕ
+feedAll	ਸਭ
+feedLocal	ਇਹ ਸਰਵਰ
+feedRemote	ਹੋਰ ਸਰਵਰ
+whoToFollow	ਕਿਸ ਨੂੰ ਫ਼ਾਲੋ ਕਰੀਏ
+noHome	ਤੁਹਾਡੀ ਟਾਈਮ-ਲਾਈਨ ਖਾਲੀ ਹੈ! ਇਸ ਨੂੰ ਭਰਨ ਲਈ ਹੋਰ ਲੋਕਾਂ ਨੂੰ ਫ਼ਾਲੋ ਕਰੋ।
+noSaved	ਤੁਸੀਂ ਹਾਲੇ ਕਿਸੇ ਵੀ ਪੋਸਟ ਨੂੰ ਬੁੱਕਮਾਰਕ ਨਹੀਂ ਕੀਤਾ ਹੈ। ਜਦੋਂ ਤੁਸੀਂ ਬੁੱਕਮਾਰਕ ਕੀਤਾ ਤਾਂ ਉਹ ਇੱਥੇ ਦਿਖਾਈ ਦਾਵੇਗਾ।
+noPosts	ਇੱਥੇ ਕੋਈ ਪੋਸਟ ਨਹੀਂ ਹੈ!
+noResults	ਕੋਈ ਨਤੀਜੇ ਨਹੀਂ ਹਨ।
+loading	ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ…
+networkError	ਨੈੱਟਵਰਕ ਦੀ ਸਮੱਸਿਆ
+retry	ਮੁੜ-ਕੋਸ਼ਿਸ਼ ਕਰੋ
+now	ਹੁਣੇ
+minutes	%number%ਮਿੰ
+hours	%number%ਘੰ
+days	%number%ਦਿਨ
+pollClosed	ਬੰਦ ਹੈ
+pollResults	ਨਤੀਜਿਆਂ ਨੂੰ ਵੇਖੋ
+vote	ਵੋਟ ਪਾਓ
+voted	ਤੁਸੀਂ ਇਸ ਜਵਾਬ ਲਈ ਵੋਟ ਕੀਤਾ
+reportDislike	ਮੈਨੂੰ ਇਹ ਪਸੰਦ ਨਹੀਂ ਹੈ
+reportSpam	ਇਹ ਸਪੈਮ ਹੈ
+reportLegal	ਇਹ ਗ਼ੈਰ-ਕਨੂੰਨੀ ਹੈ
+reportOther	ਇਹ ਕੁਝ ਹੋਰ ਹੈ
+reportComment	ਵਧੀਕ ਟਿੱਪਣੀਆਂ
+reportForward	%target% ਨੂੰ ਅੱਗੇ ਭੇਜੋ
+reportSend	ਭੇਜੋ
+login	ਲਾਗਇਨ
+createAccount	ਖਾਤਾ ਬਣਾਓ

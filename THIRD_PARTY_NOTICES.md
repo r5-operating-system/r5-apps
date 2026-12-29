@@ -10,6 +10,12 @@ Location: `postan/src/Postan.icons.rdef`, built by `postan/build-postan.sh`. It 
 
 Icons of Haiku, unchanged, from `data/artwork/icons`. License: MIT. Copyright 2006-2011 Haiku, Inc. The other icons are R5's (MIT).
 
+### The words of Mastodon
+
+Location: `postan/words`, one file for each language, for the package of Postan. Not part of the image.
+
+Mastodon 5.0.4, https://github.com/mastodon/mastodon, `app/javascript/mastodon/locales`. License: AGPL-3.0-or-later. Copyright 2016-2026 Eugen Rochko and the contributors and translators of Mastodon. Text: `LICENSES/AGPL-3.0-or-later.txt`. The files have 155 texts of its website, written another way by `postan/generate-words.py`.
+
 ### ClipUp
 
 Location: built by `clipup/build-clipup.sh` from R5's programs beside it. It is a package that a person installs, `clipup-2.0.3.r5.1-1`, and not part of the image.

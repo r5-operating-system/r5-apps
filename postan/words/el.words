@@ -1,0 +1,156 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/el.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Αρχική
+messages	Μηνύματα
+notifications	Ειδοποιήσεις
+explore	Εξερεύνηση
+feeds	Δημόσιες ροές
+saved	Αποθηκευμένες Αναρτήσεις
+liked	Αναρτήσεις «Μου αρέσει»
+custom	Προσαρμοσμένες Ροές
+tags	Ακολουθούμενες Ετικέτες
+newPost	Νέα Ανάρτηση
+reply	Απάντησε
+boost	Ενίσχυση
+unboost	Ακύρωση ενίσχυσης
+like	Μου αρέσει
+unlike	Αφαίρεση «Μου αρέσει»
+save	Αποθήκευση ανάρτησης
+unsave	Αφαίρεση από Αποθηκευμένα
+more	Περισσότερα
+quote	Παράθεση
+translate	Μετάφραση
+quoteGone	Ανάρτηση μη διαθέσιμη
+sensitive	Ευαίσθητο περιεχόμενο
+edited	Τελευταία επεξεργασία %date%
+showOriginal	Εμφάνιση αρχικού
+copyLink	Αντιγραφή συνδέσμου ανάρτησης
+muteConversation	Σίγαση συνομιλίας
+unmuteConversation	Άρση σίγασης συνομιλίας
+editPost	Επεξεργασία
+redraft	Σβήσε & ξαναγράψε
+delete	Διαγραφή
+boosted	%name% προώθησε
+postBy	Ανάρτηση από %name%
+replyingTo	Απάντηση σε %name%
+showPost	Εμφάνιση ανάρτησης
+hidePost	Απόκρυψη ανάρτησης
+showMedia	Εμφάνιση πολυμέσων
+alt	Εμφάνιση ιστορικού εκδόσεων
+newItems	{0, plural, one {# νέο στοιχείο} other {# νέα στοιχεία}}
+markRead	Σήμανση όλων ως αναγνωσμένα
+toTop	Κύλιση στην κορυφή
+showBoosts	Εμφάνιση ενισχύσεων
+showReplies	Εμφάνιση απαντήσεων
+all	Όλες
+mentions	Επισημάνσεις
+isReply	Απάντηση
+isMessage	Μήνυμα
+isMention	Επισήμανση
+isQuote	Ο/Η %name% έκανε παράθεση της ανάρτησής σου
+didLike	Ο/Η %name% έκανε "Μου αρέσει" την ανάρτησή σου
+didLikeMany	Ο/Η %name% και {0, plural, one {# ακόμα} other {# ακόμα}} έκαναν "Μου αρέσει" την ανάρτησή σου
+didBoost	Ο/Η %name% ενίσχυσε την ανάρτηση σου
+didBoostMany	Ο/Η %name% και {0, plural, one {# ακόμα} other {# ακόμα}} ενίσχυσαν την ανάρτησή σου
+didFollow	Ο χρήστης %name% σε ακολούθησε
+didFollowMany	Ο χρήστης %name% και {0, plural, one {# ακόμα} other {# ακόμα}} σε ακολούθησαν
+wantsFollow	Ο/H %name% ζήτησε να σε ακολουθήσει
+didPost	Ο/Η %name% μόλις ανέρτησε κάτι
+didUpdate	Ο/Η %name% επεξεργάστηκε μια ανάρτηση
+pollEnded	Μία ψηφοφορία στην οποία συμμετείχες έχει τελειώσει
+ownPollEnded	Η δημοσκόπησή σου έληξε
+compose	Νέα ανάρτηση
+composeEdit	Επεξεργασία ανάρτησης
+publish	Δημοσίευση
+saveEdit	Αποθήκευση
+visibility	Ορατότητα
+public	Δημόσια
+followersOnly	Ακόλουθοι (+ επισημάνσεις)
+hide	Απόκρυψη από τα αποτελέσματα αναζήτησης
+hideHint	Ισχύει επίσης για τις ροές ανακάλυψης
+unlisted	Δημόσια, κρυμμένη από αναζήτηση
+toMessage	Μετατροπή σε προσωπικό μήνυμα
+media	Πρόσθεσε εικόνες, ένα βίντεο ή ένα αρχείο ήχου
+missingAlt	Λείπει εναλλακτικό κείμενο από το συνημμένο σας.
+tooLong	Η ανάρτηση υπερβαίνει τον μέγιστο χαρακτήρα
+discardTitle	Απόρριψη προχείρου
+discardBody	Έχετε ένα πρόχειρο ήδη σε εξέλιξη. Τι θα θέλατε να κάνετε;
+keepDraft	Συνέχιση προχείρου
+deleteDraft	Διαγραφή προχείρου
+altTitle	Προσθήκη εναλλακτικού κειμένου
+altHint	Περιέγραψε αυτό για άτομα με προβλήματα όρασης…
+altHintSound	Περιέγραψε αυτό για άτομα με προβλήματα ακοής…
+cancel	Ακύρωση
+done	Τέλος
+deleteTitle	Διαγραφή ανάρτησης;
+deleteBody	Σίγουρα θες να διαγράψεις αυτήν την ανάρτηση;
+redraftTitle	Διαγραφή & επανασύνταξη;
+redraftBody	Σίγουρα θέλεις να σβήσεις αυτή την ανάρτηση και να την ξαναγράψεις; Οι προτιμήσεις και προωθήσεις θα χαθούν και οι απαντήσεις στην αρχική ανάρτηση θα μείνουν ορφανές.
+follow	Ακολούθησε
+followBack	Ακολούθησε και εσύ
+unfollow	Άρση ακολούθησης
+requestFollow	Αίτημα για ακολούθηση
+cancelRequest	Ακύρωση αιτήματος
+followsYou	Σε ακολουθεί
+blocked	Αποκλεισμένος
+muted	Σε σίγαση
+bot	Αυτοματοποιημένος
+mute	Σίγαση @%name%
+unmute	Άρση σίγασης @%name%
+block	Αποκλεισμός @%name%
+unblock	Άρση αποκλεισμού @%name%
+report	Αναφορά @%name%
+posts	{0, plural, one {%counter% ανάρτηση} other {%counter% αναρτήσεις}}
+following	{0, plural, one {%counter% ακολουθεί} other {%counter% ακολουθεί}}
+followers	{0, plural, one {%counter% ακόλουθος} other {%counter% ακόλουθοι}}
+activity	Δραστηριότητα
+mediaTab	Πολυμέσα
+featured	Αναδεδειγμένα
+trendingPosts	Αναρτήσεις
+trendingTags	Ετικέτες
+people	Άτομα
+feedAll	Όλα
+feedLocal	Αυτός ο διακομιστής
+feedRemote	Άλλοι διακομιστές
+whoToFollow	Ποιον να ακολουθήσεις
+noMessages	Δεν έχεις κανένα μήνυμα ακόμη. Όταν στείλεις ή λάβεις ένα, θα εμφανιστεί εδώ.
+noNotifications	Δεν έχεις ειδοποιήσεις ακόμη. Όταν άλλα άτομα αλληλεπιδράσουν μαζί σου, θα το δεις εδώ.
+noExplore	Τίποτα δεν βρίσκεται στις τάσεις αυτή τη στιγμή. Έλεγξε αργότερα!
+noPublic	Δεν υπάρχει τίποτα εδώ! Γράψε κάτι δημόσιο ή ακολούθησε χειροκίνητα χρήστες από άλλους διακομιστές για να τη γεμίσεις
+noSaved	Δεν έχεις καμία ανάρτηση με σελιδοδείκτη ακόμη. Μόλις βάλεις κάποιον, θα εμφανιστεί εδώ.
+noLiked	Δεν έχεις καμία ανάρτηση "Μου αρέσει" ακόμη. Μόλις κάνεις "Μου αρέσει" σε μια, θα εμφανιστεί εδώ.
+noTag	Δεν υπάρχει τίποτα σε αυτήν την ετικέτα ακόμη.
+noFeed	Δεν υπάρχει τίποτα σε αυτή τη ροή ακόμη. Όταν τα μέλη της δημοσιεύσουν νέες αναρτήσεις, θα εμφανιστούν εδώ.
+noPosts	Δεν έχει αναρτήσεις εδώ!
+noFeatured	Αυτός ο λογαριασμός δεν έχει αναδείξει τίποτα ακόμη.
+noResults	Κανένα αποτέλεσμα.
+loading	Φόρτωση…
+networkError	Σφάλμα δικτύου
+retry	Δοκίμασε ξανά
+now	τώρα
+minutes	%number%λ
+hours	%number%ω
+days	%number%η
+pollClosed	Κλειστή
+pollResults	Δείτε τα αποτελέσματα
+pollPeople	{0, plural, one {# άτομο} other {# άτομα}}
+pollVotes	{0, plural, one {# ψήφος} other {# ψήφοι}}
+vote	Ψήφισε
+voted	Ψήφισες αυτήν την απάντηση
+reportTitle	Πείτε μας τι συμβαίνει με αυτήν την ανάρτηση
+reportHint	Επέλεξε την καλύτερη αντιστοίχιση
+reportDislike	Δεν μου αρέσει
+reportSpam	Είναι σπαμ
+reportLegal	Είναι παράνομο
+reportOther	Είναι κάτι άλλο
+reportComment	Επιπρόσθετα σχόλια
+reportForward	Προώθηση προς %target%
+reportSend	Υποβολή
+login	Σύνδεση
+createAccount	Δημιουργία λογαριασμού
+logout	Αποσύνδεση

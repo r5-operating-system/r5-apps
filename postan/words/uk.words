@@ -1,0 +1,112 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/uk.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Головна
+notifications	Сповіщення
+newPost	Новий допис
+reply	Відповісти
+boost	Поширити
+unboost	Скасувати поширення
+more	Більше
+quote	Цитувати
+translate	Перекласти
+quoteGone	Допис недоступний
+sensitive	Делікатний вміст
+edited	Востаннє змінено %date%
+showOriginal	Показати оригінал
+copyLink	Копіювати посилання на допис
+muteConversation	Ігнорувати розмову
+unmuteConversation	Не ігнорувати розмову
+editPost	Редагувати
+redraft	Видалити та виправити
+delete	Видалити
+boosted	%name% поширює
+newItems	{0, plural, one {# новий елемент} other {# нових елементів}}
+showBoosts	Показувати поширення
+showReplies	Показувати відповіді
+all	Усі
+mentions	Згадки
+isReply	Відповідь
+isMention	Згадка
+isQuote	%name% цитує ваш допис
+didBoost	%name% поширює ваш допис
+didBoostMany	%name% та {0, plural, one {# інший} few {# інших} many {# інших} other {# інший}} поширили ваш допис
+didFollow	%name% підписалися на вас
+didFollowMany	%name% та {0, plural, one {# інший} few {# інших} many {# інших} other {# інший}} стежать за вами
+wantsFollow	%name% відправили запит на підписку
+didPost	%name% щойно дописує
+didUpdate	%name% змінює допис
+pollEnded	Опитування, в якому ви проголосували, завершено
+ownPollEnded	Ваше опитування завершилося
+public	Публічно
+media	Додати зображення, відео або аудіо
+altTitle	Додати альтернативний текст
+altHint	Опишіть цю ідею для людей із порушеннями зору…
+altHintSound	Опишіть цю ідею для людей із порушеннями слуху…
+cancel	Скасувати
+done	Готово
+deleteTitle	Видалити допис?
+deleteBody	Ви впевнені, що хочете видалити цей допис?
+redraftTitle	Видалити та переробити допис?
+redraftBody	Ви впевнені, що хочете видалити цей допис та переписати його? Додавання у вибране та поширення буде втрачено, а відповіді на оригінальний допис залишаться без першоджерела.
+follow	Підписатися
+followBack	Стежити також
+unfollow	Відписатися
+requestFollow	Запит на підписку
+cancelRequest	Скасувати запит
+followsYou	Підписаний(-а) на вас
+blocked	Заблоковано
+bot	Бот
+mute	Приховати @%name%
+unmute	Не приховувати @%name%
+block	Заблокувати @%name%
+unblock	Розблокувати @%name%
+report	Поскаржитися на @%name%
+posts	{0, plural, one {%counter% допис} few {%counter% дописи} many {%counter% дописів} other {%counter% допис}}
+following	{0, plural, one {%counter% підписка} few {%counter% підписки} many {%counter% підписок} other {%counter% підписка}}
+followers	{0, plural, one {%counter% підписник} few {%counter% підписники} many {%counter% підписників} other {%counter% підписник}}
+activity	Дії
+mediaTab	Медіа
+featured	Рекомендоване
+trendingPosts	Дописи
+trendingTags	Хештеґи
+people	Люди
+feedAll	Всі
+feedLocal	Цей сервер
+feedRemote	Інші сервери
+whoToFollow	На кого підписатися
+noHome	Ваша стрічка порожня! Підпишіться на інших, щоб її заповнити.
+noNotifications	У вас ще немає сповіщень. Коли інші люди почнуть взаємодіяти з вами, ви побачите їх тут.
+noExplore	Нема нічого популярного. Подивіться пізніше!
+noPublic	Тут поки нічого немає! Опублікуйте щось, або вручну підпишіться на користувачів інших серверів, щоб заповнити стрічку
+noSaved	У вас ще немає дописів у закладках. Коли ви щось додасте до закладок, воно з'явиться тут.
+noTag	Дописів з цим гештеґом поки не існує.
+noPosts	Тут немає дописів!
+noResults	Жодних результатів.
+loading	Завантаження…
+networkError	Помилка мережі
+retry	Спробуйте ще раз
+now	щойно
+minutes	%number%х
+hours	%number%г
+days	%number%д
+pollClosed	Закрито
+pollResults	Переглянути результати
+pollPeople	{0, plural, one {# особа} few {# особи} many {# осіб} other {# особи}}
+pollVotes	{0, plural, one {# голос} few {# голоси} many {# голосів} other {# голосів}}
+vote	Проголосувати
+voted	Ви проголосували за цю відповідь
+reportHint	Оберіть найкращий збіг
+reportDislike	Мені це не подобається
+reportSpam	Це спам
+reportLegal	Це незаконно
+reportOther	Це щось інше
+reportComment	Додаткові коментарі
+reportForward	Надіслати до %target%
+reportSend	Відправити
+login	Увійти
+createAccount	Створити обліковий запис

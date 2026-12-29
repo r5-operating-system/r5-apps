@@ -1,0 +1,141 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/kab.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Agejdan
+messages	Iznan
+notifications	Ilɣa
+explore	Snirem
+feeds	Isuddam izuyaz
+liked	Iznan yettwaḥemmlen
+custom	Isuddam udmawanen
+tags	Ihacṭagen yettwaḍfaren
+newPost	Tasuffeɣt tamaynut
+reply	Err
+boost	Bḍu
+unboost	Sefsex beṭṭu
+save	Sekles tasuffeɣt
+more	Ugar
+quote	Tanebdurt
+translate	Suqel
+quoteGone	Tasuffeɣt-a ulac-itt
+sensitive	Agbur amḥulfu
+edited	Taẓrigt taneggarut %date%
+showOriginal	Sken aɣbalu
+copyLink	Nɣel assaɣ ɣer tasuffeɣt
+muteConversation	Sgugem adiwenni
+unmuteConversation	Kkes asgugem n udiwenni
+editPost	Ẓreg
+redraft	Kkes tɛiwdeḍ tira
+delete	Kkes
+boosted	Yebḍa-tt %name%
+postBy	Izen sɣur %name%
+replyingTo	Tiririt i %name%
+showPost	Sken-d tasuffeɣt
+hidePost	Ffer tasuffeɣt
+showMedia	Sken-d amidya
+alt	ALT
+newItems	{0, plural, one {# n uferdis amaynut} other {# n yiferdisen imaynuten}}
+showBoosts	Sken-d izuzar
+showReplies	Ssken-d tiririyin
+all	Akk
+mentions	Abdar
+isReply	Tiririt
+isMessage	Izen
+isMention	Abdar
+didBoost	%name% yebḍa tajewwiqt-ik i tikelt-nniḍen
+didBoostMany	%name% akked {0, plural, one {# nnayeḍ} other {# nniḍen}} zzuzren tasuffeɣt-ik·im
+didFollow	iṭṭafar-ik·em-id %name%
+didFollowMany	%name% akked {0, plural, one {# nniḍen} other {# nniḍen}} iḍfeṛ-k·m-id
+wantsFollow	%name% yessuter-d ad k·m-yeḍfeṛ
+didPost	%name% akken i d-yessufeɣ
+didUpdate	%name% ibeddel tira n yiwen n yizen
+ownPollEnded	Tafrant-ik·im tfuk
+compose	Izen amaynut
+composeEdit	Ẓreg izen
+publish	Suffeɣ
+saveEdit	Sekles
+visibility	Abani
+public	Azayez
+followersOnly	Imeḍfaṛen (+ d wid d-yettwabedren)
+hide	Ffer-it seg igmaḍ n unadi
+hideHint	Yeɛna daɣen isuddam n usnirem
+unlisted	Azayez, yettwafer deg inadiyen
+toMessage	Selket-it ar yizen uslig
+media	Rnu taɣwalt
+missingAlt	Amedday-ik·im ur yesɛi ara aḍris amlellay.
+discardTitle	Sefsex arewway
+discardBody	Tesɛiḍ yakan arewway ur nfukk ara. D acu i tebɣiḍ ad txedmeḍ?
+keepDraft	Kemmel arewway
+deleteDraft	Kkes arewway
+altTitle	Rnu aḍris amlellay
+altHint	Glem-it i wid ixuṣen deg usekkud…
+altHintSound	Glem-it i wid ixuṣen deg tmesliwt…
+cancel	Semmet
+done	Immed
+deleteTitle	Tukksa n tasuffeɣt?
+deleteBody	Tebɣiḍ s tidet ad tekkseḍ tasuffeɣt-a?
+redraftTitle	Kkes sakin ɛiwed tira n tsuffeɣt?
+follow	Ḍfer
+followBack	Ḍfer-it ula d kečč·mm
+unfollow	Ur ṭṭafaṛ ara
+requestFollow	Suter taḍfart
+cancelRequest	Semmet asuter
+followsYou	Yeṭṭafaṛ-ik·em-id
+blocked	Yettusewḥel
+muted	Yettwasgugem
+bot	Aṛubut
+mute	Sgugem @%name%
+unmute	Kkes asgugem ɣef @%name%
+block	Seḥbes @%name%
+unblock	Serreḥ i @%name%
+report	Cetki ɣef @%name%
+posts	{0, plural, one {%counter% n tsuffeɣt} other {%counter% n tsuffaɣ}}
+following	{0, plural, one {%counter% yettwaḍfaren} other {%counter% yettwaḍfaren}}
+followers	{0, plural, one {%counter% n umḍfar} other {%counter% n yimeḍfaren}}
+activity	Armud
+mediaTab	Timidyatin
+featured	Ufrinen
+trendingPosts	Tisuffaɣ
+trendingTags	Ihacṭagen
+people	Imdanen
+feedAll	Akk
+feedLocal	Aqeddac-a
+feedRemote	Iqeddacen nniḍen
+whoToFollow	Ad tḍefreḍ?
+noMessages	Ur tesɛiḍ ula d yiwen n yizen, akka tura. Mi ara tazneḍ neɣ ara d-termseḍ yiwen, ad d-iban da.
+noNotifications	Ulac ɣur-k·m ilɣa. Sedmer akked yemdanen-nniḍen akken ad tebduḍ adiwenni.
+noExplore	Ulac ayen yellan d anezzuɣ akka tura. Uɣal-d ticki!
+noPublic	Ulac kra da! Aru kra, neɣ ḍfeṛ imdanen i yellan deg yiqeddacen-nniḍen akken ad d-teččar tsuddemt tazayezt
+noSaved	Ulac kra n tsuffeɣt i terniḍ ɣer yismenyifen-ik·im ar tura. Ticki terniḍ yiwet, ad d-tettwasken da.
+noLiked	Ar tura, ur tesɛiḍ ara iznan yettwaḥemmlen. Mi ara tḥemmleḍ yiwen, ad k-d-iban da.
+noTag	Ar tura ulac kra n ugbur yesɛan assaɣ ɣer uhacṭag-agi.
+noFeed	Ulac ayen ara twaliḍ deg usuddem-a udmawan, akka tura. Mi ara d-ssuffɣen yiɛeggalen n usuddem-a iznan imaynuten, ad d-banen da.
+noPosts	Ulac tisuffaɣ da !
+noResults	Ulac igemmaḍ.
+loading	Yessalay-d …
+networkError	Tuccḍa deg uẓeṭṭa
+retry	Ɛreḍ tikelt-nniḍen
+now	tura
+minutes	%number%tis
+hours	%number%isr
+days	%number%u
+pollClosed	Tfukk
+pollResults	Wali igmaḍ
+pollPeople	{0, plural, one {# n wemdan} other {# n yemdanen}}
+pollVotes	{0, plural, one {# n udɣaṛ} other {# n yedɣaṛen}}
+vote	Dɣeṛ
+voted	Tdeɣṛeḍ ɣef tririt-a
+reportHint	Fren amṣada akk ufrin
+reportDislike	Ur t-ḥemmleɣ ara
+reportSpam	D aspam
+reportOther	D ayen nniḍen
+reportComment	Iwenniten-nniḍen
+reportForward	Bren-it ɣeṛ %target%
+reportSend	Azen
+login	Qqen
+createAccount	Snulfu-d amiḍan
+logout	Ffeɣ

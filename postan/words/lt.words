@@ -1,0 +1,130 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/lt.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Pagrindinis
+messages	Žinutės
+notifications	Pranešimai
+saved	Išsaugoti Įrašai
+liked	Mėgstami įrašai
+tags	Grotažymės
+newPost	Naujas įrašas
+search	Ieškoti arba įklijuoti nuorodą...
+reply	Atsakyti
+boost	Dalintis
+unboost	Nesidalinti
+more	Daugiau
+quote	Cituoti su komentaru
+translate	Versti
+quoteGone	Įrašas nepasiekiamas
+sensitive	Jautrus turinys
+edited	Paskutinį kartą redaguota %date%
+showOriginal	Rodyti originalą
+copyLink	Kopijuoti nuorodą į įrašą
+muteConversation	Nutildyti pokalbį
+unmuteConversation	Atšaukti pokalbio nutildymą
+editPost	Redaguoti
+redraft	Ištrinti ir parengti iš naujo
+delete	Ištrinti
+boosted	%name% pasidalino
+showPost	Rodyti įrašą
+hidePost	Slėpti įrašą
+showMedia	Rodyti mediją
+newItems	{0, plural, one {# naujas elementas} few {# nauji elementai} many {# naujo elemento} other {# naujų elementų}}
+markRead	Pažymėti viską kaip perskaitytą
+showBoosts	Rodyti pasidalinimus
+showReplies	Rodyti atsakymus
+all	Visi
+mentions	Paminėjimai
+isReply	Atsakymas
+isMention	Paminėjimas
+isQuote	%name% pacitavo jūsų įrašą
+didLike	%name% patiko jūsų įrašas
+didBoost	%name% dalinosi tavo įrašu
+didBoostMany	%name% ir {0, plural,one {dar kažkas} few {# kiti} other {# kitų}} pasidalino tavo įrašu
+didFollow	%name% seka tave
+didFollowMany	%name% ir {0, plural, one {# kitas} few {# kiti} many {# kito} other {# kitų}} seka tave
+wantsFollow	%name% paprašė tave sekti
+didPost	%name% ką tik paskelbė
+didUpdate	%name% redagavo įrašą
+pollEnded	Baigėsi apklausa, kurioje balsavai
+ownPollEnded	Tavo apklausa baigėsi
+compose	Naujas įrašas
+composeEdit	Redaguoti įrašą
+saveEdit	Išsaugoti
+public	Vieša
+followersOnly	Sekėjai (+ paminėjimai)
+media	Pridėti vaizdų, vaizdo įrašą arba garso failą
+discardTitle	Atmesti juodraštį
+discardBody	Jau turite pradėtą juodraštį. Ką norėtumėte daryti?
+altTitle	Pridėti alternatyvųjį tekstą
+altHint	Aprašykite tai regos sutrikimų turintiems asmenims…
+altHintSound	Aprašykite tai klausos negalią turintiems asmenims…
+cancel	Atšaukti
+done	Atlikta
+deleteTitle	Ištrinti įrašą?
+deleteBody	Ar tikrai nori ištrinti šį įrašą?
+redraftTitle	Ištrinti ir iš naujo parengti įrašą?
+redraftBody	Ar tikrai nori ištrinti šį įrašą ir parengti jį iš naujo? Bus prarasti mėgstami ir pasidalinimai, o atsakymai į originalų įrašą bus panaikinti.
+follow	Sekti
+followBack	Sekti atgal
+unfollow	Nebesekti
+requestFollow	Prašymas sekti
+cancelRequest	Atšaukti prašymą
+followsYou	Seka tave
+blocked	Užblokuota
+muted	Nutildytas
+bot	Automatizuotas
+mute	Nutildyti @%name%
+unmute	Atšaukti nutildymą @%name%
+block	Blokuoti @%name%
+unblock	Atblokuoti @%name%
+report	Pranešti apie @%name%
+posts	{0, plural, one {%counter% įrašas} few {%counter% įrašai} many {%counter% įrašo} other {%counter% įrašų}}
+following	{0, plural, one {%counter% seka} few {%counter% seka} many {%counter% seka} other {%counter% seka}}
+followers	{0, plural, one {%counter% sekėjas} few {%counter% sekėjai} many {%counter% sekėjo} other {%counter% sekėjų}}
+activity	Veikla
+mediaTab	Medija
+featured	Rodomi
+trendingPosts	Įrašai
+trendingTags	Grotažymės
+people	Žmonės
+feedAll	Visi
+feedLocal	Šis serveris
+feedRemote	Kiti serveriai
+whoToFollow	Ką sekti
+noHome	Tavo pagrindinio laiko skalė tuščia. Sek daugiau žmonių, kad ją užpildytum.
+noMessages	Kol kas neturite jokių žinučių. Kai išsiųsite ar gausite žinutę, ji bus rodomas čia.
+noNotifications	Dar neturi jokių pranešimų. Kai kiti žmonės su tavimi sąveikaus, matysi tai čia.
+noExplore	Tendencijų šiuo metu nėra. Patikrinkite vėliau!
+noPublic	Čia nieko nėra. Parašyk ką nors viešai arba rankiniu būdu sek naudotojus iš kitų serverių, kad jį užpildytum.
+noSaved	Dar neturi nė vienos įrašo su žyma. Kai vieną žymų pridėsi prie įrašo, jis bus rodomas čia.
+noTag	Šioje gratažymėje kol kas nieko nėra.
+noPosts	Nėra čia įrašų.
+noResults	Nėra rezultatų.
+loading	Kraunama…
+networkError	Tinklo klaida
+retry	Bandyti dar kartą
+now	dabar
+minutes	%number% min.
+hours	%number% val.
+days	%number% d.
+pollClosed	Uždaryta
+pollResults	Peržiūrėti rezultatus
+pollPeople	{0, plural, one {# žmogus} few {# žmonės} many {# žmogus} other {# žmonių}}
+pollVotes	{0, plural, one {# balsas} few {# balsai} many {# balso} other {# balsų}}
+vote	Balsuoti
+voted	Tu balsavai už šį atsakymą
+reportHint	Pasirink geriausią atitikmenį.
+reportDislike	Man tai nepatinka
+reportSpam	Tai – šlamštas
+reportLegal	Tai nelegalu
+reportOther	Tai kažkas kita
+reportComment	Papildomi komentarai
+reportForward	Persiųsti į %target%
+reportSend	Pateikti
+login	Prisijungti
+createAccount	Sukurti paskyrą

@@ -1,0 +1,162 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/nan-TW.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	頭頁
+messages	訊息
+notifications	通知
+explore	探索
+feeds	公開ê動態
+saved	有tiông ê PO文
+liked	Kah意ê PO文
+account	口座
+custom	自訂動態
+tags	跟tuè ê hashtag
+newPost	新ê PO文
+search	Tshiau-tshuē á是貼連結……
+reply	回應
+boost	轉送
+unboost	取消轉送
+like	Kah意
+unlike	Kā kah意收轉去
+save	儲存PO文
+unsave	Tuì所儲存ê suá掉
+more	詳細
+quote	引用
+translate	翻譯
+quoteGone	PO文bē當看
+sensitive	敏感ê內容
+edited	上尾編輯tī：%date%
+showOriginal	顯示原文
+copyLink	Khóo-pih PO文ê連結
+muteConversation	Kā對話消音
+unmuteConversation	Kā對話取消消音
+editPost	編輯
+redraft	Thâi掉了後重寫
+delete	Thâi掉
+boosted	%name% kā轉送ah
+postBy	%name% ê PO文
+replyingTo	回應 %name%
+showPost	顯示PO文
+hidePost	Am-khàm PO文
+showMedia	展示媒體
+alt	替代文字
+newItems	{0, plural, other {# ê 項目}}
+markRead	Kā逐ê標做有讀
+toTop	Tsūn kàu頂kuân
+showBoosts	顯示轉PO
+showReplies	顯示回應
+all	Kui ê
+mentions	提起
+isReply	回應
+isMessage	訊息
+isMention	提起
+isQuote	%name% 引用lí ê PO文
+didLike	%name% kah意lí ê PO文
+didLikeMany	%name% kap{0, plural, other {另外 # ê lâng}} kah意lí ê PO文
+didBoost	%name% 轉送lí ê PO文
+didBoostMany	%name% kap{0, plural, other {另外 # ê lâng}}轉送lí ê PO文
+didFollow	%name%跟tuè lí
+didFollowMany	%name% kap{0, plural, other {另外 # ê lâng}}跟tuè lí
+wantsFollow	%name% 請求跟tuè lí
+didPost	%name% tú-á PO
+didUpdate	%name%有編輯PO文
+pollEnded	Lí bat投ê投票結束ah
+ownPollEnded	Lí ê投票結束ah
+compose	新ê PO文
+composeEdit	編輯PO文
+publish	公開
+saveEdit	儲存
+visibility	通看見ê程度
+public	公開ê
+followersOnly	跟tuè ê（kap所提起ê）
+hide	對tshiau-tshuē結果tshàng起來
+hideHint	Mā應用kah探索ê動態
+unlisted	公開，毋koh無顯示佇tshiau-tshuē結果
+toMessage	轉做私人ê訊息
+private	私人ê
+warning	添內容警告……
+media	加圖片、影片á是聲音檔
+blurMedia	Kā逐ê媒體抹糊
+missingAlt	Lí ê附件欠替代文字。
+tooLong	PO文字數過盡磅
+discardTitle	棄sak草稿
+discardBody	Lí有一份當teh編輯ê草稿。Lí beh án-nuá做？
+keepDraft	繼續編草稿
+deleteDraft	Thâi掉草稿
+altTitle	加添替代文字
+altHint	請替看有困難ê敘述tsit ê內容…
+altHintSound	請替聽有困難ê敘述tsit ê內容…
+cancel	取消
+done	做好ah
+deleteTitle	Kám beh thâi掉tsit ê PO文？
+deleteBody	Lí kám確定beh thâi掉tsit ê PO文？
+redraftTitle	Kám beh thâi掉koh重寫PO文？
+redraftBody	Lí kám確定beh thâi掉tsit篇PO文了後koh重寫？收藏kap轉PO ē無去，而且原底ê PO文ê回應ē變孤立。
+follow	跟tuè
+followBack	Tuè tńg去
+unfollow	取消跟tuè
+requestFollow	請求跟tuè
+cancelRequest	取消跟tuè
+followsYou	跟tuè lí
+blocked	封鎖ê
+muted	消音ê
+bot	機器lâng
+mute	消音 @%name%
+unmute	取消消音 @%name%
+block	封鎖 @%name%
+unblock	取消封鎖 @%name%
+report	檢舉 @%name%
+posts	{0, plural, other {%counter% ê PO文}}
+following	Leh跟tuè {0, plural,other {%counter% ê lâng}}
+followers	Hōo {0, plural, other {%counter% ê lâng}}跟tuè
+activity	活動
+mediaTab	媒體
+featured	精選ê
+trendingPosts	PO文
+trendingTags	Hashtag
+people	用者
+feedAll	Kui ê
+feedLocal	Tsit臺服侍器
+feedRemote	別ê服侍器
+whoToFollow	Thang tuè ê
+noHome	Lí tshù ê時間線是空ê！跟tuè別lâng來kā充滿。
+noMessages	Lí iáu無任何ê訊息。Nā是lí送á是收著訊息，ē佇tsia顯示。.
+noNotifications	Lí iáu無收著任何通知。Nā別lâng kap lí互動，lí ē佇tsia看著。
+noExplore	目前iáu無有流行ê趨勢，請sió等tsi̍t-ē，koh確認。
+noPublic	內底無物件！寫beh公開ê PO文，á是主動跟tuè別ê服侍器ê用者，來加添內容。
+noSaved	Lí iáu無加添任何冊籤。Nā是lí加添冊籤，伊ē佇tsia顯示。
+noLiked	Lí iáu無加添任何kah意 ê PO文。Nā是lí kah意，伊ē佇tsia顯示。
+noTag	Tsit ê hashtag內底無物件。
+noFeed	Tsit ê自訂ê動態內底iáu bô物件。若是動態內底ê成員PO新ê狀態，in ē tī tsia顯示。
+noPosts	Tsia無PO文！
+noFeatured	Tsit ê口座iáu無收藏siánn物。
+noResults	無結果。
+loading	Leh載入……
+networkError	網路錯誤
+retry	Koh試
+now	頭tú-á
+minutes	%number% 分進前
+hours	%number%點鐘前
+days	%number% kang進前
+pollClosed	關ah
+pollResults	看結果
+pollPeople	{0, plural, other {# ê人}}
+pollVotes	{0, plural, other {# 張票}}
+vote	投票
+voted	Lí kā tse投票ah
+reportTitle	Kā guán講tsit ê PO文有siánn-mih代誌
+reportHint	揀上合ê選項
+reportDislike	我無kah意
+reportSpam	Tse是pùn-sò訊息
+reportLegal	Tse無合法
+reportOther	其他原因
+reportComment	其他ê註釋
+reportForward	轉送kàu %target%
+reportSend	送出
+login	登入
+createAccount	開口座
+logout	登出

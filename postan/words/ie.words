@@ -1,0 +1,86 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/ie.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Hem
+notifications	Notificationes
+reply	Responder
+boost	Boostar
+unboost	Desboostar
+more	Plu
+translate	Traducter
+sensitive	Sensitiv contenete
+edited	Ultimmen actualisat ye %date%
+showOriginal	Monstrar li original
+copyLink	Copiar ligament al posta
+muteConversation	Silentiar conversation
+unmuteConversation	Dessilentiar conversation
+editPost	Modificar
+redraft	Deleter & redacter
+delete	Deleter
+boosted	%name% boostat
+newItems	{0, plural, one {# nov element} other {# nov elementes}}
+showBoosts	Monstrar boosts
+showReplies	Monstrar responses
+all	Omni
+mentions	Mentiones
+didBoost	%name% boostat tui posta
+didFollow	%name% sequet te
+wantsFollow	%name% ha petit sequer te
+didPost	%name% just postat
+didUpdate	%name% modificat un posta
+ownPollEnded	Tui balotation ha finit
+public	Public
+media	Adjunter images, un video o un audio-file
+deleteBody	Esque tu vermen vole deleter ti-ci posta?
+redraftBody	Esque tu vermen vole deleter ti-ci posta e redacter it? Favorites e boosts va esser perdit, e responses al posta original va esser orfanat.
+follow	Sequer
+followBack	Sequer reciprocmen
+unfollow	Dessequer
+bot	Automatisat
+mute	Silentiar @%name%
+unmute	Dessilentiar @%name%
+block	Bloccar @%name%
+unblock	Desbloccar @%name%
+report	Raportar @%name%
+mediaTab	Medie
+trendingPosts	Postas
+trendingTags	Hashtags
+people	Gente
+feedAll	Omno
+feedLocal	Ti-ci servitor
+feedRemote	Altri servitores
+whoToFollow	Persones a sequer
+noHome	Tui hemal témpor-linea es vacui! Sequer plu gente por plenar it.
+noNotifications	Tu have null notificationes. Quande altri persones interacte con te, tu va vider it ci.
+noExplore	Nequo es popular actualmen. Retorna plu tarde!
+noPublic	Hay nullcos ci! Scri alquo publicmen, o manualmen seque usatores de altri servitores por plenar to-ci
+noSaved	Tu ancor have null marcat postas. Quande tu marca un, it va aparir ci.
+noTag	Hay nullcos en ti-ci hashtag ancor.
+noPosts	Null postas ci!
+loading	Cargant…
+networkError	Erra de retage
+retry	Provar denov
+now	nu
+minutes	%number%m
+hours	%number%h
+days	%number%d
+pollClosed	Finit
+pollResults	Vider resultates
+pollPeople	{0, plural, one {# person} other {# persones}}
+pollVotes	{0, plural, one {# vote} other {# votes}}
+vote	Votar
+voted	Tu votat por ti-ci option
+reportHint	Selecte li max bon option
+reportDislike	It ne plese me
+reportSpam	It es spam
+reportLegal	It es ínlegal
+reportOther	It es altricos
+reportComment	Additional comentas
+reportForward	Misser anc a %target%
+reportSend	Misser
+login	Intrar
+createAccount	Crear un conto

@@ -1,0 +1,63 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/ml.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	ആമുഖം
+notifications	അറിയിപ്പുകൾ
+reply	മറുപടി
+boost	ബൂസ്റ്റ്
+more	കൂടുതൽ
+copyLink	ടൂട്ടിലേക്ക് ലിങ്ക് പകർത്തുക
+redraft	ഇല്ലാതാക്കുക & വീണ്ടും ഡ്രാഫ്റ്റ് ചെയ്യുക
+delete	മായ്ക്കുക
+boosted	%name% ബൂസ്റ്റ് ചെയ്തു
+showBoosts	ബൂസ്റ്റുകൾ കാണിക്കുക
+showReplies	മറുപടികൾ കാണിക്കുക
+all	എല്ലാം
+mentions	സൂചനകൾ
+isReply	മറുപടി
+didBoost	%name% നിങ്ങളുടെ പോസ്റ്റ് ബൂസ്റ്റ് ചെയ്തു
+didFollow	%name% നിങ്ങളെ പിന്തുടർന്നു
+wantsFollow	%name% നിങ്ങളെ പിന്തുടരാൻ അഭ്യർത്ഥിച്ചു
+didPost	%name% ഇപ്പോൾ പോസ്റ്റുചെയ്‌തു
+ownPollEnded	നിങ്ങളുടെ പോൾ അവസാനിച്ചു
+public	എല്ലാവര്‍ക്കും
+media	ഇമേജുകൾ, ഒരു വീഡിയോ അല്ലെങ്കിൽ ഓഡിയോ ഫയൽ ചേർക്കുക
+deleteTitle	എഴുത്തുൾ മായ്ക്കുക?
+deleteBody	ഈ ടൂട്ട് ഇല്ലാതാക്കണം എന്ന് നിങ്ങൾക്ക് ഉറപ്പാണോ?
+follow	പിന്തുടരുക
+followBack	തിരിച്ചു പിന്തുടരുക
+unfollow	പിന്തുടരുന്നത് നിര്‍ത്തുക
+bot	റോബോട്ട്
+mute	@%name%-നെ(യെ) നിശ്ശബ്ദമാക്കൂ
+unmute	നിശ്ശബ്ദമാക്കുന്നത് നിർത്തുക @%name%
+block	@%name% -നെ തടയുക
+unblock	@%name% തടഞ്ഞത് മാറ്റുക
+report	@%name%--നെ റിപ്പോർട്ട് ചെയ്യുക
+mediaTab	മീഡിയ
+trendingPosts	എഴുത്തുകൾ
+trendingTags	ചർച്ചാവിഷയങ്ങൾ
+people	ആൾക്കാർ
+feedAll	എല്ലാം
+whoToFollow	ആരേ പിന്തുടരണം
+noNotifications	നിങ്ങൾക്ക് ഇതുവരെ ഒരു അറിയിപ്പുകളും ഇല്ല. മറ്റുള്ളവരുമായി ഇടപെട്ട് സംഭാഷണത്തിന് തുടക്കം കുറിക്കു.
+noPublic	ഇവിടെ ഒന്നുമില്ലല്ലോ! ഇവിടെ നിറയ്ക്കാൻ എന്തെങ്കിലും പരസ്യമായി എഴുതുകയോ മറ്റ് ഉപഭോക്താക്കളെ പിന്തുടരുകയോ ചെയ്യുക
+noSaved	നിങ്ങൾക് ഇതുവരെ അടയാളപ്പെടുത്തിയ ടൂട്ടുകൾ ഇല്ല. അടയാളപ്പെടുത്തിയാൽ അത് ഇവിടെ വരും.
+noTag	ഈ ഹാഷ്‌ടാഗിൽ ഇതുവരെ ഒന്നുമില്ല.
+noPosts	ഇവിടെ ടൂട്ടുകൾ ഇല്ല!
+networkError	നെറ്റ്‍വർക്ക് പിശക്
+retry	വീണ്ടും ശ്രമിക്കുക
+now	ഇപ്പോൾ
+hours	%number%മണി
+days	%number%ദിവസം
+pollClosed	അടച്ചു
+pollResults	ഫലങ്ങൾ കാണുക
+vote	വോട്ട് ചെയ്യുക
+voted	ഈ ഉത്തരത്തിനായി നിങ്ങൾ വോട്ട് ചെയ്തു
+reportSpam	ഇതു് പാഴടക്കമാണു്
+reportComment	കൂടുതൽ അഭിപ്രായങ്ങൾ
+reportSend	സമർപ്പിക്കുക
+login	Sign in

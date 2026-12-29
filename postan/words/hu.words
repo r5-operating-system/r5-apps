@@ -1,0 +1,162 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/hu.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Kezdőlap
+messages	Üzenetek
+notifications	Értesítések
+explore	Felfedezés
+feeds	Nyilvános hírfolyamok
+saved	Mentett bejegyzések
+liked	Kedvelt bejegyzések
+account	Fiók
+custom	Egyéni hírfolyamok
+tags	Követett hashtagek
+newPost	Új bejegyzés
+search	Keresés vagy hivatkozás beillesztése…
+reply	Válasz
+boost	Megtolás
+unboost	Megtolás visszavonása
+like	Kedvelés
+unlike	Kedvelés visszavonása
+save	Bejegyzés mentése
+unsave	Eltávolítás a mentettek közül
+more	Többet
+quote	Idézés
+translate	Fordítás
+quoteGone	A bejegyzés nem érhető el
+sensitive	Kényes tartalom
+edited	Utoljára szerkesztve %date%
+showOriginal	Eredeti megjelenítése
+copyLink	Link másolása bejegyzésbe
+muteConversation	Beszélgetés némítása
+unmuteConversation	Beszélgetés némításának feloldása
+editPost	Szerkesztés
+redraft	Törlés és újraírás
+delete	Törlés
+boosted	%name% megtolta
+postBy	Szerző: %name%
+replyingTo	Válasz neki: %name%
+showPost	Bejegyzés megjelenítése
+hidePost	Bejegyzés elrejtése
+showMedia	Média megjelenítése
+alt	ALT
+newItems	{0, plural, one {# új elem} other {# új elem}}
+markRead	Összes megjelölése olvasottként
+toTop	Görgetés a tetejére
+showBoosts	Megtolások megjelenítése
+showReplies	Válaszok megjelenítése
+all	Összes
+mentions	Megemlítések
+isReply	Válasz
+isMessage	Üzenet
+isMention	Említés
+isQuote	%name% idézte a bejegyzésedet
+didLike	%name% kedvelte a bejegyzésedet
+didLikeMany	%name% és {0, plural, one {# másik} other {# másik}} kedvelte a bejegyzésedet
+didBoost	%name% megtolta a bejegyzésedet
+didBoostMany	%name% és {0, plural, one {# másik} other {# másik}} megtolta a bejegyzésedet
+didFollow	%name% követ téged
+didFollowMany	%name% és {0, plural, one {# másik} other {# másik}} követni kezdett
+wantsFollow	%name% követni szeretne téged
+didPost	%name% bejegyzést tett közzé
+didUpdate	%name% szerkesztett egy bejegyzést
+pollEnded	Véget ért egy szavazás, melyben részt vettél
+ownPollEnded	A szavazásod véget ért
+compose	Új bejegyzés
+composeEdit	Bejegyzés szerkesztése
+publish	Közzététel
+saveEdit	Mentés
+visibility	Láthatóság
+public	Nyilvános
+followersOnly	Követők (+ megemlítettek)
+hide	Elrejtés a találatok közül
+hideHint	A felfedezési hírfolyamokra is érvényes
+unlisted	Nyilvános, találatok közül elrejtve
+toMessage	Átalakítás privát üzenetté
+private	Privát
+warning	Tartalmi figyelmeztetés hozzáadása…
+media	Képek, videó vagy audiófájl hozzáadása
+blurMedia	Összes média elhomályosítása
+missingAlt	Hiányzik a melléklet helyettesítő szövege.
+tooLong	A bejegyzés túllépi a karakterkorlátot
+discardTitle	Piszkozat elvetése
+discardBody	Már van egy folyamatban lévő piszkozat. Mit teszel vele?
+keepDraft	Piszkozat folytatása
+deleteDraft	Piszkozat törlése
+altTitle	Helyettesítő szöveg hozzáadása
+altHint	Írd le a látássérültek számára…
+altHintSound	Írd le a hallássérültek számára…
+cancel	Mégse
+done	Kész
+deleteTitle	Törlöd a bejegyzést?
+deleteBody	Biztos, hogy törölni szeretnéd ezt a bejegyzést?
+redraftTitle	Törlöd és újraírod a bejegyzést?
+redraftBody	Biztos, hogy ezt a bejegyzést szeretnéd törölni és újraírni? Minden megtolást és kedvencnek jelölést elvesztesz, az eredetire adott válaszok pedig elárvulnak.
+follow	Követés
+followBack	Viszontkövetés
+unfollow	Követés megszüntetése
+requestFollow	Követési kérés
+cancelRequest	Kérés törlése
+followsYou	Követ téged
+blocked	Letiltva
+muted	Némítva
+bot	Automatizált
+mute	@%name% némítása
+unmute	@%name% némításának feloldása
+block	@%name% letiltása
+unblock	@%name% letiltásának feloldása
+report	@%name% bejelentése
+posts	{0, plural, one {%counter% bejegyzés} other {%counter% bejegyzés}}
+following	{0, plural, one {%counter% követett} other {%counter% követett}}
+followers	{0, plural, one {%counter% követő} other {%counter% követő}}
+activity	Idővonal
+mediaTab	Média
+featured	Kiemelt
+trendingPosts	Bejegyzések
+trendingTags	Hashtagek
+people	Emberek
+feedAll	Összes
+feedLocal	Ez a kiszolgáló
+feedRemote	Egyéb kiszolgálók
+whoToFollow	Kit érdemes követni
+noHome	A saját idővonalad üres! Kövess további embereket ennek megtöltéséhez.
+noMessages	Még nincs egy üzeneted sem. Ha küldesz vagy kapsz egyet, itt fog megjelenni.
+noNotifications	Jelenleg még nincsenek értesítéseid. Ha mások kapcsolatba lépnek veled, ezek itt lesznek láthatóak.
+noExplore	Jelenleg semmi sem felkapott. Nézz vissza később!
+noPublic	Jelenleg itt nincs semmi! Írj valamit nyilvánosan vagy kövess más kiszolgálón levő felhasználókat, hogy megtöltsd.
+noSaved	Még nincs egyetlen könyvjelzőzött bejegyzésed sem. Ha könyvjelzőzöl egyet, itt fog megjelenni.
+noLiked	Még nincs egyetlen kedvelt bejegyzésed sem. Ha kedvelsz egyet, itt fog megjelenni.
+noTag	Jelenleg nem található semmi ezzel a hashtaggel.
+noFeed	Még nincs semmi ebben az egyéni hírfolyamban. Ha a hírfolyamtagok új bejegyzéseket osztanak meg, itt fognak megjelenni.
+noPosts	Itt nincs bejegyzés!
+noFeatured	Ez a fiók még nem emelt ki semmit.
+noResults	Nincs találat.
+loading	Betöltés…
+networkError	Hálózati hiba
+retry	Próbáld újra
+now	most
+minutes	%number%p
+hours	%number%ó
+days	%number%n
+pollClosed	Lezárva
+pollResults	Eredmények megtekintése
+pollPeople	{0, plural, one {# személy} other {# személy}}
+pollVotes	{0, plural, one {# szavazat} other {# szavazat}}
+vote	Szavazás
+voted	Erre a válaszra szavaztál
+reportTitle	Mondd el, hogy mi van ezzel a bejegyzéssel
+reportHint	Válaszd ki a legjobb találatot
+reportDislike	Nem tetszik
+reportSpam	Ez kéretlen tartalom
+reportLegal	Ez illegális
+reportOther	Valami más
+reportComment	További megjegyzések
+reportForward	Továbbítás: %target%
+reportSend	Küldés
+login	Bejelentkezés
+createAccount	Fiók létrehozása
+logout	Kijelentkezés

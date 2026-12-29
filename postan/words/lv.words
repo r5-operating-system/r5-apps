@@ -1,0 +1,107 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/lv.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Sākums
+notifications	Paziņojumi
+reply	Atbildēt
+boost	Pastiprināt
+unboost	Nepastiprināt
+more	Vairāk
+translate	Tulkot
+sensitive	Jūtīgs saturs
+edited	Pēdējoreiz labots %date%
+showOriginal	Rādīt pirmavotu
+copyLink	Ievietot ieraksta saiti starpliktuvē
+muteConversation	Apklusināt sarunu
+unmuteConversation	Noņemt sarunas apklusinājumu
+editPost	Labot
+redraft	Dzēst un pārrakstīt
+delete	Dzēst
+boosted	%name% pastiprināja
+newItems	{0, plural, zero{# jaunu vienumu} one {# jauns vienums} other {# jauni vienumi}}
+showBoosts	Rādīt pastiprinātos ierakstus
+showReplies	Rādīt atbildes
+all	Visi
+mentions	Pieminēšanas
+isQuote	%name% citēja Tavu ierakstu
+didBoost	%name% pastiprināja Tavu ierakstu
+didFollow	%name% uzsāka Tev sekot
+wantsFollow	%name% nosūtīja Tev sekošanas pieprasījumu
+didPost	%name% tikko pievienoja ierakstu
+didUpdate	%name% laboja ierakstu
+ownPollEnded	Tava aptauja ir noslēgusies
+publish	Publicēt
+visibility	Redzamība
+public	Publisks
+media	Pievienot bildi, video vai audio datni
+discardTitle	Atmest melnrakstu
+altTitle	Pievienot aprakstošo tekstu
+altHint	Aprakstīt šo cilvēkiem ar redzes traucējumiem…
+altHintSound	Aprakstīt šo cilvēkiem ar dzirdes traucējumiem…
+cancel	Atcelt
+done	Gatavs
+deleteTitle	Izdzēst ierakstu?
+deleteBody	Vai tiešām izdzēst šo ierakstu?
+redraftTitle	Izdzēst un rakstīt ierakstu no jauna?
+redraftBody	Vai tiešām vēlies izdzēst šo ierakstu un veidot jaunu tā uzmetumu? Pievienošana izlasēs un pastiprinājumi tiks zaudēti, un sākotnējā ieraksta atbildes paliks bez saiknes ar to.
+follow	Sekot
+followBack	Sekot atpakaļ
+unfollow	Pārstāt sekot
+requestFollow	Pieprasīt sekot
+cancelRequest	Atcelt pieprasījumu
+followsYou	Seko Tev
+blocked	Liegts
+muted	Apklusināts
+bot	Automatizēts
+mute	Apklusināt @%name%
+unmute	Noņemt apklusinājumu @%name%
+block	Bloķēt @%name%
+unblock	Atcelt liegšanu @%name%
+report	Ziņot par @%name%
+posts	{0, plural, zero {%counter% ierakstu} one {%counter% ieraksts} other {%counter% ieraksti}}
+following	{0, plural, one {seko %counter%} other {seko %counter%}}
+followers	{0, plural, zero {%counter% sekotāju} one {%counter% sekotājs} other {%counter% sekotāji}}
+activity	Darbības
+mediaTab	Informācijas nesēji
+featured	Izcelts
+trendingPosts	Ieraksti
+trendingTags	Mirkļbirkas
+people	Cilvēki
+feedAll	Visi
+feedLocal	Šis serveris
+feedRemote	Citi serveri
+whoToFollow	Kam sekot
+noHome	Tava mājas laika līnija ir tukša. Seko vairāk cilvēkiem, lai to piepildītu!
+noNotifications	Tev vēl nav paziņojumu. Kad citi cilvēki ar Tevi mijiedarbosies, Tu to redzēsi šeit.
+noExplore	Pašlaik nav nekā uzmanību piesaistoša. Ieskaties šeit vēlāk!
+noPublic	Šeit nekā nav. Ieraksti kaut ko publiski vai seko lietotājiem no citiem serveriem, lai iegūtu saturu
+noSaved	Pašlaik Tev nav neviena grāmatzīmēs pievienota ieraksta. Kad tādu pievienosi, tas parādīsies šeit.
+noTag	Ar šo mirkļbirku vēl nekas nav atrodams.
+noPosts	Šeit nav ierakstu.
+loading	Ielādē…
+networkError	Tīkla kļūda
+retry	Mēģināt vēlreiz
+now	tagad
+minutes	%number%m
+hours	%number%st
+days	%number%d
+pollClosed	Pabeigta
+pollResults	Apskatīt iznākumu
+pollPeople	{0, plural, zero {# cilvēku} one {# cilvēks} other {# cilvēki}}
+pollVotes	{0, plural, zero {# balsojumu} one {# balsojums} other {# balsojumi}}
+vote	Balsot
+voted	Tu balsoji par šo atbildi
+reportHint	Izvēlieties labāko atbilstību
+reportDislike	Man tas nepatīk
+reportSpam	Tā ir mēstule
+reportLegal	Tas ir nelikumīgi
+reportOther	Tas ir kaut kas cits
+reportComment	Papildu komentāri
+reportForward	Pārsūtīt %target%
+reportSend	Iesniegt
+login	Pieteikties
+createAccount	Izveidot kontu

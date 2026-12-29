@@ -1,0 +1,142 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/bg.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Начало
+messages	Съобщения
+notifications	Известия
+explore	Разглеждане
+feeds	Обществени канали
+saved	Запазени
+liked	Харесани публикации
+account	Профил
+custom	Собствени канали
+tags	Последвани хаштагове
+newPost	Нова публикация
+search	Търсете или поставете адрес…
+reply	Отговор
+boost	Подсилване
+unboost	Край на подсилването
+like	Харесване
+unlike	Отмяна на харесване
+save	Запазване на публикацията
+more	Още
+translate	Превод
+quoteGone	Неналична публикация
+sensitive	Деликатно съдържание
+edited	Последно редактирано на %date%
+showOriginal	Показване на първообраза
+copyLink	Копиране на връзката към публикацията
+muteConversation	Заглушаване на разговора
+unmuteConversation	Без заглушаването на разговора
+editPost	Редактиране
+redraft	Изтриване и преработване
+delete	Изтриване
+boosted	%name% подсили
+postBy	Публикация от %name%
+replyingTo	В отговор към %name%
+showPost	Показване на публикацията
+hidePost	Скриване на публикацията
+showMedia	Показване
+newItems	{0, plural, one {# нов елемент} other {# нови елемента}}
+showBoosts	Показване на подсилвания
+showReplies	Показване на отговори
+all	Всичко
+mentions	Споменавания
+isReply	Отговор
+isMention	Споменаване
+isQuote	%name% цитира ваша публикация
+didBoost	%name% подсили ваша публикация
+didBoostMany	%name% и {0, plural, one {# друг} other {# други}} подсилиха ваша публикация
+didFollow	%name% ви последва
+didFollowMany	%name% и {0, plural, one {# друг} other {# други}} ви последваха
+wantsFollow	%name% поиска да ви последва
+didPost	%name% току-що публикува
+didUpdate	%name% промени публикация
+pollEnded	Анкета, в която гласувахте, приключи
+ownPollEnded	Анкетата ви приключи
+compose	Нова публикация
+composeEdit	Редактиране на публикацията
+publish	Публикуване
+saveEdit	Запазване
+visibility	Видимост
+public	Обществена
+followersOnly	Последователи (+ споменати)
+hide	Скриване от търсене
+warning	Добавяне на предупреждение за съдържанието…
+media	Добавете файл с образ, видео или звук
+discardTitle	Отхвърляне на черновата
+keepDraft	Продължаване на писането
+deleteDraft	Изтриване на черновата
+altTitle	Добавяне на алтернативен текст
+altHint	Опишете това за хора със зрителни увреждания…
+altHintSound	Опишете това за хора със слухови увреждания…
+cancel	Отказ
+done	Готово
+deleteTitle	Да се изтрие ли публикацията?
+deleteBody	Наистина ли искате да изтриете публикацията?
+redraftTitle	Да се изтрие ли и преработи ли публикацията?
+redraftBody	Наистина ли искате да изтриете тази публикация и да я направите чернова? Означаванията като любими и подсилванията ще се изгубят, а и отговорите към първоначалната публикация ще осиротеят.
+follow	Последване
+followBack	Последвайте обратно
+unfollow	Отследване
+requestFollow	Заявка за последване
+cancelRequest	Отмяна на заявката
+followsYou	Следва ви
+blocked	Блокиран
+muted	Заглушено
+bot	Бот
+mute	Заглушаване на @%name%
+unmute	Без заглушаване на @%name%
+block	Блокиране на @%name%
+unblock	Отблокиране на @%name%
+report	Докладване на @%name%
+posts	{0, plural, one {%counter% публикация} other {%counter% публикации}}
+following	{0, plural, one {%counter% последван} other {%counter% последвани}}
+followers	{0, plural, one {%counter% последовател} other {%counter% последователи}}
+activity	Дейност
+mediaTab	Мултимедия
+featured	Отличени
+trendingPosts	Публикации
+trendingTags	Хаштагове
+people	Хора
+feedAll	Всичко
+feedLocal	Този сървър
+feedRemote	Други сървъри
+whoToFollow	Кого да последвате
+noHome	Началната ви хронология е празна! Последвайте повече хора, за да се запълни.
+noMessages	Все още нямате съобщения. Когато изпратите или получите някое, то ще се покаже тук.
+noNotifications	Все още нямате известия. Взаимодействайте с другите, за да започнете разговора.
+noExplore	Няма нищо популярно в момента. Проверете пак по-късно!
+noPublic	Тук няма нищо! Публикувайте нещо или последвайте потребители от други сървъри, за да го напълните
+noSaved	Още не сте отметнали публикации. Отметвайки някоя, то тя ще се покаже тук.
+noTag	Още няма нищо в този хаштаг.
+noPosts	Тук няма публикации!
+noResults	Няма намерени резултати.
+loading	Зареждане…
+networkError	Мрежова грешка
+retry	Нов опит
+now	сега
+minutes	%number%м.
+hours	%number%ч.
+days	%number%д.
+pollClosed	Затворено
+pollResults	Преглед на резултатите
+pollPeople	{0, plural, one {# човек} other {# души}}
+pollVotes	{0, plural, one {# глас} other {# гласа}}
+vote	Гласуване
+voted	Гласувахте за този отговор
+reportHint	Изберете най-доброто съвпадение
+reportDislike	Не ми харесва
+reportSpam	Спам е
+reportLegal	Незаконно е
+reportOther	Нещо друго е
+reportComment	Допълнителни коментари
+reportForward	Препращане до %target%
+reportSend	Подаване
+login	Вход
+createAccount	Създаване на акаунт
+logout	Излизане

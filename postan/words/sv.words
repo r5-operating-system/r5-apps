@@ -1,0 +1,162 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/sv.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Hem
+messages	Meddelanden
+notifications	Aviseringar
+explore	Utforska
+feeds	Publika flöden
+saved	Sparade inlägg
+liked	Gillade inlägg
+account	Konto
+custom	Anpassade flöden
+tags	Följda hashtaggar
+newPost	Nytt inlägg
+search	Sök eller klistra in länk…
+reply	Svara
+boost	Boosta
+unboost	Sluta boosta
+like	Gilla
+unlike	Ogilla
+save	Spara inlägg
+unsave	Ta bort från Sparat
+more	Mer
+quote	Citera
+translate	Översätt
+quoteGone	Inlägg ej tillgängligt
+sensitive	Känsligt innehåll
+edited	Senast ändrad %date%
+showOriginal	Visa original
+copyLink	Kopiera inläggslänk
+muteConversation	Tysta konversation
+unmuteConversation	Öppna konversation
+editPost	Redigera
+redraft	Radera & gör om
+delete	Radera
+boosted	%name% boostade
+postBy	Inlägg av @%name%
+replyingTo	Svarar till %name%
+showPost	Visa inlägg
+hidePost	Dölj inlägg
+showMedia	Visa media
+alt	ALT
+newItems	{0, plural, one {# nytt objekt} other {# nya objekt}}
+markRead	Markera alla som lästa
+toTop	Skrolla till toppen
+showBoosts	Visa boostar
+showReplies	Visa svar
+all	Alla
+mentions	Omnämnanden
+isReply	Svar
+isMessage	Meddelande
+isMention	Nämn
+isQuote	%name% citerade ditt inlägg
+didLike	%name% gillade ditt inlägg
+didLikeMany	%name% och {0, plural, one {# annan} other {# andra}} gillade ditt inlägg
+didBoost	%name% boostade ditt inlägg
+didBoostMany	%name% och {0, plural, one {# annan} other {# andra}} boostade ditt inlägg
+didFollow	%name% följer dig
+didFollowMany	%name% och {0, plural, one {# annan} other {# andra}} följer dig
+wantsFollow	%name% har begärt att följa dig
+didPost	%name% publicerade just ett inlägg
+didUpdate	%name% redigerade ett inlägg
+pollEnded	En enkät som du röstat i har avslutats
+ownPollEnded	Din röstning har avslutats
+compose	Nytt inlägg
+composeEdit	Redigera inlägg
+publish	Publicera
+saveEdit	Spara
+visibility	Synlighet
+public	Offentlig
+followersOnly	Följare (+ omnämnanden)
+hide	Dölj från sökresultat
+hideHint	Gäller även för upptäcktsflöden
+unlisted	Publik, dold från sökning
+toMessage	Konvertera till privat meddelande
+private	Privat
+warning	Lägg till innehållsvarning…
+media	Lägg till media
+blurMedia	Gör all media suddig
+missingAlt	Din bilaga saknar alt-text.
+tooLong	Inlägget överskrider det maximala antalet tecken
+discardTitle	Släng utkast
+discardBody	Du har redan ett utkast på gång. Vad skulle du vilja göra?
+keepDraft	Fortsätt utkast
+deleteDraft	Radera utkastet
+altTitle	Lägg till alt-text
+altHint	Beskriv detta för personer med synnedsättning…
+altHintSound	Beskriv detta för personer med hörselnedsättning…
+cancel	Avbryt
+done	Klar
+deleteTitle	Ta bort inlägg?
+deleteBody	Är du säker på att du vill radera detta inlägg?
+redraftTitle	Ta bort & gör om inlägget?
+redraftBody	Är du säker på att du vill radera detta inlägg och göra om det? Favoritmarkeringar, boostar och svar till det ursprungliga inlägget kommer förlora sitt sammanhang.
+follow	Följ
+followBack	Följ tillbaka
+unfollow	Sluta följ
+requestFollow	Begär att följa
+cancelRequest	Avbryt begäran
+followsYou	Följer dig
+blocked	Blockerad
+muted	Tystad
+bot	Bot
+mute	Tysta @%name%
+unmute	Sluta tysta @%name%
+block	Blockera @%name%
+unblock	Avblockera @%name%
+report	Rapportera @%name%
+posts	{0, plural, one {%counter% inlägg} other {%counter% inlägg}}
+following	{0, plural, one {%counter% följer} other {%counter% följer}}
+followers	{0, plural, one {%counter% följare} other {%counter% följare}}
+activity	Aktivitet
+mediaTab	Media
+featured	Utvalda
+trendingPosts	Inlägg
+trendingTags	Hashtaggar
+people	Personer
+feedAll	Allt
+feedLocal	Denna server
+feedRemote	Andra servrar
+whoToFollow	Rekommenderade profiler
+noHome	Din hemma-tidslinje är tom! Följ fler användare för att fylla den.
+noMessages	Du har inga meddelanden ännu. När du skickar eller tar emot ett kommer det att dyka upp här.
+noNotifications	Du har inga meddelanden än. Interagera med andra för att starta konversationen.
+noExplore	Ingenting är trendigt just nu. Kom tillbaka senare!
+noPublic	Det finns inget här! Skriv något offentligt, eller följ manuellt användarna från andra instanser för att fylla på det
+noSaved	Du har inte bokmärkt några inlägg än. När du bokmärker ett inlägg kommer det synas här.
+noLiked	Du har inga gillade inlägg än. När du gillar ett, kommer det att dyka upp här.
+noTag	Det finns inget i denna hashtag ännu.
+noFeed	Det finns inget i detta anpassade flöde ännu. När medlemmar i detta flöde lägger till nya statusar, kommer de att visas här.
+noPosts	Inga inlägg här!
+noFeatured	Detta konto har inte presenterat något ännu.
+noResults	Inga resultat.
+loading	Laddar…
+networkError	Nätverksfel
+retry	Försök igen
+now	nu
+minutes	%number%min
+hours	%number%tim
+days	%number%d
+pollClosed	Stängd
+pollResults	Visa resultat
+pollPeople	{0, plural, one {# person} other {# personer}}
+pollVotes	{0, plural, one {# röst} other {# röster}}
+vote	Rösta
+voted	Du röstade för detta svar
+reportTitle	Berätta för oss vad som pågår med det här inlägget
+reportHint	Välj den bästa träffen
+reportDislike	Jag tycker inte om det
+reportSpam	Det är skräppost
+reportLegal	Det är olagligt
+reportOther	Det är något annat
+reportComment	Ytterligare kommentarer
+reportForward	Vidarebefordra till %target%
+reportSend	Skicka
+login	Logga in
+createAccount	Skapa konto
+logout	Logga ut

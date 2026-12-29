@@ -1,0 +1,162 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/pl.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Strona główna
+messages	Wiadomości
+notifications	Powiadomienia
+explore	Odkrywaj
+feeds	Aktualności
+saved	Zapisane
+liked	Polubione
+account	Konto
+custom	Własne kanały
+tags	Obserwowane hasztagi
+newPost	Nowy wpis
+search	Wyszukaj lub wklej link…
+reply	Odpowiedz
+boost	Podbij
+unboost	Cofnij podbicie
+like	Dodaj do ulubionych
+unlike	Usuń z ulubionych
+save	Zapisz
+unsave	Usuń z zapisanych
+more	Więcej
+quote	Cytuj
+translate	Przetłumacz
+quoteGone	Post niedostępny
+sensitive	Wrażliwa zawartość
+edited	Ostatnio edytowane %date%
+showOriginal	Pokaż oryginał
+copyLink	Skopiuj odnośnik do wpisu
+muteConversation	Wycisz konwersację
+unmuteConversation	Cofnij wyciszenie konwersacji
+editPost	Edytuj
+redraft	Usuń i przeredaguj
+delete	Usuń
+boosted	Podbite przez użytkownika %name%
+postBy	Wpis @%name%
+replyingTo	Odpowiadanie %name%
+showPost	Pokaż post
+hidePost	Ukryj post
+showMedia	Pokaż multimedia
+alt	ALT
+newItems	{0, plural, one {# nowa} few {# nowe} many {# nowych} other {# nowych}}
+markRead	Oznacz wszystko jako przeczytane
+toTop	Przewiń na samą górę
+showBoosts	Pokazuj podbicia
+showReplies	Pokazuj odpowiedzi
+all	Wszystkie
+mentions	Wzmianki
+isReply	Komentarz
+isMessage	Wiadomość
+isMention	Wzmianka
+isQuote	%name% cytował twój post
+didLike	%name% lubi Twój wpis
+didLikeMany	Twój wpis polubili: %name% i {0, plural, one {# inna osoba} few {# inne osoby} many {# innych osób} other {# innych osób}}
+didBoost	Twój post został podbity przez %name%
+didBoostMany	%name% i {0, plural, one {# inna osoba} few {# inne osoby} other {# innych osób}} podbili twój wpis
+didFollow	%name% obserwuje cię
+didFollowMany	%name% i {0, plural, one {# inna osoba} few {# inne osoby} other {# innych osób}} zaobserwowali cię
+wantsFollow	%name% chce cię zaobserwować
+didPost	%name% opublikował(a) nowy wpis
+didUpdate	%name% edytował(a) post
+pollEnded	Zakończyła się ankieta, w której głosowano
+ownPollEnded	Twoja ankieta została zakończona
+compose	Nowy wpis
+composeEdit	Edytuj post
+publish	Opublikuj
+saveEdit	Zapisz
+visibility	Widoczność
+public	Publiczny
+followersOnly	Obserwujący (+ wzmianki)
+hide	Ukryj w wynikach wyszukiwania
+hideHint	Dotyczy również kanałów odkrywania treści
+unlisted	Publiczne, ukryte przed wyszukiwaniem
+toMessage	Zmień na prywatną wiadomość
+private	Prywatna
+warning	Dodaj ostrzeżenie o zawartości…
+media	Dodaj zdjęcia, filmy lub audio
+blurMedia	Rozmyj wszystkie multimedia
+missingAlt	W Twoim załączniku brakuje tekstu alternatywnego.
+tooLong	Post przekracza maksymalną ilość znaków
+discardTitle	Odrzuć szkic
+discardBody	Masz już szkic w trakcie. Co chcesz zrobić?
+keepDraft	Kontynuuj szkic
+deleteDraft	Usuń szkic
+altTitle	Dodaj opis pomocniczy
+altHint	Opisz to dla osób niedowidzących…
+altHintSound	Opisz to dla osób niedosłyszących…
+cancel	Anuluj
+done	Gotowe
+deleteTitle	Usunąć post?
+deleteBody	Czy na pewno chcesz usunąć ten post?
+redraftTitle	Usunąć i przeredagować post?
+redraftBody	Czy na pewno chcesz usunąć i przeredagować ten post? Polubienia i podbicia zostaną utracone, a komentarze do pierwotnego posta zostaną osierocone.
+follow	Obserwuj
+followBack	Również obserwuj
+unfollow	Nie obserwuj
+requestFollow	Poproś o zgodę
+cancelRequest	Anuluj
+followsYou	Obserwuje cię
+blocked	Zablokowane
+muted	Wyciszono
+bot	Bot
+mute	Wycisz @%name%
+unmute	Nie wyciszaj @%name%
+block	Blokuj @%name%
+unblock	Odblokuj @%name%
+report	Zgłoś @%name%
+posts	{0, plural, one {%counter% post} few {%counter% posty} many {%counter% postów} other {%counter% postów}}
+following	{0, plural, one {%counter% obserwowany} few {%counter% obserwowanych} many {%counter% obserwowanych} other {%counter% obserwowanych}}
+followers	{0, plural, one {%counter% obserwujący} few {%counter% obserwujących} many {%counter% obserwujących} other {%counter% obserwujących}}
+activity	Aktywność
+mediaTab	Multimedia
+featured	Wyróżnione
+trendingPosts	Posty
+trendingTags	Hasztagi
+people	Ludzie
+feedAll	Wszystko
+feedLocal	Ten serwer
+feedRemote	Inne serwery
+whoToFollow	Kogo warto obserwować
+noHome	Twoja główna oś czasu jest pusta! Zaobserwuj więcej osób, aby coś zobaczyć.
+noMessages	Nie ma tu jeszcze żadnych wzmianek bezpośrednich. Gdy je wyślesz lub otrzymasz, pojawią się tutaj.
+noNotifications	Nie masz jeszcze żadnych powiadomień. Gdy inne osoby wejdą z tobą w interakcję, zobaczysz to tutaj.
+noExplore	Nic nie cieszy się teraz popularnością. Sprawdź później!
+noPublic	Nic tu nie ma! Opublikuj coś lub obserwuj osoby z innych serwerów, aby coś zobaczyć
+noSaved	Nie dodano jeszcze żadnego postu do zakładek. Kiedy to zrobisz, pojawi się on tutaj.
+noLiked	Nie masz jeszcze żadnych polubionych wpisów. Gdy jakiś polubisz, pojawi się tutaj.
+noTag	Nie ma jeszcze postów oznaczonych tym tagiem.
+noFeed	Nie ma nic na tej liście. Kiedy członkowie listy dodadzą nowe wpisy, pojawia się one tutaj.
+noPosts	Brak postów tutaj!
+noFeatured	To konto jeszcze nic nie wyróżniło.
+noResults	Brak wyników.
+loading	Wczytywanie…
+networkError	Błąd sieci
+retry	Spróbuj ponownie
+now	teraz
+minutes	%number% min.
+hours	%number% godz.
+days	%number% dni
+pollClosed	Zamknięte
+pollResults	Zobacz wyniki
+pollPeople	{0, plural, one {# osoba} few {# osoby} many {# osób} other {# osób}}
+pollVotes	{0, plural, one {# głos} few {# głosy} many {# głosów} other {# głosów}}
+vote	Głosuj
+voted	Wybrano tę odpowiedź
+reportTitle	Powiedz, co się dzieje z tym postem
+reportHint	Wybierz najbardziej pasującą opcję
+reportDislike	Nie podoba mi się to
+reportSpam	To spam
+reportLegal	To jest nielegalne
+reportOther	Coś innego
+reportComment	Dodatkowe informacje
+reportForward	Prześlij do %target%
+reportSend	Wyślij
+login	Zaloguj się
+createAccount	Załóż konto
+logout	Wyloguj
