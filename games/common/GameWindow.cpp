@@ -453,6 +453,12 @@ GameWindow::AddToMenu(BMenu* /*menu*/)
 
 
 void
+GameWindow::MenuOpened()
+{
+}
+
+
+void
 GameWindow::Activated(bool /*active*/)
 {
 }
@@ -701,6 +707,7 @@ GameWindow::_FillSizes(BMenu* menu) const
 void
 GameWindow::_OpenUnder(BMenu* menu, GameButton button)
 {
+	MenuOpened();
 	menu->SetTargetForItems(this);
 	BPopUpMenu* popUp = static_cast<BPopUpMenu*>(menu);
 	popUp->SetAsyncAutoDestruct(true);

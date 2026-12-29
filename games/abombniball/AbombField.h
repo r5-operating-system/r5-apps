@@ -41,6 +41,8 @@ public:
 		bool		waits;
 			// for the first move
 		int			bombs;
+		bool		hasJumps;
+			// at the start of the level
 		int			jumps;
 		int			points;
 		unsigned	end;
