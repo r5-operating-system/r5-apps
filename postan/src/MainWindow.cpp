@@ -975,6 +975,7 @@ has_new_posts(const BString& place)
 		|| place.StartsWith("feed/");
 }
 
+
 MainWindow::FeedRef
 MainWindow::_PageFor(const AccountRef& account, const BString& place)
 {
