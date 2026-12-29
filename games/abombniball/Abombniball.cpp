@@ -96,7 +96,7 @@ public:
 				if (old == fField->IsOldLook())
 					break;
 				fField->SetOldLook(old);
-				ResizeToPreferred();
+				ResizeToField();
 				SaveSoon();
 				break;
 			}
