@@ -1,0 +1,92 @@
+# SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
+# SPDX-License-Identifier: MIT
+fighters left	vechters over
+%count% a side	%count% per kant
+Number of fighters	Aantal vechters
+New game	Nieuw spel
+Nobody is left	Er is niemand meer over
+The last two went down together.	De laatste twee gingen samen ten onder.
+Fighters left: %count%	Vechters over: %count%
+You won!	Je hebt gewonnen!
+The computer won	De computer heeft gewonnen
+Blue won!	Blauw heeft gewonnen!
+Red won!	Rood heeft gewonnen!
+Blue	Blauw
+Red	Rood
+to move	is aan de beurt
+Against the computer	Tegen de computer
+Two players	Twee spelers
+New look	Nieuw uiterlijk
+Look of 1999	Uiterlijk van 1999
+Sound	Geluid
+The game	Het spel
+Blue and red have the same fighters: robots, bulls, wizards, genies and gremlins. Whoever has the last one standing wins.	Blauw en rood hebben dezelfde vechters: robots, stieren, tovenaars, geesten en gremlins. Wie de laatste overhoudt, wint.
+A turn	Een beurt
+The fighter with the ring has the turn. Choose what it does at the side, then click a square or a fighter. The colored squares are within its reach. It can move or do something else, not both.	De vechter met de ring is aan de beurt. Kies aan de zijkant wat hij doet en klik dan op een vakje of een vechter. De gekleurde vakjes kan hij bereiken. Hij kan lopen of iets anders doen, niet allebei.
+Rest	Rust
+After a turn a fighter rests. The bigger the action, the longer it rests, and the later its next turn. The row \"Next\" shows who follows.	Na een beurt rust een vechter uit. Hoe groter de actie, hoe langer hij rust en hoe later hij weer aan de beurt is. In de rij \"Hierna\" zie je wie er volgt.
+Health	Gezondheid
+Every fighter starts with 10 health. A robot can repair itself, and a genie can heal its friends. Point at a fighter to see how it is doing.	Elke vechter begint met 10 gezondheid. Een robot kan zichzelf repareren en een geest kan zijn vrienden genezen. Wijs een vechter aan om te zien hoe het met hem gaat.
+What can happen to a fighter	Wat een vechter kan overkomen
+Poison takes 2 health after each of its turns. A stunned fighter has to wait longer for its turn. A slow one has fewer turns, a fast one more. The genie's \"Purify\" takes all of that away, also what was good.	Gif kost 2 gezondheid na elke eigen beurt. Een verdoofde vechter moet langer op zijn beurt wachten. Een trage heeft minder beurten, een snelle meer. \"Zuiveren\" van de geest haalt dat allemaal weg, ook wat goed was.
+Changing sides	Overlopen
+A wizard can win an enemy over. The weaker it is, the better the chance. It never works on a fighter in full health.	Een tovenaar kan een vijand laten overlopen. Hoe zwakker die is, hoe groter de kans. Bij een vechter met volle gezondheid lukt het nooit.
+Keyboard	Toetsenbord
+The keys 1 to 6 choose an action. With the arrow keys you choose a square, and Enter or the space bar does it.	De toetsen 1 tot en met 6 kiezen een actie. Met de pijltjestoetsen kies je een vakje, en met Enter of de spatiebalk doe je het.
+Game controller	Gamecontroller
+The stick or the direction buttons choose a square, and A does it. B and X go through the actions, and so do the shoulder buttons.	De stick of de richtingsknoppen kiezen een vakje en A doet het. Met B en X, of met de schouderknoppen, ga je langs de acties.
+BeBattle	BeBattle
+New version for R5 Operating System	Nieuwe versie voor R5 Operating System
+A board battle between five kinds of fighters.	Een gevecht op een bord tussen vijf soorten vechters.
+The original is %years% years old	Het origineel is %years% jaar oud
+%name%, for BeOS in %year%	%name%, voor BeOS in %year%
+slower turns	tragere beurten
+%number% damage a turn	%number% schade per beurt
+changes sides	loopt over
+takes effects away	haalt effecten weg
+takes both out	schakelt beide uit
+faster turns	snellere beurten
+%least% to %most%, may stun	%least% tot %most%, verdooft soms
+takes over %least% to %most%	neemt %least% tot %most% over
+up to %number% squares	tot %number% vakjes
+do nothing	niets doen
+%most% damage	%most% schade
+%least% to %most% damage	%least% tot %most% schade
+%most% health back	%most% gezondheid terug
+%least% to %most% health back	%least% tot %most% terug
+Next	Hierna
+poisoned	vergiftigd
+stunned	verdoofd
+slow	traag
+fast	snel
+No!	Nee!
+Robot	Robot
+Bull	Stier
+Wizard	Tovenaar
+Genie	Geest
+Gremlin	Gremlin
+Punch	Stomp
+Flying head	Vliegend hoofd
+Loose arm	Losse arm
+Repair	Repareren
+Fury	Razernij
+Shotgun	Jachtgeweer
+Slow down	Vertragen
+Zap	Bliksem
+Fireball	Vuurbal
+Poison	Vergif
+Win over	Overhalen
+Star	Ster
+Heal	Genezen
+Purify	Zuiveren
+Drain	Leegzuigen
+Big bat	Grote knuppel
+Bazooka	Bazooka
+Dynamite	Dynamiet
+Speed up	Versnellen
+Move	Lopen
+Wait	Wachten
+%what%, rest %rest%	%what%, rust %rest%
+Rest: %rest%	Rust: %rest%
+Reach: %range%	Bereik: %range%
+%now% of %full% health	%now% van %full% gezondheid

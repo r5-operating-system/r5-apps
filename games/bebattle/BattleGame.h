@@ -20,6 +20,8 @@ public:
 		kSide = 14,
 		kFullHealth = 10,
 		kMaxGroups = 3,
+		kPoisonDamage = 2,
+			// after every turn of the poisoned unit
 		kNobody = -1
 	};
 
@@ -35,8 +37,8 @@ public:
 
 	enum Player {
 		kRed = 0,
-		kBlue,
 			// the computer, when it plays
+		kBlue,
 		kNoPlayer
 	};
 
@@ -121,6 +123,7 @@ public:
 								BattleGame();
 
 	static	const Action&		ActionFor(int kind, int action);
+	static	int					Distance(int ax, int ay, int bx, int by);
 
 			void				Start(int groups, uint32_t seed);
 			// False, and nothing changes, when it is not a possible game.
