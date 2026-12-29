@@ -14,6 +14,8 @@
 
 #include <algorithm>
 
+#include <R5UI.h>
+
 #include <Atlas.h>
 
 
@@ -97,8 +99,9 @@ GameCard::_Add(BRect board, float alpha, Atlas& atlas,
 
 	const rgb_color ink = fDark ? make_color(0xea, 0xf0, 0xf7)
 		: make_color(0x1c, 0x24, 0x30);
-	const rgb_color accent = ui_color(B_CONTROL_HIGHLIGHT_COLOR);
-	const rgb_color onAccent = accent.IsDark() ? kWhite : kDarkSlate;
+	// As R5's own blue button (BAccentButton)
+	const rgb_color accent = ui_color(B_STATUS_BAR_COLOR);
+	const rgb_color onAccent = r5_label_color_on(accent);
 	const BRect titleSource = atlas.Text(fTitle, title, ink);
 	const BRect textSource = atlas.Text(fText, text, ink);
 	const BRect actionSource = atlas.Text(fAction, action, onAccent);

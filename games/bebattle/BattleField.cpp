@@ -1199,7 +1199,10 @@ BattleField::_DrawOldLook(Scene& scene) const
 			fTexts.reaches[kind][fAction], fTexts.rests[kind][fAction],
 			fTexts.effects[kind][fAction] };
 		for (int i = 0; i < 4; i++) {
-			const BRect line = _SideFrame(5, 393 + i * 15, 131, 393 + i * 15);
+			// The last one stays as far from the frame as they all do at
+			// the left.
+			const float y = 391 + i * 14;
+			const BRect line = _SideFrame(5, y, 131, y);
 			if (!_AddLabel(scene, lines[i], i == 0 ? bold : plain, kText,
 					line.left, line.top, line.Width()))
 				return false;
