@@ -171,6 +171,7 @@ private:
 			void				_OpenUnder(BMenu* menu, GameButton button);
 			void				_ShowScores();
 			void				_CloseScores();
+			void				_UpdateGlass();
 			void				_UpdateClock();
 			void				_PollController();
 
@@ -197,6 +198,7 @@ private:
 			bool				fHasClock;
 			GameClock			fClock;
 			ControllerInput		fController;
+			bool				fGlass;
 			bool				fActive;
 			bool				fMinimized;
 			bool				fEnded;

@@ -21,6 +21,7 @@
 #include <GameController.h>
 #include <GameTime.h>
 #include <R5Icons.h>
+#include <Themes.h>
 #include <ToolButton.h>
 #include <WindowEffects.h>
 
@@ -87,6 +88,7 @@ GameWindow::GameWindow(const char* title, const char* settingsName,
 	fNewPlace(-1),
 	fHasRestart(false),
 	fHasClock(false),
+	fGlass(false),
 	fActive(false),
 	fMinimized(false),
 	fEnded(false),
@@ -96,7 +98,6 @@ GameWindow::GameWindow(const char* title, const char* settingsName,
 	fSaveRunner(NULL)
 {
 	std::fill(fButtons, fButtons + kButtonCount, (BToolButton*)NULL);
-	BAppearanceKit::set_window_glass(this, true);
 	fField->SetListener(this);
 	fField->SetRendererTarget(BMessenger(this));
 	fClock.SetTarget(BMessenger(this), kMsgTick);
@@ -265,16 +266,7 @@ GameWindow::Show()
 {
 	BWindow::Show();
 	if (Lock()) {
-		// Every view lets the window's glass show through.
-		BAppearanceKit::set_view_glass(fCards->Owner(), true);
-		BAppearanceKit::set_view_glass(fField, true);
-		BAppearanceKit::set_view_glass(fTop, true);
-		if (fScoreView != NULL)
-			BAppearanceKit::set_view_glass(fScoreView, true);
-		BAppearanceKit::set_view_glass(fButtons[kButtonMore]->Parent(),
-			true);
-		for (size_t i = 0; i < fButtonOrder.size(); i++)
-			BAppearanceKit::set_view_glass(fButtons[fButtonOrder[i]], true);
+		_UpdateGlass();
 		fField->StartRendering();
 		Unlock();
 	}
@@ -305,7 +297,10 @@ void
 GameWindow::WindowActivated(bool active)
 {
 	fActive = active;
-	if (!active) {
+	if (active) {
+		// Another theme may have been chosen meanwhile.
+		_UpdateGlass();
+	} else {
 		fController.StopRumble();
 		fController.Reset();
 	}
@@ -549,6 +544,30 @@ GameWindow::CardChosen()
 		_ShowScores();
 	else
 		StartNewGame();
+}
+
+
+// Classic (Haiku) has no glass, nor has a theme made from it.
+void
+GameWindow::_UpdateGlass()
+{
+	BAppearanceKit::theme_info theme;
+	const bool glass = BAppearanceKit::get_theme(&theme) != B_OK
+		|| strcmp(theme.base[0] != '\0' ? theme.base : theme.name,
+			"Classic (Haiku)") != 0;
+	if (glass == fGlass)
+		return;
+	fGlass = glass;
+	BAppearanceKit::set_window_glass(this, glass);
+	// Every view lets the window's glass show through.
+	BAppearanceKit::set_view_glass(fCards->Owner(), glass);
+	BAppearanceKit::set_view_glass(fField, glass);
+	BAppearanceKit::set_view_glass(fTop, glass);
+	if (fScoreView != NULL)
+		BAppearanceKit::set_view_glass(fScoreView, glass);
+	BAppearanceKit::set_view_glass(fButtons[kButtonMore]->Parent(), glass);
+	for (size_t i = 0; i < fButtonOrder.size(); i++)
+		BAppearanceKit::set_view_glass(fButtons[fButtonOrder[i]], glass);
 }
 
 

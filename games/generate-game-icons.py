@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
 # SPDX-License-Identifier: MIT
-"""Generate the HVIF icons of six games for R5's store.
+"""Generate the HVIF icons of seven games for R5's store.
 
 Snake, Rockfall, Nonogram, Flood and Untangle (games): each is a
 board on Haiku's floor axes, as the tiles of Doubles, with a piece of its game
 on it in the game's own colors. TowerUp is a
-tower with lit windows on a piece of grass. Peggy and HexVexed keep their own icons.
+tower with lit windows on a piece of grass. BeBattle has
+two robots' heads on its board. Peggy and HexVexed keep their own icons.
 R5's own drawing, MIT. Written with r5os:scripts/floor_icon.py;
 R5OS is the path of a checkout of r5os (scripts/r5os.sh).
 
@@ -191,7 +192,37 @@ def towerup(board):
 	block(8, 18, 8, 18, 21, 33, 2, 1, {(0, 1, 0), (1, 0, 0)})
 
 
-ICONS = {"flood/Flood": flood, "nonogram/Nonogram": nonogram, "untangle/Untangle": untangle,
+def bebattle(board):
+	fl = board.floor
+	light, dark = (0xD6, 0xDA, 0xE0), (0x9C, 0xA6, 0xB4)
+	squares(board, (".#.#", "#.#.", ".#.#", "#.#."), {"#": dark, ".": light})
+
+	def head(x, y, color):
+		"""A robot's head: a box with a dark window, two eyes and a lamp"""
+		room = SIDE - 2 * EDGE
+		u0, v0 = EDGE + y * room, EDGE + x * room
+		u1, v1, h0, h1 = u0 + 11, v0 + 11, HEIGHT, HEIGHT + 12
+		board.parts.append((fl.box_outline(u0, u1, v0, v1, h0, h1), floor.BLACK))
+		left, right, top = fl.box(u0, u1, v0, v1, h0, h1)
+		board.parts.append((left, floor.solid(color)))
+		board.parts.append((right, floor.solid(shade(color, 0.7))))
+		board.parts.append((top, floor.solid(lighter(color, 0.45))))
+
+		def on(a0, a1, b0, b1, paint):
+			board.parts.append(([fl.p(u0 + a, v0, h0 + b) for a, b in
+				((a0, b0), (a1, b0), (a1, b1), (a0, b1))], floor.solid(paint)))
+
+		on(1.2, 9.8, 3, 9.4, NIGHT)
+		on(2.6, 4.8, 4.4, 8, (0x78, 0xE6, 0xF0))
+		on(6.2, 8.4, 4.4, 8, (0x78, 0xE6, 0xF0))
+		lamp = fl.face([(u0 + a, v0 + b, h1) for a, b in ((4, 4), (7, 4), (7, 7), (4, 7))])
+		board.parts.append((lamp, floor.solid(YELLOW)))
+
+	head(0.56, 0.6, RED)
+	head(0.3, 0.02, BLUE)
+
+
+ICONS = {"bebattle/BeBattle": bebattle, "flood/Flood": flood, "nonogram/Nonogram": nonogram, "untangle/Untangle": untangle,
 	"snake/Snake": snake, "rockfall/Rockfall": rockfall, "towerup/TowerUp": towerup}
 
 

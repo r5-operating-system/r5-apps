@@ -34,13 +34,19 @@ GameApp::ReadyToRun()
 }
 
 
+const char*
+GameApp::VersionNote() const
+{
+	return B_TRANSLATE("Enhanced for R5 Operating System");
+}
+
+
 void
 GameApp::AboutRequested()
 {
 	BAppearanceKit::BAboutPanel* about = new BAppearanceKit::BAboutPanel(
 		fName, fSignature);
-	about->SetVersionNote(B_TRANSLATE("Enhanced for R5 Operating System"),
-		GAME_VERSION);
+	about->SetVersionNote(VersionNote(), GAME_VERSION);
 	FillAbout(about);
 	about->AddInfo(B_TRANSLATE("The version for R5"),
 		"R5 Operating System Contributors");

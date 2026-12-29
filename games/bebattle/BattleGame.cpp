@@ -23,7 +23,6 @@ const int kStunRest = 20;
 const int kPurifiedRest = 3;
 const int kSpeedGain = 2;
 const int kSlowLoss = 2;
-const int kPoisonDamage = 2;
 const int kWalkSteps = 5;
 	// how far the computer looks for a way to an enemy
 
@@ -72,13 +71,6 @@ const B::Action kActions[B::kKindCount][B::kActionCount] = {
 };
 
 
-int
-distance(int ax, int ay, int bx, int by)
-{
-	return std::max(abs(ax - bx), abs(ay - by));
-}
-
-
 bool
 is_flag(int8_t value)
 {
@@ -101,6 +93,13 @@ const BattleGame::Action&
 BattleGame::ActionFor(int kind, int action)
 {
 	return kActions[kind][action];
+}
+
+
+int
+BattleGame::Distance(int ax, int ay, int bx, int by)
+{
+	return std::max(abs(ax - bx), abs(ay - by));
 }
 
 
@@ -260,7 +259,7 @@ BattleGame::CanDo(int action, int x, int y) const
 	if (what.target == kNoTarget)
 		return true;
 	if (x < 0 || x >= kSide || y < 0 || y >= kSide
-		|| distance(unit.x, unit.y, x, y) > what.range)
+		|| Distance(unit.x, unit.y, x, y) > what.range)
 		return false;
 	const int other = FindUnit(x, y);
 	if (what.target == kEmptySquare || other == kNobody)
@@ -534,7 +533,7 @@ BattleGame::Choose(int& action, int& x, int& y)
 			if (option.rating > 0)
 				options.push_back(option);
 		}
-		const int far = distance(unit.x, unit.y, other.x, other.y);
+		const int far = Distance(unit.x, unit.y, other.x, other.y);
 		if (other.player != unit.player && far < closest
 			&& _GoNear(other.x, other.y, walk.x, walk.y)) {
 			closest = far;

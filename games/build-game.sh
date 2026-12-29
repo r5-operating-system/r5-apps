@@ -2,11 +2,11 @@
 # SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
 # SPDX-License-Identifier: MIT
 #
-# Build one game of R5's store, or all eight:
-#   build-game.sh flood | hexvexed | nonogram | peggy | rockfall | snake |
-#                 towerup | untangle | all
+# Build one game of R5's store, or all nine:
+#   build-game.sh bebattle | flood | hexvexed | nonogram | peggy | rockfall |
+#                 snake | towerup | untangle | all
 # What each comes from: README.md beside this script. Licences:
-# docs/LICENSING.md, "Seven small games" and "TowerUp".
+# docs/LICENSING.md, "Seven small games", "TowerUp" and "BeBattle".
 #
 # Run in WSL with R5OS set (scripts/r5os.sh), after a Haiku build that has
 # R5's libr5ui (it links the built libraries).
@@ -24,7 +24,7 @@ OUT_DIR=${OUT_DIR:-$R5APPS/packages/x86_64}
 
 GAME=${1:-}
 if [[ "$GAME" == all ]]; then
-	for game in flood hexvexed nonogram peggy rockfall snake towerup untangle; do
+	for game in bebattle flood hexvexed nonogram peggy rockfall snake towerup untangle; do
 		HERE="$HERE" bash "$0" "$game"
 	done
 	exit 0
@@ -40,7 +40,16 @@ HAIKU_REQUIRES='haiku >= r1~beta6_r5_10121'
 PUZZLE=
 	# the file of the puzzle collection
 COPYRIGHTS=
+NOTE="This game is enhanced for R5 Operating System. It has the look of R5's own games."
 case "$GAME" in
+	bebattle)
+		NAME=BeBattle VER=$BEBATTLE_VERSION.r5.1 SIGNATURE=x-vnd.BeBattle
+		SUMMARY="A board battle between five kinds of fighters"
+		DESCRIPTION="Robots, bulls, wizards, genies and gremlins fight on a board of 14 by 14 squares. Each kind can do five things of its own, and the bigger the action, the longer it rests. Play against the computer or with two. Whoever has the last fighter standing wins."
+		NOTE="Jonathan Villemure made the first BeBattle for BeOS in 1999. This is a new version for R5 Operating System, with drawings and sounds of its own. You choose between a new look and the look of 1999."
+		COPYRIGHTS='	"1999-2000 Jonathan Villemure"'
+		URL=$BEBATTLE_URL
+		;;
 	flood)
 		NAME=Flood VER=1.0 SIGNATURE=x-vnd.r5-Flood PUZZLE=flood
 		SUMMARY="Give the whole field one color"
@@ -91,7 +100,7 @@ case "$GAME" in
 		DESCRIPTION="Points are connected by lines, all in a tangle. Drag the points until no line crosses another one. There is always a way."
 		;;
 	*)
-		echo "usage: $0 flood|hexvexed|nonogram|peggy|rockfall|snake|towerup|untangle|all" >&2
+		echo "usage: $0 bebattle|flood|hexvexed|nonogram|peggy|rockfall|snake|towerup|untangle|all" >&2
 		exit 1
 		;;
 esac
@@ -113,6 +122,7 @@ SHARED="Atlas BestTimesCard ControllerInput GameClock GameSettings
 COMMON="ActionField GameApp GameCard GameDrawing GameField GameWindow HelpWindow
 	PuzzleMaker TopView"
 MORE_LIBS=()
+[[ "$GAME" != bebattle ]] || SHARED+=" GameSounds"
 if [[ "$GAME" == towerup ]]; then
 	# It has a window of its own, and reads pictures.
 	SHARED="Atlas GameSettings GlassQuad GlassTiles"
@@ -217,7 +227,7 @@ for dir in preferences/r5ui preferences/r5icons preferences/r5game libs/r5storag
 done
 FOLDER=apps
 # what a program reads beside itself comes with it, in a folder of its own
-[[ "$GAME" != towerup ]] || FOLDER="apps/$NAME"
+[[ "$GAME" != towerup && "$GAME" != bebattle ]] || FOLDER="apps/$NAME"
 mkdir -p "$STAGE/$FOLDER" "$STAGE/data/deskbar/menu/Applications" \
 	"$STAGE/data/licenses" "$STAGE/data/locale/catalogs/$SIGNATURE" \
 	"$STAGE/documentation/packages/$GAME"
@@ -255,10 +265,12 @@ for keys in "$WORK"/catkeys/*.catkeys; do
 done
 
 # --- pictures and sounds ---
+if [[ -f "$HERE/$GAME/make-sounds.py" ]]; then
+	mkdir "$STAGE/$FOLDER/sounds"
+	python3 -I "$HERE/$GAME/make-sounds.py" "$STAGE/$FOLDER/sounds"
+fi
 if [[ "$GAME" == towerup ]]; then
 	cp -r "$HERE/towerup/pictures" "$STAGE/$FOLDER/pictures"
-	mkdir "$STAGE/$FOLDER/sounds"
-	python3 -I "$HERE/towerup/make-sounds.py" "$STAGE/$FOLDER/sounds"
 	# the pictures that the program asks for are there, small and large, and
 	# no others
 	g++ -std=c++17 -O1 -I "$WORK/src" -o "$WORK/names" \
@@ -322,7 +334,7 @@ architecture		x86_64
 summary			"$SUMMARY"
 description		"$DESCRIPTION
 
-This game is enhanced for R5 Operating System. It has the look of R5's own games."
+$NOTE"
 packager		"R5 Operating System Contributors"
 vendor			"R5 Operating System"
 copyrights {
