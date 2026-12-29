@@ -1,0 +1,113 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/ia.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Initio
+notifications	Notificationes
+newPost	Nove message
+reply	Responder
+boost	Impulsar
+unboost	Disfacer impulso
+more	Plus
+quote	Citar
+translate	Traducer
+quoteGone	Message indisponibile
+sensitive	Contento sensibile
+edited	Ultime modification le %date%
+showOriginal	Monstrar original
+copyLink	Copiar ligamine a message
+muteConversation	Silentiar conversation
+unmuteConversation	Non plus silentiar conversation
+editPost	Modificar
+redraft	Deler e reconciper
+delete	Deler
+boosted	Impulsate per %name%
+newItems	{0, plural, one {# nove entrata} other {# nove entratas}}
+showBoosts	Monstrar impulsos
+showReplies	Monstrar responsas
+all	Toto
+mentions	Mentiones
+isReply	Responder
+isMention	Mention
+isQuote	%name% ha citate tu message
+didBoost	%name% ha impulsate tu message
+didBoostMany	%name% e {0, plural, one {# altere} other {# alteres}} ha impulsate tu message
+didFollow	%name% te seque
+didFollowMany	%name% e {0, plural, one {# other} other {# alteres}} te seque
+wantsFollow	%name% ha requestate de sequer te
+didPost	%name% ha justo ora publicate
+didUpdate	%name% ha modificate un message
+pollEnded	Un sondage in le qual tu ha votate ha finite
+ownPollEnded	Tu sondage ha finite
+public	Public
+media	Adde imagines, un video o un file de audio
+altTitle	Adder texto alternative
+altHint	Describe isto pro personas con impedimentos visual…
+altHintSound	Describe isto pro personas con impedimentos auditive…
+cancel	Cancellar
+done	Preste
+deleteTitle	Deler message?
+deleteBody	Es tu secur que tu vole deler iste message?
+redraftTitle	Deler e rescriber le message?
+redraftBody	Es tu secur de voler deler iste message e rescriber lo? Le favorites e le impulsos essera perdite, e le responsas al message original essera orphanate.
+follow	Sequer
+followBack	Sequer in retorno
+unfollow	Non plus sequer
+requestFollow	Requestar de sequer
+cancelRequest	Cancellar requesta
+followsYou	Te seque
+blocked	Blocate
+muted	Silentiate
+bot	Automatisate
+mute	Silentiar @%name%
+unmute	Non plus silentiar @%name%
+block	Blocar @%name%
+unblock	Disblocar @%name%
+report	Reportar @%name%
+posts	{0, plural, one {%counter% message} other {%counter% messages}}
+following	{0, plural, one {%counter% sequite} other {%counter% sequites}}
+followers	{0, plural, one {%counter% sequitor} other {%counter% sequitores}}
+activity	Activitate
+mediaTab	Multimedia
+featured	In evidentia
+trendingPosts	Messages
+trendingTags	Hashtags
+people	Personas
+feedAll	Toto
+feedLocal	Iste servitor
+feedRemote	Altere servitores
+whoToFollow	Qui sequer
+noHome	Tu chronologia de initio es vacue! Seque plus personas pro plenar lo.
+noNotifications	Tu non ha ancora notificationes. Quando altere personas interage con te, tu lo videra hic.
+noExplore	Il non ha tendentias in iste momento. Reveni plus tarde!
+noPublic	Il ha nihil hic! Scribe qualcosa public, o manualmente seque usatores de altere servitores, pro plenar lo
+noSaved	Tu non ha ancora messages in marcapaginas. Quando tu adde un message al marcapaginas, illo apparera hic.
+noTag	Il non ha ancora alcun cosa in iste hashtag.
+noPosts	Nulle messages hic!
+noResults	Necun resultato.
+loading	Cargante…
+networkError	Error de rete
+retry	Tentar novemente
+now	ora
+minutes	%number%m
+hours	%number%h
+days	%number%d
+pollClosed	Claudite
+pollResults	Vider le resultatos
+pollPeople	{0, plural, one {# persona} other {# personas}}
+pollVotes	{0, plural, one {# voto} other {# votos}}
+vote	Votar
+voted	Tu ha votate pro iste responsa
+reportHint	Elige le option plus adequate
+reportDislike	Non me place
+reportSpam	Es spam
+reportLegal	Es illegal
+reportOther	Es altere cosa
+reportComment	Commentos additional
+reportForward	Reinviar a %target%
+reportSend	Submitter
+login	Aperir session
+createAccount	Crear un conto

@@ -1,0 +1,61 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/co.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Accolta
+notifications	Nutificazione
+reply	Risponde
+boost	Sparte
+unboost	Ùn sparte più
+more	Più
+sensitive	Cuntinutu sensibile
+copyLink	Cupià ligame indè u statutu
+muteConversation	Piattà a cunversazione
+unmuteConversation	Ùn piattà più a cunversazione
+redraft	Sguassà è riscrive
+delete	Toglie
+boosted	%name% hà spartutu
+newItems	{0, plural, one {# entrata nova} other {# entrate nove}}
+showBoosts	Vede e spartere
+showReplies	Vede e risposte
+all	Tuttu
+mentions	Minzione
+didBoost	%name% hà spartutu u vostru statutu
+didFollow	%name% v'hà seguitatu
+wantsFollow	%name% vole abbunassi à u vostru contu
+didPost	%name% hà appena pubblicatu
+ownPollEnded	U vostru scandagliu hè compiu
+public	Pubblicu
+media	Aghjunghje un media
+deleteBody	Site sicuru·a che vulete sguassà stu statutu?
+follow	Siguità
+unfollow	Ùn siguità più
+bot	Bot
+mute	Piattà @%name%
+unmute	Ùn piattà più @%name%
+block	Bluccà @%name%
+unblock	Sbluccà @%name%
+report	Palisà @%name%
+mediaTab	Media
+noNotifications	Ùn avete ancu nisuna nutificazione. Interact with others to start the conversation.
+noPublic	Ùn c'hè nunda quì! Scrivete qualcosa in pubblicu o seguitate utilizatori d'altri servori per empie a linea pubblica
+noSaved	Ùn avete manc'un segnalibru. Quandu aghjunghjerate unu, sarà mustratu quì.
+noTag	Ùn c'hè ancu nunda quì.
+noPosts	Nisun statutu quì!
+retry	Pruvà torna
+now	avà
+minutes	%number%m
+hours	%number%o
+days	%number%ghj
+pollClosed	Chjosu
+pollPeople	{0, plural, one {# persona} other {# persone}}
+pollVotes	{0, plural, one {# votu} other {# voti}}
+vote	Vutà
+voted	Avete vutatu per sta risposta
+reportComment	Altri cummenti
+reportForward	Trasferisce à %target%
+reportSend	Mandà
+login	Sign in

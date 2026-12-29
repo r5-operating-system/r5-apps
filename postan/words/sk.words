@@ -1,0 +1,157 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/sk.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Domov
+messages	Správy
+notifications	Upozornenia
+explore	Objavovať
+feeds	Verejné kanály
+saved	Uložené príspevky
+liked	Obľúbené príspevky
+custom	Vlastné kanály
+tags	Sledované hashtagy
+newPost	Nový príspevok
+reply	Odpovedať
+boost	Zdieľať
+unboost	Zrušiť zdieľanie
+like	Označiť ako obľúbené
+unlike	Zrušiť označenie ako obľúbené
+save	Uložiť príspevok
+unsave	Odstrániť z uložených príspevkov
+more	Viac
+quote	Citovať
+translate	Preložiť
+quoteGone	Príspevok je nedostupný
+sensitive	Citlivý obsah
+edited	Naposledy upravený %date%
+showOriginal	Zobraziť originál
+copyLink	Kopírovať odkaz na príspevok
+muteConversation	Stíšiť konverzáciu
+unmuteConversation	Zrušiť stíšenie konverzácie
+editPost	Upraviť
+redraft	Vymazať a prepísať
+delete	Vymazať
+boosted	%name% zdieľa
+postBy	Príspevok od %name%
+replyingTo	Odpoveď pre %name%
+showPost	Zobraziť príspevok
+hidePost	Skryť príspevok
+showMedia	Zobraziť médiá
+alt	ALT
+newItems	{0, plural, one {# nová položka} few {# nové položky} many {# nových položiek} other {# nových položiek}}
+markRead	Označiť všetko ako prečítané
+toTop	Prejsť na začiatok
+showBoosts	Zobraziť zdieľania
+showReplies	Zobraziť odpovede
+all	Všetky
+mentions	Označenia
+isReply	Odpoveď
+isMessage	Správa
+isMention	Označenie
+isQuote	%name% citoval/a tvoj príspevok
+didLike	%name% označil váš príspevok ako obľúbený
+didLikeMany	%name% a {0, plural, one {# ďalší používateľ} few {# ďalší používatelia} many {# ďalšieho používateľa} other {# ďalších používateľov}} označili váš príspevok ako obľúbený
+didBoost	%name% zdieľa váš príspevok
+didBoostMany	%name% a {0, plural, one {# ďalší človek} few {# ďalší ľudia} many {#} other {# ďalších ľudí}} zdieľa váš príspevok
+didFollow	%name% vás sleduje
+didFollowMany	%name% a {0, plural, one {# ďalší používateľ} few {# ďalší používatelia} many {# ďalšieho používateľa} other {# ďalších používateľov}} vás začali sledovať
+wantsFollow	%name% vás žiada sledovať
+didPost	%name% uverejňuje niečo nové
+didUpdate	%name% upravuje príspevok
+pollEnded	Anketa, v ktorej si hlasoval/a, skončila
+ownPollEnded	Vaša anketa sa skončila
+compose	Nový príspevok
+composeEdit	Upraviť príspevok
+publish	Zverejniť
+saveEdit	Uložiť
+visibility	Viditeľnosť
+public	Verejné
+followersOnly	Sledovatelia (+ spomenutí)
+hide	Skryť vo výsledkoch vyhľadávania
+hideHint	Platí aj pre kanály odporúčaní
+unlisted	Verejné, skryté vo vyhľadávaní
+toMessage	Zmeniť na súkromnú správu
+media	Pridať obrázky, video alebo zvukový súbor
+missingAlt	Prílohe chýba alternatívny text.
+tooLong	Príspevok prekračuje maximálny počet znakov
+discardTitle	Zahodiť koncept
+discardBody	Už máte rozpísaný koncept. Ako chcete pokračovať?
+keepDraft	Pokračovať v koncepte
+deleteDraft	Odstrániť koncept
+altTitle	Pridať opis
+altHint	Opíšte obsah pre ľudí so zrakovým postihnutím…
+altHintSound	Opíšte obsah pre ľudí so sluchovým postihnutím…
+cancel	Zrušiť
+done	Hotovo
+deleteTitle	Vymazať príspevok?
+deleteBody	Určite chcete tento príspevok vymazať?
+redraftTitle	Vymazať a prepísať príspevok?
+redraftBody	Určite chcete tento príspevok vymazať a prepísať? Prídete o jeho zdieľania a ohviezdičkovania a odpovede na pôvodný príspevok budú odlúčené.
+follow	Sledovať
+followBack	Sledovať späť
+unfollow	Zrušiť sledovanie
+requestFollow	Požiadať o sledovanie
+cancelRequest	Zrušiť žiadosť
+followsYou	Sleduje vás
+blocked	Zablokované
+muted	Stíšené
+bot	Bot
+mute	Stíšiť @%name%
+unmute	Vypnúť stíšenie @%name%
+block	Blokovať @%name%
+unblock	Odblokovať @%name%
+report	Nahlásiť @%name%
+posts	{0, plural, one {%counter% príspevok} other {%counter% príspevkov}}
+following	{0, plural, one {%counter% sledovaných} other {%counter% sledovaných}}
+followers	{0, plural, one {%counter% sledujúci účet} few {%counter% sledujúce účty} many {%counter% followers} other {%counter% sledujúcich účtov}}
+activity	Aktivita
+mediaTab	Médiá
+featured	Zviditeľnené
+trendingPosts	Príspevky
+trendingTags	Hashtagy
+people	Ľudia
+feedAll	Všetko
+feedLocal	Tento server
+feedRemote	Ostatné servery
+whoToFollow	Koho sledovať
+noHome	Vaša domáca časová os je zatiaľ prázdna. Začnite sledovať ostatných a naplňte si ju.
+noMessages	Zatiaľ nemáte žiadne správy. Keď správu odošlete alebo dostanete, zobrazí sa tu.
+noNotifications	Zatiaľ nemáte žiadne upozornenia. Začnú vám pribúdať, keď s vami začnú interagovať ostatní.
+noExplore	Momentálne nie je nič populárne. Skontrolujte to zas neskôr.
+noPublic	Zatiaľ tu nič nie je. Napíšte niečo verejné alebo začnite sledovať účty z iných serverov, aby tu niečo pribudlo.
+noSaved	Ešte nemáte záložku v žiadnom príspevku. Keď si ju do nejakého príspevku pridáte, zobrazí sa tu.
+noLiked	Zatiaľ nemáte žiadne obľúbené príspevky. Keď niektorý označíte ako obľúbený, zobrazí sa tu.
+noTag	Pod týmto hashtagom sa ešte nič nenachádza.
+noFeed	V tomto vlastnom kanáli zatiaľ nič nie je. Nové príspevky členov sa zobrazia tu.
+noPosts	Nie sú tu žiadne príspevky.
+noFeatured	Tento účet zatiaľ nič nezvýraznil.
+noResults	Žiadne výsledky.
+loading	Načítavanie…
+networkError	Chyba siete
+retry	Skúste to znova
+now	Teraz
+minutes	%number% min
+hours	%number% hod
+days	%number% dní
+pollClosed	Uzatvorená
+pollResults	Zobraziť výsledky
+pollPeople	{0, plural, one {# človek} few {# ľudia} many {# ľudí} other {# ľudí}}
+pollVotes	{0, plural, one {# hlas} few {# hlasy} many {# hlasov} other {# hlasov}}
+vote	Hlasovať
+voted	Hlasovali ste za túto voľbu
+reportTitle	Povedzte nám, čo sa deje s týmto príspevkom
+reportHint	Vyberte najlepšiu voľbu
+reportDislike	Nepáči sa mi
+reportSpam	Je to spam
+reportLegal	Je nelegálny
+reportOther	Ide o niečo iné
+reportComment	Ďalšie komentáre
+reportForward	Preposlať na %target%
+reportSend	Odoslať
+login	Prihlásiť sa
+createAccount	Vytvoriť účet
+logout	Odhlásiť sa

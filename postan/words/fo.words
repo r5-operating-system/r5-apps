@@ -1,0 +1,112 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/fo.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Heim
+notifications	Fráboðanir
+newPost	Nýggjur postur
+reply	Svara
+boost	Stimbra
+unboost	Strika stimbran
+more	Meira
+quote	Sitat
+translate	Umset
+quoteGone	Postur ikki tøkur
+sensitive	Viðkvæmt tilfar
+edited	Seinast broytt %date%
+showOriginal	Vís upprunaliga
+copyLink	Kopiera leinki til postin
+muteConversation	Doyv samrøðu
+unmuteConversation	Strika doyving av samrøðu
+editPost	Rætta
+redraft	Strika & ger nýggja kladdu
+delete	Strika
+boosted	%name% stimbrað
+newItems	{0, plural, one {# nýtt evni} other {# nýggj evni}}
+showBoosts	Vís stimbranir
+showReplies	Vís svar
+all	Øll
+mentions	Umrøður
+isReply	Svara
+isMention	Umrøða
+isQuote	%name% siteraði postin hjá tær
+didBoost	%name% stimbraði tín post
+didBoostMany	%name% og {0, plural, one {# annar/onnur} other {# onnur}} framhevjaðu tín post
+didFollow	%name% fylgdi tær
+didFollowMany	%name% og {0, plural, one {# annar/onnur} other {# onnur}} fylgdu tær
+wantsFollow	%name% biður um at fylgja tær
+didPost	%name% hevur júst postað
+didUpdate	%name% rættaði ein post
+pollEnded	Ein atkvøðugreiðsla, har tú atkvøddi, er endað
+ownPollEnded	Tín atkvøðugreiðsla er endað
+public	Alment
+media	Legg myndir, sjónfílu ella ljóðfílu afturat
+altTitle	Legg alternativan tekst afturat
+altHint	Lýs hetta fyri fólk við tey, ið hava avmarkaða sjón…
+altHintSound	Lýs hetta fyri fólk við tey, ið hava niðursetta hoyrn…
+cancel	Angra
+done	Liðugt
+deleteTitle	Strika post?
+deleteBody	Er tað tilætlað, at tú strikar hetta uppslagið?
+redraftTitle	Strika & ger nýtt uppskot um post?
+redraftBody	Vilt tú veruliga strika hendan postin og í staðin gera hann til eina nýggja kladdu? Yndisfrámerki og framhevjanir blíva burtur, og svar til upprunapostin missa tilknýtið.
+follow	Fylg
+followBack	Fylg aftur
+unfollow	Fylg ikki
+requestFollow	Umbønir um at fylgja tær
+cancelRequest	Strika víðaribeining
+followsYou	Fylgir tær
+blocked	Blokerað/ur
+muted	Doyvdur
+bot	Bottur
+mute	Sløkk @%name%
+unmute	Doyv ikki @%name%
+block	Banna @%name%
+unblock	Banna ikki @%name%
+report	Melda @%name%
+posts	{0, plural, one {%counter% postur} other {%counter% postar}}
+following	{0, plural, one {%counter% fylgir} other {%counter% fylgja}}
+followers	{0, plural, one {%counter% fylgjari} other {%counter% fylgjarar}}
+activity	Virksemi
+mediaTab	Miðlar
+featured	Sermerkt
+trendingPosts	Postar
+trendingTags	Frámerki
+people	Fólk
+feedAll	Allar
+feedLocal	Hesin ambætarin
+feedRemote	Aðrir ambætarar
+whoToFollow	Hvørji tú átti at fylgt
+noNotifications	Tú hevur ongar fráboðanir enn. Tá onnur samskifta við teg, so sær tú fráboðaninar her.
+noExplore	Einki rák er beint nú. Royn aftur seinni!
+noPublic	Einki er her! Skriva okkurt alment ella fylg brúkarum frá øðrum ambætarum fyri at fylla tilfar í
+noSaved	Tú hevur enn einki goymt uppslag. Tú tú goymir eitt uppslag, kemur tað her.
+noTag	Einki er í hesum frámerkinum enn.
+noPosts	Einki uppslag her!
+noResults	Eingi úrslit.
+loading	Innlesur…
+networkError	Netverksfeilur
+retry	Royn umaftur
+now	nú
+minutes	%number%m
+hours	%number%t
+days	%number%d
+pollClosed	Endað
+pollResults	Sí úrslit
+pollPeople	{0, plural, one {# persónur} other {# persónar}}
+pollVotes	{0, plural, one {# atkvøða} other {# atkvøður}}
+vote	Atkvøð
+voted	Hetta atkvøddi tú
+reportHint	Vel besta boðið
+reportDislike	Mær dámar tað ikki
+reportSpam	Tað er ruskpostur
+reportLegal	Tað er ólógligt
+reportOther	Tað er nakað annað
+reportComment	Aðrar viðmerkingar
+reportForward	Víðarisend til %target%
+reportSend	Send inn
+login	Rita inn
+createAccount	Stovna kontu

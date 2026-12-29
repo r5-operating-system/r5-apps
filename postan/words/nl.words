@@ -1,0 +1,162 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/nl.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Start
+messages	Privéberichten
+notifications	Meldingen
+explore	Verkennen
+feeds	Openbare tijdlijnen
+saved	Opgeslagen berichten
+liked	Leuk gevonden
+account	Account
+custom	Aangepaste tijdlijnen
+tags	Gevolgde hashtags
+newPost	Nieuw bericht
+search	Zoeken of link plakken…
+reply	Reageren
+boost	Boosten
+unboost	Niet langer boosten
+like	Vind ik leuk
+unlike	Vind ik niet meer leuk
+save	Bericht opslaan
+unsave	Uit opgeslagen berichten verwijderen
+more	Meer
+quote	Citeren
+translate	Vertalen
+quoteGone	Bericht niet beschikbaar
+sensitive	Gevoelige inhoud
+edited	Laatste bewerking op %date%
+showOriginal	Origineel bekijken
+copyLink	Link naar bericht kopiëren
+muteConversation	Gesprek negeren
+unmuteConversation	Gesprek niet langer negeren
+editPost	Bewerken
+redraft	Verwijderen en herschrijven
+delete	Verwijderen
+boosted	%name% boostte
+postBy	Bericht van %name%
+replyingTo	Reageren op %name%
+showPost	Bericht tonen
+hidePost	Bericht verbergen
+showMedia	Media weergeven
+alt	ALT
+newItems	{0, plural, one {# nieuw item} other {# nieuwe items}}
+markRead	Alles als gelezen markeren
+toTop	Naar boven scrollen
+showBoosts	Boosts tonen
+showReplies	Reacties tonen
+all	Alles
+mentions	Vermeldingen
+isReply	Reactie
+isMessage	Privébericht
+isMention	Vermelding
+isQuote	%name% heeft jouw bericht geciteerd
+didLike	%name% vond je bericht leuk
+didLikeMany	%name% en {0, plural, one {# ander persoon} other {# andere personen}} vonden je bericht leuk
+didBoost	%name% boostte jouw bericht
+didBoostMany	%name% en {0, plural, one {# ander persoon} other {# andere personen}} hebben jouw bericht geboost
+didFollow	%name% volgt jou nu
+didFollowMany	%name% en {0, plural, one {# ander persoon} other {# andere personen}} volgen jou nu
+wantsFollow	%name% wil jou graag volgen
+didPost	%name% heeft zojuist een bericht geplaatst
+didUpdate	%name% bewerkte een bericht
+pollEnded	Een peiling waaraan jij hebt meegedaan is beëindigd
+ownPollEnded	Jouw peiling is beëindigd
+compose	Nieuw bericht
+composeEdit	Bericht bewerken
+publish	Versturen
+saveEdit	Opslaan
+visibility	Zichtbaarheid
+public	Openbaar
+followersOnly	Volgers (+ vermeldingen)
+hide	Verbergen in zoekresultaten
+hideHint	Ook van toepassing op tijdlijnen met uitgelichte berichten
+unlisted	Openbaar, niet zichtbaar in zoekresultaten
+toMessage	Naar privébericht omzetten
+private	Privé
+warning	Inhoudswaarschuwing toevoegen…
+media	Afbeeldingen, een video- of een geluidsbestand toevoegen
+blurMedia	Alle media vervagen
+missingAlt	Jouw bijlage heeft geen alt-tekst.
+tooLong	Bericht overschrijdt max. aantal tekens
+discardTitle	Concept verwijderen
+discardBody	Je hebt al een concept klaar staan. Wat wil je doen?
+keepDraft	Verdergaan met concept
+deleteDraft	Concept verwijderen
+altTitle	Alt-tekst toevoegen
+altHint	Beschrijf dit voor blinden en slechtzienden…
+altHintSound	Beschrijf dit voor doven en slechthorenden…
+cancel	Annuleren
+done	Klaar
+deleteTitle	Bericht verwijderen?
+deleteBody	Weet je het zeker dat je dit bericht wilt verwijderen?
+redraftTitle	Bericht verwijderen en herschrijven?
+redraftBody	Weet je zeker dat je dit bericht wilt verwijderen en herschrijven? Je verliest wel de boosts en favorieten, en de reacties op het originele bericht raak je kwijt.
+follow	Volgen
+followBack	Terugvolgen
+unfollow	Ontvolgen
+requestFollow	Volgverzoek
+cancelRequest	Verzoek annuleren
+followsYou	Volgt jou
+blocked	Geblokkeerd
+muted	Genegeerd
+bot	Geautomatiseerd
+mute	@%name% negeren
+unmute	@%name% niet langer negeren
+block	@%name% blokkeren
+unblock	@%name% deblokkeren
+report	@%name% rapporteren
+posts	{0, plural, one {%counter% bericht} other {%counter% berichten}}
+following	{0, plural, one {%counter% volgend} other {%counter% volgend}}
+followers	{0, plural, one {%counter% volger} other {%counter% volgers}}
+activity	Activiteit
+mediaTab	Media
+featured	Uitgelicht
+trendingPosts	Berichten
+trendingTags	Hashtags
+people	Mensen
+feedAll	Alles
+feedLocal	Deze server
+feedRemote	Andere servers
+whoToFollow	Wie te volgen
+noHome	Jouw hoofdtijdlijn is leeg! Volg meer mensen om het te vullen.
+noMessages	Je hebt nog geen privéberichten. Wanneer je er een verstuurt of ontvangt, zal dat hier te zien zijn.
+noNotifications	Je hebt nog geen meldingen. Begin met iemand een gesprek.
+noExplore	Momenteel zijn er geen trends. Kom later terug!
+noPublic	Er is hier helemaal niks! Plaatst een openbaar bericht of volg mensen van andere servers om het te vullen
+noSaved	Jij hebt nog geen berichten aan je bladwijzers toegevoegd. Wanneer je er een aan jouw bladwijzers toevoegt, valt deze hier te zien.
+noLiked	Je hebt nog geen berichten die leuk werden gevonden. Wanneer je een bericht leuk vind, zal die hier verschijnen.
+noTag	Er is nog niks te vinden onder deze hashtag.
+noFeed	Er is nog niets in deze aangepaste tijdlijn. Wanneer leden van deze tijdlijn nieuwe berichten plaatsen, verschijnen ze hier.
+noPosts	Hier zijn geen berichten!
+noFeatured	Dit account heeft nog niks uitgelicht.
+noResults	Geen resultaten.
+loading	Laden…
+networkError	Netwerkfout
+retry	Opnieuw proberen
+now	nu
+minutes	%number%m
+hours	%number%u
+days	%number%d
+pollClosed	Gesloten
+pollResults	Resultaten bekijken
+pollPeople	{0, plural, one {# persoon} other {# mensen}}
+pollVotes	{0, plural, one {# stem} other {# stemmen}}
+vote	Stemmen
+voted	Je hebt hier op gestemd
+reportTitle	Vertel ons wat er met dit bericht aan de hand is
+reportHint	Kies wat het beste overeenkomt
+reportDislike	Ik vind het niet leuk
+reportSpam	Het is spam
+reportLegal	Het is wettelijk niet toegestaan
+reportOther	Het is iets anders
+reportComment	Aanvullende opmerkingen
+reportForward	Naar %target% doorsturen
+reportSend	Verzenden
+login	Inloggen
+createAccount	Registreren
+logout	Uitloggen

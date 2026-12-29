@@ -1,0 +1,134 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/gl.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Inicio
+messages	Mensaxes
+notifications	Notificacións
+explore	Descubrir
+feeds	Cronoloxía pública
+saved	Publicacións gardadas
+liked	Publicacións que che gustaron
+custom	Canles persoais
+tags	Cancelos seguidos
+newPost	Nova publicación
+reply	Responder
+boost	Promover
+unboost	Desfacer compartido
+more	Máis
+quote	Citar
+translate	Traducir
+quoteGone	Publicación non dispoñible
+sensitive	Contido sensíbel
+edited	Última edición %date%
+showOriginal	Mostrar o orixinal
+copyLink	Copiar ligazón á publicación
+muteConversation	Silenciar conversa
+unmuteConversation	Deixar de silenciar conversa
+editPost	Editar
+redraft	Eliminar e reescribir
+delete	Eliminar
+boosted	%name% promoveu
+postBy	Publicación de %name%
+newItems	{0, plural, one {# novo elemento} other {# novos elementos}}
+showBoosts	Amosar compartidos
+showReplies	Amosar respostas
+all	Todo
+mentions	Mencións
+isReply	Resposta
+isMention	Mención
+isQuote	%name% citou a túa publicación
+didBoost	%name% compartiu a túa publicación
+didBoostMany	%name% e {0, plural, one {# máis} other {# máis}} promoveron a túa publicación
+didFollow	%name% comezou a seguirte
+didFollowMany	%name% e {0, plural, one {# mais} other {# mais}} seguíronte
+wantsFollow	%name% solicitou seguirte
+didPost	%name% publicou
+didUpdate	%name% editou unha publicación
+pollEnded	Rematou a enquisa na que votaches
+ownPollEnded	A túa enquisa rematou
+compose	Nova publicación
+composeEdit	Editar publicación
+publish	Publicar
+visibility	Visibilidade
+public	Público
+media	Engadir imaxes, un vídeo ou ficheiro de audio
+missingAlt	Falta o texto descritivo do anexo.
+discardTitle	Desbotar o borrador
+discardBody	Xa tes un borrador en preparación. Que é o que queres facer?
+keepDraft	Continuar co borrador
+deleteDraft	Eliminar o borrador
+altTitle	Engadir texto descritivo
+altHint	Describe isto para as persoas con dificultades visuais…
+altHintSound	Describe isto para as persoas con dificultades auditivas…
+cancel	Desbotar
+done	Feito
+deleteTitle	Eliminar a publicación?
+deleteBody	Tes a certeza de querer eliminar esta publicación?
+redraftTitle	Eliminar e reescribir a publicación?
+redraftBody	Tes a certeza de querer eliminar esta publicación e reescribila? Perderás as promocións e favorecementos, e as respostas á publicación orixinal ficarán orfas.
+follow	Seguir
+followBack	Seguir tamén
+unfollow	Deixar de seguir
+requestFollow	Solicitar seguir
+cancelRequest	Desbotar a petición
+followsYou	Séguete
+blocked	Bloqueada
+muted	Silenciada
+bot	Automatizada
+mute	Acalar @%name%
+unmute	Deixar de silenciar a @%name%
+block	Bloquear @%name%
+unblock	Desbloquear @%name%
+report	Denunciar @%name%
+posts	{0, plural, one {%counter% publicación} other {%counter% publicacións}}
+following	{0, plural, one {%counter% seguimento} other {%counter% seguimentos}}
+followers	{0, plural, one {%counter% seguidora} other {%counter% seguidoras}}
+activity	Actividade
+mediaTab	Multimedia
+featured	Destacado
+trendingPosts	Publicacións
+trendingTags	Cancelos
+people	Persoas
+feedAll	Todo
+feedLocal	Este servidor
+feedRemote	Outros servidores
+whoToFollow	A quen seguir
+noHome	A túa cronoloxía inicial está baleira! Sigue a outras usuarias para enchela.
+noNotifications	Aínda non tes notificacións. Aparecerán cando outras persoas interactúen contigo.
+noExplore	Non hai temas en voga. Volve máis tarde!
+noPublic	Nada por aquí! Escribe algo de xeito público, ou segue de xeito manual usuarias doutros servidores para ir enchéndoo
+noSaved	Aínda non marcaches ningunha publicación. Cando o fagas, aparecerán aquí.
+noTag	Aínda non hai nada con este cancelo.
+noFeed	Aínda non hai nada nesta canle persoal. Cando as contas que a compoñen publiquen algo poderás velo aquí.
+noPosts	Non hai publicacións aquí!
+noFeatured	Esta conta aínda non destacou nada.
+noResults	Sen resultados.
+loading	Estase a cargar…
+networkError	Fallo na rede
+retry	Téntao de novo
+now	agora
+minutes	%number%m
+hours	%number%h
+days	%number%d
+pollClosed	Pechado
+pollResults	Ver resultados
+pollPeople	{0, plural,one {# persoa} other {# persoas}}
+pollVotes	{0, plural, one {# voto} other {# votos}}
+vote	Votar
+voted	Votaches por esta opción
+reportTitle	Cóntanos cal é o problema con esta publicación
+reportHint	Elixe a mellor coincidencia
+reportDislike	Non me gusta
+reportSpam	É spam
+reportLegal	É ilegal
+reportOther	É outra cousa
+reportComment	Comentarios adicionais
+reportForward	Reenviar a %target%
+reportSend	Enviar
+login	Iniciar sesión
+createAccount	Crear conta
+logout	Fechar sesión

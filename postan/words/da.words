@@ -1,0 +1,162 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/da.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Hjem
+messages	Beskeder
+notifications	Notifikationer
+explore	Udforsk
+feeds	Offentlige feeds
+saved	Gemte indlæg
+liked	Indlæg, du synes godt om
+account	Konto
+custom	Brugerdefinerede feeds
+tags	Hashtags, som følges
+newPost	Nyt indlæg
+search	Søg eller indsæt link…
+reply	Besvar
+boost	Fremhæv
+unboost	Fjern fremhævelse
+like	Synes godt om
+unlike	Synes ikke længere godt om
+save	Gem indlæg
+unsave	Fjern fra gemte
+more	Mere
+quote	Citér
+translate	Oversæt
+quoteGone	Indlæg utilgængeligt
+sensitive	Følsomt indhold
+edited	Senest redigeret %date%
+showOriginal	Vis original
+copyLink	Kopiér link til indlæg
+muteConversation	Skjul samtale
+unmuteConversation	Vis samtale
+editPost	Redigér
+redraft	Slet og omskriv
+delete	Slet
+boosted	%name% fremhævede
+postBy	Indlæg fra %name%
+replyingTo	Svarer %name%
+showPost	Vis indlæg
+hidePost	Skjul indlæg
+showMedia	Vis medier
+alt	ALT
+newItems	{0, plural, one {# nyt element} other {# nye elementer}}
+markRead	Markér alle som læst
+toTop	Rul til toppen
+showBoosts	Vis fremhævelser
+showReplies	Vis svar
+all	Alle
+mentions	Omtaler
+isReply	Svar
+isMessage	Besked
+isMention	Omtale
+isQuote	%name% citerede dit indlæg
+didLike	%name% synes godt om dit indlæg
+didLikeMany	%name% og {0, plural, one {# anden} other {# andre}} synes godt om dit indlæg
+didBoost	%name% fremhævede dit indlæg
+didBoostMany	%name% og {0, plural, one {# anden} other {# andre}} fremhævede dit indlæg
+didFollow	%name% begyndte at følge dig
+didFollowMany	%name% og {0, plural, one {# andre} other {# andre}} begyndte at følge dig
+wantsFollow	%name% har anmodet om at følge dig
+didPost	%name% har netop slået noget op
+didUpdate	%name% redigerede et indlæg
+pollEnded	En afstemning, hvori du har stemt, er slut
+ownPollEnded	Din afstemning er afsluttet
+compose	Nyt indlæg
+composeEdit	Rediger indlæg
+publish	Publicér
+saveEdit	Gem
+visibility	Synlighed
+public	Offentlig
+followersOnly	Følgere (+ omtaler)
+hide	Skjul i søgeresultater
+hideHint	Gælder også for opdagelse i feeds
+unlisted	Offentlig, skjult fra søgning
+toMessage	Omdan til privat besked
+private	Privat
+warning	Tilføj indholdsadvarsel…
+media	Tilføj billeder, en video- eller lydfil
+blurMedia	Slør alle medier
+missingAlt	Din vedhæftning mangler alt-tekst.
+tooLong	Indlægget overskrider det maksimale antal tegn
+discardTitle	Kassér udkast
+discardBody	Du er allerede i gang med et udkast. Hvad ønsker du at gøre?
+keepDraft	Fortsæt udkast
+deleteDraft	Slet udkast
+altTitle	Tilføj alt-tekst
+altHint	Beskriv dette for personer med nedsat syn…
+altHintSound	Beskriv dette for personer med nedsat hørelse…
+cancel	Annullér
+done	Færdig
+deleteTitle	Slet indlæg?
+deleteBody	Er du sikker på, at du vil slette dette indlæg?
+redraftTitle	Slet og omskriv indlæg?
+redraftBody	Sikker på, at dette indlæg skal slettes og omskrives? Favoritter og fremhævelser går tabt, og svar til det oprindelige indlæg mister tilknytningen.
+follow	Følg
+followBack	Følg tilbage
+unfollow	Følg ikke længere
+requestFollow	Anmod om at følge
+cancelRequest	Annuller anmodning
+followsYou	Følger dig
+blocked	Blokeret
+muted	Skjult
+bot	Automatiseret
+mute	Skjul @%name%
+unmute	Vis @%name% igen
+block	Blokér @%name%
+unblock	Fjern blokering af @%name%
+report	Anmeld @%name%
+posts	{0, plural, one {%counter% indlæg} other {%counter% indlæg}}
+following	{0, plural, one {%counter% fulgt} other {%counter% fulgte}}
+followers	{0, plural, one {%counter% følger} other {%counter% følgere}}
+activity	Aktivitet
+mediaTab	Medier
+featured	Fremhævet
+trendingPosts	Indlæg
+trendingTags	Hashtags
+people	Personer
+feedAll	Alle
+feedLocal	Denne server
+feedRemote	Andre servere
+whoToFollow	Profiler, du kan følge
+noHome	Din hjem-tidslinje er tom! Følg flere personer, for at fylde den op.
+noMessages	Du har endnu ingen beskeder. Når du sender eller modtager en, vil den blive vist her.
+noNotifications	Du har endnu ingen notifikationer. Når andre interagerer med dig, vil det fremgå her.
+noExplore	Ingen nye trends lige nu. Tjek igen senere!
+noPublic	Der er ikke noget her! Skriv noget offentligt, eller følg manuelt brugere fra andre servere for at se indhold
+noSaved	Du har ingen bogmærkede indlæg endnu. Når du bogmærker ét, vil det dukke op hér.
+noLiked	Du har ikke synes godt om nogen opslag endnu. Når du synes godt om et opslag, vises det her.
+noTag	Der er intet med dette hashtag endnu.
+noFeed	Der er endnu ikke noget i dette brugerdefinerede feed. Når medlemmer af dette feed offentliggør nye statusopdateringer, vil de blive vist her.
+noPosts	Ingen indlæg her!
+noFeatured	Denne konto har ikke fremhævet noget endnu.
+noResults	Ingen resultater.
+loading	Indlæser…
+networkError	Netværksfejl
+retry	Forsøg igen
+now	nu
+minutes	%number%m
+hours	%number%t
+days	%number%d
+pollClosed	Lukket
+pollResults	Se resultater
+pollPeople	{0, plural, one {# person} other {# personer}}
+pollVotes	{0, plural, one {# stemme} other {# stemmer}}
+vote	Stem
+voted	Du stemte på dette svar
+reportTitle	Fortæl os, hvad der foregår med dette indlæg
+reportHint	Vælg den bedste match
+reportDislike	Jeg bryder mig ikke om det
+reportSpam	Det er spam
+reportLegal	Det er ulovligt
+reportOther	Det er noget andet
+reportComment	Yderligere kommentarer
+reportForward	Videresend til %target%
+reportSend	Indsend
+login	Log ind
+createAccount	Opret konto
+logout	Log ud

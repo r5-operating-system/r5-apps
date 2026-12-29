@@ -1,0 +1,111 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/th.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	หน้าแรก
+notifications	การแจ้งเตือน
+newPost	โพสต์ใหม่
+reply	ตอบกลับ
+boost	ดัน
+unboost	เลิกดัน
+more	เพิ่มเติม
+translate	แปล
+sensitive	เนื้อหาที่ละเอียดอ่อน
+edited	แก้ไขล่าสุดเมื่อ %date%
+showOriginal	แสดงดั้งเดิม
+copyLink	คัดลอกลิงก์ไปยังโพสต์
+muteConversation	ซ่อนการสนทนา
+unmuteConversation	เลิกซ่อนการสนทนา
+editPost	แก้ไข
+redraft	ลบแล้วร่างใหม่
+delete	ลบ
+boosted	%name% ได้ดัน
+newItems	{0, plural, other {# รายการใหม่}}
+showBoosts	แสดงการดัน
+showReplies	แสดงการตอบกลับ
+all	ทั้งหมด
+mentions	การกล่าวถึง
+isReply	การตอบกลับ
+isMention	การกล่าวถึง
+isQuote	%name% ได้อ้างอิงโพสต์ของคุณ
+didBoost	%name% ได้ดันโพสต์ของคุณ
+didBoostMany	%name% และ {0, plural, other {# อื่น ๆ}} ได้ดันโพสต์ของคุณ
+didFollow	%name% ได้ติดตามคุณ
+didFollowMany	%name% และ {0, plural, other {# อื่น ๆ}} ได้ติดตามคุณ
+wantsFollow	%name% ได้ขอติดตามคุณ
+didPost	%name% เพิ่งโพสต์
+didUpdate	%name% ได้แก้ไขโพสต์
+pollEnded	การสำรวจความคิดเห็นที่คุณได้ลงคะแนนได้สิ้นสุดแล้ว
+ownPollEnded	การสำรวจความคิดเห็นของคุณได้สิ้นสุดแล้ว
+public	สาธารณะ
+media	เพิ่มไฟล์ภาพ, วิดีโอ หรือเสียง
+altTitle	เพิ่มข้อความแสดงแทน
+altHint	อธิบายสิ่งนี้สำหรับผู้คนที่มีความบกพร่องทางการมองเห็น…
+altHintSound	อธิบายสิ่งนี้สำหรับผู้คนที่มีความบกพร่องทางการได้ยิน…
+cancel	ยกเลิก
+done	เสร็จสิ้น
+deleteTitle	ลบโพสต์?
+deleteBody	คุณแน่ใจหรือไม่ว่าต้องการลบโพสต์นี้?
+redraftTitle	ลบแล้วร่างโพสต์ใหม่?
+redraftBody	คุณแน่ใจหรือไม่ว่าต้องการลบโพสต์นี้แล้วร่างโพสต์ใหม่? รายการโปรดและการดันจะสูญหาย และการตอบกลับโพสต์ดั้งเดิมจะไม่มีความเกี่ยวพัน
+follow	ติดตาม
+followBack	ติดตามกลับ
+unfollow	เลิกติดตาม
+requestFollow	ขอติดตาม
+cancelRequest	ยกเลิกคำขอ
+followsYou	ติดตามคุณ
+blocked	บล็อกอยู่
+muted	ปิดเสียงบัญชีแล้ว
+bot	อัตโนมัติ
+mute	ซ่อน @%name%
+unmute	เลิกซ่อน @%name%
+block	ปิดกั้น @%name%
+unblock	เลิกปิดกั้น @%name%
+report	รายงาน @%name%
+posts	{0, plural, other {%counter% โพสต์}}
+following	{0, plural, other {%counter% กำลังติดตาม}}
+followers	{0, plural, other {%counter% ผู้ติดตาม}}
+activity	กิจกรรม
+mediaTab	สื่อ
+featured	น่าสนใจ
+trendingPosts	โพสต์
+trendingTags	แฮชแท็ก
+people	ผู้คน
+feedAll	ทั้งหมด
+feedLocal	เซิร์ฟเวอร์นี้
+feedRemote	เซิร์ฟเวอร์อื่น ๆ
+whoToFollow	ติดตามใครดี
+noHome	เส้นเวลาหน้าแรกของคุณว่างเปล่า! ติดตามผู้คนเพิ่มเติมเพื่อเติมเส้นเวลาให้เต็ม
+noNotifications	คุณยังไม่มีการแจ้งเตือนใด ๆ เมื่อผู้คนอื่น ๆ โต้ตอบกับคุณ คุณจะเห็นการแจ้งเตือนที่นี่
+noExplore	ไม่มีสิ่งใดที่กำลังนิยมในตอนนี้ กลับมาตรวจสอบในภายหลัง!
+noPublic	ไม่มีสิ่งใดที่นี่! เขียนบางอย่างเป็นสาธารณะ หรือติดตามผู้ใช้จากเซิร์ฟเวอร์อื่น ๆ ด้วยตนเองเพื่อเติมเส้นเวลาให้เต็ม
+noSaved	คุณยังไม่มีโพสต์ที่เพิ่มที่คั่นหน้าไว้ใด ๆ เมื่อคุณเพิ่มที่คั่นหน้าโพสต์ โพสต์จะปรากฏที่นี่
+noTag	ยังไม่มีสิ่งใดในแฮชแท็กนี้
+noPosts	ไม่มีโพสต์ที่นี่!
+noResults	ไม่มีผลลัพธ์
+loading	กำลังโหลด…
+networkError	ข้อผิดพลาดเครือข่าย
+retry	ลองอีกครั้ง
+now	ตอนนี้
+minutes	%number% นาที
+hours	%number% ชั่วโมง
+days	%number% วัน
+pollClosed	ปิดแล้ว
+pollResults	ดูผลลัพธ์
+pollPeople	{0, plural, other {# คน}}
+pollVotes	{0, plural, other {# การลงคะแนน}}
+vote	ลงคะแนน
+voted	คุณได้ลงคะแนนให้กับคำตอบนี้
+reportHint	เลือกที่ตรงกันที่สุด
+reportDislike	ฉันไม่ชอบโพสต์
+reportSpam	โพสต์เป็นสแปม
+reportLegal	โพสต์ผิดกฎหมาย
+reportOther	โพสต์เป็นอย่างอื่น
+reportComment	ความคิดเห็นเพิ่มเติม
+reportForward	ส่งต่อไปยัง %target%
+reportSend	ส่ง
+login	เข้าสู่ระบบ
+createAccount	สร้างบัญชี

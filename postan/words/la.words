@@ -1,0 +1,62 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/la.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Domi
+notifications	Acta Vicimediorum
+newPost	Nova publicatio
+reply	Respondere
+boost	Promovere
+more	Plus
+quote	Citatio
+translate	Converte
+quoteGone	Nullus nuntius
+sensitive	Materia delicata
+edited	Novissime editum %date%
+showOriginal	Monstra originalem
+copyLink	Copy link to status
+muteConversation	Colloquium mutus
+unmuteConversation	Conversationem reserare
+editPost	Recolere
+redraft	Dele et redig
+delete	Oblitterare
+boosted	%name% adiuvavit
+newItems	{0, plural, one {# novum item} other {# nova itema}}
+all	Omnia
+didBoost	%name% tuum nuntium amplificavit.
+didFollow	%name% te secutus est
+wantsFollow	%name% postulavit ut te sequeretur
+didPost	%name% nuper publicavit
+didUpdate	%name% nuntium correxit
+ownPollEnded	Suffragium tuum terminatum est
+public	Coram publico
+media	Adde imagines, pelliculam, aut fasciculum sonorum.
+deleteBody	Are you sure you want to delete this status?
+follow	Sequere
+followBack	Sequere retro
+followsYou	Sequitur te
+bot	Robotum
+block	Impedire @%name%
+report	Referre @%name%
+following	{0, plural, one {%counter% sectans} other {%counter% sectans}}
+followers	{0, plural, one {%counter% sectator} other {%counter% sectatores}}
+featured	Praeclara
+trendingPosts	Contributa
+feedAll	Omnis
+noHome	Tua linea temporum domesticus vacua est! Sequere plures personas ut eam compleas.
+noNotifications	Nōn adhūc habēs ullo notificātiōnēs. Cum aliī tē interagunt, hīc videbis.
+noSaved	Nūllae adhuc postēs notātī habēs. Ubi unum notāverīs, hic apparebit.
+noPosts	Hic nulla contributa!
+retry	Retemptare
+now	nunc
+pollClosed	Clausum
+pollPeople	{0, plural, one {# persona} other {# personae}}
+pollVotes	{0, plural, one {# suffragium} other {# suffragia}}
+vote	Eligere
+voted	Elegisti hoc responsum
+reportComment	Commentāriī adiūnctī
+reportSend	Mittere
+login	Sign in

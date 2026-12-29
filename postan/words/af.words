@@ -1,0 +1,40 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/af.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Tuis
+notifications	Kennisgewings
+reply	Reageer
+boost	Stuur aan
+unboost	Maak aanstuur ongedaan
+translate	Vertaal
+sensitive	Sensitiewe inhoud
+copyLink	Kopieer skakel na hierdie plasing
+boosted	Aangestuur deur %name%
+showBoosts	Wys aangestuurde plasings
+didBoost	%name% het jou plasing aangestuur
+public	Publiek
+deleteBody	Is jy seker jy wil hierdie plasing uitvee?
+follow	Volg
+unfollow	Ontvolg
+bot	Bot
+mute	Doof @%name% uit
+unmute	Hef uitdowing van @%name% op
+block	Blokkeer @%name%
+unblock	Deblokkeer @%name%
+mediaTab	Media
+people	Mense
+feedLocal	Hierdie bediener
+feedRemote	Ander bedieners
+noNotifications	Jy het nog geen kennisgewings nie. Interaksie van ander mense met jou, sal hier vertoon.
+noSaved	Jy het nog geen boekmerke gelaat nie. Boekmerke wat jy by plasings laat, sal jy hier sien.
+noTag	Daar is nog niks vir hierdie hutsetiket nie.
+noPosts	Geen plasings hier nie!
+networkError	Netwerkfout
+retry	Probeer weer
+reportComment	Type or paste additional comments
+reportSend	Submit report
+login	Sign in

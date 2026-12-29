@@ -1,0 +1,76 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/hr.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Početna
+notifications	Obavijesti
+reply	Odgovori
+boost	Boostaj
+more	Više
+translate	Prevedi
+sensitive	Osjetljiv sadržaj
+showOriginal	Prikaži original
+copyLink	Copy link to status
+muteConversation	Utišaj razgovor
+unmuteConversation	Poništi utišavanje razgovora
+editPost	Uredi
+redraft	Izbriši i ponovno uredi
+delete	Obriši
+boosted	%name% je boostao/la
+showBoosts	Pokaži boostove
+showReplies	Pokaži odgovore
+all	Sve
+mentions	Spominjanja
+didBoost	%name% je boostao/la Vaš status
+didFollow	%name% Vas je počeo/la pratiti
+wantsFollow	%name% zatražio/la je da Vas prati
+ownPollEnded	Vaša anketa je završila
+public	Javno
+media	Dodajte slike, video ili audio datoteku
+cancel	Odustani
+done	Gotovo
+deleteBody	Stvarno želite obrisati ovaj toot?
+follow	Prati
+followBack	Slijedi natrag
+unfollow	Prestani pratiti
+cancelRequest	Poništi zahtjev
+bot	Bot
+mute	Utišaj @%name%
+unmute	Poništi utišavanje @%name%
+block	Blokiraj @%name%
+unblock	Deblokiraj @%name%
+report	Prijavi @%name%
+activity	Aktivnost
+mediaTab	Medijski sadržaj
+trendingPosts	Objave
+trendingTags	Hashtagovi
+people	Ljudi
+feedAll	Sve
+feedLocal	Ovaj server
+feedRemote	Drugi serveri
+noNotifications	Još nemate obavijesti. Komunicirajte s drugima kako biste započeli razgovor.
+noPublic	Ovdje nema ništa! Napišite nešto javno ili ručno pratite korisnike s drugi poslužitelja da biste ovo popunili
+noSaved	Još nemaš niti jedan označeni toot. Kada označiš jedan, prikazat će se ovdje.
+noTag	Još ne postoji ništa s ovim hashtagom.
+noPosts	Ovdje nema tootova!
+networkError	Greška mreže
+retry	Pokušajte ponovno
+now	sada
+days	%number%d
+pollClosed	Završeno
+pollResults	Vidi rezultate
+pollPeople	{0, plural, one {# osoba} few {# osobe} other {# osoba}}
+pollVotes	{0, plural, one {# glas} few {# glasa} other {# glasova}}
+vote	Glasaj
+voted	Vi ste glasali za ovaj odgovor
+reportDislike	Ne sviđa mi se
+reportSpam	Spam je
+reportOther	Nešto drugo
+reportComment	Dodatni komentari
+reportForward	Proslijedi %target%
+reportSend	Pošalji
+login	Prijavi se
+createAccount	Stvori račun

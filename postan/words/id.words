@@ -1,0 +1,93 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/id.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Beranda
+notifications	Notifikasi
+reply	Balas
+boost	Boost
+unboost	Batalkan boost
+more	Lebih banyak
+translate	Terjemahkan
+sensitive	Konten sensitif
+showOriginal	Tampilkan yang asli
+copyLink	Salin tautan ke kiriman
+muteConversation	Bisukan percakapan
+unmuteConversation	Bunyikan percakapan
+editPost	Edit
+redraft	Hapus & draf ulang
+delete	Hapus
+boosted	%name% mem-boost
+newItems	{0, plural, other {# item baru}}
+showBoosts	Tampilkan boost
+showReplies	Tampilkan balasan
+all	Semua
+mentions	Sebutan
+didBoost	%name% mem-boost kiriman Anda
+didFollow	%name% mengikuti Anda
+wantsFollow	%name% ingin mengikuti Anda
+didPost	%name% baru saja mengirim
+didUpdate	%name% mengedit kiriman
+ownPollEnded	Japat Anda telah berakhir
+public	Publik
+media	Tambahkan media
+deleteTitle	Delete post?
+deleteBody	Apakah Anda yakin untuk menghapus kiriman ini?
+redraftTitle	Delete & redraft post?
+redraftBody	Apakah anda yakin ingin menghapus postingan ini dan menyusun ulang postingan ini? Favorit dan peningkatan akan hilang, dan balasan ke postingan asli tidak akan terhubung ke postingan manapun.
+follow	Ikuti
+followBack	Ikuti balik
+unfollow	Berhenti mengikuti
+cancelRequest	Batalkan permintaan
+followsYou	Mengikuti Anda
+blocked	Diblokir
+bot	Bot
+mute	Bisukan @%name%
+unmute	Berhenti membisukan @%name%
+block	Blokir @%name%
+unblock	Buka blokir @%name%
+report	Laporkan @%name%
+posts	{0, plural, other {%counter% posts}}
+following	{0, plural, other {%counter% following}}
+followers	{0, plural, other {%counter% followers}}
+activity	Aktivitas
+mediaTab	Media
+featured	Unggulan
+trendingPosts	Kiriman
+trendingTags	Tagar
+people	Orang
+feedAll	Semua
+feedLocal	Server Ini
+feedRemote	Server Lain
+whoToFollow	Siapa yang harus diikuti
+noNotifications	Anda belum memiliki notifikasi. Ketika orang lain berinteraksi dengan Anda, Anda akan melihatnya di sini.
+noExplore	Tidak ada yang sedang tren pada saat ini. Periksa lagi nanti!
+noPublic	Tidak ada apa pun di sini! Tulis sesuatu, atau ikuti pengguna lain dari server lain untuk mengisi ini
+noSaved	Anda belum memiliki kiriman termarkah. Saat Anda menandainya sebagai markah, mereka akan muncul di sini.
+noTag	Tidak ada apa pun dalam hashtag ini.
+noPosts	Tidak ada toot di sini!
+loading	Memuat…
+networkError	Kesalahan jaringan
+retry	Coba lagi
+now	sekarang
+minutes	%number%m
+hours	%number%j
+days	%number%h
+pollClosed	Ditutup
+pollResults	Lihat hasil
+pollPeople	{0, plural, other {# orang}}
+pollVotes	{0, plural, other {# suara}}
+vote	Pilih
+voted	Anda memilih jawaban ini
+reportHint	Pilih pasangan terbaik
+reportDislike	Saya tidak menyukainya
+reportSpam	Ini spam
+reportOther	Itu sesuatu yang lain
+reportComment	Komentar tambahan
+reportForward	Teruskan ke %target%
+reportSend	Kirim
+login	Masuk
+createAccount	Buat akun
