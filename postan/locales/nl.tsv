@@ -1,0 +1,80 @@
+# SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
+# SPDX-License-Identifier: MIT
+Your text is still here.	Je tekst staat er nog.
+It took too long. Try again.	Het duurde te lang. Probeer het opnieuw.
+Use your Mastodon account	Gebruik je Mastodon-account
+%server% shows it after you sign in	%server% toont hem nadat je bent ingelogd
+The Mastodon accounts that you use here	De Mastodon-accounts die je hier gebruikt
+Back	Terug
+Close	Sluiten
+Redo	Opnieuw
+Postan settings	Instellingen van Postan
+Quit	Stoppen
+Updated %time%	Bijgewerkt om %time%
+The part after the last @ in your address.	Het deel na de laatste @ in je adres.
+File	Bestand
+Add account…	Account toevoegen…
+The server did not accept this. Sign in again in Settings.	De server accepteerde dit niet. Log opnieuw in bij Instellingen.
+Search	Zoeken
+Post	Bericht
+Edit	Bewerken
+Accounts	Accounts
+Copy	Kopiëren
+%count% unread	%count% ongelezen
+The server did not do this.	De server heeft dit niet gedaan.
+Server:	Server:
+Likes	Vind-ik-leuks
+Settings…	Instellingen…
+Only pictures, video and sound can go with a post.	Bij een bericht kunnen alleen afbeeldingen, video en geluid.
+Close side	Zijkant sluiten
+Code:	Code:
+Check for new posts	Nieuwe berichten ophalen
+Account:	Account:
+About Postan	Over Postan
+The program	Het programma
+Show boosts in Home	Boosts tonen in Start
+Enter a code…	Code invoeren…
+Boosts	Boosts
+Always show posts with a content warning	Berichten met een waarschuwing altijd tonen
+Replies, mentions and quotes	Reacties, vermeldingen en citaten
+No Mastodon server found at %server%. Check the name.	Geen Mastodon-server gevonden op %server%. Controleer de naam.
+The words	De woorden
+Undo	Ongedaan maken
+Signing in did not work: %error%	Inloggen is niet gelukt: %error%
+Polls and other news	Peilingen en ander nieuws
+Enter the code	Voer de code in
+Select all	Alles selecteren
+Read and write on Mastodon.	Lezen en schrijven op Mastodon.
+Sending…	Verzenden…
+This window continues by itself when you are done.	Dit venster gaat vanzelf verder als je klaar bent.
+Sign in again	Opnieuw inloggen
+View	Weergave
+What the timelines show	Wat de tijdlijnen tonen
+Open in browser	Openen in browser
+Continue in your browser	Ga verder in je browser
+Always show sensitive pictures	Gevoelige afbeeldingen altijd tonen
+Paste	Plakken
+Notifications	Meldingen
+Cut	Knippen
+Not connected	Niet verbonden
+The server did not let you in, or you signed in with another account.	De server liet je niet binnen, of je logde in met een ander account.
+Show replies in Home	Reacties tonen in Start
+Reading	Lezen
+You have to sign in again.	Je moet opnieuw inloggen.
+You will not see each other's posts any more.	Jullie zien elkaars berichten dan niet meer.
+The server did not let you in.	De server liet je niet binnen.
+Made for R5 Operating System	Gemaakt voor R5 Operating System
+The server is busy. Try again in a few minutes.	De server is druk. Probeer het over een paar minuten opnieuw.
+Log out of %account%?\n\nThe account also goes out of Online accounts. Your posts stay at the server.	Uitloggen bij %account%?\n\nHet account verdwijnt ook uit Online accounts. Je berichten blijven op de server.
+New followers	Nieuwe volgers
+That is not a code of the server.	Dat is geen code van de server.
+Open again	Opnieuw openen
+Check	Ophalen
+There are as many files as the server takes.	Er zijn al zoveel bestanden als de server toestaat.
+What you get a notification of	Waarvan je een melding krijgt
+The server does not take this kind of file.	De server accepteert dit soort bestand niet.
+Sign in to %server% there	Log daar in op %server%
+Show notifications	Meldingen tonen
+The file is too large for the server.	Het bestand is te groot voor de server.
+The server already has this post, as %visibility%. That cannot be changed. Delete it first, and then publish this one.	De server heeft dit bericht al, als %visibility%. Dat kan niet meer veranderen. Verwijder het eerst en publiceer dit dan.
+The server did not answer. The old post may still be there: look before you publish this one.	De server gaf geen antwoord. Het oude bericht staat er misschien nog: kijk dat na voordat je dit publiceert.
