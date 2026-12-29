@@ -61,7 +61,7 @@ public:
 			new FourField()),
 		fFirst(FourGame::kYellow),
 		fNextOfTwo(FourGame::kYellow),
-		fWon(),
+		fGamesWon(),
 		fRandom(std::random_device()()),
 		fSounds("sounds", kSounds, sizeof(kSounds) / sizeof(kSounds[0]))
 	{
@@ -128,7 +128,7 @@ protected:
 			== FourGame::kBlue ? FourGame::kBlue : FourGame::kYellow;
 		for (int i = 0; i <= kTwoPlayers; i++) {
 			for (int player = 0; player < 2; player++) {
-				fWon[i][player] = std::max((int32)0,
+				fGamesWon[i][player] = std::max((int32)0,
 					game.GetInt32("won", 2 * i + player, 0));
 			}
 		}
@@ -140,7 +140,7 @@ protected:
 		game.AddInt32("first", fFirst);
 		for (int i = 0; i <= kTwoPlayers; i++) {
 			for (int player = 0; player < 2; player++)
-				game.AddInt32("won", fWon[i][player]);
+				game.AddInt32("won", fGamesWon[i][player]);
 		}
 	}
 
@@ -184,7 +184,7 @@ protected:
 				false);
 			return;
 		}
-		fWon[Size()][winner]++;
+		fGamesWon[Size()][winner]++;
 		const bool won = _IsForTwo() || winner == FourGame::kYellow;
 		fSounds.Play(won ? kWinSound : kLostSound);
 		BString text(B_TRANSLATE("Turns: %count%"));
@@ -209,8 +209,8 @@ protected:
 		// While a disc falls it is still that player's turn.
 		const int player = busy ? 1 - game.Turn() : game.Turn();
 		BString won;
-		won << fWon[Size()][FourGame::kYellow] << " : "
-			<< fWon[Size()][FourGame::kBlue];
+		won << fGamesWon[Size()][FourGame::kYellow] << " : "
+			<< fGamesWon[Size()][FourGame::kBlue];
 		const char* title;
 		const char* note;
 		if (game.IsOver() && !busy) {
@@ -325,7 +325,7 @@ private:
 	int32				fFirst;
 		// against the computer
 	int32				fNextOfTwo;
-	int32				fWon[kTwoPlayers + 1][2];
+	int32				fGamesWon[kTwoPlayers + 1][2];
 	uint32				fRandom;
 	GameSounds			fSounds;
 };
