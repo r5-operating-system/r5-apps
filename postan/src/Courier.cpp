@@ -69,19 +69,19 @@ Courier::Do(const Work& work)
 	fState->waiting.push_back(work);
 	if (fState->threads >= kMostThreads)
 		return;
-	std::shared_ptr<State>* const state = new std::shared_ptr<State>(fState);
+	std::unique_ptr<std::shared_ptr<State>> state(
+		new std::shared_ptr<State>(fState));
 	const thread_id thread = spawn_thread(_Thread, "courier",
-		B_NORMAL_PRIORITY, state);
+		B_NORMAL_PRIORITY, state.get());
 	if (thread < 0) {
 		// a thread that runs already does it
-		delete state;
 		return;
 	}
 	fState->threads++;
 	atomic_add(&sThreads, 1);
-	resume_thread(thread);
 	// the thread deletes it
-	// cppcheck-suppress memleak
+	state.release();
+	resume_thread(thread);
 }
 
 
