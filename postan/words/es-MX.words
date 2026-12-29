@@ -1,0 +1,162 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/es-MX.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Inicio
+messages	Mensajes
+notifications	Notificaciones
+explore	Explorar
+feeds	Cronologías Públicas
+saved	Publicaciones Guardadas
+liked	Publicaciones Favoritas
+account	Cuenta
+custom	Cronologías personalizadas
+tags	Etiquetas seguidas
+newPost	Nueva publicación
+search	Busca o pega un enlace...
+reply	Responder
+boost	Impulsar
+unboost	Deshacer impulso
+like	Me gusta
+unlike	Ya no me gusta
+save	Guardar publicación
+unsave	Eliminar de guardados
+more	Más
+quote	Citar
+translate	Traducir
+quoteGone	Publicación no disponible
+sensitive	Contenido sensible
+edited	Última edición %date%
+showOriginal	Mostrar original
+copyLink	Copiar enlace al estado
+muteConversation	Silenciar conversación
+unmuteConversation	Dejar de silenciar conversación
+editPost	Editar
+redraft	Eliminar y volver a redactar
+delete	Eliminar
+boosted	Impulsado por %name%
+postBy	Publicación de @%name%
+replyingTo	En respuesta a %name%
+showPost	Mostrar publicación
+hidePost	Ocultar publicación
+showMedia	Mostrar multimedia
+alt	ALT
+newItems	{0, plural, one {# nuevo elemento} other {# nuevos elementos}}
+markRead	Marcar todas como leídas
+toTop	Ir arriba
+showBoosts	Mostrar impulsos
+showReplies	Mostrar respuestas
+all	Todos
+mentions	Menciones
+isReply	Respuesta
+isMessage	Mensaje
+isMention	Mención
+isQuote	%name% citó tu publicación
+didLike	A %name% le gustó tu publicación
+didLikeMany	A %name% y a {0, plural, one {# más} other {# más}} les gustó tu publicación
+didBoost	%name% ha impulsado tu publicación
+didBoostMany	%name% y {0, plural, one {# otro} other {# otros}} impulsaron tu publicación
+didFollow	%name% te empezó a seguir
+didFollowMany	%name% y {0, plural, one {# otro} other {# otros}} te han seguido
+wantsFollow	%name% ha solicitado seguirte
+didPost	%name% acaba de publicar
+didUpdate	%name% editó una publicación
+pollEnded	Una encuesta en la que has votado ha terminado
+ownPollEnded	Tu encuesta ha terminado
+compose	Nueva publicación
+composeEdit	Editar publicación
+publish	Publicar
+saveEdit	Guardar
+visibility	Visibilidad
+public	Público
+followersOnly	Seguidores (y menciones)
+hide	Ocultar de los resultados de búsqueda
+hideHint	También se aplica a las cronologías de descubrimiento
+unlisted	Público, oculto en la búsqueda
+toMessage	Convertir a mensaje privado
+private	Privado
+warning	Añadir aviso de contenido...
+media	Añadir imágenes, un video o un archivo de audio
+blurMedia	Difuminar multimedia
+missingAlt	A tu archivo adjunto le falta el texto alternativo.
+tooLong	La publicación excede el máximo de caracteres
+discardTitle	Descartar el borrador
+discardBody	Ya tienes un borrador en curso. ¿Qué te gustaría hacer?
+keepDraft	Continuar con el borrador
+deleteDraft	Eliminar el borrador
+altTitle	Añadir texto alternativo
+altHint	Describe esto para personas con discapacidad visual…
+altHintSound	Describe esto para personas con discapacidad auditiva…
+cancel	Cancelar
+done	Hecho
+deleteTitle	¿Deseas eliminar la publicación?
+deleteBody	¿Estás seguro de que quieres eliminar esta publicación?
+redraftTitle	¿Deseas eliminar y volver a redactar la publicación?
+redraftBody	¿Estás seguro de que quieres eliminar esta publicación y volver a redactarla? Se perderán tanto los «Me gusta» como los impulsos, y las respuestas a la publicación original quedarán sin referencia.
+follow	Seguir
+followBack	Seguir también
+unfollow	Dejar de seguir
+requestFollow	Solicitar seguimiento
+cancelRequest	Cancelar solicitud
+followsYou	Te sigue
+blocked	Bloqueado
+muted	Silenciado
+bot	Automatizada
+mute	Silenciar a @%name%
+unmute	Dejar de silenciar a @%name%
+block	Bloquear a @%name%
+unblock	Desbloquear a @%name%
+report	Reportar @%name%
+posts	{0, plural, one {%counter% publicación} other {%counter% publicaciones}}
+following	{0, plural, one {%counter% siguiendo} other {%counter% siguiendo}}
+followers	{0, plural, one {%counter% seguidor} other {%counter% seguidores}}
+activity	Actividad
+mediaTab	Multimedia
+featured	Destacado
+trendingPosts	Publicaciones
+trendingTags	Etiquetas
+people	Personas
+feedAll	Todas
+feedLocal	Este servidor
+feedRemote	Otros servidores
+whoToFollow	Recomendamos seguir
+noHome	¡Tu cronología está vacía! Sigue a más gente para llenarla.
+noMessages	Aún no tienes ningún mensaje directo. Cuando envíes o recibas uno, se mostrará aquí.
+noNotifications	No tienes ninguna notificación aún. Interactúa con otros para empezar una conversación.
+noExplore	Nada es tendencia en este momento. ¡Revisa más tarde!
+noPublic	¡Aquí no hay nada! Escribe algo públicamente o sigue manualmente a usuarios de otros servidores para llenarlo
+noSaved	Aún no tienes ninguna publicación guardada como marcador. Cuando guardes una, se mostrará aquí.
+noLiked	Aún no has enviado un me gusta a ninguna publicación. Cuando lo hagas, esta aparecerá aquí.
+noTag	No hay nada en esta etiqueta aún.
+noFeed	Aún no hay nada en esta cronología personalizada. Cuando los miembros de esta cronología publiquen nuevos estados, estos aparecerán aquí.
+noPosts	¡No hay publicaciones aquí!
+noFeatured	Esta cuenta no ha destacado nada todavía.
+noResults	No hay resultados.
+loading	Cargando…
+networkError	Error de red
+retry	Inténtalo de nuevo
+now	ahora
+minutes	%number% m
+hours	%number% h
+days	%number% d
+pollClosed	Cerrada
+pollResults	Ver resultados
+pollPeople	{0, plural, one {# persona} other {# personas}}
+pollVotes	{0, plural, one {# voto} other {# votos}}
+vote	Votar
+voted	Has votado a favor de esta respuesta
+reportTitle	Cuéntanos qué está pasando con esta publicación
+reportHint	Selecciona la mejor coincidencia
+reportDislike	No me gusta
+reportSpam	Es spam
+reportLegal	Es ilegal
+reportOther	Es algo más
+reportComment	Comentarios adicionales
+reportForward	Reenviar a %target%
+reportSend	Enviar
+login	Iniciar sesión
+createAccount	Crear cuenta
+logout	Cerrar Sesión

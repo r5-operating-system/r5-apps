@@ -1,0 +1,50 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/ka.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	საწყისი
+notifications	შეტყობინებები
+reply	პასუხი
+boost	ბუსტი
+unboost	ბუსტის მოხსნა
+more	მეტი
+sensitive	მგრძნობიარე კონტენტი
+copyLink	Copy link to status
+muteConversation	გააჩუმე საუბარი
+unmuteConversation	საუბარზე გაჩუმების მოშორება
+redraft	გაუქმდეს და გადანაწილდეს
+delete	წაშლა
+boosted	%name% დაიბუსტა
+showBoosts	ბუსტების ჩვენება
+showReplies	პასუხების ჩვენება
+didBoost	%name%-მა დაბუსტა თქვენი სტატუსი
+didFollow	%name% გამოგყვათ
+public	საჯარო
+media	მედიის დამატება
+deleteBody	დარწმუნებული ხართ, გსურთ გააუქმოთ ეს სტატუსი?
+follow	გაყოლა
+unfollow	ნუღარ მიჰყვები
+bot	ბოტი
+mute	გააჩუმე @%name%
+unmute	ნუღარ აჩუმებ @%name%-ს
+block	დაბლოკე @%name%
+unblock	განბლოკე @%name%
+report	დაარეპორტე @%name%
+mediaTab	მედია
+noNotifications	ჯერ შეტყობინებები არ გაქვთ. საუბრის დასაწყებად იურთიერთქმედეთ სხვებთან.
+noPublic	აქ არაფერია! შესავსებად, დაწერეთ რაიმე ღიად ან ხელით გაჰყევით მომხმარებლებს სხვა ინსტანციებისგან
+noSaved	You don't have any bookmarked toots yet. When you bookmark one, it will show up here.
+noTag	ამ ჰეშტეგში ჯერ არაფერია.
+noPosts	No toots here!
+retry	სცადეთ კიდევ ერთხელ
+now	ახლა
+minutes	%number%წთ
+hours	%number%სთ
+days	%number%დღ
+reportComment	დამატებითი კომენტარები
+reportForward	ფორვარდი %target%-ს
+reportSend	გადაცემა
+login	შესვლა

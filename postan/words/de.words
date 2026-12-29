@@ -1,0 +1,162 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/de.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Startseite
+messages	Direktnachrichten
+notifications	Benachrichtigungen
+explore	Entdecken
+feeds	Öffentliche Feeds
+saved	Lesezeichen
+liked	Favorisierte Beiträge
+account	Konto
+custom	Eigene Feeds
+tags	Abonnierte Hashtags
+newPost	Neuer Beitrag
+search	Suchen oder Link einfügen …
+reply	Antworten
+boost	Teilen
+unboost	Nicht mehr teilen
+like	Favorisieren
+unlike	Nicht mehr favorisieren
+save	Lesezeichen setzen
+unsave	Lesezeichen entfernen
+more	Mehr
+quote	Zitieren
+translate	Übersetzen
+quoteGone	Beitrag nicht verfügbar
+sensitive	Inhaltswarnung
+edited	Zuletzt am %date% bearbeitet
+showOriginal	Ursprünglichen Beitrag anzeigen
+copyLink	Link zum Beitrag kopieren
+muteConversation	Unterhaltung stummschalten
+unmuteConversation	Stummschaltung der Unterhaltung aufheben
+editPost	Beitrag bearbeiten
+redraft	Löschen und neu erstellen
+delete	Beitrag löschen
+boosted	%name% teilte
+postBy	Beitrag von %name%
+replyingTo	Antwort an %name%
+showPost	Beitrag anzeigen
+hidePost	Beitrag ausblenden
+showMedia	Inhalt anzeigen
+alt	ALT
+newItems	{0, plural, one {# neuer Beitrag} other {# neue Beiträge}}
+markRead	Alles als gelesen markieren
+toTop	Zum Seitenanfang
+showBoosts	Geteilte Beiträge anzeigen
+showReplies	Antworten zu Beiträgen anzeigen
+all	Alles
+mentions	Erwähnungen
+isReply	Antwort
+isMessage	Nachricht
+isMention	Erwähnung
+isQuote	%name% zitierte deinen Beitrag
+didLike	%name% favorisierte deinen Beitrag
+didLikeMany	%name% und {0, plural, one {ein weiteres Profil} other {# weitere Profile}} favorisierten deinen Beitrag
+didBoost	%name% teilte deinen Beitrag
+didBoostMany	%name% und {0, plural, one {# weiteres Profil} other {# weitere Profile}} teilten deinen Beitrag
+didFollow	%name% folgt dir
+didFollowMany	%name% und {0, plural, one {# weiteres Profil} other {# weitere Profile}} folgen dir
+wantsFollow	%name% möchte dir folgen
+didPost	%name% veröffentlichte …
+didUpdate	%name% bearbeitete einen Beitrag
+pollEnded	Eine Umfrage, an der du teilgenommen hast, ist beendet
+ownPollEnded	Deine Umfrage ist beendet
+compose	Neuer Beitrag
+composeEdit	Beitrag bearbeiten
+publish	Veröffentlichen
+saveEdit	Speichern
+visibility	Sichtbarkeit
+public	Öffentlich
+followersOnly	Follower & Erwähnte
+hide	In Suchanfragen ausblenden
+hideHint	Wirkt sich auch auf andere Feeds zum Entdecken neuer Inhalte aus
+unlisted	Öffentlich – aus Suchergebnissen ausgeblendet
+toMessage	In Direktnachricht umwandeln
+private	Direktnachricht
+warning	Inhaltswarnung hinzufügen …
+media	Bilder, Video oder Audio hinzufügen
+blurMedia	Alle Medien unkenntlich machen
+missingAlt	Deinem Anhang fehlt eine Beschreibung.
+tooLong	Beitrag überschreitet maximale Zeichenlänge
+discardTitle	Entwurf verwerfen
+discardBody	Ein Entwurf ist bereits vorhanden. Was möchtest du tun?
+keepDraft	Entwurf weiterbearbeiten
+deleteDraft	Entwurf löschen
+altTitle	Bildbeschreibung hinzufügen
+altHint	Beschreibe den Inhalt für Menschen, die blind oder sehbehindert sind …
+altHintSound	Beschreibe den Inhalt für Menschen, die taub oder hörbehindert sind …
+cancel	Abbrechen
+done	Fertig
+deleteTitle	Beitrag löschen?
+deleteBody	Möchtest du diesen Beitrag wirklich löschen?
+redraftTitle	Beitrag löschen & neu verfassen?
+redraftBody	Möchtest du diesen Beitrag wirklich löschen und neu verfassen? Alle Favoriten sowie die bisher geteilten Beiträge werden verloren gehen und Antworten auf den ursprünglichen Beitrag verlieren den Zusammenhang.
+follow	Folgen
+followBack	Ebenfalls folgen
+unfollow	Entfolgen
+requestFollow	Folgen anfragen
+cancelRequest	Anfrage zurückziehen
+followsYou	Folgt dir
+blocked	Blockiert
+muted	Stummgeschaltet
+bot	Bot
+mute	@%name% stummschalten
+unmute	Stummschaltung von @%name% aufheben
+block	@%name% blockieren
+unblock	Blockierung von %name% aufheben
+report	@%name% melden
+posts	{0, plural, one {%counter% Beitrag} other {%counter% Beiträge}}
+following	{0, plural, one {%counter% Folge ich} other {%counter% Folge ich}}
+followers	{0, plural, one {%counter% Follower} other {%counter% Follower}}
+activity	Aktivitäten
+mediaTab	Medien
+featured	Vorgestellt
+trendingPosts	Beiträge
+trendingTags	Hashtags
+people	Profile
+feedAll	Alle Server
+feedLocal	Dieser Server
+feedRemote	Externe Server
+whoToFollow	Wem folgen?
+noHome	Die Timeline deiner Startseite ist leer! Folge mehr Leuten, um sie zu füllen.
+noMessages	Es liegen noch keine Direktnachrichten vor. Sobald du eine Direktnachricht verschickt oder empfangen hast, wird sie hier angezeigt.
+noNotifications	Du hast noch keine Benachrichtigungen. Sobald andere Profile mit dir ins Gespräch kommen bzw. sie mit dir interagieren, wirst du an dieser Stelle darüber informiert.
+noExplore	Momentan trendet nichts. Schau später wieder vorbei!
+noPublic	Hier ist nichts zu sehen! Schreibe einen öffentlichen Beitrag oder folge Profilen von anderen Servern im Fediverse, um die Timeline zu füllen
+noSaved	Du hast bisher keine Beiträge mit einem Lesezeichen versehen. Sobald du einen Beitrag mit einem Lesezeichen markierst, wird er hier erscheinen.
+noLiked	Du hast noch keinen Beitrag favorisiert. Sobald du Beiträge favorisiert hast, werden sie hier angezeigt.
+noTag	Unter diesem Hashtag gibt es noch nichts.
+noFeed	Dieser Feed ist derzeit leer. Wenn Mitglieder des Feeds neue Beiträge veröffentlichen, werden sie hier erscheinen.
+noPosts	Keine Beiträge vorhanden!
+noFeatured	Dieser Account hat noch nichts vorgestellt.
+noResults	Keine Ergebnisse.
+loading	Lädt …
+networkError	Netzwerkfehler
+retry	Erneut versuchen
+now	jetzt
+minutes	%number% Min.
+hours	%number% Std.
+days	%number% T.
+pollClosed	Beendet
+pollResults	Ergebnisse ansehen
+pollPeople	{0, plural, one {# Person} other {# Personen}}
+pollVotes	{0, plural, one {# Stimme} other {# Stimmen}}
+vote	Abstimmen
+voted	Du hast für diese Auswahl gestimmt
+reportTitle	Sag uns, was das Problem mit diesem Beitrag ist
+reportHint	Wähle die passendste Kategorie
+reportDislike	Das gefällt mir nicht
+reportSpam	Das ist Spam
+reportLegal	Das ist rechtswidrig
+reportOther	Es ist etwas anderes
+reportComment	Ergänzende Hinweise
+reportForward	Meldung auch an den externen Server %target% weiterleiten
+reportSend	Senden
+login	Anmelden
+createAccount	Konto erstellen
+logout	Abmelden

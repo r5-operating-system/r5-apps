@@ -1,0 +1,87 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/ast.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Aniciu
+notifications	Avisos
+reply	Responder
+boost	Compartir
+more	Más
+translate	Traducir
+sensitive	Conteníu sensible
+showOriginal	Amosar l'orixinal
+copyLink	Copiar l'enllaz a la publicación
+muteConversation	Desactivar los avisos de la conversación
+unmuteConversation	Activar los avisos de la conversación
+redraft	Desaniciar y reeditar
+delete	Desaniciar
+boosted	%name% compartió
+newItems	{0, plural, one {# elementu nuevu} other {# elementos nuevos}}
+showBoosts	Amosar los artículos compartíos
+showReplies	Amosar les rempuestes
+all	Too
+mentions	Menciones
+isReply	Responder
+isMention	Mención
+didBoost	%name% compartió la to publicación
+didFollow	%name% siguióte
+wantsFollow	%name% solicitó siguite
+didPost	%name% ta acabante d'espublizar
+didUpdate	%name% editó una publicación
+pollEnded	Finó una encuesta na que votesti
+public	Publicación pública
+media	Amestar ficheros multimedia
+altTitle	Amestar testu alternativu
+cancel	Encaboxar
+done	Fecho
+deleteTitle	¿Quies desaniciar esta publicación?
+deleteBody	¿De xuru que quies desaniciar esta publicación?
+redraftTitle	¿Desaniciar y reeditar la publicación?
+follow	Siguir
+followBack	Siguir tamién
+unfollow	Dexar de siguir
+bot	Automatizóse
+mute	Desactivar los avisos de @%name%
+unmute	Activar los avisos de @%name%
+block	Bloquiar a @%name%
+unblock	Desbloquiar a @%name%
+report	Informar de @%name%
+mediaTab	Multimedia
+trendingPosts	Artículos
+trendingTags	Etiquetes
+people	Perfiles
+feedAll	Tolos sirvidores
+feedLocal	Esti sirvidor
+feedRemote	Otros sirvidores
+whoToFollow	A quién siguir
+noHome	¡La to llinia de tiempu ta balera! Sigui a cuentes pa enllenala.
+noNotifications	Nun tienes nengún avisu. Cuando otros perfiles interactúen contigo, apaez equí.
+noExplore	Agora nun hai nada en tendencia. ¡Volvi equí dempués!
+noPublic	¡Equí nun hai nada! Escribi daqué públicamente o sigui a perfiles d'otros sirvidores pa enllenar esta seición
+noSaved	Nun tienes nenguna publicación en Marcadores. Cuando amiestes dalguna, va apaecer equí.
+noTag	Entá nun hai nada con esta etiqueta.
+noPosts	¡Equí nun hai nenguna publicación!
+loading	Cargando…
+networkError	Fallu de rede
+retry	Retentar
+now	agora
+minutes	%number% m
+hours	%number% h
+days	%number% d
+pollClosed	Finó
+pollResults	Ver los resultaos
+pollPeople	{0, plural, one {# persona} other {# persones}}
+pollVotes	{0, plural, one {# votu} other {# votos}}
+reportHint	Escueyi la meyor opción
+reportDislike	Nun me presta
+reportSpam	Ye spam
+reportLegal	Ye illegal
+reportOther	Ye daqué más
+reportComment	Comentarios adicionales
+reportForward	Reunviar a %target%
+reportSend	Unviar
+login	Aniciar la sesión
+createAccount	Crear una cuenta

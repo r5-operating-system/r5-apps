@@ -1,0 +1,94 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/ms.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Laman utama
+notifications	Pemberitahuan
+reply	Balas
+boost	Galakkan
+unboost	Nyahgalakkan
+more	Lagi
+translate	Menterjemah
+sensitive	Kandungan sensitif
+showOriginal	Paparkan yang asal
+copyLink	Salin pautan ke hantaran
+muteConversation	Redamkan perbualan
+unmuteConversation	Nyahredamkan perbualan
+editPost	Sunting
+redraft	Padam & rangka semula
+delete	Padam
+boosted	%name% galakkan
+newItems	{0, plural, one {# item baharu} other {# item baharu}}
+showBoosts	Tunjukkan galakan
+showReplies	Tunjukkan balasan
+all	Semua
+mentions	Sebutan
+didBoost	%name% menggalak hantaran anda
+didBoostMany	%name% dan {0, plural, other {# orang lain}} telah galakkan hantaran anda
+didFollow	%name% mengikuti anda
+wantsFollow	%name% meminta untuk mengikuti anda
+didPost	%name% baru sahaja mengirim hantaran
+didUpdate	%name% menyunting hantaran
+ownPollEnded	Undian anda telah tamat
+public	Awam
+media	Tambah fail imej, video atau audio
+altTitle	Tambah teks alternatif
+altHint	Terangkan untuk OKU penglihatan…
+altHintSound	Terangkan untuk OKU pendengaran…vorite
+cancel	Batal
+done	Selesai
+deleteTitle	Padam hantaran?
+deleteBody	Adakah anda pasti anda ingin memadam hantaran ini?
+redraftTitle	Padam & gubah semula hantaran?
+redraftBody	Adakah anda pasti anda ingin memadam hantaran ini dan gubal semula? Sukaan dan galakan akan hilang, dan balasan ke hantaran asal akan menjadi yatim.
+follow	Ikuti
+followBack	Ikut balik
+unfollow	Nyahikut
+bot	Automatik
+mute	Redamkan @%name%
+unmute	Nyahbisukan @%name%
+block	Sekat @%name%
+unblock	Nyahsekat @%name%
+report	Laporkan @%name%
+posts	{0, plural, other {%counter% siaran}}
+following	{0, plural, other {%counter% ikutan}}
+followers	{0, plural, one {%counter% pengikut} other {%counter% pengikut}}
+mediaTab	Media
+trendingPosts	Hantar
+trendingTags	-Hashtags
+people	Orang
+feedAll	Semua
+feedLocal	Server ini
+feedRemote	Server lain
+noNotifications	Anda belum ada sebarang pemberitahuan. Apabila orang lain berinteraksi dengan anda, ia akan muncul di sini.
+noExplore	Tiada apa-apa yang sohor kini sekarang. Semaklah kemudian!
+noPublic	Tiada apa-apa di sini! Tulis sesuatu secara awam, atau ikuti pengguna daripada pelayan lain secara manual untuk mengisinya
+noSaved	Anda belum ada hantaran yang ditanda buku. Apabila anda menanda buku sesuatu, ia akan muncul di sini.
+noTag	Belum ada apa-apa dengan tanda pagar ini.
+noPosts	Tiada hantaran di sini!
+loading	Memuatkan…
+networkError	Ralat rangkaian
+retry	Cuba lagi
+now	sekarang
+minutes	%number%m
+hours	%number%j
+days	%number%h
+pollClosed	Ditutup
+pollResults	Hasil carian
+pollPeople	{0, plural, other {# orang}}
+pollVotes	{0, plural, other {# undian}}
+vote	Undi
+voted	Anda mengundi jawapan ini
+reportHint	Pilih yang terdekat
+reportDislike	Saya tidak suka
+reportSpam	Inilah spam
+reportLegal	Ia haram
+reportOther	Inilah sesuatu yang lain
+reportComment	Ulasan tambahan
+reportForward	Panjangkan ke %target%
+reportSend	Serah
+login	Daftar masuk
+createAccount	Cipta akaun

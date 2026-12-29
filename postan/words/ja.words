@@ -1,0 +1,146 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/ja.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	ホーム
+messages	メッセージ
+notifications	通知
+explore	検索
+feeds	公開フィード
+saved	保存した投稿
+liked	いいねした投稿
+account	アカウント
+custom	カスタムフィード
+tags	フォロー中のハッシュタグ
+newPost	新しい投稿
+reply	返信
+boost	ブースト
+unboost	ブースト解除
+like	いいね
+unlike	いいね取消
+save	投稿を保存
+unsave	非保存にする
+more	もっと見る
+quote	引用
+translate	翻訳
+sensitive	閲覧注意
+edited	最終更新日 %date%
+showOriginal	原文を表示
+copyLink	投稿へのリンクをコピー
+muteConversation	会話をミュート
+unmuteConversation	会話のミュートを解除
+editPost	編集
+redraft	削除して下書きに戻す
+delete	削除
+boosted	%name%さんがブースト
+postBy	%name%さんの投稿
+showPost	投稿を見る
+hidePost	投稿を隠す
+showMedia	メディアを表示
+alt	ALT
+newItems	%counter%件の新着
+markRead	全て既読にする
+showBoosts	ブースト表示
+showReplies	返信表示
+all	すべて
+mentions	返信
+isReply	返信
+isMention	メンション
+isQuote	%name%さんが引用しました
+didLike	%name%さんがいいねしました
+didLikeMany	%name%さんとほか{0, plural, other {#人}}がいいねしました
+didBoost	%name%さんがあなたの投稿をブーストしました
+didBoostMany	%name%さんとほか{0, plural, other {#人}}がブーストしました
+didFollow	%name%さんにフォローされました
+didFollowMany	%name%さんとほか{0, plural, other {#人}}にフォローされました
+wantsFollow	%name%さんがあなたにフォローリクエストしました
+didPost	%name%さんが投稿しました
+didUpdate	%name%さんが投稿を編集しました
+pollEnded	投票したアンケートが終了しました
+ownPollEnded	アンケートが終了しました
+compose	新規投稿
+composeEdit	投稿の編集
+publish	投稿
+saveEdit	保存
+visibility	公開範囲
+public	公開
+followersOnly	フォロワー (+メンション先)
+hide	検索結果から隠す
+warning	閲覧注意を追加…
+media	メディアを追加 (複数の画像または1つの動画か音声ファイル)
+missingAlt	添付に代替テキストがありません。
+discardTitle	下書きの破棄
+discardBody	下書きがあります。どうしますか？
+keepDraft	下書きを続ける
+deleteDraft	下書きを削除する
+altTitle	代替テキストを追加
+altHint	目が不自由な方のために説明してください…
+altHintSound	耳の不自由な方のために説明してください…
+cancel	キャンセル
+done	完了
+deleteTitle	投稿を削除しようとしています
+deleteBody	本当に削除しますか？
+redraftTitle	投稿の削除と下書きの再作成
+redraftBody	投稿を削除して下書きに戻します。この投稿へのお気に入り登録やブーストは失われ、返信は孤立することになります。よろしいですか？
+follow	フォロー
+followBack	フォローバック
+unfollow	フォロー解除
+requestFollow	フォローリクエスト
+cancelRequest	リクエストをキャンセル
+followsYou	フォローされています
+blocked	ブロック中
+muted	ミュート中
+bot	Bot
+mute	@%name%さんをミュート
+unmute	@%name%さんのミュートを解除
+block	@%name%さんをブロック
+unblock	@%name%さんのブロックを解除
+report	@%name%さんを通報
+posts	{0, plural, other {%counter% 投稿}}
+following	{0, plural, other {%counter% フォロー}}
+followers	{0, plural, other {%counter% フォロワー}}
+activity	アクティビティ
+mediaTab	メディア
+featured	注目
+trendingPosts	投稿
+trendingTags	ハッシュタグ
+people	ユーザー
+feedAll	すべて
+feedLocal	このサーバー
+feedRemote	ほかのサーバー
+whoToFollow	フォローを増やしてみませんか？
+noHome	ホームタイムラインはまだ空っぽです。だれかをフォローして埋めてみましょう。
+noNotifications	まだ通知がありません。他の人とふれ合って会話を始めましょう。
+noExplore	まだ何もありません。後で確認してください。
+noPublic	ここにはまだ何もありません！ 公開で何かを投稿したり、他のサーバーのユーザーをフォローしたりしていっぱいにしましょう
+noSaved	まだ何もブックマーク登録していません。ブックマーク登録するとここに表示されます。
+noTag	このハッシュタグはまだ使われていません。
+noPosts	投稿がありません！
+noResults	結果なし。
+loading	読み込み中…
+networkError	ネットワークエラー
+retry	再試行
+now	今
+minutes	%number%分前
+hours	%number%時間前
+days	%number%日前
+pollClosed	終了
+pollResults	結果を表示
+pollPeople	%counter%人
+pollVotes	%counter%票
+vote	投票
+voted	この項目に投票しました
+reportHint	近いものを選択してください
+reportDislike	興味がありません
+reportSpam	これはスパムです
+reportLegal	違法です
+reportOther	その他
+reportComment	追加コメント
+reportForward	%target%に転送する
+reportSend	通報する
+login	ログイン
+createAccount	アカウント作成
+logout	サインアウト

@@ -1,0 +1,41 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/zgh.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	ⴰⵙⵏⵓⴱⴳ
+notifications	ⵜⵉⵏⵖⵎⵉⵙⵉⵏ
+reply	ⵔⴰⵔ
+more	ⵓⴳⴳⴰⵔ
+copyLink	Copy link to status
+muteConversation	ⵥⵥⵉⵥⵏ ⴰⵎⵙⴰⵡⴰⵍ
+delete	ⴽⴽⵙ
+newItems	{0, plural, one {# ⵓⴼⵔⴷⵉⵙ ⴰⵎⴰⵢⵏⵓ} other {# ⵉⴼⵔⴷⴰⵙ ⵉⵎⴰⵢⵏⵓⵜⵏ}}
+all	ⴰⴽⴽⵯ
+didBoost	%name% boosted your status
+didFollow	ⵉⴹⴼⴼⴰⵔ ⴽ %name%
+public	ⵜⴰⴳⴷⵓⴷⴰⵏⵜ
+media	ⵔⵏⵓ ⵜⴰⵡⵍⴰⴼⵜ, ⴰⴼⵉⴷⵢⵓ ⵏⵖ ⴰⴼⴰⵢⵍⵓ ⵙ ⵉⵎⵙⵍⵉ
+deleteBody	ⵉⵙ ⵏⵉⵜ ⵜⵅⵙⴷ ⴰⴷ ⵜⴽⴽⵙⴷ ⵜⴰⵥⵕⵉⴳⵜ ⴰ?
+follow	ⴹⴼⵕ
+unfollow	ⴽⴽⵙ ⴰⴹⴼⴼⵓⵕ
+bot	ⴰⴱⵓⵜ
+mute	ⵥⵥⵉⵥⵏ @%name%
+block	ⴳⴷⵍ @%name%
+mediaTab	ⴰⵙⵏⵖⵎⵉⵙ
+noSaved	You don't have any bookmarked toots yet. When you bookmark one, it will show up here.
+noPosts	No toots here!
+retry	ⴰⵍⵙ ⴰⵔⵎ
+now	ⴷⵖⵉ
+minutes	%number%ⵙⴷ
+hours	%number%ⵙⵔⴳ
+days	%number%ⴰⵙ
+pollClosed	ⵉⵜⵜⵓⵔⴳⵍ
+pollPeople	{0, plural, one {# ⵓⴼⴳⴰⵏ} other {# ⵉⴼⴳⴰⵏⵏ}}
+pollVotes	{0, plural, one {# ⵓⵙⵜⵜⴰⵢ} other {# ⵉⵙⵜⵜⴰⵢⵏ}}
+reportComment	Type or paste additional comments
+reportForward	ⵙⵙⵉⴼⴹ ⵉ %target%
+reportSend	ⴰⵣⵏ
+login	Sign in

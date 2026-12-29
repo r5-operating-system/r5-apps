@@ -1,0 +1,100 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/zh-HK.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	主頁
+notifications	通知
+newPost	新嘟文
+reply	回應
+boost	轉推
+unboost	取消轉推
+more	更多
+translate	翻譯
+sensitive	敏感內容
+edited	最後編輯於 %date%
+showOriginal	顯示原文
+copyLink	將連結複製到文章中
+muteConversation	靜音對話
+unmuteConversation	對話解除靜音
+editPost	編輯
+redraft	刪除並編輯
+delete	刪除
+boosted	%name% 轉推
+newItems	{0, plural, other {# 個新項目}}
+showBoosts	顯示被轉推的文章
+showReplies	顯示回應文章
+all	全部
+mentions	提及
+isReply	回覆
+isMention	提及
+didBoost	%name% 轉推你的文章
+didFollow	%name% 開始追蹤你
+wantsFollow	%name% 要求追蹤你
+didPost	%name% 剛發表了文章
+didUpdate	%name% 編輯了帖文
+ownPollEnded	你的投票已結束
+public	公共
+media	加入圖片、影片或音訊檔
+altTitle	新增替代文字
+cancel	取消
+done	完成
+deleteTitle	刪除帖文？
+deleteBody	你確定要刪除這文章嗎？
+redraftBody	你確定要移除並重新起草這篇帖文嗎？你將會失去最愛和轉推，而回覆也會與原始帖文斷開連接。
+follow	關注
+followBack	追蹤對方
+unfollow	取消追蹤
+requestFollow	追蹤請求
+cancelRequest	取消請求
+followsYou	正追蹤你
+blocked	已封鎖
+muted	已靜音
+bot	機械人
+mute	將 @%name% 靜音
+unmute	取消靜音 @%name%
+block	封鎖 @%name%
+unblock	解除封鎖 @%name%
+report	舉報 @%name%
+followers	{0, plural, other {%counter% 個追蹤者}}
+activity	活動
+mediaTab	媒體
+featured	精選
+trendingPosts	帖文
+trendingTags	標籤
+people	使用者
+feedAll	全部
+feedLocal	本伺服器
+feedRemote	其他伺服器
+whoToFollow	追蹤對象
+noNotifications	你沒有任何通知紀錄，快向其他用戶搭訕吧。
+noExplore	目前沒有熱門話題，請稍候再回來看看！
+noPublic	跨站時間軸暫時沒有內容！快寫一些公共的文章，或者關注另一些服務站的用戶吧！你和本站、友站的交流，將決定這裏出現的內容。
+noSaved	你還沒建立任何書籤。這裡將會顯示你建立的書籤。
+noTag	這個標籤暫時未有內容。
+noPosts	這裡還沒有嘟文！
+loading	載入中…
+networkError	網絡錯誤
+retry	重試
+now	剛剛
+minutes	%number%分鐘前
+hours	%number%小時前
+days	%number%日前
+pollClosed	已關閉
+pollResults	查看結果
+pollPeople	{0, plural, one {# 人投票} other {# 人投票}}
+pollVotes	{0, plural, one {# 票} other {# 票}}
+vote	投票
+voted	你已投票給這答案
+reportHint	選擇最佳選項
+reportDislike	我不喜歡它
+reportSpam	這是垃圾訊息
+reportLegal	這是違法
+reportOther	其他原因
+reportComment	額外訊息
+reportForward	轉寄到 %target%
+reportSend	提交
+login	登入
+createAccount	建立帳號

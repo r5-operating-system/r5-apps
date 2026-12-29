@@ -11,6 +11,7 @@
 #   NAME     the name of the package
 #   FOLDER   the folder in /boot/system/apps
 #   VER, REV the version of the package
+#   LICENSES the licences of the package, when it has more than "MIT"
 # and calls app_start, app_compile, app_program, app_check and app_package.
 set -euo pipefail
 
@@ -72,7 +73,8 @@ app_start() {
 	# Copies of the public headers, so that no path of this computer is in the
 	# program.
 	app_copy "$WORK/r5" "$R5OS"/distro/ui/*.h "$R5OS"/distro/icons/*.h \
-		"$R5OS"/distro/security/*.h "$R5OS"/distro/storage/*.h
+		"$R5OS"/distro/security/*.h "$R5OS"/distro/storage/*.h \
+		"$R5OS"/distro/online/OnlineAccounts.h
 }
 
 # app_compile <shared sources>: every source; those that more than one program
@@ -83,6 +85,7 @@ app_compile() {
 		-DAPP_VERSION="\"$VER\"" -I"$WORK/src" -I"$WORK/r5"
 		-I"$HAIKU/headers/private/app"
 		-I"$HAIKU/headers/private/interface" -I"$HAIKU/headers/private/shared"
+		-I"$HAIKU/headers/private/netservices"
 		-ffile-prefix-map="$WORK/=" -ffile-prefix-map="$HAIKU/=")
 	export CXX WORK
 	printf '%s\n' "$WORK"/src/*.cpp \
@@ -94,7 +97,9 @@ app_compile() {
 	LIBDIRS=()
 	local dir
 	for dir in preferences/r5ui preferences/r5icons preferences/r5security libs/r5storage \
-			kits/media kits/tracker kits/interface kits/locale kits/shared kits \
+			libs/r5online kits/media kits/tracker kits/interface kits/locale kits/shared \
+			kits/translation kits/network kits/network/libnetapi/ssl \
+			kits/network/libnetservices kits \
 			system/libroot; do
 		LIBDIRS+=(-L"$REL/$dir" -Wl,-rpath-link,"$REL/$dir")
 	done
@@ -182,7 +187,7 @@ architecture		x86_64
 packager		"R5 Operating System Contributors"
 vendor			"R5 Operating System"
 licenses {
-	"MIT"
+$(printf '\t"%s"\n' "${LICENSES[@]:-MIT}")
 }
 requires {
 	$HAIKU_REQUIRES

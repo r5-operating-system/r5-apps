@@ -1,0 +1,162 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/vi.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Trang chủ
+messages	Tin nhắn
+notifications	Thông báo
+explore	Khám phá
+feeds	Nguồn tút công khai
+saved	Tút đã lưu
+liked	Tút đã thích
+account	Tài khoản
+custom	Nguồn tút tùy chỉnh
+tags	Hashtag theo dõi
+newPost	Soạn tút
+search	Tìm kiếm hoặc dán liên kết…
+reply	Trả lời
+boost	Đăng lại
+unboost	Bỏ đăng lại
+like	Thích
+unlike	Bỏ thích
+save	Lưu tút
+unsave	Bỏ lưu
+more	Xem thêm
+quote	Trích dẫn
+translate	Dịch tút
+quoteGone	Tút không khả dụng
+sensitive	Nhạy cảm
+edited	Sửa lần cuối %date%
+showOriginal	Bản gốc
+copyLink	Sao chép liên kết gốc
+muteConversation	Phớt lờ thảo luận
+unmuteConversation	Bỏ phớt lờ thảo luận
+editPost	Sửa
+redraft	Xóa và viết lại
+delete	Xóa
+boosted	%name% đăng lại
+postBy	Tút của %name%
+replyingTo	Trả lời đến %name%
+showPost	Hiện tút
+hidePost	Ẩn tút
+showMedia	Hiện media
+alt	ALT
+newItems	{0, plural, one {# tút mới} other {# tút mới}}
+markRead	Đánh dấu tất cả là đã đọc
+toTop	Cuộn lên đầu trang
+showBoosts	Hiện tút đăng lại
+showReplies	Hiện tút trả lời
+all	Tất cả
+mentions	Lượt nhắc đến
+isReply	Trả lời
+isMessage	Tin nhắn
+isMention	Lượt nhắc
+isQuote	%name% đã trích dẫn tút của bạn
+didLike	%name% thích tút của bạn
+didLikeMany	%name% và {0, plural, other {# người khác}} thích tút của bạn
+didBoost	%name% đăng lại tút của bạn
+didBoostMany	%name% và {0, plural, other {# người khác}} đã đăng lại tút của bạn
+didFollow	%name% đã theo dõi bạn
+didFollowMany	%name% và {0, plural, other {# người khác}} theo dõi bạn
+wantsFollow	%name% yêu cầu theo dõi bạn
+didPost	%name% đăng tút mới
+didUpdate	%name% cập nhật tút
+pollEnded	Vốt mà bạn tham gia đã kết thúc
+ownPollEnded	Vốt của bạn đã kết thúc
+compose	Tút mới
+composeEdit	Sửa tút
+publish	Đăng
+saveEdit	Lưu
+visibility	Hiển thị
+public	Công khai
+followersOnly	Người theo dõi (+ người được nhắc đến)
+hide	Ẩn khỏi kết quả tìm kiếm
+hideHint	Áp dụng với nguồn tút khám phá
+unlisted	Công khai, ẩn khỏi tìm kiếm
+toMessage	Chuyển đổi thành tin nhắn riêng
+private	Riêng tư
+warning	Thêm cảnh báo nội dung…
+media	Thêm media (JPEG, PNG, GIF, WebM, MP4, MOV)
+blurMedia	Làm mờ media
+missingAlt	Đính kèm của bạn thiếu văn bản thay thế.
+tooLong	Vượt giới hạn số lượng ký tự
+discardTitle	Hủy bản nháp
+discardBody	Bạn đang có một bản nháp dở dang. Bạn muốn làm gì?
+keepDraft	Tiếp tục nháp
+deleteDraft	Xóa bản nháp
+altTitle	Thêm văn bản thay thế
+altHint	Mô tả cho người khiếm thị…
+altHintSound	Mô tả cho người khiếm thính…
+cancel	Hủy bỏ
+done	Xong
+deleteTitle	Xóa tút
+deleteBody	Bạn có chắc muốn xóa tút này?
+redraftTitle	Xóa & viết lại
+redraftBody	Điều này sẽ khiến những lượt thích và đăng lại của tút bị mất, cũng như những trả lời sẽ không còn nội dung gốc.
+follow	Theo dõi
+followBack	Theo dõi lại
+unfollow	Bỏ theo dõi
+requestFollow	Yêu cầu theo dõi
+cancelRequest	Hủy yêu cầu
+followsYou	Đang theo dõi bạn
+blocked	Đã chặn
+muted	Đã phớt lờ
+bot	Bot
+mute	Phớt lờ @%name%
+unmute	Bỏ phớt lờ @%name%
+block	Chặn @%name%
+unblock	Bỏ chặn @%name%
+report	Báo cáo @%name%
+posts	{0, plural, other {%counter% Tút}}
+following	{0, plural, other {%counter% theo dõi}}
+followers	{0, plural, other {%counter% người theo dõi}}
+activity	Hoạt động
+mediaTab	Kho media
+featured	Nêu bật
+trendingPosts	Tút
+trendingTags	Hashtag
+people	Mọi người
+feedAll	Toàn bộ
+feedLocal	Máy chủ này
+feedRemote	Máy chủ khác
+whoToFollow	Gợi ý theo dõi
+noHome	Trang chủ của bạn đang trống! Hãy theo dõi nhiều tài khoản hơn để lấp đầy.
+noMessages	Bạn chưa có tin nhắn nào. Khi bạn gửi hoặc nhận một tin nhắn, nó sẽ xuất hiện ở đây.
+noNotifications	Bạn chưa có thông báo nào. Hãy thử theo dõi hoặc nhắn riêng cho ai đó.
+noExplore	Chưa có gì hot. Kiểm tra lại sau!
+noPublic	Trống trơn! Bạn hãy viết gì đó hoặc bắt đầu theo dõi những tài khoản khác
+noSaved	Bạn chưa lưu tút nào. Nếu có, nó sẽ hiển thị ở đây.
+noLiked	Bạn chưa thích tút nào. Hãy thử đi, nó sẽ xuất hiện ở đây.
+noTag	Chưa có tút nào dùng hashtag này.
+noFeed	Chưa có gì trong nguồn tút tùy chỉnh này. Khi thành viên của nguồn tút này đăng tút mới, chúng sẽ xuất hiện ở đây.
+noPosts	Chưa có tút nào!
+noFeatured	Tài khoản này chưa nêu bật gì.
+noResults	Không có kết quả.
+loading	Đang tải…
+networkError	Lỗi mạng
+retry	Thử lại
+now	vừa xong
+minutes	%number%p
+hours	%number%h
+days	%number% ngày
+pollClosed	Đóng
+pollResults	Xem kết quả
+pollPeople	{0, plural, other {# người tham gia}}
+pollVotes	{0, plural, other {# lượt vốt}}
+vote	Vốt
+voted	Bạn đã vốt rồi
+reportTitle	Tút này có vấn đề gì?
+reportHint	Chọn lý do phù hợp nhất:
+reportDislike	Tôi không thích
+reportSpam	Đây là spam
+reportLegal	Vi phạm pháp luật
+reportOther	Lý do khác
+reportComment	Thêm lưu ý
+reportForward	Chuyển đến %target%
+reportSend	Gửi đi
+login	Đăng nhập
+createAccount	Đăng ký
+logout	Đăng xuất

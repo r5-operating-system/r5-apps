@@ -1,0 +1,161 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/fr-CA.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Accueil
+messages	Messages directs
+notifications	Notifications
+explore	Explorer
+feeds	Flux publics
+saved	Messages sauvegardés
+liked	Messages mis en favoris
+account	Compte
+custom	Flux personnalisés
+tags	Hashtags suivis
+newPost	Nouveau message
+search	Chercher ou coller un lien…
+reply	Répondre
+boost	Booster
+unboost	Débooster
+like	J'aime
+unlike	Ne plus aimer
+save	Enregistrer le message
+unsave	Retirer de la sauvegarde
+more	Plus
+quote	Citer
+translate	Traduire
+quoteGone	Message indisponible
+sensitive	Contenu sensible
+edited	Dernière modification le %date%
+showOriginal	Afficher l’original
+copyLink	Copier un lien vers cette publication
+muteConversation	Masquer la conversation
+unmuteConversation	Ne plus masquer cette conversation
+editPost	Modifier
+redraft	Supprimer et réécrire
+delete	Supprimer
+boosted	%name% a boosté
+postBy	Message de %name%
+replyingTo	En réponse à %name%
+showPost	Afficher le message
+hidePost	Masquer le message
+showMedia	Afficher les médias
+alt	ALT
+newItems	{0, plural, one {# nouvel élément} other {# nouveaux éléments}}
+markRead	Tout marquer comme lu
+toTop	Aller au début
+showBoosts	Afficher boosts
+showReplies	Afficher réponses
+all	Toutes
+mentions	Mentions
+isReply	Réponse
+isMessage	Message direct
+isMention	Mention
+isQuote	%name% a cité votre message
+didLike	%name% a aimé votre message
+didLikeMany	%name% et {0, plural, one {# autre} other {# autres}} ont aimé votre message
+didBoost	%name% a boosté votre message
+didBoostMany	%name% et {0, plural, one {# autre} other {# autres}} ont partagé votre message
+didFollow	%name% vous suit
+didFollowMany	%name% et {0, plural, one {# autre} other {# autres}} vous suivent
+wantsFollow	%name% a demandé à vous suivre
+didPost	%name% vient de publier
+didUpdate	%name% a modifié une publication
+pollEnded	Un sondage auquel vous avez participé vient de se terminer
+ownPollEnded	Votre sondage est terminé
+compose	Nouveau message
+composeEdit	Modifier le message
+publish	Publier
+saveEdit	Enregistrer
+visibility	Visibilité
+public	Public
+followersOnly	Abonnés (+ mentions)
+hide	Masquer des résultats de recherche
+hideHint	S'applique aussi aux flux de découverte
+unlisted	Public, exclu des recherches
+toMessage	Convertir en message direct
+private	Privé
+warning	Ajouter un avertissement au public…
+media	Ajouter des images, une vidéo ou un fichier audio
+blurMedia	Flouter les médias
+missingAlt	Votre pièce jointe n'a pas de texte alternatif.
+tooLong	Le message dépasse le nombre maximum de caractères
+discardTitle	Supprimer le brouillon
+discardBody	Vous avez un brouillon en cours. Que souhaitez-vous faire ?
+keepDraft	Continuer le brouillon
+deleteDraft	Supprimer le brouillon
+altTitle	Ajouter un texte alternatif
+altHint	Décrire pour les personnes ayant des problèmes de vue…
+altHintSound	Décrire pour les personnes ayant des difficultés d’audition…
+cancel	Annuler
+done	Terminé
+deleteTitle	Supprimer le message ?
+deleteBody	Voulez-vous vraiment supprimer cette publication?
+redraftTitle	Supprimer et réécrire le message ?
+redraftBody	Êtes-vous sûr·e de vouloir effacer cette publication pour la réécrire? Ses ses mises en favori et boosts seront perdus et ses réponses seront orphelines.
+follow	Suivre
+followBack	Suivre en retour
+unfollow	Ne plus suivre
+requestFollow	Demander à suivre
+cancelRequest	Annuler la demande
+followsYou	Vous suit
+blocked	Bloqué·e
+muted	Masqué·e
+bot	Bot
+mute	Masquer @%name%
+unmute	Ne plus masquer @%name%
+block	Bloquer @%name%
+unblock	Débloquer @%name%
+report	Signaler @%name%
+posts	{0, plural, one {%counter% message} other {%counter% messages}}
+following	{0, plural, one {%counter% abonnement} other {%counter% abonnements}}
+followers	{0, plural, one {%counter% abonné·e} other {%counter% abonné·e·s}}
+activity	Activité
+mediaTab	Média
+featured	En vedette
+trendingPosts	Messages
+trendingTags	Hashtags
+people	Personnes
+feedAll	Tout
+feedLocal	Ce serveur
+feedRemote	Autres serveurs
+whoToFollow	Qui suivre
+noMessages	Vous n’avez pas encore de messages directs. Lorsque vous en enverrez ou recevrez un, il s’affichera ici.
+noNotifications	Vous n'avez pas encore de notifications. Quand d'autres personnes interagissent avec vous, vous en verrez ici.
+noExplore	Rien n'est en tendance présentement. Revenez plus tard!
+noPublic	Il n’y a rien ici! Écrivez quelque chose publiquement, ou bien suivez manuellement des personnes d’autres serveurs pour remplir le fil public
+noSaved	Vous n'avez pas de publications parmi vos signets. Lorsque vous en ajouterez une, elle apparaîtra ici.
+noLiked	Vous n'avez pas encore de messages aimés. Quand vous en aimez, ils apparaîtront ici.
+noTag	Il n’y a pas encore de contenu associé à ce hashtag.
+noFeed	Il n'y a rien à voir dans ce flux personnalisé pour le moment. Quand des membres de ce flux publieront de nouveaux messages, ils apparaîtront ici.
+noPosts	Aucune publication ici!
+noFeatured	Ce compte n'a mis aucun contenu en avant pour l'instant.
+noResults	Aucun résultat.
+loading	Chargement…
+networkError	Erreur réseau
+retry	Réessayer
+now	à l’instant
+minutes	%number% min
+hours	%number% h
+days	%number% j
+pollClosed	Fermé
+pollResults	Voir les résultats
+pollPeople	{0, plural, one {# personne} other {# personnes}}
+pollVotes	{0, plural, one {# vote} other {# votes}}
+vote	Voter
+voted	Vous avez voté pour cette réponse
+reportTitle	Dites-nous ce qu'il se passe avec ce message
+reportHint	Sélctionnez ce qui correspond le mieux
+reportDislike	Je n’aime pas
+reportSpam	C'est du spam
+reportLegal	C'est illégal
+reportOther	C'est pour une autre raison
+reportComment	Commentaires additionnels
+reportForward	Transférer à %target%
+reportSend	Envoyer
+login	Se connecter
+createAccount	Créer un compte
+logout	Se déconnecter

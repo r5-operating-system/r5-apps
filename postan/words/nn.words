@@ -1,0 +1,142 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/nn.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Heim
+messages	Meldingar
+notifications	Varsel
+explore	Utforsk
+custom	Eigne straumar
+tags	Fylgde emneknaggar
+newPost	Nytt innlegg
+reply	Svar
+boost	Framhev
+unboost	Opphev framheving
+unlike	Slutt å lika
+more	Meir
+quote	Siter
+translate	Omset
+quoteGone	Innlegget er ikkje tilgjengeleg
+sensitive	Ømtolig innhald
+edited	Sist endra %date%
+showOriginal	Vis original
+copyLink	Kopier lenke til status
+muteConversation	Demp samtale
+unmuteConversation	Opphev demping av samtalen
+editPost	Rediger
+redraft	Slett & skriv på nytt
+delete	Slett
+boosted	%name% framheva
+showPost	Vis innlegget
+hidePost	Gøym innlegget
+showMedia	Vis media
+alt	TEKST
+newItems	{0, plural, one {# nytt element} other {# nye element}}
+toTop	Rull til toppen
+showBoosts	Vis framhevingar
+showReplies	Vis svar
+all	Alle
+mentions	Omtalar
+isReply	Svar
+isMention	Omtale
+isQuote	%name% siterte innlegget ditt
+didBoost	%name% framheva innlegget ditt
+didBoostMany	%name% og {0, plural, one {# annan} other {# andre}} framheva innlegget ditt
+didFollow	%name% fylgde deg
+didFollowMany	%name% og {0, plural, one {# annan} other {# andre}} fylgde deg
+wantsFollow	%name% har bedt om å fylgja deg
+didPost	%name% la nettopp ut
+didUpdate	%name% redigerte eit innlegg
+pollEnded	Ei rundspørjing du røysta i er ferdig
+ownPollEnded	Rundspørjinga di er ferdig
+compose	Nytt innlegg
+composeEdit	Rediger innlegget
+publish	Legg ut
+saveEdit	Lagre
+visibility	Vising
+public	Offentleg
+followersOnly	Fylgjarar (+ nemnde)
+hide	Gøym frå søkjeresultat
+hideHint	Gjeld òg oppdagingsstraumar
+unlisted	Offentleg, gøymt frå søk
+toMessage	Gjer om til privat melding
+warning	Legg til innhaldsåtvaring…
+media	Legg til medium
+blurMedia	Visk ut alle media
+missingAlt	Vedlegget ditt manglar tekstskildring.
+tooLong	Innlegget ditt er for langt
+discardTitle	Forkast kladden
+discardBody	Du har ein kladd du har byrja på. Kva vil du gjera?
+keepDraft	Hald fram med kladden
+deleteDraft	Slett kladden
+altTitle	Legg til alternativ tekst
+altHint	Skriv ei skildring for menneske med synsnedsetjingar…
+altHintSound	Skriv ei skildring for menneske med høyrselsnedsetjingar…
+cancel	Avbryt
+done	Ferdig
+deleteTitle	Slett innlegget?
+deleteBody	Er du sikker på at du vil sletta denne statusen?
+redraftTitle	Slett og skriv på nytt?
+redraftBody	Er du sikker på at du vil sletta denne statusen og skriva han på nytt? Då misser du favorittar og framhevingar, og svar til det opprinnelege innlegget vert foreldrelause.
+follow	Fylg
+followBack	Fylg tilbake
+unfollow	Slutt å fylgja
+requestFollow	Be om å fylgja
+cancelRequest	Avbryt førespurnaden
+followsYou	Fylgjer deg
+blocked	Blokkert
+muted	Dempa
+bot	Robot
+mute	Demp @%name%
+unmute	Opphev demping av @%name%
+block	Blokker @%name%
+unblock	Stopp blokkering av @%name%
+report	Rapporter @%name%
+posts	{0, plural, one {%counter% innlegg} other {%counter% innlegg}}
+following	{0, plural, one {fylgjer %counter%} other {fylgjer %counter%}}
+followers	{0, plural, one {%counter% fylgjar} other {%counter% fylgjarar}}
+activity	Aktivitet
+mediaTab	Media
+featured	Utvald
+trendingPosts	Innlegg
+trendingTags	Emneknaggar
+people	Folk
+feedAll	Alle
+feedLocal	Denne tenaren
+feedRemote	Andre tenarar
+whoToFollow	Kven du kan fylgja
+noNotifications	Du har ingen varsel enno. Kommuniser med andre for å starte samtalen.
+noExplore	Ingenting er populært nett no. Prøv att seinare!
+noPublic	Det er ingenting her! Skriv noko offentleg, eller fylg brukarar frå andre tenarar manuelt for å få meir her
+noSaved	Du har ikkje lagra noko bokmerke enno. Når du set bokmerke på eit innlegg, dukkar det opp her.
+noTag	Det er ingenting i denne emneknaggen enno.
+noPosts	Ingen tut her!
+noFeatured	Denne kontoen har ikkje valt ut noko enno.
+noResults	Ingen resultat.
+loading	Lastar…
+networkError	Nettverksfeil
+retry	Prøv igjen
+now	no
+minutes	%number%min
+hours	%number%t
+days	%number%dg
+pollClosed	Lukka
+pollResults	Vis resultat
+pollPeople	{0, plural, one {# person} other {# folk}}
+pollVotes	{0, plural, one {# røyst} other {# røyster}}
+vote	Røyst
+voted	Du røysta på dette svaret
+reportTitle	Fortel oss kva som er i vegen med dette innlegget
+reportHint	Vel det som passar best
+reportDislike	Eg likar det ikkje
+reportSpam	Det er søppelpost
+reportLegal	Det er ulovleg
+reportOther	Det er noko anna
+reportComment	Tilleggskommentarar
+reportForward	Vidaresend til %target%
+reportSend	Send inn
+login	Logg inn
+createAccount	Opprett konto
