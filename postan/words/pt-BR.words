@@ -1,0 +1,161 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/pt-BR.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Página inicial
+messages	Mensagens
+notifications	Notificações
+explore	Explorar
+feeds	Feeds públicos
+saved	Publicações salvas
+liked	Publicações favoritas
+custom	Feeds personalizados
+tags	Hashtags seguidas
+newPost	Nova publicação
+search	Buscar ou colar link…
+reply	Responder
+boost	Impulsionar
+unboost	Desfazer impulso
+like	Favorito
+unlike	Desfavoritar
+save	Salvar publicação
+unsave	Remover dos Salvos
+more	Mais
+quote	Citar
+translate	Traduzir
+quoteGone	Publicação indisponível
+sensitive	Mídia sensível
+edited	Última edição em %date%
+showOriginal	Mostrar original
+copyLink	Copiar link
+muteConversation	Silenciar conversa
+unmuteConversation	Dessilenciar conversa
+editPost	Editar
+redraft	Excluir e rascunhar
+delete	Excluir
+boosted	%name% impulsionou
+postBy	Publicação de %name%
+replyingTo	Respondendo a %name%
+showPost	Mostrar publicação
+hidePost	Ocultar publicação
+showMedia	Mostrar mídia
+alt	ALT
+newItems	{0, plural, one {# novo item} other {# novos itens}}
+markRead	Marcar tudo como lido
+toTop	Rolar para o topo
+showBoosts	Mostrar impulsos
+showReplies	Mostrar respostas
+all	Tudo
+mentions	Menções
+isReply	Resposta
+isMessage	Mensagem
+isMention	Menção
+isQuote	%name% citou sua publicação
+didLike	%name% favoritou sua publicação
+didLikeMany	%name% e {0, plural, one {# outro} other {# outros}} curtiram sua publicação
+didBoost	%name% impulsionou sua publicação
+didBoostMany	%name% e {0, plural, one {# outro} other {# outros}} impulsionaram sua publicação
+didFollow	%name% te seguiu
+didFollowMany	%name% e {0, plural, one {# outro} other {# outros}} seguiram você
+wantsFollow	%name% quer te seguir
+didPost	%name% acabou de publicar
+didUpdate	%name% editou uma publicação
+pollEnded	Uma enquete que você votou encerrou
+ownPollEnded	Sua enquete terminou
+compose	Novo post
+composeEdit	Editar publicação
+publish	Publicar
+saveEdit	Salvar
+visibility	Visibilidade
+public	Público
+followersOnly	Seguidores (+ menções)
+hide	Ocultar dos resultados da pesquisa
+hideHint	Também se aplica aos feeds de descoberta
+unlisted	Pública, oculta na pesquisa
+toMessage	Converter para mensagem privada
+private	Privado
+warning	Adicionar aviso de conteúdo…
+media	Adicionar mídia
+blurMedia	Desfocar todas as mídias
+missingAlt	Seu anexo está sem texto alternativo.
+tooLong	A publicação excede o máximo de caracteres
+discardTitle	Descartar rascunho
+discardBody	Você já possui um rascunho em andamento. O que gostaria de fazer?
+keepDraft	Continuar rascunho
+deleteDraft	Excluir rascunho
+altTitle	Adicione texto alternativo
+altHint	Descreva isto para pessoas com deficiências visuais…
+altHintSound	Descreva isto para pessoas com deficiências auditivas…
+cancel	Cancelar
+done	Concluído
+deleteTitle	Excluir publicação?
+deleteBody	Você tem certeza de que deseja excluir esta publicação?
+redraftTitle	Excluir e rascunhar publicação?
+redraftBody	Você tem certeza de que quer apagar esta publicação e rascunhá-la? Favoritos e impulsos serão perdidos, e respostas à publicação original ficarão órfãs.
+follow	Seguir
+followBack	Seguir de volta
+unfollow	Deixar de seguir
+requestFollow	Pedir para seguir
+cancelRequest	Cancelar solicitação
+followsYou	Segue você
+blocked	Bloqueado
+muted	Silenciado
+bot	Robô
+mute	Silenciar @%name%
+unmute	Dessilenciar @%name%
+block	Bloquear @%name%
+unblock	Desbloquear @%name%
+report	Denunciar @%name%
+posts	{0, plural, one {%counter% publicação} other {%counter% publicações}}
+following	{0, plural, one {%counter% seguindo} other {%counter% seguindo}}
+followers	{0, plural, one {%counter% seguidor} other {%counter% seguidores}}
+activity	Atividade
+mediaTab	Mídia
+featured	Em destaque
+trendingPosts	Publicações
+trendingTags	Hashtags
+people	Pessoas
+feedAll	Tudo
+feedLocal	Este servidor
+feedRemote	Outros servidores
+whoToFollow	Quem seguir
+noHome	Sua página inicial está vazia! Siga mais pessoas para preenchê-la.
+noMessages	Você ainda não tem mensagens. Quando você enviar ou receber uma, será exibida aqui.
+noNotifications	Interaja com outros usuários para começar a conversar.
+noExplore	Nada está em alta no momento. Volte mais tarde!
+noPublic	Publique algo ou siga manualmente usuários de outros servidores
+noSaved	Nada aqui. Quando você salvar uma publicação, ela aparecerá aqui.
+noLiked	Você ainda não curtiu nenhuma publicação. Quando você curtir uma, ela aparecerá aqui.
+noTag	Nada aqui.
+noFeed	Não há nada neste feed personalizado ainda. Quando membros deste feed enviarem novas publicações, elas aparecerão aqui.
+noPosts	Nada aqui.
+noFeatured	Esta conta não destacou nada ainda.
+noResults	Sem resultados.
+loading	Carregando…
+networkError	Erro de rede
+retry	Tente novamente
+now	agora
+minutes	%number%m
+hours	%number%h
+days	%number%d
+pollClosed	Terminou
+pollResults	Ver resultados
+pollPeople	{0, plural, one {# pessoa} other {# pessoas}}
+pollVotes	{0, plural, one {# voto} other {# votos}}
+vote	Votar
+voted	Você votou nesta opção
+reportTitle	Conte-nos o que há com esta publicação
+reportHint	Escolha a alternativa de melhor correspondência
+reportDislike	Eu não gosto disso
+reportSpam	É spam
+reportLegal	É ilegal
+reportOther	É outra coisa
+reportComment	Comentários adicionais aqui
+reportForward	Encaminhar para %target%
+reportSend	Enviar
+login	Entrar
+createAccount	Criar conta
+logout	Sair

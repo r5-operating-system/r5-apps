@@ -1,0 +1,131 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/ko.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	홈
+messages	메시지
+notifications	알림
+explore	둘러보기
+saved	저장한 게시물
+liked	좋아요한 게시물
+custom	커스텀 피드
+tags	팔로우한 해시태그
+newPost	새 게시물
+reply	답장
+boost	부스트
+unboost	부스트 취소
+more	자세히
+quote	인용
+translate	번역
+quoteGone	게시물 사용 불가
+sensitive	민감한 내용
+edited	%date%에 마지막으로 편집됨
+showOriginal	원본 보기
+copyLink	게시물 링크 복사
+muteConversation	대화 뮤트
+unmuteConversation	이 대화의 뮤트 해제하기
+editPost	수정
+redraft	지우고 다시 쓰기
+delete	삭제
+boosted	%name% 님이 부스트했습니다
+postBy	%name% 님의 게시물
+newItems	{0, plural, other {#}} 개의 새 항목
+showBoosts	부스트 표시
+showReplies	답글 표시
+all	모두
+mentions	멘션
+isReply	답글
+isMention	멘션
+isQuote	%name% 님이 내 게시물을 인용했습니다
+didBoost	%name% 님이 부스트했습니다
+didBoostMany	%name% 외 {0, plural, other {# 명}}이 내 게시물을 부스트했습니다
+didFollow	%name% 님이 나를 팔로우했습니다
+didFollowMany	%name% 외 {0, plural, other {# 명}}이 날 팔로우했습니다
+wantsFollow	%name% 님이 팔로우 요청을 보냈습니다
+didPost	%name% 님이 방금 게시물을 올렸습니다
+didUpdate	%name% 님이 게시물을 수정했습니다
+pollEnded	참여한 투표가 끝났습니다
+ownPollEnded	설문을 마침
+compose	새 게시물
+composeEdit	게시물 편집
+publish	게시
+visibility	공개범위
+public	공개
+media	이미지, 영상, 오디오 파일 추가
+missingAlt	첨부파일에 대체텍스트가 없습니다.
+discardTitle	초안 삭제
+keepDraft	초안으로 돌아가기
+deleteDraft	초안 삭제
+altTitle	대체 텍스트 추가
+altHint	시각 장애가 있는 사람들을 위한 설명을 작성하세요…
+altHintSound	청력 장애가 있는 사람들을 위한 설명을 작성하세요…
+cancel	취소
+done	완료
+deleteTitle	게시물을 삭제할까요?
+deleteBody	정말로 이 게시물을 삭제하시겠습니까?
+redraftTitle	삭제하고 다시 작성할까요?
+redraftBody	정말로 이 게시물을 삭제하고 다시 쓰시겠습니까? 해당 게시물에 대한 부스트와 좋아요를 잃게 되고 원본에 대한 답장은 연결 되지 않습니다.
+follow	팔로우
+followBack	맞팔로우
+unfollow	언팔로우
+requestFollow	팔로우 요청
+cancelRequest	요청 취소
+followsYou	나를 팔로우
+blocked	차단함
+muted	뮤트함
+bot	자동화됨
+mute	@%name% 뮤트
+unmute	@%name% 뮤트 해제
+block	@%name% 차단
+unblock	차단 해제
+report	@%name% 신고하기
+posts	{0, plural, other {게시물 %counter%개}}
+following	{0, plural, other {팔로잉 %counter%명}}
+followers	{0, plural, other {팔로워 %counter%명}}
+activity	활동
+mediaTab	미디어
+featured	추천
+trendingPosts	게시물
+trendingTags	해시태그
+people	사람들
+feedAll	모두
+feedLocal	이 서버
+feedRemote	다른 서버
+whoToFollow	팔로우할 만한 사람
+noHome	당신의 홈 타임라인은 비어있습니다! 더 많은 사람을 팔로우하여 채워보세요.
+noNotifications	아직 알림이 없습니다. 다른 사람들이 당신에게 반응했을 때, 여기에서 볼 수 있습니다.
+noExplore	아직 유행하는 것이 없습니다. 나중에 다시 확인하세요!
+noPublic	여기엔 아직 아무 것도 없습니다! 공개적으로 무언가 포스팅하거나, 다른 서버의 사용자를 팔로우 해서 채워보세요
+noSaved	아직 북마크에 저장한 게시물이 없습니다. 게시물을 북마크 지정하면 여기에 나타납니다.
+noTag	이 해시태그는 아직 사용되지 않았습니다.
+noPosts	이곳에는 게시물이 없습니다!
+noFeatured	이 계정은 아직 아무 것도 추천하지 않았습니다.
+noResults	결과가 없습니다.
+loading	불러오는 중...
+networkError	네트워크 오류
+retry	다시 시도
+now	방금
+minutes	%number%분 전
+hours	%number%시간 전
+days	%number%일 전
+pollClosed	마감
+pollResults	결과 보기
+pollPeople	{0, plural, other {#}} 명
+pollVotes	{0, plural, other {#}} 표
+vote	투표
+voted	이 답변에 투표함
+reportTitle	이 게시물에 무슨 문제가 있는지 알려주세요
+reportHint	가장 알맞은 것을 선택
+reportDislike	마음에 안 듭니다
+reportSpam	스팸입니다
+reportLegal	불법입니다
+reportOther	기타
+reportComment	추가 정보 입력
+reportForward	%target%에 전달
+reportSend	신고하기
+login	로그인
+createAccount	계정 생성
+logout	로그아웃

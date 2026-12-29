@@ -1,0 +1,162 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/zh-TW.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	首頁
+messages	訊息
+notifications	通知
+explore	探索
+feeds	公開時間軸
+saved	已儲存嘟文
+liked	最愛嘟文
+account	帳號
+custom	自訂時間軸
+tags	已跟隨主題標籤
+newPost	新增嘟文
+search	搜尋或輸入網址...
+reply	回覆
+boost	轉嘟
+unboost	取消轉嘟
+like	最愛
+unlike	取消最愛
+save	儲存嘟文
+unsave	自已儲存嘟文中移除
+more	更多
+quote	引用
+translate	翻譯
+quoteGone	無法取得該嘟文
+sensitive	敏感內容
+edited	上次編輯於 %date%
+showOriginal	顯示原文
+copyLink	複製嘟文連結
+muteConversation	靜音對話
+unmuteConversation	解除此對話的靜音
+editPost	編輯
+redraft	刪除並重新編輯
+delete	刪除
+boosted	%name% 已轉嘟
+postBy	由 %name% 發嘟
+replyingTo	回覆 %name%
+showPost	顯示嘟文
+hidePost	隱藏嘟文
+showMedia	顯示多媒體
+alt	ALT
+newItems	{0, plural, other {# 個新項目}}
+markRead	全部標記為已讀取
+toTop	捲動回至頂端
+showBoosts	顯示轉嘟
+showReplies	顯示回嘟
+all	全部
+mentions	提及
+isReply	回嘟
+isMessage	訊息
+isMention	提及
+isQuote	%name% 已引用您的嘟文
+didLike	%name% 已將您的嘟文加入最愛
+didLikeMany	%name% 與{0, plural, other {其他 # 個人}}已將您的嘟文加入最愛
+didBoost	%name% 已轉嘟您的嘟文
+didBoostMany	%name% 與{0, plural, other {其他 # 個人}}已轉嘟您的嘟文
+didFollow	%name% 已跟隨您
+didFollowMany	%name% 與{0, plural, other {其他 # 個人}}已跟隨您
+wantsFollow	%name% 要求跟隨您
+didPost	%name% 剛剛嘟文
+didUpdate	%name% 已編輯嘟文
+pollEnded	您曾投過的投票已經結束
+ownPollEnded	您的投票已結束
+compose	發表嘟文
+composeEdit	編輯嘟文
+publish	嘟出去
+saveEdit	儲存
+visibility	可見性
+public	公開
+followersOnly	跟隨者 (與提及之人)
+hide	於搜尋結果中隱藏
+hideHint	亦套用至探索時間軸
+unlisted	公開，但於搜尋結果中隱藏
+toMessage	轉換為私訊
+private	私密的
+warning	新增內容警告...
+media	上傳圖片、影片、或者音訊檔案
+blurMedia	模糊所有媒體內容
+missingAlt	您的附加檔案缺少 ALT 說明文字。
+tooLong	嘟文字數超過上限
+discardTitle	捨棄草稿
+discardBody	您有一封正在編輯的草稿。請問您想要如何處理？
+keepDraft	繼續編輯草稿
+deleteDraft	刪除草稿
+altTitle	新增 ALT 說明文字
+altHint	替視覺障礙人士描述...
+altHintSound	替聽覺障礙人士描述...
+cancel	取消
+done	完成
+deleteTitle	是否刪除該嘟文？
+deleteBody	您是否確定要刪除此嘟文？
+redraftTitle	是否刪除並重新編輯該嘟文？
+redraftBody	您是否確定要刪除這則嘟文並重新編輯？您將失去此嘟文之轉嘟及最愛，且對原嘟文之回覆將變成獨立嘟文。
+follow	跟隨
+followBack	跟隨回去
+unfollow	取消跟隨
+requestFollow	跟隨
+cancelRequest	取消跟隨請求
+followsYou	已跟隨您
+blocked	已封鎖
+muted	已靜音
+bot	機器人
+mute	靜音 @%name%
+unmute	解除靜音 @%name%
+block	封鎖 @%name%
+unblock	解除封鎖 @%name%
+report	檢舉 @%name%
+posts	{0, plural, other {%counter% 則嘟文}}
+following	正在跟隨 {0, plural,other {%counter% 人}}
+followers	被 {0, plural, other {%counter% 人}}跟隨
+activity	活動
+mediaTab	媒體
+featured	精選內容
+trendingPosts	嘟文
+trendingTags	主題標籤
+people	使用者
+feedAll	全部
+feedLocal	本站
+feedRemote	聯邦宇宙
+whoToFollow	推薦跟隨帳號
+noHome	您的首頁時間軸是空的！跟隨更多人將它填滿吧！
+noMessages	您還沒有任何私訊。當您私訊別人或收到私訊時，它將於此顯示。
+noNotifications	您還沒有收到任何推播通知，當您與別人開始互動時，它將於此顯示。
+noExplore	目前沒有熱門討論，請稍候再回來看看！
+noPublic	這裡什麼都沒有！嘗試寫些公開的嘟文，或著自己跟隨其他伺服器的使用者後就會有嘟文出現了
+noSaved	您還沒有新增任何書籤。當您新增書籤時，它將於此顯示。
+noLiked	您還沒有加過任何嘟文至最愛。當您收藏嘟文時，它將於此顯示。
+noTag	這個主題標籤下什麼也沒有。
+noFeed	這份自訂時間軸還沒有東西。當此時間軸的成員嘟出了新的嘟文時，它們就會顯示於此。
+noPosts	這裡還沒有嘟文！
+noFeatured	此帳號尚未有任何精選內容。
+noResults	沒有結果。
+loading	正在載入...
+networkError	網路錯誤
+retry	重試
+now	剛剛
+minutes	%number% 分鐘前
+hours	%number% 小時前
+days	%number% 天
+pollClosed	已關閉
+pollResults	檢視結果
+pollPeople	{0, plural, other {# 個人}}
+pollVotes	{0, plural, other {# 張票}}
+vote	投票
+voted	您已對此問題投票
+reportTitle	告訴我們這則嘟文發生了什麼事
+reportHint	選擇最佳條件符合
+reportDislike	我不喜歡
+reportSpam	垃圾訊息
+reportLegal	這是非法事項
+reportOther	其他原因
+reportComment	其他備註
+reportForward	轉寄到 %target%
+reportSend	送出
+login	登入
+createAccount	新增帳號
+logout	登出

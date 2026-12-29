@@ -1,0 +1,94 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/sc.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Printzipale
+notifications	Notìficas
+reply	Risponde
+boost	Cumpartzi
+unboost	Iscontza sa cumpartzidura
+more	Àteru
+sensitive	Cuntenutu sensìbile
+copyLink	Còpia su ligòngiu a sa publicatzione tua
+muteConversation	Pone s'arresonada a sa muda
+unmuteConversation	Torra a ativare s'arresonada
+editPost	Modìfica
+redraft	Cantzella e torra a iscrìere
+delete	Cantzella
+boosted	%name% at cumpartzidu
+newItems	{0, plural, one {# elementu nou} other {# elementos noos}}
+showBoosts	Ammustra is cumpartziduras
+showReplies	Ammustra rispostas
+all	Totus
+mentions	Mèntovos
+isReply	Risposta
+isMention	Mèntovu
+didBoost	%name% at cumpartzidu sa publicatzione tua
+didBoostMany	%name% e {0, plural, one {un'àtera persone} other {àteras # persones}} ant potentziadu sa publicatzione tua
+didFollow	%name% ti sighit
+wantsFollow	%name% at dimandadu de ti sighire
+didPost	%name% at publicadu cosa
+didUpdate	%name% at modificadu una publicatzione
+pollEnded	Unu sondàgiu in su chi as votadu est acabbadu
+ownPollEnded	Sondàgiu acabbadu
+public	Pùblicu
+media	Agiunghe immàgines, unu vìdeu o unu documentu sonoru
+cancel	Annulla
+done	Fatu
+deleteTitle	Cantzellare sa publicatzione?
+deleteBody	Seguru chi boles cantzellare custa publicatzione?
+redraftTitle	Boles cantzellare e torrare a iscrìere sa publicatzione?
+redraftBody	Seguru chi boles cantzellare e torrare a fàghere custa publicatzione? As a pèrdere is preferidos e is cumpartziduras, e is rispostas a su messàgiu originale ant a abarrare òrfanas.
+follow	Sighi
+followBack	Sighi tue puru
+unfollow	Non sigas prus
+followsYou	Ti sighit
+bot	Automatizadu
+mute	Pone a @%name% a sa muda
+unmute	Torra a ativare a @%name%
+block	Bloca @%name%
+unblock	Isbloca a @%name%
+report	Sinnala @%name%
+posts	{0, plural, one {%counter% publicatzione} other {%counter% publicatziones}}
+following	{0, plural, one {sighende a %counter%} other {sighende a %counter%}}
+followers	{0, plural, one {%counter% sighidura} other {%counter% sighiduras}}
+mediaTab	Cuntenutu multimediale
+featured	In evidèntzia
+trendingPosts	Publicatziones
+trendingTags	Etichetas
+people	Gente
+feedAll	Totus
+feedLocal	Custu serbidore
+feedRemote	Àteros serbidores
+whoToFollow	Chie sighire
+noNotifications	Non tenes ancora peruna notìfica. Chistiona cun una persone pro cumintzare un'arresonada.
+noPublic	Nudda inoghe. Iscrie calicuna cosa pùblica, o sighi àteras persones de àteros serbidores pro prenare custu ispàtziu
+noSaved	Non tenes ancora peruna publicatzione in is marcadores. Cando nd'as a agiùnghere una, at a èssere ammustrada inoghe.
+noTag	Ancora nudda in custa eticheta.
+noPosts	Peruna publicatzione inoghe!
+loading	Carrighende…
+networkError	Faddina de connessione
+retry	Torra·bi a proare
+now	immoe
+minutes	%number% minutos a immoe
+hours	%number% oras a immoe
+days	%number% dies a oe
+pollClosed	Serradu
+pollResults	Ammustra is resurtados
+pollPeople	{0, plural, one {# persone} other {# persones}}
+pollVotes	{0, plural, one {# votu} other {# votos}}
+vote	Vota
+voted	As votadu custa risposta
+reportHint	Sèbera sa currispondèntzia prus arta
+reportDislike	Non mi praghet
+reportSpam	Est àliga
+reportLegal	Illegale
+reportOther	Un'àtera cosa
+reportComment	Cummentos additzionales
+reportForward	Torra a imbiare a %target%
+reportSend	Imbia
+login	Identificatzione
+createAccount	Crea contu

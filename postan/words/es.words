@@ -1,0 +1,162 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/es.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Inicio
+messages	Mensajes
+notifications	Notificaciones
+explore	Explorar
+feeds	Cronologías Públicas
+saved	Publicaciones Guardadas
+liked	Publicaciones Favoritas
+account	Cuenta
+custom	Cronologías Personalizadas
+tags	Etiquetas Seguidas
+newPost	Nueva Publicación
+search	Busca o pega un enlace...
+reply	Responder
+boost	Impulsar
+unboost	Deshacer impulso
+like	Me gusta
+unlike	Ya no me gusta
+save	Guardar publicación
+unsave	Eliminar de guardados
+more	Más
+quote	Citar
+translate	Traducir
+quoteGone	Publicación no disponible
+sensitive	Contenido sensible
+edited	Última edición %date%
+showOriginal	Mostrar original
+copyLink	Copiar enlace a la publicación
+muteConversation	Silenciar conversación
+unmuteConversation	Dejar de silenciar conversación
+editPost	Editar
+redraft	Borrar y volver a borrador
+delete	Borrar
+boosted	Impulsado por %name%
+postBy	Publicación de @%name%
+replyingTo	En respuesta a %name%
+showPost	Mostrar publicación
+hidePost	Ocultar publicación
+showMedia	Mostrar multimedia
+alt	ALT
+newItems	{0, plural, one {# nuevo elemento} other {# nuevos elementos}}
+markRead	Marcar todas como leídas
+toTop	Ir arriba
+showBoosts	Mostrar impulsos
+showReplies	Mostrar respuestas
+all	Todos
+mentions	Menciones
+isReply	Respuesta
+isMessage	Mensaje
+isMention	Mención
+isQuote	%name% citó tu publicación
+didLike	A %name% le gustó tu publicación
+didLikeMany	A %name% y a {0, plural, one {# más} other {# más}} les gustó tu publicación
+didBoost	%name% ha impulsado tu publicación
+didBoostMany	%name% y {0, plural, one {# más} other {# más}} impulsaron tu publicación
+didFollow	%name% te empezó a seguir
+didFollowMany	%name% y {0, plural, one {# otro} other {otros #}} te siguieron
+wantsFollow	%name% ha solicitado seguirte
+didPost	%name% acaba de publicar
+didUpdate	%name% editó una publicación
+pollEnded	Una encuesta ha terminado
+ownPollEnded	Tu encuesta ha terminado
+compose	Nueva publicación
+composeEdit	Editar publicación
+publish	Publicar
+saveEdit	Guardar
+visibility	Visibilidad
+public	Pública
+followersOnly	Seguidores (y menciones)
+hide	Ocultar de los resultados de búsqueda
+hideHint	También se aplica a las cronologías de descubrimiento
+unlisted	Público, oculto en la búsqueda
+toMessage	Convertir a mensaje privado
+private	Privado
+warning	Añadir aviso de contenido...
+media	Añadir imágenes, un fichero de vídeo o de audio
+blurMedia	Difuminar multimedia
+missingAlt	Tu adjunto carece de descripción de texto.
+tooLong	La publicación excede el máximo de caracteres
+discardTitle	Descartar borrador
+discardBody	Tienes un borrador en curso. ¿Qué quieres hacer?
+keepDraft	Continuar borrador
+deleteDraft	Eliminar borrador
+altTitle	Añadir texto alternativo
+altHint	Descríbelo para personas con discapacidad visual…
+altHintSound	Descríbelo para personas con deficiencias auditivas…
+cancel	Cancelar
+done	Hecho
+deleteTitle	¿Eliminar publicación?
+deleteBody	¿Estás seguro de que quieres borrar esta publicación?
+redraftTitle	¿Borrar y volver a redactar la publicación?
+redraftBody	¿Estás seguro de querer borrar esta publicación y reescribirla? Los favoritos e impulsos se perderán, y las respuestas a la publicación original quedarán sin contexto.
+follow	Seguir
+followBack	Seguir también
+unfollow	Dejar de seguir
+requestFollow	Solicitud de seguimiento
+cancelRequest	Cancelar solicitud
+followsYou	Te sigue
+blocked	Bloqueado
+muted	Silenciado
+bot	Automatizada
+mute	Silenciar a @%name%
+unmute	Dejar de silenciar a @%name%
+block	Bloquear a @%name%
+unblock	Desbloquear a @%name%
+report	Reportar a @%name%
+posts	{0, plural, one {%counter% publicación} other {%counter% publicaciones}}
+following	{0, plural, one {%counter% siguiendo} other {%counter% siguiendo}}
+followers	{0, plural, one {%counter% seguidor} other {%counter% seguidores}}
+activity	Actividad
+mediaTab	Multimedia
+featured	Destacado
+trendingPosts	Publicaciones
+trendingTags	Etiquetas
+people	Personas
+feedAll	Todas
+feedLocal	Este servidor
+feedRemote	Otros servidores
+whoToFollow	A quién seguir
+noHome	¡Tu cronología principal está vacía! Sigue a más personas para rellenarla.
+noMessages	Aún no tienes ningún mensaje directo. Cuando envíes o recibas uno, se mostrará aquí.
+noNotifications	Aún no tienes ninguna notificación. Cuando otras personas interactúen contigo, aparecerán aquí.
+noExplore	No hay nada en tendencia en este momento. ¡Revisa más tarde!
+noPublic	¡No hay nada aquí! Escribe algo públicamente, o sigue usuarios de otras instancias manualmente para llenarlo
+noSaved	Aún no tienes ninguna publicación guardada como marcador. Cuando guardes una, se mostrará aquí.
+noLiked	Aún no has enviado un me gusta a ninguna publicación. Cuando lo hagas, esta aparecerá aquí.
+noTag	No hay nada en esta etiqueta todavía.
+noFeed	Aún no hay nada en esta cronología personalizada. Cuando los miembros de esta cronología publiquen nuevos estados, estos aparecerán aquí.
+noPosts	¡No hay publicaciones aquí!
+noFeatured	Esta cuenta no ha destacado nada todavía.
+noResults	Sin resultados.
+loading	Cargando…
+networkError	Error de red
+retry	Inténtalo de nuevo
+now	ahora
+minutes	%number% m
+hours	%number% h
+days	%number% d
+pollClosed	Cerrada
+pollResults	Ver resultados
+pollPeople	{0, plural, one {# persona} other {# personas}}
+pollVotes	{0, plural, one {# voto} other {# votos}}
+vote	Votar
+voted	Has votado a favor de esta respuesta
+reportTitle	Cuéntanos qué ocurre con esta publicación
+reportHint	Elige la mejor coincidencia
+reportDislike	No me gusta
+reportSpam	Es spam
+reportLegal	Es ilegal
+reportOther	Es otra cosa
+reportComment	Comentarios adicionales
+reportForward	Reenviar a %target%
+reportSend	Enviar
+login	Iniciar sesión
+createAccount	Crear cuenta
+logout	Cerrar Sesión

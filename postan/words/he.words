@@ -1,0 +1,159 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/he.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	פיד הבית
+messages	הודעות
+notifications	התראות
+explore	סיור
+feeds	פידים ציבוריים
+saved	פוסטים שמורים
+liked	הודעות מחובבות
+account	חשבון
+custom	פיד בהתאמה אישית
+tags	התגיות שהחשבון שלך עוקב אחריהן
+newPost	הודעה חדשה
+search	חפש או הזן קישור…
+reply	תגובה
+boost	הדהוד
+unboost	הסרת הדהוד
+like	חיבוב
+unlike	ביטול חיבוב
+save	שמור פרסום
+unsave	להסיר מרשימת השמורים
+more	עוד
+quote	ציטוט
+translate	לתרגם
+quoteGone	ההודעה לא זמינה
+sensitive	תוכן רגיש
+edited	נערך לאחרונה %date%
+showOriginal	הצגת מקור
+copyLink	העתק/י קישור להודעה זו
+muteConversation	השתקת שיחה
+unmuteConversation	הסרת השתקת שיחה
+editPost	עריכה
+redraft	מחיקה ועריכה מחדש
+delete	מחיקה
+boosted	%name% הידהד/ה:
+postBy	פרסום מאת %name%
+replyingTo	תגובה ל־%name%
+showPost	הצג פרסום
+hidePost	הסתרת פרסום
+showMedia	הצג מדיה
+alt	תיאור
+newItems	{0, plural, one {# פריט חדש} other {# פריטים חדשים}}
+markRead	סמן הכל כנקרא
+toTop	גלול לראש העמוד
+showBoosts	הצגת הדהודים
+showReplies	הצגת תגובות
+all	הכל
+mentions	אזכורים
+isReply	תשובה
+isMessage	הודעה
+isMention	אזכור
+isQuote	%name% ציטט.ה את הודעתך
+didLike	%name% חיבב.ה את הודעתך
+didLikeMany	%name% ועוד {0, plural,one {אחד נוסף}other {# נוספים}} חיבבו את הודעתך
+didBoost	הודעתך הודהדה על ידי %name%
+didBoostMany	%name% ועוד {0, plural,one {אחד נוסף}other {# נוספים}} הדהדו את הודעתך
+didFollow	%name% במעקב אחרייך
+wantsFollow	%name% ביקשו לעקוב אחריך
+didPost	%name% הרגע פרסמו
+didUpdate	%name% ערכו הודעה
+pollEnded	סקר שהצבעת בו הסתיים
+ownPollEnded	הסקר שלך הסתיים
+compose	הודעה חדשה
+composeEdit	עריכת הודעה
+publish	לפרסם
+saveEdit	שמירה
+visibility	ניראות
+public	פומבי
+followersOnly	עוקבים (+ אזכורים)
+hide	להסתיר מתוצאות חיפוש
+hideHint	נוגע גם לפידים של תגליות
+unlisted	פומבי, נסתר מחיפושים
+toMessage	להפוך להודעה אישית
+private	פרטי
+warning	הוסף אזהרת תוכן…
+media	הוספת מדיה
+blurMedia	טשטש כל פרטי המדיה
+missingAlt	הקובץ המצורף שלך לא כולל מלל חלופי.
+tooLong	הפרסום ארוך מהמקסימום
+discardTitle	להשליך את הטיוטא
+discardBody	יש לך טיוטא בתהליך יצירה. מה ברצונך לעשות?
+keepDraft	להמשיך בטיוטא
+deleteDraft	למחוק טיוטא
+altTitle	הוספת מלל חלופי
+altHint	תיאור התוכן לבעלי לקויות ראייה …
+altHintSound	תיאור התוכן לכבדי שמיעה…
+cancel	ביטול
+done	סיום
+deleteTitle	למחוק הודעה?
+deleteBody	בטוח/ה שאת/ה רוצה למחוק את ההודעה?
+redraftTitle	מחיקה ועריכה מחדש?
+redraftBody	למחוק ולהתחיל טיוטה חדשה? חיבובים והדהודים יאבדו, ותגובות להודעה המקורית ישארו יתומות.
+follow	לעקוב
+followBack	לעקוב בחזרה
+unfollow	הפסקת מעקב
+requestFollow	בקשה לעקוב אחרי
+cancelRequest	ביטול בקשה
+followsYou	במעקב אחריך
+blocked	חסום
+muted	מושתק
+bot	בוט
+mute	להשתיק את @%name%
+unmute	הפסקת השתקת @%name%
+block	חסמי את @%name%
+unblock	להסיר חסימה ל- @%name%
+report	דיווח על @%name%
+following	{0, plural,one {עוקב אחרי %counter%}other {עוקב אחרי %counter%}}
+followers	{0, plural,one {עוקב אחד} other {%counter% עוקבים}}
+activity	פעילות
+mediaTab	מדיה
+featured	מומלץ
+trendingPosts	הודעות
+trendingTags	תגיות
+people	אנשים
+feedAll	הכל
+feedLocal	שרת זה
+feedRemote	שרתים אחרים
+whoToFollow	אחרי מי לעקוב
+noMessages	אין לך שום הודעות עדיין. כשתשלחו או תקבלו אחת, היא תופיע כאן.
+noNotifications	אין התראות עדיין. יאללה, הגיע הזמן להתחיל להתערבב.
+noExplore	אין נושאים חמים כרגע. אולי אחר כך!
+noPublic	אין פה כלום! כדי למלא את העמודה הזו אפשר לכתוב משהו, או להתחיל לעקוב אחרי אנשים מקהילות אחרות
+noSaved	אין עדיין הודעות שחיבבת. כשתחבב את הראשונה, היא תופיע כאן.
+noLiked	אין לך שום הודעות מחובבות עדיין. לכשתחבבי, הן תופענה כאן.
+noTag	אין כלום בתגית הזאת עדיין.
+noFeed	אין עדיין פריטים בפיד אישי זה. כאשר חברים בפיד יפרסמו הודעות חדשות, הן יופיעו פה.
+noPosts	אין עדיין אף הודעה!
+noFeatured	חשבון זה עוד לא קידם תכנים.
+noResults	אין תוצאות.
+loading	בטעינה…
+networkError	שגיאת רשת
+retry	לנסות שוב
+now	כרגע
+minutes	%number% דקות
+hours	%number% שעות
+days	%number% ימים
+pollClosed	סגור
+pollResults	ראו תוצאות
+pollPeople	{0, plural, one {# איש/אישה} other {# אנשים}}
+pollVotes	{0, plural, one {# קול} other {# קולות}}
+vote	הצבעה
+voted	הצבעת לתשובה זו
+reportTitle	ספר/י לנו מה קורה עם ההודעה הזו
+reportHint	בחר/י את המתאים ביותר
+reportDislike	אני לא אוהב את זה
+reportSpam	זה ספאם
+reportLegal	בלתי חוקי
+reportOther	זה משהו אחר
+reportComment	הערות נוספות
+reportForward	קדם ל-%target%
+reportSend	שליחה
+login	התחברות
+createAccount	יצירת חשבון
+logout	התנתק

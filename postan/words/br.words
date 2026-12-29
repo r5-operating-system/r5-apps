@@ -1,0 +1,108 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/br.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Degemer
+notifications	Kemennoù
+newPost	Embannadenn nevez
+reply	Respont
+boost	Skignañ
+unboost	Nac'hañ ar skignadenn
+more	Muioc'h
+quote	Menegiñ
+translate	Treiñ
+quoteGone	Embannadur dihegerz
+sensitive	Dalc'had kizidik
+edited	Kemmet da ziwezhañ d'an %date%
+showOriginal	Diskouez hini orin
+copyLink	Eilañ liamm ar c'hannad
+muteConversation	Kuzhat ar gaozeadenn
+unmuteConversation	Diguzhat ar gaozeadenn
+editPost	Kemmañ
+redraft	Diverkañ ha skrivañ en-dro
+delete	Dilemel
+boosted	Skignet gant %name%
+alt	ALT
+newItems	{0, plural, one {# dra nevez} other {# dra nevez}}
+showBoosts	Diskouez ar skignadennoù
+showReplies	Diskouez ar respontoù
+all	Pep tra
+mentions	Menegoù
+isReply	Respont
+isQuote	Gant %name% eo bet meneget hoc'h embannadur
+didBoost	Gant %name% eo bet skignet hoc'h embannadur
+didFollow	heuliañ a ra %name% ac'hanoc'h
+didFollowMany	%name% {0, plural, one {hag # den all} two {ha # zen all} few {ha # den all} many {ha # den all} other {ha # den all}} zo o heuliañ ac'hanoc'h
+wantsFollow	Gant %name% eo bet goulennet ho heuliañ
+didPost	Emañ %name% o paouez embann
+didUpdate	Gant %name% ez eus bet kemmet un embannadur
+ownPollEnded	Echu eo ho sontadeg
+publish	Embann
+saveEdit	Enrollañ
+public	Publik
+media	Ouzhpennañ ur media
+altTitle	Ouzhpennañ un eiltestenn
+cancel	Nullañ
+done	Graet
+deleteTitle	Dilemel an embannadur?
+deleteBody	Ha sur oc'h e fell deoc'h dilemel an embannadur-mañ?
+redraftTitle	Diverkañ ha skrivañ an embann en-dro?
+follow	Heuliañ
+followBack	Heuliañ d'ho tro
+unfollow	Diheuliañ
+requestFollow	Reked d'ho heuliañ
+cancelRequest	Nullañ ar reked
+followsYou	Ho heuilh
+blocked	Stanket
+muted	Kuzhet
+bot	Robot
+mute	Kuzhat @%name%
+unmute	Diguzhat @%name%
+block	Stankañ @%name%
+unblock	Distankañ @%name%
+report	Disklêriañ @%name%
+posts	{0, plural, one {%counter% embannadur} two {%counter% embannadur} few {%counter% embannadur} many {%counter% embannadur} other {%counter% embannadur}}
+followers	{0, plural, one {%counter% heulier} two {%counter% heulier} few {%counter% heulier} many {%counter% heulier} other {%counter% heulier}}
+activity	Obererezh
+mediaTab	Media
+featured	En a-raok
+trendingPosts	Embannadurioù
+trendingTags	Gerioù-klik
+people	Tud
+feedAll	Pep tra
+feedLocal	Ar servijer-mañ
+feedRemote	Servijerioù all
+whoToFollow	Piv heuliañ
+noNotifications	N'ho peus kemenn ebet c'hoazh. Grit gant implijer·ezed·ien all evit loc'hañ ar gomz.
+noExplore	N'eus tuadur ebet evit c'hoazh. Distroit diwezhatoc'h !
+noPublic	N'eus netra amañ! Skrivit un dra bennak foran pe heuilhit implijerien·ezed eus servijerioù all evit leuniañ
+noSaved	N'ho peus embannadur ebet enrollet en ho sinedoù c'hoazh. Pa vo ouzhpennet unan e teuio war wel amañ.
+noTag	N'eus netra er ger-klik-mañ c'hoazh.
+noPosts	Embannadur ebet amañ!
+noResults	Disoc'h ebet.
+loading	O kargañ…
+networkError	Fazi rouedad
+retry	Klask en-dro
+now	bremañ
+minutes	%number%m
+hours	%number%e
+days	%number%d
+pollClosed	Serret
+pollResults	Gwelet an disoc'hoù
+pollPeople	{0, plural, one {# den} other {# a zen}}
+pollVotes	{0, plural, one {# votadenn} other {# votadenn}}
+vote	Mouezhiañ
+voted	Mouezhiet ho peus evit ar respont-mañ
+reportHint	Choazit ar pezh a glot ar gwellañ
+reportDislike	Ne blij ket din
+reportSpam	Spam eo
+reportLegal	Enep al lezenn eo
+reportOther	Un abeg all eo
+reportComment	Askelennoù ouzhpenn
+reportForward	Treuzkas da: %target%
+reportSend	Kinnig
+login	Kevreañ
+createAccount	Krouiñ ur gont

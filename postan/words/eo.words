@@ -1,0 +1,161 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/eo.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Hejmo
+messages	Mesaĝoj
+notifications	Sciigoj
+explore	Esplori
+feeds	Publikaj fluoj
+saved	Konservitaj afiŝoj
+liked	Ŝataĵoj
+account	Konto
+custom	Propraj fluoj
+tags	Sekvataj kradvortoj
+newPost	Nova afiŝo
+search	Serĉu aŭ algluu ligilon…
+reply	Respondi
+boost	Diskonigi
+unboost	Ne plu diskonigi
+like	Mi ŝatas ĝin
+unlike	Mi ne ŝatas ĝin
+save	Konservi afiŝon
+unsave	Forigi de konservaĵoj
+more	Pli
+quote	Citaĵo
+translate	Traduki
+quoteGone	Afiŝo ne disponebla
+sensitive	Tikla enhavo
+edited	Laste redaktita %date%
+showOriginal	Montru originalon
+copyLink	Kopii la ligilon al la afiŝo
+muteConversation	Silentigi konversacion
+unmuteConversation	Malsilentigi la konversacion
+editPost	Redakti
+redraft	Forigi kaj reskribi
+delete	Forigi
+boosted	%name% diskonigis
+postBy	Afiŝo de %name%
+replyingTo	Respondado al %name%
+showPost	Montri afiŝon
+hidePost	Kaŝi afiŝon
+showMedia	Montri aŭdvidaĵojn
+alt	PRI
+newItems	{0, plural, one {# nova elemento} other {# novaj elementoj}}
+markRead	Marki ĉion legitan
+toTop	Rulumi supren
+showBoosts	Montri diskonigojn
+showReplies	Montri respondojn
+all	Ĉiuj
+mentions	Mencioj
+isReply	Respondi
+isMessage	Mesaĝo
+isMention	Mencii
+isQuote	%name% citis vian afiŝon
+didLike	%name% ŝatis vian afiŝon
+didLikeMany	%name% kaj {0, plural, one {# aliulo} other {# aliuloj}} ŝatis vian afiŝon
+didBoost	%name% diskonigis vian afiŝon
+didBoostMany	%name% kaj {0, plural, one {# alia} other {# aliaj}} diskonigis vian afiŝon
+didFollow	%name% eksekvis vin
+didFollowMany	%name% kaj {0, plural, one {# alia} other {# aliaj}} sekvis vin
+wantsFollow	%name% petis sekvi vin
+didPost	%name% ĵus afiŝis
+didUpdate	%name% redaktis afiŝon
+pollEnded	Balotenketo, en kiu vi voĉdonis, finiĝis
+ownPollEnded	Via balotenketo finiĝitis
+compose	Nova afiŝo
+composeEdit	Redakti afiŝon
+publish	Publikigi
+saveEdit	Konservi
+visibility	Videbleco
+public	Publika
+followersOnly	Sekvatoj (+ mencioj)
+hide	Kaŝi de serĉrezultoj
+hideHint	Ankaŭ aplikas al fluoj de malkovrado
+unlisted	Publika, kaŝita de serĉo
+toMessage	Konverti al privata mesaĝo
+private	Privata
+warning	Aldoni averton pri enhavo…
+media	Aldonu bildojn, filmeton aŭ sondosieron
+blurMedia	Malklarigi ĉiujn vidaŭdaĵojn
+missingAlt	En via kunsendaĵo mankas priskribo.
+tooLong	Afiŝo trairas maksimumon de signoj
+discardTitle	Forigi malneton
+discardBody	Vi ankoraŭ havas malneton. Kion vi volas fari?
+keepDraft	Daŭri verkadon de malneto
+deleteDraft	Forigi malneton
+altTitle	Aldoni alttekston
+altHint	Priskribi ĉi tion por homoj kun vidaj malkapabloj…
+altHintSound	Priskribi ĉi tion por homoj kun aŭdmalkapabloj…
+cancel	Nuligi
+done	Farita
+deleteTitle	Ĉu forigi afiŝon?
+deleteBody	Ĉu vi certas, ke vi volas forigi ĉi tiun afiŝon?
+redraftTitle	Ĉu forigi kaj redakcii afiŝon?
+redraftBody	Ĉu vi certas ke vi volas forigi tiun afiŝon kaj reskribi ĝin? Ĉiuj diskonigoj kaj stelumoj estos perditaj, kaj respondoj al la originala mesaĝo estos senparentaj.
+follow	Sekvi
+followBack	Sekvu reen
+unfollow	Ne plu sekvi
+requestFollow	Peti por sekvado
+cancelRequest	Nuligi peton
+followsYou	Sekvas vin
+blocked	Blokita
+muted	Silentigita
+bot	Aŭtomata
+mute	Silentigi @%name%
+unmute	Malsilentigi @%name%
+block	Bloki @%name%
+unblock	Malbloki @%name%
+report	Raporti @%name%
+posts	{0, plural,one {%counter% afiŝo} other {%counter% afiŝoj}}
+following	{0, plural, one {%counter% sekvato} other {%counter% sekvatoj}}
+followers	{0, plural, one{%counter% sekvanto} other {%counter% sekvantoj}}
+activity	Agado
+mediaTab	Aŭdovidaĵoj
+featured	Elstarigitaj
+trendingPosts	Afiŝoj
+trendingTags	Kradvortoj
+people	Homoj
+feedAll	Ĉiuj
+feedLocal	Ĉi tiu servilo
+feedRemote	Aliaj serviloj
+whoToFollow	Kiun sekvi
+noMessages	Vi jam havas neniujn mesaĝojn. Kiam vi sendos aŭ ricevos unu, ĝi aperos ĉi tie.
+noNotifications	Vi ankoraŭ ne havas sciigojn. Interagu kun aliaj por komenci konversacion.
+noExplore	Nenio tendencas nun. Rekontrolu poste!
+noPublic	Estas nenio ĉi tie! Publike skribu ion, aŭ mane sekvu uzantojn de aliaj serviloj por plenigi la publikan tempolinion
+noSaved	Vi ankoraŭ ne aldonis afiŝon al viaj legosignoj. Kiam vi aldonos iun, tiu aperos ĉi tie.
+noLiked	Vi jam havas neniujn ŝatatajn afiŝojn. Se vi ŝatas unu, ĝi aperos ĉi tie.
+noTag	Ankoraŭ estas nenio per ĉi tiu kradvorto.
+noFeed	Estas nenio jam en ĉi tiu propra abonfluo. Kiam ties anoj publikigos novajn afiŝojn, ili aperos ĉi tie.
+noPosts	Neniuj afiŝoj ĉi tie!
+noFeatured	Ĉi tiu konto ankoraŭ ne elstarigis ion ajn.
+noResults	Ne estas rezultoj.
+loading	Ŝargado…
+networkError	Eraro de reto
+retry	Provu denove
+now	nun
+minutes	%number%m
+hours	%number%h
+days	%number%t
+pollClosed	Finita
+pollResults	Vidi rezultojn
+pollPeople	{0, plural, one {# homo} other {# homoj}}
+pollVotes	{0, plural, one {# voĉdono} other {# voĉdonoj}}
+vote	Voĉdoni
+voted	Vi voĉdonis por ĉi tiu respondo
+reportTitle	Diru al ni, kio okazas pri ĉi tiu afiŝo
+reportHint	Elektu la plej bonan kongruon
+reportDislike	Mi ne ŝatas ĝin
+reportSpam	Ĝi estas trudaĵo
+reportLegal	Estas kontraŭleĝa
+reportOther	Io alia
+reportComment	Pliaj komentoj
+reportForward	Plusendi al %target%
+reportSend	Sendi
+login	Ensaluti
+createAccount	Krei konton
+logout	Elsaluti
