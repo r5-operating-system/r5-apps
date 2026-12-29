@@ -206,7 +206,8 @@ AbombField::GetStatus()
 {
 	LockScene();
 	const Status status = { fWaits, fGame.CountBombs() - fGame.Active(),
-		fGame.Jumps(), fGame.Points(), fGame.End() };
+		kAbombLevels[fLevel].jumps > 0, fGame.Jumps(), fGame.Points(),
+		fGame.End() };
 	UnlockScene();
 	return status;
 }
@@ -695,7 +696,8 @@ AbombField::_DrawPanel(Scene& scene) const
 
 		const float middle = (frame.left + frame.right) / 2;
 		const float step = frame.Height() / 4;
-		for (int j = 0; j < 2; j++) {
+		const bool jumps = kAbombLevels[fLevel].jumps > 0;
+		for (int j = 0; j < (i == 0 || jumps ? 2 : 1); j++) {
 			const BString name(kLines[2 * i + j].name);
 			const BString value(BString() << kLines[2 * i + j].value);
 			const BFont font = fitting_font(bold_font(14 * fUnit), name,
