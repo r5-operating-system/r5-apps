@@ -89,6 +89,8 @@ protected:
 			void				UseRestart() { fHasRestart = true; }
 			// Lays out the window, reads the settings and starts a game.
 			void				Begin();
+			// To the size that the field likes, on the same place.
+			void				ResizeToField();
 
 			// The game's part.
 	virtual	void				NewGame() = 0;
