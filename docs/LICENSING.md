@@ -235,10 +235,23 @@ Red Rocks (`redrocks`, MIT) plays the first Commander Keen episode with the pers
 
 The repository, the package and the tests have no file of the game and nothing made from one. The tests make their own files. The program needs no entry in `THIRD_PARTY_NOTICES.md`, because it has no code or data from someone else.
 
+### The words of Mastodon, report of 29 Dec 2026
+
+1. **Project and source.** Mastodon 5.0.4 (18 Dec 2026), https://github.com/mastodon/mastodon, tag `v5.0.4`, the folder `app/javascript/mastodon/locales`.
+2. **Licence.** AGPL-3.0-or-later (`LICENSE` and the licence note in the README of Mastodon). The script that converts the files is R5's: MIT.
+3. **Copyright holders.** Eugen Rochko and the contributors and translators of Mastodon (2016-2026).
+4. **What R5 uses.** 155 of the 1465 texts of the website, in 93 languages: the names of buttons, places and messages. The names of the values in them are written another way. No code, picture or logo of Mastodon.
+5. **Combination.** The files are data that Postan opens while it runs, one for each language. They are not compiled in, not in R5's catalogs, and Postan's own code stays MIT. The package holds both side by side, each under its own licence. Without the files Postan has no labels, so the package always has them.
+6. **Dependencies.** None.
+7. **Integration.** `postan/words/*.words`, written by `postan/generate-words.py`.
+8. **Patents, trademarks.** "Mastodon" and its logo are trademarks of Mastodon gGmbH. The name and the icon of the app do not use them. Saying that Postan works with Mastodon is allowed by its trademark policy.
+9. **What a binary release must ship.** The text of the AGPL, the credit, and the files in the form in which they are changed. The `.words` files are that form themselves; each names its origin. Next to the package: the link to this repository with the script, and to Mastodon's tag.
+
 ## Inventory
 
 | Component | In this git tree? | License as documented | Notes |
 |---|---|---|---|
+| The words of Mastodon 5.0.4 | `postan/words`, data files, for the package of Postan | AGPL-3.0-or-later (Eugen Rochko and the contributors and translators of Mastodon). Report above, "The words of Mastodon" | Files of their own, never pasted into MIT code or a catalog. Not in the image |
 | ClipUp 2.0.3 (name) | R5's programs and build script in `clipup`. Package `clipup-2.0.3.r5.1-1` | MIT (Werner Freytag; R5's programs). Report above, "ClipUp" | An app that a person installs, in place of HaikuPorts' clipup-2.0.3-3 |
 | Randomizer 1.2.2 (name, icon) | R5's program and build script in `randomizer`; the archive is fetched by sha256, not stored in git. Package `randomizer-1.2.2.r5.1-1` | MIT (Sergey S. Kazenyuk, Humdinger, Janus, HaikuArchives Team; R5's program). Report above, "Randomizer" | An app that a person installs, in place of HaikuPorts' randomizer-1.2.2-1 |
 | PecoBeat 1.0 (name, song file) | R5's program and build script in `pecobeat`. Package `pecobeat-1.0.r5.1-1` | MIT (Werner Freytag; two icons from Haiku; R5's program). Report above, "PecoBeat" | An app that a person installs, in place of HaikuPorts' pecobeat-1.0-2 |

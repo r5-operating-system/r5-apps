@@ -1,0 +1,82 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/my.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	ပင်မစာမျက်နှာ
+notifications	အသိပေးချက်များ
+reply	စာပြန်ရန်
+boost	Boost
+unboost	Unboost
+more	နောက်ထပ်
+translate	ဘာသာပြန်ပါ
+sensitive	သတိထားရသော အကြောင်းအရာ
+showOriginal	မူရင်းပြပါ
+copyLink	Copy link to status
+muteConversation	စကားဝိုင်းကို ပိတ်ထားရန်
+unmuteConversation	စကားဝိုင်းကို ပိတ်ထားရန်
+editPost	ပြင်ဆင်ရန်
+redraft	ဖျက်ပြီး ပြန်ရေးပါ
+delete	ဖျက်ရန်
+boosted	%name% က Boost လုပ်ထားသည်
+newItems	{0, plural, one {# new item} other {# new items}}
+showBoosts	Boost များကို ပြပါ
+showReplies	ပြန်စာများကို ပြပါ
+all	အားလုံး
+mentions	မန်းရှင်းမည်
+didBoost	%name% boosted your status
+didFollow	%name% က သင့်ကို စောင့်ကြည့်ခဲ့သည်
+wantsFollow	%name% က သင့်ကို စောင့်ကြည့်ရန် တောင်းဆိုထားသည်
+didPost	%name% က အခုလေးတင် ပို့စ်တင်လိုက်ပါပြီ
+didUpdate	%name% က ပို့စ်တစ်ခုကို ပြင်ဆင်ခဲ့သည်
+ownPollEnded	စစ်တမ်းကောက်မှု ပြီးဆုံးပါပြီ
+public	အများကိုပြမည်
+media	ပုံများ၊ ဗီဒီယို သို့မဟုတ် အသံဖိုင်တစ်ခု ထည့်ပါ
+deleteBody	Are you sure you want to delete this status?
+redraftBody	သင် ဒီပိုစ့်ကိုဖျက်ပြီး ပြန်တည်းဖြတ်မှာ သေချာပြီလား။ ကြယ်ပွင့်​တွေ နဲ့ ပြန်မျှ​ဝေမှု​တွေကိုဆုံးရှုံးမည်။မူရင်းပို့စ်ဆီကို ပြန်စာ​တွေမှာလည်း​  ပိုစ့်ကို​တွေ့ရမည်မဟုတ်​တော့ပါ။.
+follow	စောင့်ကြည့်
+unfollow	စောင့်ကြည့်ခြင်းအား ပယ်ဖျက်မည်
+bot	စက်ရုပ်
+mute	%name%ကိုပိတ်ထားရန်
+unmute	%name% ကို ပြန်ဖွင့်ရန်
+block	@%name% ကိုဘလော့မည်
+unblock	%name% ကို ဘလော့ဖြုတ်မည်
+report	@%name% ကို တိုင်ကြားရန်
+mediaTab	မီဒီယာ
+trendingPosts	ပို့စ်တင်မယ်
+trendingTags	ဟက်ရှ်တက်များ
+people	လူများ
+feedAll	အားလုံး
+feedLocal	ဤဆာဗာ
+feedRemote	အခြားဆာဗာများ
+noNotifications	သတိပေးချက်မရှိသေးပါ။ သတိပေးချက်အသစ်ရှိလျှင် ဤနေရာတွင်ကြည့်ရှုနိုင်သည်
+noExplore	အခုလောလောဆယ်တွင် ရေပန်းစားနေသောပို့စ်များ မရှိသေးပါ။ နောက်မှ ပြန်စစ်ဆေးပါရန်။
+noPublic	ဤနေရာတွင် မည်သည့်အရာမျှမရှိပါ။ တစ်ခုခုရေးပါ သို့မဟုတ် ဖြည့်စွက်ရန်အတွက် အခြားဆာဗာ အသုံးပြုသူများကို စောင့်ကြည့်ပါ။
+noSaved	သင့်တွင် မှတ်သားထားသော ပို့စ်များ မရှိသေးပါ။ တစ်ခုကို အမှတ်အသားပြုလိုက်ပါက ၎င်းကို ဤနေရာတွင် ပြထားပါမည်။
+noTag	ဤ hashtag တွင် မည်သည့်အရာမျှ မရှိသေးပါ။
+noPosts	No posts found
+loading	လုပ်ဆောင်နေသည်…
+networkError	အင်တာနက်ကွန်ယက် ပြဿနာ
+retry	ထပ်ကြိုးစားပါ
+now	ယခု
+minutes	%number%m
+hours	%number%h
+days	%number%d
+pollClosed	ပိတ်သွားပြီ
+pollResults	ရလဒ်များကိုကြည့်ပါ
+pollPeople	{0, plural, one {# person} other {# people}}
+pollVotes	{0, plural, one {# vote} other {# votes}}
+vote	မဲပေးမည်
+voted	သင်ဤအဖြေကိုမဲပေးခဲ့သည်
+reportHint	အကိုက်ညီဆုံးကိုရွေးချယ်ပါ
+reportDislike	မကြိုက်ပါ
+reportSpam	၎င်းမှာ Spam ဖြစ်သည်
+reportLegal	တရားမဝင်ပါ
+reportOther	တစ်ခုခုဖြစ်နေသည်
+reportComment	Type or paste additional comments
+reportForward	%target% သို့တစ်ဆင့်ပို့ပေးမည်
+reportSend	Submit report
+login	အကောင့်ဝင်မည်
+createAccount	အကောင့်ဖန်တီးမည်

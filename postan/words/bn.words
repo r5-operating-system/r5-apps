@@ -1,0 +1,80 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/bn.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	বাড়ি
+notifications	প্রজ্ঞাপনগুলো
+reply	মতামত জানাতে
+boost	সমর্থন দিতে
+unboost	সমর্থন বাতিল করতে
+more	আরো
+translate	অনুবাদ
+sensitive	সংবেদনশীল কিছু
+copyLink	লেখাটির লিংক কপি করতে
+muteConversation	কথোপকথননের প্রজ্ঞাপন সরিয়ে ফেলতে
+unmuteConversation	আলোচনার প্রজ্ঞাপন চালু করতে
+editPost	সম্পাদন
+redraft	মুছে আবার নতুন করে লিখতে
+delete	মুছে ফেলতে
+boosted	%name% সমর্থন দিয়েছে
+newItems	{0, plural, one {# নতুন জিনিস} other {# নতুন জিনিস}}
+showBoosts	সমর্থনগুলো দেখান
+showReplies	মতামত দেখান
+all	সব
+mentions	উল্লেখিত
+didBoost	%name% আপনার কার্যক্রমে সমর্থন দেখিয়েছেন
+didFollow	%name% আপনাকে অনুসরণ করেছেন
+wantsFollow	%name% আপনাকে অনুসরণ করার জন্য অনুরধ করেছে
+ownPollEnded	আপনার পোল শেষ হয়েছে
+public	সর্বজনীন প্রকাশ্য
+media	ছবি বা ভিডিও যুক্ত করতে (এসব ধরণের: JPEG, PNG, GIF, WebM, MP4, MOV)
+deleteBody	আপনি কি নিশ্চিত যে এই লেখাটি মুছে ফেলতে চান ?
+follow	অনুসরণ
+followBack	তাকে অনুসরণ করো
+unfollow	অনুসরণ করো না
+requestFollow	অনুসরণের অনুরোধ পাঠান
+cancelRequest	অনুরোধ বাতিল করুন
+followsYou	আপনাকে অনুসরণ করেন
+blocked	ব্লক করা হয়েছে
+muted	মিউট করা হয়েছে
+bot	বট
+mute	@%name% কে নিঃশব্দ করুন
+unmute	@%name% র কার্যকলাপ আবার দেখুন
+block	@%name% কে ব্লক করো
+unblock	@%name% র কার্যকলাপ দেখুন
+report	@%name% কে রিপোর্ট করতে
+following	{0, plural, one {%counter% অনুসরণকারী} other {%counter% অনুসরণকারী}}
+followers	{0, plural, one {%counter% যাদের আপনি চেনেন} other {%counter% যাদের আপনি চেনেন}}
+activity	কার্য কলাপ
+mediaTab	মিডিয়া
+featured	ফিচারড/ বৈশিষ্ট্য যুক্ত
+trendingPosts	পোস্ট
+trendingTags	হ্যাশট্যাগ
+people	মানুষ
+feedAll	সব
+feedLocal	এই সার্ভার
+noNotifications	আপনার এখনো কোনো প্রজ্ঞাপন নেই। কথোপকথন শুরু করতে,  অন্যদের সাথে মেলামেশা করতে পারেন।
+noPublic	এখানে এখনো কিছু নেই! প্রকাশ্য ভাবে কিছু লিখুন বা অন্য সার্ভার থেকে কাওকে অনুসরণ করে এই জায়গা ভরে ফেলুন
+noSaved	আপনার কাছে এখনও কোনও বুকমার্কড টুট নেই। আপনি যখন একটি বুকমার্ক করেন, এটি এখানে প্রদর্শিত হবে।
+noTag	এই হেসটাগে এখনো কিছু নেই।
+noPosts	এখানে কোনো টুট নেই!
+networkError	নেটওয়ার্ক ত্রুটি
+retry	আবার চেষ্টা করুন
+now	এখন
+minutes	%number%মিঃ
+hours	%number% ঘন্টা
+days	%number% দিন
+pollClosed	বন্ধ
+pollResults	ফলাফল দেখো
+pollPeople	{0, plural, one {# ব্যক্তি} other {# ব্যক্তি}}
+pollVotes	{0, plural, one {# ভোট} other {# ভোট}}
+vote	ভোট
+voted	আপনি এই উত্তরের পক্ষে ভোট দিয়েছেন
+reportSpam	এটি স্প্যাম
+reportComment	অন্য কোনো মন্তব্য
+reportForward	এটা আরো পাঠান %target% তে
+reportSend	জমা দিন
+login	Sign in

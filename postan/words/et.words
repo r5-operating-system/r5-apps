@@ -1,0 +1,159 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/et.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Kodu
+messages	Otsesõnumid
+notifications	Teated
+explore	Sirvi ja avasta
+feeds	Avalikud uudisvood
+saved	Salvestatud postitused
+liked	Meeldivaks märgitud postitused
+account	Kasutajakonto
+custom	Sinu koostatud uudisvood
+tags	Jälgitavad teemaviited
+newPost	Uus postitus
+search	Otsi või aseta link…
+reply	Vasta
+boost	Jaga
+unboost	Lõpeta jagamine
+like	Meeldib
+unlike	Ei meeldi
+save	Salvesta postitus
+more	Veel
+quote	Tsiteeri
+translate	Tõlgi
+quoteGone	Postitus pole saadaval
+sensitive	Tundlik sisu
+edited	Viimati muudetud %date%
+showOriginal	Näita algset
+copyLink	Kopeeri postituse link
+muteConversation	Summuta vestlus
+unmuteConversation	Lõpeta vestluse summutamine
+editPost	Muuda
+redraft	Kustuta & alga uuesti
+delete	Kustuta
+boosted	%name% jagas
+postBy	Postitajaks %name%
+showPost	Näita postitust
+hidePost	Peida postitus
+showMedia	Näita meediumi
+newItems	{0, plural, one {# uus kirje} other {# uut kirjet}}
+markRead	Märgi kõik loetuks
+toTop	Keri üles
+showBoosts	Näita jagamisi
+showReplies	Näita vastuseid
+all	Kõik
+mentions	Mainimised
+isReply	Vastus
+isMessage	Sõnum
+isMention	Mainimine
+isQuote	%name% tsiteeris sinu postitust
+didLike	%name% märkis sinu postituse meeldivaks
+didLikeMany	%name% ja {0, plural, one {# teine kasutaja} other {# teist kasutajat}} märkisid sinu postituse meeldivaks
+didBoost	%name% jagas edasi postitust
+didBoostMany	%name% ja {0, plural, one {# veel} other {# teist}} jagas su postitust
+didFollow	%name% alustas su jälgimist
+didFollowMany	%name% ja veel {0, plural, one {# kasutaja} other {# kasutajat}} hakkas sind jälgima
+wantsFollow	%name% soovib sind jälgida
+didPost	%name% just postitas
+didUpdate	%name% muutis postitust
+pollEnded	Hääletus, millel osalesid, on lõppenud
+ownPollEnded	Su küsitlus on lõppenud
+compose	Uus postitus
+composeEdit	Muuda postitust
+publish	Postita
+saveEdit	Salvesta
+visibility	Nähtavus
+public	Avalik
+followersOnly	Jälgijad (+ mainimised)
+hide	Peida otsingutulemustest
+hideHint	Kehtib ka sisu avastamiseks mõeldud voogude jaoks
+unlisted	Avalik, aga peidetud otsingust
+toMessage	Teisenda privaatseks sõnumiks
+private	Privaatne
+warning	Lisa sisuhoiatus…
+media	Lisa pilte, üks video- või helifail
+blurMedia	Hägusta kogu meedium
+missingAlt	Sinu postitusele lisatud meediumil on selgitustekst puudu.
+tooLong	Postituse on lubatud tähemärkide arvust pikem
+discardTitle	Loobu kavandist
+discardBody	Sul juba on kavandi koostamine pooleli. Mida sa tahaksid teha?
+keepDraft	Jätka kavandi koostamist
+deleteDraft	Kustuta kavand
+altTitle	Lisa alt-tekst
+altHint	Kirjelda seda nägemispuudega inimeste jaoks…
+altHintSound	Kirjelda seda kuulmispuudega inimeste jaoks…
+cancel	Katkesta
+done	Valmis
+deleteTitle	Kustutada postitus?
+deleteBody	Oled kindel, et soovid postituse kustutada?
+redraftTitle	Kustudada ja luua postituse mustand?
+redraftBody	Kindel, et soovid postituse kustutada ja võtta uue aluseks? Lemmikuks märkimised ja jagamised lähevad kaotsi ning vastused jäävad ilma algse postituseta.
+follow	Jälgi
+followBack	Jälgi vastu
+unfollow	Ära jälgi
+requestFollow	Jälgimispäring
+cancelRequest	Tühista päring
+followsYou	Jälgib sind
+blocked	Blokeeritud
+muted	Summutatud
+bot	Robot
+mute	Summuta @%name%
+unmute	Lõpeta %name% kasutaja summutamine
+block	Blokeeri @%name%
+unblock	Lõpeta %name% kasutaja blokeerimine
+report	Raporteeri @%name%
+posts	{0, plural, one {%counter% postitus} other {%counter% postitust}}
+following	{0, plural, one {%counter% jälgib} other {%counter% jälgib}}
+followers	{0, plural, one {%counter% jälgija} other {%counter% jälgijat}}
+activity	Tegevus
+mediaTab	Meedium
+featured	Esiletõstetud
+trendingPosts	Postitused
+trendingTags	Teemaviited
+people	Inimesed
+feedAll	Kõik
+feedLocal	See server
+feedRemote	Teised serverid
+whoToFollow	Keda jälgida
+noHome	Su koduajajoon on tühi. Selle täitmiseks jälgi enam inimesi.
+noMessages	Sul pole veel ühtegi sõnumit. Kui võtad vastu või saadad mõne, siis ta on nähtav siin.
+noNotifications	Ei ole veel teateid. Kui keegi suhtleb sinuga, näed seda siin.
+noExplore	Praegu pole ühtegi trendi. Tule hiljem tagasi!
+noPublic	Siin pole midagi! Kirjuta midagi avalikku või jälgi ise kasutajaid täitmaks seda ruumi
+noSaved	Järjehoidjatesse pole veel lisatud postitusi. Kui lisad mõne, näed neid siin.
+noLiked	Sa pole veel ühtegi postitust märkinud meeldivaks. Kui teed seda, siis ta on nähtav siin.
+noTag	Selle teemaviite all ei ole ühtegi postitust.
+noFeed	Siin uudisvoos pole veel midagi. Kui selle uudisvoo liikmed postitavad uusi olekuteateid, näed neid siin.
+noPosts	Siin postitusi ei ole!
+noFeatured	See konto pole veel midagi esile tõstnud.
+noResults	Tulemusi pole.
+loading	Laadimine…
+networkError	Võrguühenduse viga
+retry	Proovi uuesti
+now	nüüd
+minutes	%number%m
+hours	%number%t
+days	%number%p
+pollClosed	Suletud
+pollResults	Tulemused
+pollPeople	{0, plural,one {# inimene} other {# inimest}}
+pollVotes	{0, plural, one {# hääl} other {# häält}}
+vote	Hääleta
+voted	Hääletasid selle poolt
+reportTitle	Selgita, mis on selle postitusega valesti
+reportHint	Vali parim vaste
+reportDislike	Mulle ei meeldi see
+reportSpam	See on rämpspost
+reportLegal	See on ebaseaduslik
+reportOther	Midagi muud
+reportComment	Lisaks kommentaarid
+reportForward	Edasta ka %target% domeeni
+reportSend	Esita
+login	Logi sisse
+createAccount	Loo konto
+logout	Logi välja

@@ -1,0 +1,161 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/ca.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Inici
+messages	Missatges
+notifications	Notificacions
+explore	Explora
+feeds	Canals d'informació públics
+saved	Publicacions desades
+liked	Publicacions que us han agradat
+account	Compte
+custom	Canals d'informació personalitzats
+tags	Etiquetes seguides
+newPost	Nova Publicació
+search	Cerqueu o enganxeu un enllaç
+reply	Respon
+boost	Impulsa
+unboost	Desfés l'impuls
+like	M'agrada
+unlike	Ja no m'agrada
+save	Desa publicació
+unsave	Esborrat dels guardats
+more	Més
+quote	Cita
+translate	Tradueix
+quoteGone	Publicació no disponible
+sensitive	Contingut sensible
+edited	Darrera edició %date%
+showOriginal	Mostra l'original
+copyLink	Copia l'enllaç al tut
+muteConversation	Silencia la conversa
+unmuteConversation	Deixa de silenciar la conversa
+editPost	Edita
+redraft	Esborra i reescriu
+delete	Elimina
+boosted	impulsat per %name%
+postBy	Publicació de %name%
+replyingTo	En resposta a %name%
+showPost	Mostra el Tut
+hidePost	Amaga la publicació
+showMedia	Mostra elements multimèdia
+alt	ALT
+newItems	{0, plural, one {# element nou} other {# elements nous}}
+markRead	Marca'ls tots com a llegits
+toTop	Torna a dalt
+showBoosts	Mostra els impulsos
+showReplies	Mostra les respostes
+all	Totes
+mentions	Mencions
+isReply	Resposta
+isMessage	Missatge
+isMention	Menció
+isQuote	%name% ha citat la vostra publicació
+didLike	%name% ha afavorit la vostra publicació
+didLikeMany	%name% and {0, plural, one {# un altre} other {# altres}} ha afavorit la vostra publicació
+didBoost	%name% t'ha impulsat
+didBoostMany	%name% i {0, plural, one {# altre} other {# altres}} han impulsat la vostra publicació
+didFollow	%name% et segueix
+didFollowMany	%name% i {0, plural, one {# altre} other {# altres}} us han seguit
+wantsFollow	%name% ha sol·licitat de seguir-te
+didPost	%name% acaba de publicar
+didUpdate	%name% ha editat un tut
+pollEnded	Ha finalitzat una enquesta que heu respost
+ownPollEnded	La teva enquesta ha finalitzat
+compose	Nova publicació
+composeEdit	Edita la publicació
+publish	Publica
+saveEdit	Desa
+visibility	Visibilitat
+public	Públic
+followersOnly	Seguidors (+ mencions)
+hide	Amaga dels resultats de la cerca
+hideHint	També s'aplica a les publicacions descobertes
+unlisted	Públic, amagat de la cerca
+toMessage	Converteix en missatge privat
+private	Privat
+warning	Afegiu un avís de contingut...
+media	Afegeix imatges, un vídeo o un fitxer d'àudio
+blurMedia	Difumina tots el contingut multimèdia
+missingAlt	Falta un text alternatiu a l'adjunt.
+tooLong	La publicació supera el nombre màxim de caràcters
+discardTitle	Descarta l'esborrany
+discardBody	Ja teniu en marxa un esborrany. Què voleu fer?
+keepDraft	Continua amb l'esborrany
+deleteDraft	Suprimeix l'esborrany
+altTitle	Afegiu un text alternatiu
+altHint	Descriviu això per a persones amb problemes visuals…
+altHintSound	Descriviu això per a persones amb problemes d'audició…
+cancel	Cancel·la
+done	Fet
+deleteTitle	Eliminar la publicació?
+deleteBody	Segur que vols eliminar aquest tut?
+redraftTitle	Esborrar i reescriure la publicació?
+redraftBody	Segur que vols eliminar aquest tut i tornar a escriure'l? Es perdran tots els impulsos i els favorits, i les respostes al tut original quedaran aïllades.
+follow	Segueix
+followBack	Segueix tu també
+unfollow	Deixa de seguir
+requestFollow	Sol·licita seguir
+cancelRequest	Cancel·la la petició
+followsYou	Us segueix
+blocked	Blocat
+muted	Silenciat
+bot	Automatitzat
+mute	Silencia @%name%
+unmute	Deixa de silenciar @%name%
+block	Bloca @%name%
+unblock	Desbloca @%name%
+report	Denuncia @%name%
+posts	{0, plural, one {%counter% publicació} other {%counter% publicacions}}
+following	{0, plural, other {Seguint-ne %counter%}}
+followers	{0, plural, one {%counter% seguidor} other {%counter% seguidors}}
+activity	Activitat
+mediaTab	Contingut
+featured	Destacat
+trendingPosts	Tuts
+trendingTags	Etiquetes
+people	Persones
+feedAll	Tots
+feedLocal	Aquest servidor
+feedRemote	Altres servidors
+whoToFollow	A qui seguir
+noMessages	Encara no teniu missatges directes. Quan n'envieu o en rebeu un, apareixerà aquí.
+noNotifications	Encara no tens notificacions. Quan altre gent interactuï amb tu, les veuràs aquí.
+noExplore	No hi ha res en tendència ara mateix. Revisa-ho més tard!
+noPublic	Aquí no hi ha res! Escriu públicament alguna cosa o segueix manualment usuaris d'altres servidors per omplir-ho
+noSaved	Encara no has marcat cap tut. Quan en marquis un, apareixerà aquí.
+noLiked	Encara no heu afavorit cap publicació. Quan ho feu, apareixerà aquí.
+noTag	Encara no hi ha res en aquesta etiqueta.
+noFeed	Encara no hi ha res en aquest canal personalitzat. Quan els membres d'aquest canal facin noves publicacions, apareixeran aquí.
+noPosts	No hi ha tuts aquí!
+noFeatured	Aquest compte encara no ha destacat res.
+noResults	Cap resultat.
+loading	Es carrega…
+networkError	Error de xarxa
+retry	Torna-ho a provar
+now	ara
+minutes	%number%min
+hours	%number%h
+days	%number%d
+pollClosed	Finalitzada
+pollResults	Veure els resultats
+pollPeople	{0, plural, one {# persona} other {# persones}}
+pollVotes	{0, plural, one {# vot} other {# vots}}
+vote	Vota
+voted	Vau votar aquesta resposta
+reportTitle	Expliqueu-nos què passa amb aquesta publicació
+reportHint	Tria la millor coincidència
+reportDislike	No m'agrada
+reportSpam	És contingut brossa
+reportLegal	És il·legal
+reportOther	És una altra cosa
+reportComment	Comentaris addicionals
+reportForward	Reenvia a %target%
+reportSend	Envia
+login	Inici de sessió
+createAccount	Crea un compte
+logout	Tanca la sessió

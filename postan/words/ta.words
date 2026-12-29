@@ -1,0 +1,64 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/ta.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	முகப்பு
+notifications	அறிவிப்புகள்
+reply	பதில்
+boost	மதிப்பை உயர்த்து
+unboost	இல்லை பூஸ்ட்
+more	அதிக
+sensitive	உணர்திறன் உள்ளடக்கம்
+copyLink	நிலைக்கு இணைப்பை நகலெடு
+muteConversation	ஒலிதடு உரையாடல்
+unmuteConversation	ஊமையாக உரையாடல் இல்லை
+redraft	நீக்கு மற்றும் மீண்டும் வரைவு
+delete	நீக்கு
+boosted	%name% மதிப்பை உயர்த்து
+newItems	{0, plural,one {# புதியது}other {# புதியவை}}
+showBoosts	பகிர்வுகளைக் காண்பி
+showReplies	மறுமொழிகளைக் காண்பி
+all	எல்லா
+mentions	குறிப்பிடுகிறார்
+didBoost	%name% உங்கள் நிலை அதிகரித்தது
+didFollow	%name% உங்களைப் பின்தொடர்கிறார்
+wantsFollow	%name% உங்களைப் பின்தொடரக் கோருகிறார்
+ownPollEnded	கருத்துக்கணிப்பு நிறைவடைந்தது
+public	பொது
+media	மீடியாவைச் சேர்க்கவும் (JPEG, PNG, GIF, WebM, MP4, MOV)
+deleteBody	இப்பதிவை நிச்சயமாக நீக்க விரும்புகிறீர்களா?
+follow	பின்தொடர்
+followBack	பின்தொடரு
+unfollow	பின்தொடர்வதை நிறுத்துக
+bot	பாட்
+mute	ஊமையான @%name%
+unmute	@%name% இன் மீது மௌனத் தடையை நீக்குக
+block	@%name% -ஐத் தடு
+unblock	@%name% மீது தடை நீக்குக
+report	@%name% மீது புகாரளி
+mediaTab	ஊடகங்கள்
+trendingPosts	பதிவுகள்
+trendingTags	ஹேஷ்டேக்குகள்
+noNotifications	உங்களுக்காக எந்த அறிவிப்புகளும் இல்லை. உரையாடலைத் துவங்க பிறரைத் தொடர்புகொள்ளவும்.
+noPublic	இங்கு எதுவும் இல்லை! இவ்விடத்தை நிரப்ப எதையேனும் எழுதவும், அல்லது வேறு சர்வர்களில் உள்ள பயனர்களைப் பின்தொடரவும்
+noSaved	உங்களிடம் அடையாளக்குறியிட்ட டூட்டுகள் எவையும் இல்லை. அடையாளக்குறியிட்ட பிறகு அவை இங்கே காட்டப்படும்.
+noTag	இந்த சிட்டையில் இதுவரை ஏதும் இல்லை.
+noPosts	டூட்டுகள் ஏதும் இல்லை!
+networkError	பிணையப் பிழை
+retry	மீண்டும் முயற்சிக்கவும்
+now	இப்பொழுது
+minutes	%number%நி
+hours	%number%ம
+days	%number%நா
+pollClosed	மூடிய
+pollPeople	{0, plural, one {# நபர்} other {# நபர்கள்}}
+pollVotes	{0, plural, one {# vote} other {# votes}}
+vote	வாக்களி
+voted	உங்கள் தேர்வு
+reportComment	கூடுதல் கருத்துரைகள்
+reportForward	முன்னோக்கி %target%
+reportSend	சமர்ப்பி
+login	Sign in

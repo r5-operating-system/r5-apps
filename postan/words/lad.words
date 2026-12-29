@@ -1,0 +1,109 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/lad.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Linya prinsipala
+notifications	Avizos
+newPost	Mueva publikasyon
+reply	Arisponde
+boost	Repartaja
+unboost	No repartaja
+more	Mas
+quote	Sita
+translate	Trezlada
+quoteGone	Puvlikasyon no desponivle
+sensitive	Kontenido sensivle
+edited	Ultima edisyon: %date%
+showOriginal	Amostra orijinal
+copyLink	Kopia atadijo de publikasyon
+muteConversation	Silensia konversasyon
+unmuteConversation	Desilensia konversasyon
+editPost	Edita
+redraft	Efasa i eskrive de muevo
+delete	Efasa
+boosted	%name% repartajo
+newItems	{0, plural, one {# muevo elemento} other {# muevos elementos}}
+showBoosts	Amostra repartajasyones
+showReplies	Amostra repuestas
+all	Todos
+mentions	Enmentaduras
+isReply	Arisponde
+isMention	Enmenta
+isQuote	%name% sito tu publikasyon
+didBoost	%name% repartajo tu publikasyon
+didFollow	%name% te ampeso a segir
+wantsFollow	%name% tiene solisitado segirte
+didPost	%name% publiko algo
+didUpdate	%name% edito una publikasyon
+pollEnded	Anketa en ke votates eskapo
+ownPollEnded	Tu anketa eskapo
+public	Publiko
+media	Adjusta imajes, un video or una dosya audio
+altTitle	Adjusta teksto alternativo
+cancel	Anula
+done	Fecho
+deleteTitle	Efasar publikasyon?
+deleteBody	Estas siguro ke keres efasar esta publikasyon?
+redraftTitle	Efasar i reeskrivir?
+redraftBody	Estas siguro ke keres efasar esta publikasyon i reeskrivirla? Pedreras todos los favoritos i repartajasyones asosiados kon esta publikasyon i repuestas a eya seran guerfanadas.
+follow	Sige
+followBack	Sige tamyen
+unfollow	Desige
+requestFollow	Solisita segirle
+cancelRequest	Anula solisitud
+followsYou	Te sige
+blocked	Blokado
+muted	Silensiado
+bot	Otomatizado
+mute	Silensia a @%name%
+unmute	Desilensia a @%name%
+block	Bloka @%name%
+unblock	Dezbloka a @%name%
+report	Raporta @%name%
+posts	{0, plural, one {%counter% publikasyon} other {%counter% publikasyones}}
+following	{0, plural, other {Sigiendo a %counter%}}
+followers	{0, plural, one {%counter% suivante} other {%counter% suivantes}}
+activity	Aktivita
+mediaTab	Multimedia
+featured	Avaliado
+trendingPosts	Publikasyones
+trendingTags	Etiketas
+people	Djente
+feedAll	Todo
+feedLocal	Este sirvidor
+feedRemote	Otros sirvidores
+whoToFollow	A ken segir
+noHome	Tu linya de tiempo esta vaziya! Sige a mas personas para inchirla.
+noNotifications	Ainda no tienes dingun avizo. Kuando otras personas enteraktuen kontigo, se amostraran aki.
+noExplore	No ay dingunos trendes agora. Mira mas tadre!
+noPublic	No ay niente aki! Eskrive algo publikamente o manualmente sige utilizadores de otros sirvidores para inchirlo
+noSaved	Ainda no tienes dinguna publikasyon kon markador. Kuando adjustes un markador a una, se amostrara aki.
+noTag	Ainda no ay niente en esta etiketa.
+noPosts	No ay publikasyones aki!
+noResults	No ay rezultados.
+loading	Eskargando…
+networkError	Yerro de red
+retry	Aprova de muevo
+now	agora
+minutes	%number% m
+hours	%number% o
+days	%number% d
+pollClosed	Serrado
+pollResults	Mira los rezultados
+pollPeople	{0, plural, one {# persona} other {# personas}}
+pollVotes	{0, plural, one {# voto} other {# votos}}
+vote	Vota
+voted	Votates por esta repuesta
+reportHint	Eskoje la mijor koensidensya
+reportDislike	No me plaze
+reportSpam	Es spam
+reportLegal	Es ilegal
+reportOther	Es otra koza
+reportComment	Otros komentos
+reportForward	Reembia a %target%
+reportSend	Embia
+login	Konektate
+createAccount	Kriya kuento
