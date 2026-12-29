@@ -1,0 +1,111 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/az.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Ana səhifə
+notifications	Bildirişlər
+newPost	Yeni göndəriş
+reply	Cavabla
+boost	Təkrar paylaş
+unboost	Təkrar paylaşımı geri al
+more	Daha çox
+translate	Tərcümə et
+quoteGone	Göndəriş əlçatmazdır
+sensitive	Həssas məzmun
+edited	Son düzəliş %date%
+showOriginal	Orijinalı göstər
+copyLink	Göndəriş keçidini kopyala
+muteConversation	Danışığın səsini kəs
+unmuteConversation	Danışığın səsini aç
+editPost	Düzəliş et
+delete	Sil
+boosted	%name% təkrar paylaşdı
+newItems	{0, plural, one {# yeni element} other {# yeni element}}
+showBoosts	Təkrar paylaşmaları göstər
+showReplies	Cavabları göstər
+all	Hamısı
+mentions	Adçəkmələr
+isReply	Cavab
+isMention	Adçəkmə
+isQuote	%name% göndərişinizi sitat gətirdi
+didBoost	%name% göndərişinizi təkrar paylaşdı
+didBoostMany	%name% və {0, plural, one {digər # nəfər} other {digər # nəfər}} göndərişinizi təkrar paylaşdı
+didFollow	%name% sizi izləyir
+didFollowMany	%name% və digər {0, plural, one {# nəfər} other {# nəfər}} sizi izləyir
+wantsFollow	%name% sizi izləmək üçün istək göndərdi
+didPost	%name% indicə paylaşdı
+didUpdate	%name% bir göndərişə düzəliş etdi
+pollEnded	Səs verdiyiniz anket bitdi
+ownPollEnded	Anketiniz bitdi
+public	Hər kəsə açıq
+media	Təsvir, video və ya səs faylı əlavə et
+altTitle	Alternativ mətn əlavə et
+altHint	Görmə məhdudiyyətli insanlar üçün bunu təsvir et…
+altHintSound	Eşitmə məhdudiyyətli insanlar üçün bunu izah et…
+cancel	İmtina
+done	Oldu
+deleteTitle	Paylaşım silinsin?
+deleteBody	Bu paylaşımı silmək istədiyinizə əminsiniz?
+redraftTitle	Paylaşım silinsin & qaralamaya köçürülsün?
+redraftBody	Bu göndərişi silib yenidən qaralama kimi saxlamaq istədiyinizə əminsiniz? Sevimlilər və təkrar paylaşımlar silinəcək, orijinal göndərişə verilən cavablar isə əlaqəsiz qalacaq.
+follow	İzlə
+followBack	Sən də izlə
+unfollow	İzləmədən çıxar
+requestFollow	İzləmə istəyi
+cancelRequest	İstəyi ləğv et
+followsYou	Sizi izləyir
+blocked	Əngəlləndi
+muted	Səssizdə
+bot	Avtomatlaşdırılmış
+mute	@%name% istifadəçisini susdur
+unmute	@%name% səssizləşdirmədən çıxart
+block	@%name% istifadəçisini blokla
+unblock	@%name% blokunu aç
+report	Bildir: @%name%
+posts	{0, plural, one {%counter% paylaşım} other {%counter% paylaşım}}
+following	{0, plural, one {%counter% izləyir} other {%counter% izləyir}}
+followers	{0, plural, one {%counter% izləyici} other {%counter% izləyici}}
+activity	Fəaliyyət
+mediaTab	Media
+featured	Seçilmiş
+trendingPosts	Göndərişlər
+trendingTags	Mövzu etiketləri
+people	İnsanlar
+feedAll	Hamısı
+feedLocal	Bu server
+feedRemote	Digər serverlər
+whoToFollow	İzləyə bilərsən
+noHome	Əsas zaman xəttiniz boşdur! Doldurmaq üçün bir neçə istifadəçini izləyin.
+noNotifications	Hələ heç bir bildirişiniz yoxdur. Başqaları sizinlə qarşılıqlı əlaqə qurduğu zaman, onu burada görəcəksiniz.
+noExplore	Hal-hazırda trenddə heç yoxdur. Daha sonra yenidən yoxlayın!
+noPublic	Burada hələ heç nə yoxdur! Buranı doldurmaq üçün hər kəsə açıq bir şey yazın və ya digər serverlərdəki istifadəçiləri izləyin.
+noSaved	Hələ ki, heç bir paylaşımı yadda saxlamamısınız. Yadda saxlayanda burada görünəcək.
+noTag	Bu heşteqdə hələ ki, heç nə yoxdur.
+noPosts	Heç bir paylaşım yoxdur!
+noResults	Nəticə yoxdur.
+loading	Yüklənir…
+networkError	Şəbəkə xətası
+retry	Yenidən cəhd et
+now	indi
+minutes	%number% dəq
+hours	%number% sa
+days	%number% gü
+pollClosed	Bağlandı
+pollResults	Nəticələrə bax
+pollPeople	{0, plural, one {# nəfər} other {# nəfər}}
+pollVotes	{0, plural, one {# səs} other {# səs}}
+vote	Səs ver
+voted	Bu cavaba səs verdiniz
+reportHint	Ən çox uyuşanı seçin
+reportDislike	Bunu bəyənmədim
+reportSpam	Spamdır
+reportLegal	Qanunsuzdur
+reportOther	Başqa bir şeydir
+reportComment	Əlavə şərhlər
+reportForward	Bura yönləndir: %target%
+reportSend	Təqdim et
+login	Giriş
+createAccount	Hesab yarat

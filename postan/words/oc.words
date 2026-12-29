@@ -1,0 +1,100 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/oc.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Acuèlh
+notifications	Notificacions
+reply	Respondre
+boost	Partejar
+unboost	Quitar de partejar
+more	Mai
+translate	Traduire
+sensitive	Contengut sensible
+showOriginal	Veire l’original
+copyLink	Copiar lo ligam de l’estatut
+muteConversation	Rescondre la conversacion
+unmuteConversation	Tornar mostrar la conversacion
+editPost	Modificar
+redraft	Escafar e tornar formular
+delete	Escafar
+boosted	%name% a partejat
+newItems	{0, plural, one {# nòu element} other {# nòu elements}}
+showBoosts	Mostrar los partatges
+showReplies	Mostrar las responsas
+all	Totas
+mentions	Mencions
+isReply	Respondre
+isMention	Mencion
+isQuote	%name% a citat vòstra publicacion
+didBoost	%name% a partejat vòstre estatut
+didFollow	%name% vos sèc
+wantsFollow	%name% a demandat a vos sègre
+didPost	%name% ven de publicar
+didUpdate	%name% modifiquèt sa publicacion
+ownPollEnded	Vòstre sondatge es acabat
+public	Public
+media	Ajustar un mèdia (JPEG, PNG, GIF, WebM, MP4, MOV)
+discardTitle	Ignorar lo borrolhon
+keepDraft	Contunhar lo borrolhon
+deleteDraft	Suprimir lo borrolhon
+altTitle	Apondre un tèxte alternatiu
+cancel	Anullar
+done	Acabat
+deleteTitle	Suprimir la publicacion ?
+deleteBody	Volètz vertadièrament escafar l’estatut ?
+follow	Sègre
+followBack	Sègre en retorn
+unfollow	Quitar de sègre
+requestFollow	Demandas de seguiment
+cancelRequest	Anullar la demanda
+followsYou	Vos sèc
+blocked	Blocat
+muted	Amudit
+bot	Robòt
+mute	Rescondre @%name%
+unmute	Quitar de rescondre @%name%
+block	Blocar @%name%
+unblock	Desblocar @%name%
+report	Senhalar @%name%
+posts	{0, plural, one {%counter% tut} other {%counter% tuts}}
+following	{0, plural, one {%counter% abonament} other {%counter% abonaments}}
+followers	{0, plural, one {%counter% seguidor} other {%counter% seguidors}}
+activity	Activitat
+mediaTab	Mèdias
+featured	En evidéncia
+trendingPosts	Publicacions
+trendingTags	Etiquetas
+people	Personas
+feedLocal	Aqueste servidor
+feedRemote	Autres servidors
+noNotifications	Avètz pas encara de notificacions. Respondètz a qualqu’un per començar una conversacion.
+noExplore	I a pas res en tendéncia pel moment. Tornatz mai tard !
+noPublic	I a pas res aquí ! Escrivètz quicòm de public, o seguètz de personas d’autres servidors per garnir lo flux public
+noSaved	Avètz pas cap de tuts marcats pel moment. Quand ne marquetz un, serà mostrat aquí.
+noTag	I a pas encara de contengut ligat a aquesta etiqueta.
+noPosts	Cap de tuts aquí !
+loading	Cargament…
+networkError	Error de ret
+retry	Tornar ensajar
+now	ara
+minutes	fa %number% min
+hours	fa %number%h
+days	fa %number%d
+pollClosed	Tampat
+pollResults	Veire los resultats
+pollPeople	{0, plural, one {# persona} other {# personas}}
+pollVotes	{0, plural, one {# vòte} other {# vòtes}}
+vote	Votar
+voted	Avètz votat per aquesta responsa
+reportHint	Causissètz çò que correspond mai
+reportDislike	M’agrada pas
+reportSpam	Es un messatge indesirable
+reportOther	Es quicòm mai
+reportComment	Comentaris addicionals
+reportForward	Far sègre a %target%
+reportSend	Mandar
+login	Se connectar
+createAccount	Crear un compte

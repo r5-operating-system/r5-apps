@@ -1,0 +1,162 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/fi.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Koti
+messages	Viestit
+notifications	Ilmoitukset
+explore	Selaa
+feeds	Julkiset syötteet
+saved	Tallennetut julkaisut
+liked	Tykätyt julkaisut
+account	Tili
+custom	Mukautetut syötteet
+tags	Seurattavat aihetunnisteet
+newPost	Uusi julkaisu
+search	Hae tai liitä linkki…
+reply	Vastaa
+boost	Tehosta
+unboost	Peru tehostus
+like	Tykkää
+unlike	Peru tykkäys
+save	Tallenna julkaisu
+unsave	Poista tallennetuista
+more	Enemmän
+quote	Lainaa
+translate	Käännä
+quoteGone	Julkaisu ei saatavilla
+sensitive	Arkaluonteista sisältöä
+edited	Viimeksi muokattu %date%
+showOriginal	Näytä alkuperäinen
+copyLink	Kopioi linkki julkaisuun
+muteConversation	Mykistä keskustelu
+unmuteConversation	Kumoa keskustelun mykistys
+editPost	Muokkaa
+redraft	Poista ja palauta muokattavaksi
+delete	Poista
+boosted	%name% tehosti
+postBy	Julkaisu käyttäjältä %name%
+replyingTo	Vastaa käyttäjälle %name%
+showPost	Näytä julkaisu
+hidePost	Piilota julkaisu
+showMedia	Näytä media
+alt	ALT
+newItems	{0, plural, one {# uusi kohde} other {# uutta kohdetta}}
+markRead	Merkitse kaikki luetuiksi
+toTop	Vieritä ylös
+showBoosts	Näytä tehostukset
+showReplies	Näytä vastaukset
+all	Kaikki
+mentions	Maininnat
+isReply	Vastaus
+isMessage	Viesti
+isMention	Maininta
+isQuote	%name% lainasi julkaisuasi
+didLike	%name% tykkäsi julkaisustasi
+didLikeMany	%name% ja {0, plural, one {# muu} other {# muuta}} tykkäsivät julkaisustasi
+didBoost	%name% tehosti julkaisuasi
+didBoostMany	%name% ja {0, plural, one {# muu} other {# muuta}} tehostivat julkaisuasi
+didFollow	%name% seurasi sinua
+didFollowMany	%name% ja {0, plural, one {# muu} other {# muuta}} seurasivat sinua
+wantsFollow	%name% on pyytänyt lupaa seurata sinua
+didPost	%name% julkaisi juuri
+didUpdate	%name% muokkasi julkaisua
+pollEnded	Äänestys, johon osallistuit, on päättynyt
+ownPollEnded	Äänestyksesi on päättynyt
+compose	Uusi julkaisu
+composeEdit	Muokkaa julkaisua
+publish	Julkaise
+saveEdit	Tallenna
+visibility	Näkyvyys
+public	Julkinen
+followersOnly	Seuraajat (+ maininnat)
+hide	Piilota hakutuloksista
+hideHint	Koskee myös löydettävyyssyötteitä
+unlisted	Julkinen, piilotettu hausta
+toMessage	Muunna yksityisviestiksi
+private	Yksityinen
+warning	Lisää sisältövaroitus…
+media	Lisää kuvia, video tai äänitiedosto
+blurMedia	Sumenna kaikki media
+missingAlt	Liitteestä puuttuu tekstivastine.
+tooLong	Julkaisu ylitää enimmäismerkkimäärän
+discardTitle	Hylkää luonnos
+discardBody	Sinulla on jo luonnos olemassa. Mitä haluat tehdä?
+keepDraft	Jatka luonnosta
+deleteDraft	Poista luonnos
+altTitle	Lisää tekstivastine
+altHint	Kuvaile tätä näkövammallisille ihmisille…
+altHintSound	Kuvaile tätä kuulovammallisille ihmisille…
+cancel	Peruuta
+done	Valmis
+deleteTitle	Poistetaanko julkaisu?
+deleteBody	Haluatko varmasti poistaa tämän julkaisun?
+redraftTitle	Poistetaanko julkaisu ja palautetaanko se muokattavaksi?
+redraftBody	Haluatko varmasti poistaa julkaisun ja tehdä siitä luonnoksen? Suosikit ja tehostukset menetetään, ja alkuperäisen julkaisun vastaukset jäävät orvoiksi.
+follow	Seuraa
+followBack	Seuraa takaisin
+unfollow	Älä seuraa
+requestFollow	Pyydä lupaa seurata
+cancelRequest	Peruuta pyyntö
+followsYou	Seuraa sinua
+blocked	Estetty
+muted	Mykistetty
+bot	Botti
+mute	Mykistä @%name%
+unmute	Kumoa käyttäjän @%name% mykistys
+block	Estä @%name%
+unblock	Kumoa käyttäjän @%name% esto
+report	Raportoi @%name%
+posts	{0, plural, one {%counter% julkaisu} other {%counter% julkaisua}}
+following	{0, plural, one {%counter% seurattava} other {%counter% seurattavaa}}
+followers	{0, plural, one {%counter% seuraaja} other {%counter% seuraajaa}}
+activity	Toiminta
+mediaTab	Media
+featured	Esittelyssä
+trendingPosts	Julkaisut
+trendingTags	Aihetunnisteet
+people	Käyttäjät
+feedAll	Kaikki
+feedLocal	Tämä palvelin
+feedRemote	Muut palvelimet
+whoToFollow	Seurantaehdotuksia
+noHome	Kotiaikajanasi on tyhjä! Seuraa useampia käyttäjiä, niin näet enemmän sisältöä.
+noMessages	Sinulla ei ole vielä viestejä. Kun lähetät tai vastaanotat sellaisen, se tulee tähän näkyviin.
+noNotifications	Sinulla ei ole vielä ilmoituksia. Kun muut ovat vuorovaikutuksessa kanssasi, näet sen täällä.
+noExplore	Mikään ei ole nyt suosittua. Tarkista myöhemmin uudelleen!
+noPublic	Täällä ei ole mitään! Kirjoita jotain julkisesti tai seuraa muiden palvelinten käyttäjiä, niin saat sisältöä
+noSaved	Sinulla ei ole vielä kirjanmerkkeihin lisättyjä julkaisuja. Kun lisäät julkaisun kirjanmerkkeihin, se tulee tähän näkyviin.
+noLiked	Sinulla ei ole vielä tykättyjä julkaisuja. Kun tykkäät julkaisusta, se tulee tähän näkyviin.
+noTag	Tällä aihetunnisteella ei löydy vielä sisältöä.
+noFeed	Tässä mukautetussa syötteessä ei ole vielä mitään. Kun tämän syötteen jäsenet julkaisevat jotain, se näkyy tässä.
+noPosts	Ei julkaisuja täällä!
+noFeatured	Tämä tili ei esittele vielä mitään.
+noResults	Ei tuloksia.
+loading	Ladataan…
+networkError	Verkkovirhe
+retry	Yritä uudelleen
+now	nyt
+minutes	%number% min
+hours	%number% t
+days	%number% pv
+pollClosed	Päättynyt
+pollResults	Näytä tulokset
+pollPeople	{0, plural, one {# käyttäjä} other {# käyttäjää}}
+pollVotes	{0, plural, one {# ääni} other {# ääntä}}
+vote	Äänestä
+voted	Äänestit tätä vastausta
+reportTitle	Kerro meille, mitä tässä julkaisussa on meneillään
+reportHint	Valitse sopivin
+reportDislike	En pidä siitä
+reportSpam	Se on roskapostia
+reportLegal	Se on laitonta
+reportOther	Jotain muuta
+reportComment	Lisäkommentit
+reportForward	Välitä palvelimelle %target%
+reportSend	Lähetä
+login	Kirjaudu
+createAccount	Luo tili
+logout	Kirjaudu ulos

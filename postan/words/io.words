@@ -1,0 +1,112 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/io.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Hemo
+notifications	Savigi
+newPost	Nova afisho
+reply	Respondar
+boost	Repetez
+unboost	Desrepetez
+more	Plu
+quote	Citez
+translate	Tradukez
+quoteGone	Profilo esas nedisponebla
+sensitive	Trubliva kontenajo
+edited	Lastatempe redaktesar ye %date%
+showOriginal	Montrez originalo
+copyLink	Copy link to status
+muteConversation	Silencigez konverso
+unmuteConversation	Desilencigez konverso
+editPost	Redaktar
+redraft	Efacez e riskisigez
+delete	Efacar
+boosted	%name% repetis
+newItems	{0, plural, one {# nova kozo} other {# nova kozi}}
+showBoosts	Montrar repeti
+showReplies	Montrar respondi
+all	Omna
+mentions	Mencioni
+isReply	Respondez
+isMention	Mencionez
+isQuote	%name% citis vua afisho
+didBoost	%name% repetis tua mesajo
+didBoostMany	%name% e {0, plural,one {# altru} other {#altri}} repetis vua posto
+didFollow	%name% sequeskis tu
+didFollowMany	%name% e {0, plural,one {# altro} other {# altri}} sequis vu
+wantsFollow	%name% demandas sequar vu
+didPost	%name% nove postigis
+didUpdate	%name% redaktis afisho
+pollEnded	Votinquesto ube vu votis fineskis
+ownPollEnded	Vua votinquesto fineskis
+public	Publike
+media	Adjuntar imaji, video o sondosiero
+altTitle	Adjuntar alternativa texto
+altHint	Priskribar co por personi kun viddeskapableso…
+altHintSound	Priskribar co por personi kun auddeskapableso…
+cancel	Nuligar
+done	Finis
+deleteTitle	Ka efacar posto?
+deleteBody	Are you sure you want to delete this status?
+redraftTitle	Ka efacar & riskisar posto?
+redraftBody	Ka vu certe volas efacar ca posto e riskisigar ol? Favoriziti e repeti esos perdita, e respondi al posto originala esos orfanigita.
+follow	Sequar
+followBack	Anke sequez
+unfollow	Ne plus sequar
+cancelRequest	Anulez demando
+followsYou	Sequas vu
+blocked	Blokusita
+muted	Silencigata
+bot	Boto
+mute	Celar @%name%
+unmute	Ne plus celar @%name%
+block	Blokusar @%name%
+unblock	Desblokusar @%name%
+report	Denuncar @%name%
+posts	{0, plural,one {%counter% mesajo} other {%counter% mesaji}}
+following	{0, plural,one {%counter% sequato} other {%counter% sequati}}
+followers	{0, plural,one {%counter% sequanto} other {%counter% sequanti}}
+activity	Ago
+mediaTab	Audvidaji
+featured	Estalita
+trendingPosts	Posti
+trendingTags	Hashtagi
+people	Personi
+feedAll	Omno
+feedLocal	Ca servilo
+feedRemote	Altra servili
+whoToFollow	Sequindo
+noHome	Vua hemtempolineo esas desplena!
+noNotifications	Tu havas ankore nula savigo. Komunikez kun altri por debutar la konverso.
+noExplore	Nulo populareskas nun.
+noPublic	Esas nulo hike! Skribez ulo publike, o manuale sequez uzeri de altra instaluri por plenigar ol.
+noSaved	You don't have any bookmarked toots yet. When you bookmark one, it will show up here.
+noTag	Esas ankore nulo en ta gretovorto.
+noPosts	No toots here!
+noResults	Nula rezulto.
+loading	Kargante…
+networkError	Reteroro
+retry	Probez itere
+now	nun
+minutes	%number%m
+hours	%number%h
+days	%number%d
+pollClosed	Klozita
+pollResults	Vidar rezultaji
+pollPeople	{0, plural, one {# persono} other {# personi}}
+pollVotes	{0, plural, one {# voto} other {# voti}}
+vote	Votar
+voted	Vu ja votis ca respondo
+reportHint	Selektez maxim bona parigato
+reportDislike	Me ne amas
+reportSpam	Ol esas spamo
+reportLegal	Ol es nelegala
+reportOther	Ol esas altra ulo
+reportComment	Plusa komenti
+reportForward	Sendez a %target%
+reportSend	Sendar
+login	Enirez
+createAccount	Kreez konto

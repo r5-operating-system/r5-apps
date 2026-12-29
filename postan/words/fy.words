@@ -1,0 +1,104 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/fy.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Startside
+notifications	Meldingen
+newPost	Nij berjocht
+reply	Beäntwurdzje
+boost	Booste
+unboost	Net langer booste
+more	Mear
+translate	Oersette
+sensitive	Gefoelige ynhâld
+edited	Lêst bywurke op %date%
+showOriginal	Orizjineel besjen
+copyLink	Copy link to status
+muteConversation	Petear negearje
+unmuteConversation	Petear net mear negearje
+editPost	Bewurkje
+redraft	Fuortsmite en opnij opstelle
+delete	Fuortsmite
+boosted	%name% hat boost
+newItems	{0, plural, one {# nij item} other {# nije items}}
+showBoosts	Boosts toane
+showReplies	Reaksjes toane
+all	Alle
+mentions	Fermeldingen
+isReply	Beäntwurdzje
+isMention	Fermelding
+didBoost	%name% hat jo berjocht boost
+didBoostMany	%name% en {0, plural, one {# oar} other {# oaren}} hawwe jo berjocht boost
+didFollow	%name% folget dy
+didFollowMany	%name% en {0, plural, one {# oar persoan} other {# oare persoanen}} folgje jo no
+wantsFollow	%name% hat dy in folchfersyk stjoerd
+didPost	%name% hat in berjocht pleatst
+didUpdate	%name% hat in berjocht bewurke
+pollEnded	In enkête dêr’t jo oan meidien hawwe is beëinige
+ownPollEnded	Jo poll is beëinige
+public	Iepenbier
+media	Ofbyldingen, in fideo- of in lûdsbestân tafoegje
+altTitle	Alt-tekst tafoegje
+altHint	Beskriuw dit foar blinen en fisueel beheinde…
+altHintSound	Beskriuw dit foar dôven en hurdhearrige…
+cancel	Annulearje
+done	Klear
+deleteTitle	Berjocht fuortsmite?
+deleteBody	Binne jo wis dat jo dit berjocht fuortsmite wolle?
+redraftTitle	Berjocht fuortsmite en opnij opstelle?
+redraftBody	Binne jo wis dat jo dit berjocht fuortsmite en opnij opstelle wolle? Favoriten en boosts geane dan ferlern en reaksjes op it oarspronklike berjocht reitsje jo kwyt.
+follow	Folgje
+followBack	Weromfolgje
+unfollow	Net mear folgje
+followsYou	Folget jo
+bot	Automatisearre
+mute	@%name% negearje
+unmute	@%name% net langer negearje
+block	@%name% blokkearje
+unblock	@%name% deblokkearje
+report	@%name% rapportearje
+posts	{0, plural, one {%counter% berjocht} other {%counter% berjochten}}
+following	{0, plural, one {%counter% folgjend} other {%counter% folgjend}}
+followers	{0, plural, one {%counter% folger} other {%counter% folgers}}
+mediaTab	Media
+featured	Foarsteld
+trendingPosts	Berjochten
+trendingTags	Hashtags
+people	Minsken
+feedAll	Alles
+feedLocal	Dizze server
+feedRemote	Oare servers
+whoToFollow	Wa te folgjen
+noNotifications	Jo hawwe noch gjin meldingen. Ynteraksjes mei oare minsken sjogge jo hjir.
+noExplore	Op dit stuit binne der gjin trends. Kom letter werom!
+noPublic	Der is hjir neat! Skriuw eat publyklik, of folgje sels brûkers fan oare servers om it hjir te foljen
+noSaved	Jo hawwe noch gjin berjochten oan jo blêdwizers tafoege. Wannear’t jo der ien oan jo blêdwizers tafoegje, falt dizze hjir te sjen.
+noTag	Der is noch neat te finen ûnder dizze hashtag.
+noPosts	Hjir binne gjin berjochten!
+noResults	Gjin resultaten.
+loading	Lade…
+networkError	Netwurkflater
+retry	Opnij probearje
+now	no
+minutes	%number%m
+hours	%number%o
+days	%number%d
+pollClosed	Sluten
+pollResults	Resultaten besjen
+pollPeople	{0, plural, one {# persoan} other {# persoanen}}
+pollVotes	{0, plural, one {# stim} other {# stimmen}}
+vote	Stimme
+voted	Jo hawwe hjir op stimd
+reportHint	Selektearje wat it bêste past
+reportDislike	Ik fyn der neat oan
+reportSpam	It is spam
+reportLegal	It is wetlik net tastien
+reportOther	It is wat oars
+reportComment	Type or paste additional comments
+reportForward	Nei %target% trochstjoere
+reportSend	Submit report
+login	Oanmelde
+createAccount	Account registrearje

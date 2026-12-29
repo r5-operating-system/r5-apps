@@ -1,0 +1,162 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/ru.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Главная
+messages	Сообщения
+notifications	Уведомления
+explore	Обзор
+feeds	Публичные ленты
+saved	Закладки
+liked	Понравившиеся
+account	Учётная запись
+custom	Мои ленты
+tags	Подписки на хештеги
+newPost	Создать пост
+search	Поиск или ссылка…
+reply	Ответить
+boost	Продвинуть
+unboost	Отменить продвижение
+like	Нравится
+unlike	Больше не нравится
+save	Добавить в закладки
+unsave	Убрать из закладок
+more	Ещё
+quote	Цитировать
+translate	Перевод
+quoteGone	Пост недоступен
+sensitive	Медиа деликатного характера
+edited	Последнее изменение: %date%
+showOriginal	Показать оригинал
+copyLink	Скопировать ссылку на пост
+muteConversation	Игнорировать обсуждение
+unmuteConversation	Не игнорировать обсуждение
+editPost	Редактировать
+redraft	Удалить и исправить
+delete	Удалить
+boosted	%name% продвинул(а)
+postBy	Пост
+replyingTo	Ответ другому пользователю
+showPost	Показать пост
+hidePost	Скрыть пост
+showMedia	Показать медиа
+alt	ALT
+newItems	{0, plural, one {# новый элемент} few {# новых элемента} other {# новых элементов}}
+markRead	Отметить все прочитанными
+toTop	Прокрутить вверх
+showBoosts	Показывать продвижения
+showReplies	Показывать ответы
+all	Все
+mentions	Упоминания
+isReply	Ответ
+isMessage	Сообщение
+isMention	Упоминание
+isQuote	%name% процитировал(а) ваш пост
+didLike	%name% оценил(а) ваш пост
+didLikeMany	%name% и ещё {0, plural, one {# пользователь} few {# пользователя} other {# пользователей}} оценили ваш пост
+didBoost	%name% продвинул(а) ваш пост
+didBoostMany	%name% и ещё {0, plural, one {# пользователь} few {# пользователя} other {# пользователей}} продвинули ваш пост
+didFollow	%name% подписался (-лась) на вас
+didFollowMany	%name% и ещё {0, plural, one {# пользователь} few {# пользователя} other {# пользователей}} подписались на вас
+wantsFollow	%name% отправил(а) вам запрос на подписку
+didPost	%name% опубликовал(а) новый пост
+didUpdate	%name% отредактировал(а) пост
+pollEnded	Опрос, в котором вы приняли участие, завершился
+ownPollEnded	Ваш опрос завершился
+compose	Опубликовать пост
+composeEdit	Редактировать пост
+publish	Опубликовать
+saveEdit	Сохранить
+visibility	Видимость
+public	Публичный
+followersOnly	Подписчики (+ упомянутые)
+hide	Скрыть из результатов поиска
+hideHint	Пост также будет скрыт из алгоритмических лент
+unlisted	Публичный, скрыт из поиска
+toMessage	В личное сообщение
+private	Приватный
+warning	Добавить предупреждение…
+media	Прикрепить фото, видео или аудио
+blurMedia	Размыть все медиа
+missingAlt	Ваш пост содержит медиа без альтернативного текста.
+tooLong	Ваш пост использует больше символов, чем разрешено на сервере
+discardTitle	Стереть черновик?
+discardBody	Что бы вы хотели сделать со своим черновиком поста?
+keepDraft	Вернуться к черновику
+deleteDraft	Удалить черновик
+altTitle	Добавить
+altHint	Добавьте описание для людей с нарушениями зрения…
+altHintSound	Добавьте описание для людей с нарушениями слуха…
+cancel	Отмена
+done	Готово
+deleteTitle	Удалить пост?
+deleteBody	Вы уверены, что хотите удалить этот пост?
+redraftTitle	Удалить и создать пост заново?
+redraftBody	Вы уверены, что хотите удалить этот пост и создать его заново? Взаимодействия, такие как добавление в избранное и продвижение, будут потеряны, а ответы к оригинальному посту перестанут на него ссылаться.
+follow	Подписаться
+followBack	Подписаться в ответ
+unfollow	Отписаться
+requestFollow	Отправить запрос на подписку
+cancelRequest	Отозвать запрос
+followsYou	Подписан(а) на вас
+blocked	Заблокирован(а)
+muted	Игнорируется
+bot	Бот
+mute	Игнорировать @%name%
+unmute	Не игнорировать @%name%
+block	Заблокировать @%name%
+unblock	Разблокировать @%name%
+report	Пожаловаться на @%name%
+posts	{0, plural, one {%counter% пост} few {%counter% поста} other {%counter% постов}}
+following	{0, plural, one {%counter% подписка} few {%counter% подписки} many {%counter% подписок} other {%counter% подписок}}
+followers	{0, plural, one {%counter% подписчик} few {%counter% подписчика} other {%counter% подписчиков}}
+activity	Посты
+mediaTab	Медиа
+featured	Рекомендации
+trendingPosts	Посты
+trendingTags	Хештеги
+people	Люди
+feedAll	Всё вместе
+feedLocal	Этот сервер
+feedRemote	Другие серверы
+whoToFollow	На кого подписаться
+noHome	Ваша домашняя лента совсем пуста! Подпишитесь на кого-нибудь, чтобы заполнить её.
+noMessages	У вас пока нет сообщений. Все сообщения, отправленные или полученные вами, будут показаны здесь.
+noNotifications	У вас пока нет уведомлений. Взаимодействуйте с другими, чтобы завести разговор.
+noExplore	Сейчас нет популярных постов. Проверьте позже!
+noPublic	Здесь ничего нет! Опубликуйте что-нибудь или подпишитесь на пользователей с других серверов, чтобы заполнить ленту
+noSaved	У вас пока нет закладок. Когда вы добавляете пост в закладки, он появляется здесь.
+noLiked	Вы ещё не оценили ни одного поста. Все оценённые вами посты будут показаны здесь.
+noTag	С этим хештегом пока ещё никто ничего не опубликовал.
+noFeed	В этой ленте пока ничего нет. Все новые посты, опубликованные выбранными для этой ленты пользователями, будут появляться здесь.
+noPosts	Здесь нет постов!
+noFeatured	Этот пользователь ещё ничего не рекомендовал в своём профиле.
+noResults	Ничего не найдено.
+loading	Загрузка…
+networkError	Ошибка сети
+retry	Попробовать снова
+now	только что
+minutes	%number% мин.
+hours	%number% ч.
+days	%number% д.
+pollClosed	Завершён
+pollResults	Результаты
+pollPeople	{0, plural, one {# человек} few {# человека} many {# человек} other {# человек}}
+pollVotes	{0, plural, one {# голос} few {# голоса} many {# голосов} other {# голосов}}
+vote	Голосовать
+voted	Вы проголосовали за этот вариант
+reportTitle	Расскажите нам, что не так с этим постом
+reportHint	Выберите наиболее подходящий вариант
+reportDislike	Мне это не нравится
+reportSpam	Это спам
+reportLegal	Это незаконно
+reportOther	Другое
+reportComment	Дополнительные комментарии
+reportForward	Переслать в %target%
+reportSend	Отправить
+login	Войти
+createAccount	Зарегистрироваться
+logout	Выйти

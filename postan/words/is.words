@@ -1,0 +1,161 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/is.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Heim
+messages	Skilaboð
+notifications	Tilkynningar
+explore	Kanna
+feeds	Opinber streymi
+saved	Vistaðar færslur
+liked	Færslur sem líkað er við
+account	Notandaaðgangur
+custom	Sérsniðin streymi
+tags	Myllumerki sem fylgst er með
+newPost	Ný færsla
+search	Leita eða líma tengil…
+reply	Svara
+boost	Endurbirting
+unboost	Taka úr endurbirtingu
+like	Líkar við
+unlike	Hætta að líka við
+save	Vista færslu
+unsave	Fjarlægja úr vistuðum
+more	Meira
+quote	Tilvitnun
+translate	Þýða
+quoteGone	Færsla ekki tiltæk
+sensitive	Viðkvæmt efni
+edited	Síðast breytt %date%
+showOriginal	Sýna upprunalega
+copyLink	Afrita tengil í færslu
+muteConversation	Þagga niður í samtali
+unmuteConversation	Hætta að þagga niður í samtali
+editPost	Breyta
+redraft	Eyða og endurvinna drög
+delete	Eyða
+boosted	%name% endurbirti
+postBy	Færsla frá %name%
+replyingTo	Svarar til @%name%
+showPost	Birta færslu
+hidePost	Fela færslu
+showMedia	Sýna myndefni
+alt	ALT
+newItems	{0, plural, one {# nýtt atriði} other {# ný atriði}}
+markRead	Merkja allt sem lesið
+toTop	Skruna efst
+showBoosts	Sýna endurbirtingar
+showReplies	Birta svör
+all	Allt
+mentions	Tilvísanir
+isReply	Svara
+isMessage	Skilaboð
+isMention	Minnst á
+isQuote	%name% vitnaði í færsluna þína
+didLike	%name% líkaði við færsluna þína
+didLikeMany	%name% og {0, plural, one {# í viðbót hefur} other {# í viðbót hafa}} hefur líkað við færsluna þína
+didBoost	%name% endurbirti færsluna þína
+didBoostMany	%name% og {0, plural, one {# í viðbót hefur} other {# í viðbót hafa}} endurbirt færsluna þína
+didFollow	%name% fylgist með þér
+didFollowMany	%name% og {0, plural, one {# í viðbót fylgdist} other {# í viðbót fylgdust}} með þér
+wantsFollow	%name% hefur beðið um að fylgjast með þér
+didPost	%name% sendi inn rétt í þessu
+didUpdate	%name% breytti færslu
+pollEnded	Könnun sem þú greiddir atkvæði í er lokið
+ownPollEnded	Könnuninni þinni er lokið
+compose	Ný færsla
+composeEdit	Breyta færslu
+publish	Birta
+saveEdit	Vista
+visibility	Sýnileiki
+public	Opinbert
+followersOnly	Fylgjendur (+ minnst á)
+hide	Fela frá leitarniðurstöðum
+hideHint	Á einnig við um streymi fyrir uppgötvun
+unlisted	Opinbert, falið fyrir leit
+toMessage	Breyta í einkaskilaboð
+private	Einka
+warning	Bæta við aðvörun vegna efnis…
+media	Bæta við myndum, myndskeiði eða hljóðskrá
+blurMedia	Móska allt myndefni
+missingAlt	Viðhengið þitt vantar hjálpartexta.
+tooLong	Færslan fer yfir hámarksstafafjölda
+discardTitle	Henda drögum
+discardBody	Þú ert þegar með drög í vinnslu. Hvað viltu gera?
+keepDraft	Halda áfram með drögin
+deleteDraft	Eyða drögum
+altTitle	Bæta við hjálpartexta
+altHint	Lýstu þessu fyrir fólk með skerta sjón…
+altHintSound	Lýstu þessu fyrir fólk með skerta heyrn…
+cancel	Hætta við
+done	Lokið
+deleteTitle	Eyða færslu?
+deleteBody	Ertu viss um að þú viljir eyða þessari færslu?
+redraftTitle	Eyða og byrja ný drög að færslu?
+redraftBody	Ertu viss um að þú viljir eyða þessari færslu og enduvinna drögin? Eftirlæti og endurbirtingar munu glatast og svör við upprunalegu færslunni munu verða munaðarlaus.
+follow	Fylgjast með
+followBack	Fylgjast með til baka
+unfollow	Hætta að fylgja
+requestFollow	Beiðni um að fylgja
+cancelRequest	Hætta við beiðni
+followsYou	Fylgir þér
+blocked	Útilokað
+muted	Þaggað
+bot	Yrki
+mute	Þagga niður í @%name%
+unmute	Hætta að þagga niður í @%name%
+block	Loka á @%name%
+unblock	Aflétta útilokun af @%name%
+report	Kæra @%name%
+posts	{0, plural, one {%counter% færsla} other {%counter% færslur}}
+following	{0, plural, one {Fylgist með: %counter%} other {Fylgist með: %counter%}}
+followers	{0, plural, one {Fylgjandi: %counter%} other {Fylgjendur: %counter%}}
+activity	Virkni
+mediaTab	Myndefni
+featured	Með aukið vægi
+trendingPosts	Færslur
+trendingTags	Myllumerki
+people	Fólk
+feedAll	Allt
+feedLocal	þessum netþjóni
+feedRemote	öðrum netþjónum
+whoToFollow	Hverjum á að fylgjast með
+noMessages	Þú átt ennþá engin skilaboð. Þegar þú sendir eða tekur á móti skilaboðum, munu þau birtast hér.
+noNotifications	Þú ert ekki ennþá með neinar tilkynningar. Vertu í samskiptum við aðra til að umræður fari af stað.
+noExplore	Ekkert er á uppleið í augnablikinu. Athugaðu aftur síðar!
+noPublic	Það er ekkert hér! Skrifaðu eitthvað opinberlega, eða fylgstu með notendum á öðrum netþjónum til að fylla upp í þetta
+noSaved	Þú ert ekki ennþá með neinar bókamerktar færslur. Þegar þú bókamerkir færslu, mun það birtast hér.
+noLiked	Þér hefur ekki ennþá líkað við neinar færslur. Þegar þú merkir að þér líki við færslu, mun það birtast hér.
+noTag	Það er ekkert ennþá undir þessu myllumerki.
+noFeed	Það er ennþá ekki neitt í þessu sérsniðna streymi. Þegar meðlimir í streyminu senda inn nýjar færslur, munu þær birtast hér.
+noPosts	Engar færslur hér!
+noFeatured	Þessi notandi hefur enn ekki sett neitt með meira vægi.
+noResults	Engar niðurstöður.
+loading	Hleð inn…
+networkError	Villa í netkerfi
+retry	Reyna aftur
+now	núna
+minutes	%number%mín
+hours	%number%kl.
+days	%number%d
+pollClosed	Lokuð
+pollResults	Skoða niðurstöður
+pollPeople	{0, plural, one {# aðili} other {# aðilar}}
+pollVotes	{0, plural, one {# atkvæði} other {# atkvæði}}
+vote	Greiða atkvæði
+voted	Þú kaust þetta svar
+reportTitle	Segðu okkur hvað sé athugavert við þessa færslu
+reportHint	Veldu hvað samsvarar best
+reportDislike	Mér líkar það ekki
+reportSpam	Þetta er ruslpóstur
+reportLegal	Það er ólöglegt
+reportOther	Það er eitthvað annað
+reportComment	Viðbótarathugasemdir
+reportForward	Áframsenda til %target%
+reportSend	Senda inn
+login	Skrá inn
+createAccount	Búa til notandaaðgang
+logout	Skrá út

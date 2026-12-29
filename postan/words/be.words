@@ -1,0 +1,161 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/be.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Галоўная
+messages	Паведамленні
+notifications	Апавяшчэнні
+explore	Агляд
+feeds	Публічныя стужкі
+saved	Захаваныя допісы
+liked	Упадабаныя допісы
+account	Уліковы запіс
+custom	Уласныя стужкі
+tags	Падпіскі на хэштэгі
+newPost	Новы допіс
+search	Пачніце пошук або ўстаўце спасылку…
+reply	Адказаць
+boost	Пашырыць
+unboost	Прыбраць
+like	Упадабаць
+unlike	Не падабаецца
+save	Захаваць допіс
+unsave	Выдаліць з Захаваных
+more	Больш
+quote	Цытаваць
+translate	Перакласці
+quoteGone	Допіс недаступны
+sensitive	Адчувальнае змесціва
+edited	Апошняе рэдагаванне %date%
+showOriginal	Паказаць арыгінал
+copyLink	Скапіраваць спасылку на допіс
+muteConversation	Ігнараваць размову
+unmuteConversation	Не ігнараваць размову
+editPost	Рэдагаваць
+redraft	Выдаліць і перапісаць
+delete	Выдаліць
+boosted	%name% пашырыў(-ла)
+postBy	Допіс ад %name%
+replyingTo	Адказаць %name%
+showPost	Паказаць допіс
+hidePost	Схаваць допіс
+showMedia	Паказаць медыя
+alt	ALT
+newItems	{0, plural, one {# новы элемент} few {# новыя элементы} many {# новых элементаў} other {# новых элементаў}}
+markRead	Адзначыць усё як прачытанае
+toTop	Пракруціць уверх
+showBoosts	Паказваць пашырэнні
+showReplies	Паказваць адказы
+all	Усе
+mentions	Згадванні
+isReply	Адказ
+isMessage	Паведамленне
+isMention	Згадванне
+isQuote	%name% цытаваў(-ла) ваш допіс
+didLike	%name% упадабаў(-ла) ваш допіс
+didLikeMany	%name% і {0, plural, one {# іншы(-ая)} many {# іншых} other {# іншых}} упадабалі Ваш допіс
+didBoost	%name% пашырыў(-ла) ваш допіс
+didBoostMany	%name% і {0, plural, one {# іншы(-ая)}  other {# іншых}} пашырылі ваш допіс
+didFollow	%name% падпісаў(-ла)ся на вас
+didFollowMany	%name% і {0, plural, one {# іншы(-ая)} other {# іншых}} падпісаліся на вас
+wantsFollow	%name% адправіў(-ла) запыт на падпіску
+didPost	Новы допіс ад %name%
+didUpdate	Допіс %name% адрэдагаваны
+pollEnded	Апытанне, у якім вы прынялі ўдзел, скончылася
+ownPollEnded	Ваша апытанне скончылася
+compose	Новы допіс
+composeEdit	Рэдагаваць допіс
+publish	Апублікаваць
+saveEdit	Захаваць
+visibility	Бачнасць
+public	Публічны
+followersOnly	Падпісчыкі (+ згаданыя)
+hide	Схаваць ад вынікаў пошуку
+hideHint	Таксама тычыцца стужак рэкамендацый
+unlisted	Публічны, схаваны ад пошуку
+toMessage	Перарабіць у прыватнае паведамленне
+private	Прыватна
+warning	Дадаць папярэджанне аб змесціве…
+media	Дадаць выяву, відэа- ці аўдыяфайл
+blurMedia	Размыць усё медыя
+missingAlt	У вашага ўлажэння адсутнічае альтэрнатыўны тэкст.
+tooLong	Допіс перавышае максімум сімвалаў
+discardTitle	Скасаваць чарнавік
+discardBody	У вас ёсць няскончаны чарнавік. Што хочаце зрабіць далей?
+keepDraft	Працягнуць чарнавік
+deleteDraft	Выдаліць чарнавік
+altTitle	Дадаць альтэрнатыўны тэкст
+altHint	Апішыце гэта людзям з праблемамі са зрокам…
+altHintSound	Апішыце гэта людзям з праблемамі са слыхам…
+cancel	Скасаваць
+done	Гатова
+deleteTitle	Выдаліць допіс?
+deleteBody	Вы ўпэўненыя, што хочаце выдаліць гэты допіс?
+redraftTitle	Выдаліць і перапісаць допіс?
+redraftBody	Вы ўпэўненыя, што хочаце выдаліць допіс і перапісаць яго? Упадабанні і пашырэнні згубяцца, а адказы да арыгінальнага допісу асірацеюць.
+follow	Падпісацца
+followBack	Падпісацца ў адказ
+unfollow	Адпісацца
+requestFollow	Даслаць запыт на падпіску
+cancelRequest	Скасаваць запыт
+followsYou	Падпісаны(-ая) на вас
+blocked	Заблакіраваны
+muted	Ігнаруецца
+bot	Бот
+mute	Ігнараваць @%name%
+unmute	Не ігнараваць @%name%
+block	Заблакіраваць @%name%
+unblock	Разблакіраваць @%name%
+report	Паскардзіцца на @%name%
+posts	{0, plural, one {%counter% допіс} few {%counter% допісы} many {%counter% допісаў} other {%counter% допісу}}
+following	{0, plural, one {%counter% падпіска} few {%counter% падпіскі} many {%counter% падпісак} other {%counter% падпіскі}}
+followers	{0, plural, one {%counter% падпісчык} few {%counter% падпісчыкі} many {%counter% падпісчыкаў} other {%counter% падпісчыка}}
+activity	Актыўнасць
+mediaTab	Медыя
+featured	Рэкамендацыі
+trendingPosts	Допісы
+trendingTags	Хэштэгі
+people	Людзі
+feedAll	Усе
+feedLocal	Гэты сервер
+feedRemote	Іншыя серверы
+whoToFollow	На каго падпісацца
+noMessages	Пакуль у вас няма паведамленняў. Калі вы дашляце або атрымаеце паведамленне, яно з'явіцца тут.
+noNotifications	У вас няма ніякіх апавяшчэнняў. Калі іншыя людзі будуць узаемадзейнічаць з вамі, вы ўбачыце гэта тут.
+noExplore	Зараз не ў трэндзе. Праверце пазней
+noPublic	Тут нічога няма! Апублікуйце што-небудзь, або падпішыцеся на карыстальнікаў з другіх сервераў
+noSaved	У вашых закладках яшчэ няма допісаў. Калі вы дадасце закладку, яна з’явіцца тут.
+noLiked	Вы яшчэ не ўпадабалі ніводны допіс. Калі гэта адбудзецца, вы ўбачыце яго тут.
+noTag	Па гэтаму хэштэгу пакуль што нічога няма.
+noFeed	У гэтай уласнай стужцы пакуль што нічога няма. Калі члены гэтай стужкі апублікуюць новыя допісы, яны з'явяцца тут.
+noPosts	Тут няма допісаў!
+noFeatured	Гэты ўліковы запіс пакуль нічога не рэкамендуе.
+noResults	Няма вынікаў.
+loading	Ідзе загрузка…
+networkError	Памылка сеткі
+retry	Паспрабуйце зноў
+now	толькі што
+minutes	%number% хв
+hours	%number% гадз
+days	%number% д
+pollClosed	Закрыта
+pollResults	Паказаць вынікі
+pollPeople	{0, plural, one {# чалавек} few {# чалавекі} many {# чалавек} other {# чалавека}}
+pollVotes	{0, plural, one {# голас} few {# галасы} many {# галасоў} other {# голасу}}
+vote	Прагаласаваць
+voted	Вы прагаласавалі за гэты адказ
+reportTitle	Паведаміце нам, што не так з гэтым допісам
+reportHint	Выберыце найлепшае падабенства
+reportDislike	Мне ён не падабаецца
+reportSpam	Гэта спам
+reportLegal	Гэта незаконна
+reportOther	Гэта нешта іншае
+reportComment	Дадатковыя каментарыі
+reportForward	Пераслаць на %target%
+reportSend	Адправіць
+login	Увайсці
+createAccount	Стварыць уліковы запіс
+logout	Выйсці

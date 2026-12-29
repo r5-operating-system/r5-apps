@@ -1,0 +1,161 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/it.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	Home
+messages	Messaggi
+notifications	Notifiche
+explore	Esplora
+feeds	Feed pubblici
+saved	Post salvati
+liked	Post piaciuti
+account	Account
+custom	Feed personalizzati
+tags	Hashtag seguiti
+newPost	Nuovo post
+search	Cerca o incolla il collegamento…
+reply	Rispondi
+boost	Condividi
+unboost	Annulla la condivisione
+like	Mi piace
+unlike	Togli il Mi piace
+save	Salva il post
+unsave	Rimuovi dai post salvati
+more	Altro
+quote	Cita
+translate	Traduci
+quoteGone	Post non disponibile
+sensitive	Contenuto sensibile
+edited	Ultima modifica %date%
+showOriginal	Mostra l'originale
+copyLink	Copia il collegamento al post
+muteConversation	Silenzia la conversazione
+unmuteConversation	Riattiva la conversazione
+editPost	Modifica
+redraft	Elimina e riscrivi
+delete	Elimina
+boosted	%name% ha condiviso
+postBy	Post di %name%
+replyingTo	In risposta a %name%
+showPost	Mostra il post
+hidePost	Nascondi il post
+showMedia	Mostra
+alt	ALT
+newItems	{0, plural, one {# nuovo oggetto} other {# nuovi oggetti}}
+markRead	Segna tutte come già lette
+toTop	Scorri all'inizio
+showBoosts	Mostra le condivisioni
+showReplies	Mostra le risposte
+all	Tutti
+mentions	Menzioni
+isReply	Rispondi
+isMessage	Messaggio
+isMention	Menziona
+isQuote	%name% ha citato il tuo post
+didLike	%name% ha messo Mi piace al tuo post
+didLikeMany	%name% e {0, plural, one {# altro} other {altri #}} hanno messo Mi piace al tuo post
+didBoost	%name% ha condiviso il tuo post
+didBoostMany	%name% e {0, plural, one {# altro} other {altri #}} hanno condiviso il tuo post
+didFollow	%name% ha iniziato a seguirti
+didFollowMany	%name% e {0, plural, one {# altro} other {altri #}} hanno iniziato a seguirti
+wantsFollow	%name% ha richiesto di seguirti
+didPost	%name% ha appena pubblicato un post
+didUpdate	%name% ha modificato un post
+pollEnded	Un sondaggio in cui hai votato è terminato
+ownPollEnded	Il tuo sondaggio è terminato
+compose	Nuovo post
+composeEdit	Modifica il post
+publish	Pubblica
+saveEdit	Salva
+visibility	Visibilità
+public	Pubblico
+followersOnly	Follower (+ menzioni)
+hide	Nascondi dai risultati di ricerca
+hideHint	Si applica anche ai feed di scoperta
+unlisted	Pubblico, nascosto dalla ricerca
+toMessage	Converti in un messaggio privato
+private	Privato
+warning	Aggiungi l'avviso del contenuto…
+media	Aggiungi un file immagine, video o audio
+blurMedia	Sfoca tutti i media
+missingAlt	Il tuo allegato non ha il testo alternativo.
+tooLong	Il post supera il limite massimo di caratteri
+discardTitle	Ignora la bozza
+discardBody	Hai già una bozza in corso. Cosa vorresti fare?
+keepDraft	Continua con la bozza
+deleteDraft	Elimina la bozza
+altTitle	Aggiungi testo alternativo
+altHint	Descrivi questo per le persone con disabilità visive…
+altHintSound	Descrivi questo per le persone con disturbi dell'udito…
+cancel	Annulla
+done	Fatto
+deleteTitle	Eliminare il post?
+deleteBody	Sei sicuro di voler eliminare questo post?
+redraftTitle	Eliminare e riformulare il post?
+redraftBody	Sei sicuro di voler eliminare questo post e riscriverlo? I post aggiunti ai preferiti e condivisi andranno persi e le risposte al post originale non saranno più collegate.
+follow	Segui
+followBack	Segui a tua volta
+unfollow	Smetti di seguire
+requestFollow	Richiedi di seguire
+cancelRequest	Annulla la richiesta
+followsYou	Ti segue
+blocked	Bloccato
+muted	Silenziato
+bot	Bot
+mute	Silenzia @%name%
+unmute	Riattiva @%name%
+block	Blocca @%name%
+unblock	Sblocca @%name%
+report	Segnala @%name%
+posts	{0, plural, one {%counter% post} other {%counter% post}}
+following	{0, plural, one {%counter% segui} other {%counter% seguiti}}
+followers	{0, plural, one {%counter% follower} other {%counter% follower}}
+activity	Attività
+mediaTab	Media
+featured	In evidenza
+trendingPosts	Post
+trendingTags	Hashtag
+people	Persone
+feedAll	Tutto
+feedLocal	Questo server
+feedRemote	Altri server
+whoToFollow	Chi seguire
+noMessages	Non hai ancora messaggi. Quando ne invierai o ne riceverai uno, apparirà qui.
+noNotifications	Non hai ancora nessuna notifica. Quando altre persone interagiranno con te, le vedrai qui.
+noExplore	Nulla è in tendenza al momento. Ricontrolla più tardi!
+noPublic	Non c'è nulla qui! Scrivi qualcosa pubblicamente o segui manualmente gli utenti dagli altri server per riempire questo spazio
+noSaved	Non hai ancora aggiunto alcun post ai segnalibri. Quando ne aggiungerai uno, verrà visualizzato qui.
+noLiked	Non hai ancora messo Mi piace a nessun post. Quando lo farai, appariranno qui.
+noTag	Non c'è ancora nulla in questo hashtag.
+noFeed	Questo feed personalizzato è ancora vuoto. Quando i membri di questo feed pubblicheranno nuovi aggiornamenti di stato, questi appariranno qui.
+noPosts	Nessun post qui!
+noFeatured	Questo account non ha ancora presentato nulla.
+noResults	Nessun risultato.
+loading	Caricamento…
+networkError	Errore di rete
+retry	Riprova
+now	ora
+minutes	%number%m
+hours	%number%h
+days	%number%g
+pollClosed	Chiuso
+pollResults	Vedi i risultati
+pollPeople	{0, plural, one {# persona} other {# persone}}
+pollVotes	{0, plural, one {# voto} other {# voti}}
+vote	Vota
+voted	Hai votato per questa risposta
+reportTitle	Dicci cosa sta succedendo con questo post
+reportHint	Scegli la corrispondenza migliore
+reportDislike	Non mi piace
+reportSpam	È spam
+reportLegal	È illegale
+reportOther	È qualcos'altro
+reportComment	Commenti aggiuntivi
+reportForward	Inoltra a %target%
+reportSend	Invia
+login	Accedi
+createAccount	Crea un profilo
+logout	Disconnettiti

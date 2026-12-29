@@ -1,0 +1,162 @@
+# SPDX-FileCopyrightText: 2016-2026 Eugen Rochko and the contributors and translators of Mastodon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# From Mastodon 5.0.4, https://github.com/mastodon/mastodon,
+# app/javascript/mastodon/locales/fa.json, by postan/generate-words.py: only
+# the texts that Postan shows, with the names of their values written another
+# way. Not edited by hand.
+home	خانه
+messages	پیام‌ها
+notifications	آگاهی‌ها
+explore	کاوش
+feeds	خوراک‌های عمومی
+saved	فرسته‌های ذخیره شده
+liked	فرسته‌های پسندیده
+account	حساب
+custom	خوراک‌های سفارشی
+tags	برچسب‌های پی‌گرفته
+newPost	فرسته جدید
+search	جست‌وجو یا جایگذاری پیوند…
+reply	پاسخ
+boost	تقویت
+unboost	ناتقویت
+like	پسندیدن
+unlike	نپسندیدن
+save	ذخیرهٔ فرسته
+unsave	برداشتن از ذخیره‌شده‌ها
+more	بیشتر
+quote	نقل‌قول
+translate	ترجمه
+quoteGone	فرسته در دسترس نیست
+sensitive	محتوای حساس
+edited	آخرین ویرایش %date%
+showOriginal	نمایش اصلی
+copyLink	رونوشت از پیوند فرسته
+muteConversation	خموشاندن گفت‌وگو
+unmuteConversation	رفع خموشی گفت‌وگو
+editPost	ویرایش
+redraft	حذف و بازنویسی
+delete	حذف
+boosted	‫%name%‬ تقویت کرد
+postBy	فرسته به دست %name%
+replyingTo	در پاسخ به %name%
+showPost	نمایش فرسته
+hidePost	نهفتن فرسته
+showMedia	نمایش رسانه
+alt	جایگزین
+newItems	{0, plural, one {# مورد جدید} other {# مورد جدید}}
+markRead	علامت زدن همه به خوانده
+toTop	رفتن به بالا
+showBoosts	نمایش تقویت‌ها
+showReplies	نمایش پاسخ‌ها
+all	همه
+mentions	اشاره‌ها
+isReply	پاسخ
+isMessage	پیام
+isMention	اشاره
+isQuote	%name% فرسته‌تان را نقل کرد
+didLike	%name% فرسته‌تان را پسندید
+didLikeMany	%name% و {0, plural, one {# نفر دیگر} other {# نفر دیگر}} فرسته‌تان را پسندیدند
+didBoost	‫%name%‬ فرسته‌تان را تقویت کرد
+didBoostMany	%name% و {0, plural, one {# نفر دیگر} other {# نفر دیگر}} فرسته‌تان را تقویت کردند
+didFollow	‫%name%‬ پی‌گیرتان شد
+didFollowMany	%name% و {0, plural, other {#}} نفر دیگر پیتان گرفتند
+wantsFollow	%name% درخواست پی‌گیریتان را داد
+didPost	%name% چیزی فرستاد
+didUpdate	%name% فرسته‌ای را ویرایش کرد
+pollEnded	نظرسنجی‌ای که در آن رأی دادید به پایان رسید
+ownPollEnded	نظرسنجیتان پایان یافت
+compose	فرستهٔ جدید
+composeEdit	ویرایش فرسته
+publish	انتشار
+saveEdit	ذخیره
+visibility	نمایانی
+public	عمومی
+followersOnly	پی‌گیرندگان (+ اشاره‌ها)
+hide	نهفتن از نتایح جست‌وجو
+hideHint	به خوراک‌های کشف نیز اعمال می‌شود
+unlisted	عمومی. نهفته از جست‌وجو
+toMessage	تبدیل به پیام خصوصی
+private	خصوصی
+warning	افزودن هشدار محتوا…
+media	افزودن تصاویر، ویدیو یا یک پروندهٔ صوتی
+blurMedia	ماتی همهٔ رسانه‌ها
+missingAlt	پیوستتان متن جایگزین ندارد.
+tooLong	فرسته از کران نویسه‌ها فراتر رفت
+discardTitle	دور انداختن پیش‌نویس‌
+discardBody	پیش‌نویسی در جریان دارید. می‌خواهید چه کنید؟
+keepDraft	ادامهٔ پیش‌نویس
+deleteDraft	حذف پیش‌نویس
+altTitle	متن جایگزین را اضافه کنید
+altHint	شرح برای افرادی با مشکلات بینایی…
+altHintSound	شرح برای افرادی با مشکلات شنوایی…
+cancel	لغو
+done	انجام شد
+deleteTitle	حذف فرسته؟
+deleteBody	آیا مطمئنید که می‌خواهید این فرسته را حذف کنید؟
+redraftTitle	حذف و پیش‌نویسی دوبارهٔ فرسته؟
+redraftBody	مطمئنید که می‌خواهید این فرسته را حذف کنید و از نو بنویسید؟ با این کار تقویت‌ها و پسندهایش از دست رفته و پاسخ‌ها به آن بی‌مرجع می‌شود.
+follow	پی‌گرفتن
+followBack	پی‌گیری متقابل
+unfollow	پی‌نگرفتن
+requestFollow	درخواست پی‌گیری
+cancelRequest	لغو درخواست
+followsYou	پی‌گیرتان است
+blocked	مسدود
+muted	خموش
+bot	خودکار
+mute	خموشاندن ‎@%name%
+unmute	ناخموشی ‎@%name%
+block	انسداد ‎@%name%
+unblock	رفع مسدودیت ‎@%name%
+report	گزارش ‎@%name%
+posts	{0, plural, one {%counter% فرسته} other {%counter% فرسته}}
+following	{0, plural, one {%counter% پی‌گرفته} other {%counter% پی‌گرفته}}
+followers	{0, plural, one {%counter% پی‌گیرنده} other {%counter% پی‌گیرنده}}
+activity	فعّالیت
+mediaTab	رسانه
+featured	پیشنهادی
+trendingPosts	فرسته‌ها
+trendingTags	برچسب‌ها
+people	افراد
+feedAll	همه
+feedLocal	این کارساز
+feedRemote	دیگر کارسازها
+whoToFollow	افرادی برای پی‌گیری
+noHome	خط زمانی خانگیتان خالی است! برای پر کردنش، افراد بیشتری را پی بگیرید.
+noMessages	هنوز هیچ پیامی ندارید. هنگامی که پیامی بگیرید یا بفرستید این‌جا نشان داده خواهد شد.
+noNotifications	هنوز هیچ آگاهی‌ای ندارید. هنگامی که دیگران با شما برهم‌کنش داشته باشند، این‌جا خواهید دیدش.
+noExplore	الآن چیزی پرطرفدار نیست. بعداً دوباره بررسی کنید!
+noPublic	این‌جا هنوز چیزی نیست! خودتان چیزی بنویسید یا کاربران کارسازهای دیگر را پی‌گیری کنید تا این‌جا پُر شود
+noSaved	هنوز هیچ فرستهٔ نشانه‌گذاری شده‌ای ندارید. هنگامی که فرسته‌ای را نشانه‌گذاری کنید، این‌جا نشان داده خواهد شد.
+noLiked	هنوز هیچ فرستهٔ پسندیده‌ای ندارید. هنگامی که فرسته‌ای را بسپندید این‌جا نشان داده خواهد شد.
+noTag	هنوز هیچ چیزی در این برچسب نیست.
+noFeed	هنوز چیزی در این خوراک سفارشی نیست. هنگامی که اعضایش وضعیت‌های جدیدی بفرستند این‌جا ظاهر خواهند شد.
+noPosts	هیچ فرسته‌ای این‌جا نیست!
+noFeatured	این حساب هنوز چیزی را معرّفی نکرده.
+noResults	هیچ نتیجه ای وجود ندارد.
+loading	بار کردن…
+networkError	خطای شبکه
+retry	تلاش دوباره
+now	حالا
+minutes	%number% دقیقه
+hours	%number% ساعت
+days	%number% روز
+pollClosed	پایان‌یافته
+pollResults	دیدن نتایج
+pollPeople	{0, plural, one {# نفر} other {# نفر}}
+pollVotes	{0, plural, one {# رأی} other {# رأی}}
+vote	رأی
+voted	شما به این جواب رأی دادید
+reportTitle	بگویید مشکل این فرسته چیست
+reportHint	منطبق‌ترین را انتخاب کنید
+reportDislike	من آن را دوست ندارم
+reportSpam	این هرزنامه است
+reportLegal	غیرقانونیست
+reportOther	به خاطر چیز دیگری است
+reportComment	توضیحات اضافه
+reportForward	فرستادن به %target%
+reportSend	فرستادن
+login	ورود
+createAccount	ایجاد حساب
+logout	خروج
