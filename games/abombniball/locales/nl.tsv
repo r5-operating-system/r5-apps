@@ -1,0 +1,54 @@
+# SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
+# SPDX-License-Identifier: MIT
+jumps left	sprongen over
+Paused	Gepauzeerd
+Press P to go on	Druk op P om verder te gaan
+Level %number%	Level %number%
+Start this level again	Dit level opnieuw beginnen
+Levels	Levels
+High scores	Topscores
+HIGH SCORES	TOPSCORES
+POINTS	PUNTEN
+Bombs left: %count%	Bommen over: %count%
+The clock starts when you move	De tijd gaat lopen als je beweegt
+New look	Nieuw uiterlijk
+Look of 2001	Uiterlijk van 2001
+Sound	Geluid
+The game	Het spel
+Roll the ball onto the bombs to defuse them. Only the bomb with the number can be defused. Touch another one and it goes off.	Rol de bal op de bommen om ze onschadelijk te maken. Dat kan alleen bij de bom met het getal. Raak je een andere, dan ontploft die.
+Time	Tijd
+The number counts down in seconds. The next bomb has a thin ring. Look at the floor first: the clock starts when you move.	Het getal telt af in seconden. De volgende bom heeft een dun randje. Bekijk eerst de vloer: de tijd gaat pas lopen als je beweegt.
+The floor	De vloer
+Blue, green and red tiles fall away when you leave them. A tile with a 2 holds twice. Gray tiles stay.	Blauwe, groene en rode tegels vallen weg als je ze verlaat. Een tegel met een 2 houdt het twee keer. Grijze tegels blijven liggen.
+Arrows	Pijlen
+An arrow pushes the ball one tile on. A double arrow makes it jump, and that costs you nothing.	Een pijl duwt de bal één tegel verder. Een dubbele pijl laat hem springen, en dat kost je niets.
+Jumping	Springen
+A jump goes over one tile, or over a hole. Every level has its own number of jumps.	Een sprong gaat over één tegel heen, of over een gat. Elk level heeft een eigen aantal sprongen.
+Points	Punten
+Each second left on a bomb gives 10 points, and each jump left at the end 100. Every level has its own high scores.	Elke seconde die op een bom overblijft geeft 10 punten, en elke sprong die je aan het eind overhebt 100. Elk level heeft eigen topscores.
+Keyboard	Toetsenbord
+The arrow keys roll the ball. Hold Shift to jump, or press the space bar first. P pauses the game. It also pauses when you go to another window.	Met de pijltjestoetsen rol je de bal. Houd Shift ingedrukt om te springen, of druk eerst op de spatiebalk. P pauzeert het spel. Dat gebeurt ook als je naar een ander venster gaat.
+Mouse	Muis
+Click a tile beside the ball to roll there. Click two tiles away to jump.	Klik op een tegel naast de bal om erheen te rollen. Klik twee tegels verder om te springen.
+Game controller	Gamecontroller
+The stick rolls the ball. Press A first to jump. X pauses the game and Y shows the high scores.	Met de stick rol je de bal. Druk eerst op A om te springen. X pauzeert het spel en Y toont de topscores.
+The ball fell	De bal is gevallen
+There was no floor there.	Daar lag geen vloer.
+Too late!	Te laat!
+The time of this bomb was up.	De tijd van deze bom was om.
+The wrong bomb!	De verkeerde bom!
+First the one with the number.	Eerst die met het getal.
+Try again	Opnieuw
+Points: %count%	Punten: %count%
+That was the last level!	Dat was het laatste level!
+All bombs defused!	Alle bommen onschadelijk!
+Back to level 1	Terug naar level 1
+Next level	Volgend level
+New version for R5 Operating System	Nieuwe versie voor R5 Operating System
+Defuse the bombs before the floor is gone.	Maak de bommen onschadelijk voordat de vloer weg is.
+The original is %years% years old	Het origineel is %years% jaar oud
+%name%, in %year%, after a game for the Atari ST	%name%, in %year%, naar een spel voor de Atari ST
+Best	Record
+Level	Level
+Jumps	Sprongen
+Abombniball	Abombniball

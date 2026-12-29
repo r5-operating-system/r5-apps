@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
 # SPDX-License-Identifier: MIT
-"""Generate the HVIF icons of seven games for R5's store.
+"""Generate the HVIF icons of eight games for R5's store.
 
 Snake, Rockfall, Nonogram, Flood and Untangle (games): each is a
 board on Haiku's floor axes, as the tiles of Doubles, with a piece of its game
 on it in the game's own colors. TowerUp is a
 tower with lit windows on a piece of grass. BeBattle has
-two robots' heads on its board. Peggy and HexVexed keep their own icons.
+two robots' heads on its board, and Abombniball
+a ball and a bomb on a floor with holes. Peggy and HexVexed keep their own icons.
 R5's own drawing, MIT. Written with r5os:scripts/floor_icon.py;
 R5OS is the path of a checkout of r5os (scripts/r5os.sh).
 
@@ -222,7 +223,33 @@ def bebattle(board):
 	head(0.3, 0.02, BLUE)
 
 
-ICONS = {"bebattle/BeBattle": bebattle, "flood/Flood": flood, "nonogram/Nonogram": nonogram, "untangle/Untangle": untangle,
+def abombniball(board):
+	fl = board.floor
+	squares(board, ("bbg.", ".rsb", "yb.g", ".gbb"), {"b": BLUE, "g": GREEN, "r": RED, "s": (0xD6, 0xDA, 0xE0), "y": YELLOW, ".": NIGHT})
+
+	def ball(x, y, r, color, dx=0.0, dy=0.0, count=18):
+		"""A round thing that stands on the floor at `x`, `y`"""
+		px, py = board.at(x, y)
+		board.parts.append(([(px + dx + r * math.cos(2 * math.pi * i / count),
+			py - 10.5 + dy + r * math.sin(2 * math.pi * i / count)) for i in range(count)], floor.solid(color)))
+
+	# the bomb, with its spark
+	ball(0.38, 0.84, 11.5, (0x10, 0x15, 0x1F))
+	ball(0.38, 0.84, 10.3, (0x2C, 0x37, 0x4E))
+	ball(0.38, 0.84, 2.4, (0x8A, 0x97, 0xB0), -4, -4, 10)
+	ball(0.38, 0.84, 3.6, (0xFF, 0x7A, 0x1A), 8, -9.5, 10)
+	ball(0.38, 0.84, 1.9, YELLOW, 8, -9.5, 10)
+	# the ball, with a spot on its band
+	ball(0.66, 0.2, 11.5, (0x10, 0x15, 0x1F))
+	ball(0.66, 0.2, 10.3, (0xF4, 0xF7, 0xFB))
+	px, py = board.at(0.66, 0.2)
+	for a, b in ((10.2, 1.5), (1.5, 10.2)):
+		board.parts.append(([(px - a, py - 10.5 - b), (px + a, py - 10.5 - b),
+			(px + a, py - 10.5 + b), (px - a, py - 10.5 + b)], floor.solid((0x1F, 0x3F, 0x77))))
+	ball(0.66, 0.2, 3.7, YELLOW)
+
+
+ICONS = {"abombniball/Abombniball": abombniball, "bebattle/BeBattle": bebattle, "flood/Flood": flood, "nonogram/Nonogram": nonogram, "untangle/Untangle": untangle,
 	"snake/Snake": snake, "rockfall/Rockfall": rockfall, "towerup/TowerUp": towerup}
 
 

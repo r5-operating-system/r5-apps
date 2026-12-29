@@ -124,10 +124,6 @@ private:
 			BattleGame::Unit	_UnitAt(int index, bigtime_t time) const;
 			Look				_LookAt(int index, bigtime_t time) const;
 
-			BRect				_Picture(Atlas& atlas, const BString& key,
-									int& side) const;
-			bool				_AddPicture(Scene& scene, BRect source,
-									BPoint middle, float alpha) const;
 			bool				_AddFigure(Scene& scene, int kind,
 									BattlePictures::Frame frame, int player,
 									bool flipped, float side, BPoint middle,
