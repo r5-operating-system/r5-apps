@@ -143,7 +143,7 @@ public:
 	{
 		const float dx = x1 - x0;
 		const float dy = y1 - y0;
-		const float square = std::max(dx * dx + dy * dy, 1e-6f);
+		const float square = std::max(dx * dx + dy * dy, 0.000001f);
 		_Fill(color, [=](float x, float y) {
 			const float t = std::max(0.0f, std::min(1.0f,
 				((x - x0) * dx + (y - y0) * dy) / square));
