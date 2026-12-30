@@ -2,11 +2,12 @@
 # SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
 # SPDX-License-Identifier: MIT
 #
-# Build one game of R5's store, or all nine:
-#   build-game.sh bebattle | flood | hexvexed | nonogram | peggy | rockfall |
-#                 snake | towerup | untangle | all
+# Build one game of R5's store, or all ten:
+#   build-game.sh abombniball | bebattle | flood | hexvexed | nonogram |
+#                 peggy | rockfall | snake | towerup | untangle | all
 # What each comes from: README.md beside this script. Licences:
-# docs/LICENSING.md, "Seven small games", "TowerUp" and "BeBattle".
+# docs/LICENSING.md, "Seven small games", "TowerUp", "BeBattle" and
+# "Abombniball".
 #
 # Run in WSL with R5OS set (scripts/r5os.sh), after a Haiku build that has
 # R5's libr5ui (it links the built libraries).
@@ -24,7 +25,7 @@ OUT_DIR=${OUT_DIR:-$R5APPS/packages/x86_64}
 
 GAME=${1:-}
 if [[ "$GAME" == all ]]; then
-	for game in bebattle flood hexvexed nonogram peggy rockfall snake towerup untangle; do
+	for game in abombniball bebattle flood hexvexed nonogram peggy rockfall snake towerup untangle; do
 		HERE="$HERE" bash "$0" "$game"
 	done
 	exit 0
@@ -42,6 +43,13 @@ PUZZLE=
 COPYRIGHTS=
 NOTE="This game is enhanced for R5 Operating System. It has the look of R5's own games."
 case "$GAME" in
+	abombniball)
+		NAME=Abombniball VER=1.0 SIGNATURE=x-vnd.r5-Abombniball
+		SUMMARY="Defuse the bombs before the floor is gone"
+		DESCRIPTION="Roll a ball over a floor that falls away behind you, and defuse the bombs one after the other before their time is up. Some tiles hold twice, and arrows push the ball on or make it jump. There are 24 levels, each with its own high scores."
+		NOTE="Martin Donlon made the first Abombniball in 2001, after a game for the Atari ST. This is a new version for R5 Operating System, with levels, drawings and sounds of its own. You choose between a new look and the look of 2001."
+		URL=https://github.com/r5-operating-system/r5-apps
+		;;
 	bebattle)
 		NAME=BeBattle VER=$BEBATTLE_VERSION.r5.1 SIGNATURE=x-vnd.BeBattle
 		SUMMARY="A board battle between five kinds of fighters"
@@ -100,7 +108,7 @@ case "$GAME" in
 		DESCRIPTION="Points are connected by lines, all in a tangle. Drag the points until no line crosses another one. There is always a way."
 		;;
 	*)
-		echo "usage: $0 bebattle|flood|hexvexed|nonogram|peggy|rockfall|snake|towerup|untangle|all" >&2
+		echo "usage: $0 abombniball|bebattle|flood|hexvexed|nonogram|peggy|rockfall|snake|towerup|untangle|all" >&2
 		exit 1
 		;;
 esac
@@ -119,10 +127,10 @@ fi
 # Shared by R5's games, compiled in (r5os:distro/apps/patience/Jamfile)
 SHARED="Atlas BestTimesCard ControllerInput GameClock GameSettings
 	GlassBoardView GlassQuad GlassTiles ScoreView VulkanRenderer"
-COMMON="ActionField GameApp GameCard GameDrawing GameField GameWindow HelpWindow
-	PuzzleMaker TopView"
+COMMON="ActionField GameApp GameCard GameDrawing GameField GamePictures
+	GameWindow HelpWindow PuzzleMaker TopView"
 MORE_LIBS=()
-[[ "$GAME" != bebattle ]] || SHARED+=" GameSounds"
+[[ "$GAME" != abombniball && "$GAME" != bebattle ]] || SHARED+=" GameSounds"
 if [[ "$GAME" == towerup ]]; then
 	# It has a window of its own, and reads pictures.
 	SHARED="Atlas GameSettings GlassQuad GlassTiles"
@@ -227,7 +235,7 @@ for dir in preferences/r5ui preferences/r5icons preferences/r5game libs/r5storag
 done
 FOLDER=apps
 # what a program reads beside itself comes with it, in a folder of its own
-[[ "$GAME" != towerup && "$GAME" != bebattle ]] || FOLDER="apps/$NAME"
+[[ ! -f "$HERE/$GAME/make-sounds.py" ]] || FOLDER="apps/$NAME"
 mkdir -p "$STAGE/$FOLDER" "$STAGE/data/deskbar/menu/Applications" \
 	"$STAGE/data/licenses" "$STAGE/data/locale/catalogs/$SIGNATURE" \
 	"$STAGE/documentation/packages/$GAME"
@@ -311,6 +319,9 @@ done
 	elif [[ "$GAME" == towerup ]]; then
 		echo "R5's own game. The people are made with MakeHuman's shapes (CC0), and"
 		echo "the pictures with Blender, from the scripts in games/towerup/art."
+	elif [[ "$GAME" == abombniball ]]; then
+		echo "Written anew after the game of 2001 by Martin Donlon. No code, level,"
+		echo "picture or sound of it is in here."
 	else
 		echo "The game it comes from: $URL"
 	fi
@@ -321,7 +332,7 @@ LICENSES='	"MIT"'
 if [[ -n "$PUZZLE" ]]; then
 	tr -d '\r' < "$WORK/puzzles/LICENCE" > "$STAGE/data/licenses/Simon Tatham's Puzzles"
 	LICENSES+=$'\n''	"Simon Tatham'"'"'s Puzzles"'
-elif [[ "$GAME" != towerup ]]; then
+elif [[ -f "$HERE/$GAME/LICENSE" ]]; then
 	# the text of the game it comes from, with its copyright line
 	tr -d '\r' < "$HERE/$GAME/LICENSE" > "$STAGE/data/licenses/$NAME"
 	LICENSES+=$'\n'"	\"$NAME\""

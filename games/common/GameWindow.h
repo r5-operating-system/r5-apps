@@ -115,6 +115,9 @@ protected:
 	virtual	void				SaveChoices(BMessage& game);
 	virtual	void				AddToMenu(BMenu* menu);
 	virtual	void				ShowHelp() = 0;
+			// A menu under one of the buttons is about to open; the window
+			// stays the active one.
+	virtual	void				MenuOpened();
 			// The window became the active one, or no longer is.
 	virtual	void				Activated(bool active);
 			// One read of the controller. `direction` is kStickLeft and so

@@ -14,6 +14,8 @@
 #include <algorithm>
 #include <string>
 
+#include "../abombniball/AbombGame.cpp"
+#include "../abombniball/AbombLevels.cpp"
 #include "../bebattle/BattleGame.cpp"
 #include "../flood/FloodGame.cpp"
 #include "../hexvexed/HexGame.cpp"
@@ -464,9 +466,126 @@ test_bebattle()
 }
 
 
+// Plays the way that belongs to a level; the ball waits `wait` seconds
+// before every move.
+static unsigned
+play_level(const AbombLevel& level, float wait)
+{
+	AbombGame game;
+	game.Start(level);
+	unsigned seen = 0;
+	const char* const kMoves = "lrudLRUD";
+	for (const char* sign = level.way; *sign != '\0'; sign++) {
+		while (game.IsMoving())
+			seen |= game.Advance(1 / 60.0f);
+		for (float t = 0; t < wait; t += 1 / 60.0f)
+			seen |= game.Advance(1 / 60.0f);
+		const int move = strchr(kMoves, *sign) - kMoves;
+		game.Go((AbombGame::Direction)(move % 4), move >= 4);
+		seen |= game.Advance(1 / 60.0f);
+	}
+	for (int i = 0; i < 6000 && !game.IsOver(); i++)
+		seen |= game.Advance(1 / 60.0f);
+	return seen;
+}
+
+
+static void
+test_abombniball()
+{
+	typedef AbombGame A;
+	// Every level can be done, also by who thinks a third of a second
+	// before every move.
+	for (int i = 0; i < kAbombLevelCount; i++) {
+		const AbombLevel& level = kAbombLevels[i];
+		CHECK(strlen(level.tiles) == A::kSide * A::kSide);
+		CHECK(level.bombCount > 0 && level.bombCount <= A::kMaxBombs);
+		CHECK((play_level(level, 0) & A::kDone) != 0);
+		CHECK((play_level(level, 0.33f) & A::kDone) != 0);
+	}
+
+	// A row: solid, blue, twice, a push down, a fling to the right
+	const char* const kTiles
+		= "sb2b......"
+		"...b......"
+		"...R.vs..."
+		".....b...."
+		".........."
+		".........."
+		".........."
+		".........."
+		".........."
+		"s.........";
+	const AbombLevel level = { kTiles, 0, 0, 1, 2,
+		{ { 5, 3, 20 }, { 3, 1, 5 } }, "" };
+	A game;
+	game.Start(level);
+	CHECK(game.Jumps() == 1 && game.CountBombs() == 2);
+	CHECK(game.TimeLeft() == 20);
+	// A jump goes over a square; then there is none left.
+	game.Go(A::kRight, true);
+	CHECK(game.Advance(0.01f) == A::kJumped && game.Jumps() == 0);
+	CHECK(game.IsJumping() && game.X() == 2 && game.FromX() == 0);
+	game.Advance(1);
+	CHECK(!game.IsMoving() && game.TileAt(0, 0) == A::kSolid);
+	game.Go(A::kRight, true);
+	CHECK(game.Advance(0.01f) == A::kNoJumps && game.X() == 2);
+	// A square that holds twice, and one that goes at once
+	game.Go(A::kLeft, false);
+	CHECK(game.Advance(0.01f) == A::kStepped);
+	CHECK(game.TileAt(2, 0) == A::kOnce);
+	game.Advance(1);
+	game.Go(A::kRight, false);
+	game.Advance(0.01f);
+	CHECK(game.TileAt(1, 0) == A::kHole);
+	game.Advance(1);
+	game.Go(A::kRight, false);
+	game.Advance(0.01f);
+	CHECK(game.TileAt(2, 0) == A::kHole);
+	game.Advance(1);
+	// The next bomb is not the one that counts down.
+	game.Go(A::kDown, false);
+	game.Advance(0.01f);
+	CHECK(game.Advance(1) == A::kWrongBomb && game.IsOver());
+
+	// The arrows: a fling over the gap, then a push onto the bomb
+	AbombLevel arrows = level;
+	arrows.x = 3;
+	arrows.y = 1;
+	arrows.bombs[1].x = 6;
+	arrows.bombs[1].y = 2;
+	game.Start(arrows);
+	game.Go(A::kDown, false);
+	game.Advance(0.01f);
+	CHECK(game.Advance(1) == A::kJumped && game.Jumps() == 1);
+	CHECK(game.Advance(1) == A::kStepped);
+	CHECK(game.Advance(1) == A::kDefused && game.Active() == 1);
+	CHECK(game.TimeLeft() == 5 && game.Points() == 170);
+	// Into a hole
+	game.Go(A::kDown, false);
+	game.Advance(0.01f);
+	CHECK(game.Advance(1) == A::kFell);
+	// The last bomb, with a jump that is left
+	arrows.bombCount = 1;
+	game.Start(arrows);
+	game.Go(A::kDown, false);
+	game.Advance(0.01f);
+	game.Advance(1);
+	game.Advance(1);
+	CHECK(game.Advance(1) == (A::kDefused | A::kDone));
+	CHECK(game.Points() == 270);
+	// Too late
+	game.Start(level);
+	CHECK(game.Advance(19) == 0);
+	CHECK(game.Advance(2) == A::kTooLate && game.TimeLeft() == 0);
+	CHECK(game.Advance(1) == 0);
+}
+
+
 int
 main()
 {
+	test_abombniball();
 	test_bebattle();
 	test_flood();
 	test_untangle();
