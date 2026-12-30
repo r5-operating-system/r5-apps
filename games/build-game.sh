@@ -247,7 +247,7 @@ done
 FOLDER=apps
 # what a program reads beside itself comes with it, in a folder of its own
 [[ ! -f "$HERE/$GAME/make-sounds.py" ]] || FOLDER="apps/$NAME"
-mkdir -p "$STAGE/$FOLDER" "$STAGE/data/deskbar/menu/Applications" \
+mkdir -p "$STAGE/$FOLDER" "$STAGE/data/deskbar/menu/Games" \
 	"$STAGE/data/licenses" "$STAGE/data/locale/catalogs/$SIGNATURE" \
 	"$STAGE/documentation/packages/$GAME"
 APP="$STAGE/$FOLDER/$NAME"
@@ -260,7 +260,7 @@ APP="$STAGE/$FOLDER/$NAME"
 "$RC" -o "$WORK/$NAME.rsrc" "$WORK"/src/*.rdef
 "$XRES" -o "$APP" "$WORK/$NAME.rsrc"
 "$MIMESET" --mimedb "$MIMEDB" -f "$APP"
-ln -s "../../../../$FOLDER/$NAME" "$STAGE/data/deskbar/menu/Applications/${TITLE:-$NAME}"
+ln -s "../../../../$FOLDER/$NAME" "$STAGE/data/deskbar/menu/Games/${TITLE:-$NAME}"
 
 # --- the translations ---
 # -P: collectcatkeys does not read past the line marks of a preprocessor
