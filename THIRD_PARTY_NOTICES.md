@@ -88,6 +88,12 @@ Location: built by `games/build-game.sh` from R5's programs beside it. Seven pac
 
 Each package has the licence text in `data/licenses`.
 
+### BeBattle
+
+Location: built by `games/build-game.sh` from `games/bebattle`. A package that a person installs, `bebattle-2.1.r5.1-1`, and not part of the image. The program, the drawings, the icon and the sounds are R5's own: MIT, copyright 2026 R5 Operating System Contributors.
+
+The name, the signature and the rules come from BeBattle 2.1, https://github.com/HaikuArchives/BeBattle, commit `2dc7fba2265971a963ec0d6c72cc5d5e896a41ba`. Copyright 1999-2000 Jonathan Villemure. License: "You can do what you want with this code", with the wish for credit, in its `Readme.txt`. That text is `games/bebattle/LICENSE`, and in the package in `data/licenses`. Its pictures and sounds are not used.
+
 ### TowerUp
 
 Location: built by `games/build-game.sh` from `games/towerup`. A package that a person installs, `towerup-1.7-1`, and not part of the image. The program, the pictures, the music and the sounds are R5's own: MIT, copyright 2026 R5 Operating System Contributors.

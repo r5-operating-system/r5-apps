@@ -9,6 +9,9 @@ PUZZLES_COMMIT=8291b0109dbc5d67042dea5b280dbb9905466bc1
 
 # The games that the others come from. R5 wrote its programs again; only the
 # icons of Peggy and HexVexed are theirs.
+BEBATTLE_URL=https://github.com/HaikuArchives/BeBattle
+BEBATTLE_COMMIT=2dc7fba2265971a963ec0d6c72cc5d5e896a41ba
+BEBATTLE_VERSION=2.1
 PEGGY_URL=https://codeberg.org/andimachovec/Peggy
 PEGGY_COMMIT=1be59ef6002ca1201bf2e1f962c669157a7616d2
 PEGGY_VERSION=0.7.5

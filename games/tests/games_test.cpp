@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
  * SPDX-License-Identifier: MIT
  *
- * The rules of the seven games, on the build computer.
+ * The rules of the small games, on the build computer.
  */
 
 
@@ -14,6 +14,7 @@
 #include <algorithm>
 #include <string>
 
+#include "../bebattle/BattleGame.cpp"
 #include "../flood/FloodGame.cpp"
 #include "../hexvexed/HexGame.cpp"
 #include "../nonogram/NonogramGame.cpp"
@@ -336,9 +337,137 @@ test_rockfall()
 }
 
 
+static BattleGame::Unit
+battle_unit(int kind, int player, int x, int y, int health, int rest)
+{
+	BattleGame::Unit unit = {};
+	unit.kind = kind;
+	unit.player = player;
+	unit.x = x;
+	unit.y = y;
+	unit.health = health;
+	unit.rest = rest;
+	return unit;
+}
+
+
+static void
+test_bebattle()
+{
+	typedef BattleGame B;
+	B game;
+	B::Turn turn;
+
+	// What cannot be a game is not taken.
+	B::Unit pair[2] = { battle_unit(B::kGremlin, B::kRed, 0, 0, 10, 0),
+		battle_unit(B::kBull, B::kBlue, 3, 2, 10, 4) };
+	CHECK(!game.Restore(pair, 1, 1) && !game.Restore(pair, 2, 0));
+	pair[1].x = 0;
+	pair[1].y = 0;
+	CHECK(!game.Restore(pair, 2, 1));
+	pair[1].x = B::kSide;
+	CHECK(!game.Restore(pair, 2, 1));
+	pair[1].x = 3;
+	pair[1].player = B::kRed;
+	CHECK(!game.Restore(pair, 2, 1));
+	pair[1].player = B::kBlue;
+
+	// Reach, and who is a target
+	pair[1].y = 2;
+	CHECK(game.Restore(pair, 2, 1) && game.Active() == 0);
+	CHECK(game.CanDo(B::kMove, 5, 5) && !game.CanDo(B::kMove, 6, 0));
+	CHECK(!game.CanDo(B::kMove, 3, 2) && !game.CanDo(B::kMove, -1, 0));
+	CHECK(game.CanDo(1, 3, 2) && !game.CanDo(1, 0, 0) && !game.CanDo(1, 1, 1));
+	CHECK(game.CanDo(4, 0, 0) && !game.CanDo(4, 3, 2));
+
+	// Speed counts at once for the unit itself: 3 - 2 = 1, and red again.
+	CHECK(game.Do(4, 0, 0, turn) && turn.target == 0 && game.Active() == 0);
+	CHECK(game.UnitAt(0).fast == 1 && game.UnitAt(1).rest == 3);
+	CHECK(!game.Do(1, 5, 5, turn));
+
+	// Dynamite takes both, and nobody has won.
+	CHECK(game.Do(3, 3, 2, turn) && turn.change == -10
+		&& turn.ownChange == -10);
+	CHECK(game.IsOver() && game.Winner() == B::kNoPlayer
+		&& game.Active() == B::kNobody && !game.CanDo(B::kWait, 0, 0));
+
+	// Poison works after the unit's own turn and can end the game; waiting
+	// does not save it.
+	pair[0] = battle_unit(B::kWizard, B::kRed, 0, 0, 10, 0);
+	pair[1] = battle_unit(B::kBull, B::kBlue, 7, 0, 2, 1);
+	CHECK(game.Restore(pair, 2, 1) && !game.CanDo(2, 7, 0));
+	CHECK(game.Do(3, 7, 0, turn) && game.UnitAt(1).poisoned == 1);
+	CHECK(game.Active() == 1 && game.Do(B::kWait, 0, 0, turn));
+	CHECK(turn.poison == 2 && game.IsOver() && game.Winner() == B::kRed);
+
+	// A unit in full health is never won over, a weak one often is.
+	int won = 0;
+	for (int i = 1; i <= 200; i++) {
+		pair[1] = battle_unit(B::kBull, B::kBlue, 3, 0, 10, 1);
+		CHECK(game.Restore(pair, 2, i * 7919) && game.Do(4, 3, 0, turn)
+			&& !turn.worked);
+		pair[1].health = 1;
+		CHECK(game.Restore(pair, 2, i * 7919) && game.Do(4, 3, 0, turn));
+		won += turn.worked ? 1 : 0;
+		CHECK(turn.worked == game.IsOver());
+	}
+	CHECK(won > 120 && won < 200);
+
+	// The genie heals to ten at most, never itself, and purifies.
+	B::Unit three[3] = { battle_unit(B::kGenie, B::kRed, 0, 0, 5, 0),
+		battle_unit(B::kRobot, B::kRed, 0, 7, 9, 30),
+		battle_unit(B::kBull, B::kBlue, 13, 13, 10, 40) };
+	three[1].stunned = 1;
+	three[1].poisoned = 1;
+	CHECK(game.Restore(three, 3, 5) && !game.CanDo(2, 0, 0));
+	CHECK(game.Do(2, 0, 7, turn) && game.UnitAt(1).health == 10);
+	CHECK(game.Active() == 0 && game.Do(3, 0, 7, turn));
+	CHECK(game.Active() == 1 && game.UnitAt(1).poisoned == 0
+		&& game.UnitAt(1).stunned == 0);
+
+	// The computer against itself: every move is allowed, every game ends.
+	int turns = 0;
+	for (int i = 0; i < 300; i++) {
+		game.Start(1 + i % B::kMaxGroups, 1 + i * 104729);
+		CHECK(game.CountAlive(B::kRed) == (1 + i % B::kMaxGroups) * 5);
+		int count = 0;
+		while (!game.IsOver()) {
+			int action;
+			int x;
+			int y;
+			game.Choose(action, x, y);
+			CHECK(game.CanDo(action, x, y));
+			CHECK(game.Do(action, x, y, turn));
+			CHECK(++count < 20000);
+			for (int j = 0; j < game.CountUnits(); j++) {
+				const B::Unit& unit = game.UnitAt(j);
+				CHECK(unit.health >= 0 && unit.health <= B::kFullHealth);
+				CHECK(!game.IsAlive(j) || (unit.rest >= 0
+					&& game.FindUnit(unit.x, unit.y) == j));
+			}
+			// A saved game goes on with the same unit.
+			if (!game.IsOver() && count % 50 == 0) {
+				std::vector<B::Unit> units;
+				const std::vector<int> order = game.Order();
+				for (size_t j = 0; j < order.size(); j++)
+					units.push_back(game.UnitAt(order[j]));
+				B copy;
+				CHECK(copy.Restore(units.data(), (int)units.size(),
+					game.Random()));
+				CHECK(copy.Active() == 0 && order[0] == game.Active());
+				CHECK(copy.CountAlive(B::kRed) == game.CountAlive(B::kRed));
+			}
+		}
+		turns = std::max(turns, count);
+	}
+	printf("bebattle: the longest game had %d turns\n", turns);
+}
+
+
 int
 main()
 {
+	test_bebattle();
 	test_flood();
 	test_untangle();
 	test_nonogram();

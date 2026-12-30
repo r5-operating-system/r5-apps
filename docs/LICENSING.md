@@ -175,6 +175,20 @@ The owner chose seven games for R5's store: Snake, Rockfall, Peggy, HexVexed, No
 8. **What a binary release must ship.** The MIT text of each source, in `data/licenses`, and the credit in About. No source offer; the archive of the puzzle collection is made beside the packages anyway.
 9. **Lawyer.** Not a legal review.
 
+### BeBattle, report of 29 Dec 2026
+
+The owner chose BeBattle, a BeOS game of 1999, for a new version in R5's store.
+
+1. **Project and source.** BeBattle 2.1, https://github.com/HaikuArchives/BeBattle, commit `2dc7fba2265971a963ec0d6c72cc5d5e896a41ba`.
+2. **Licence.** No SPDX name (`LicenseRef-BeBattle`). `Readme.txt` of the source code says: "You can do what you want with this code", with the wish for credit when a part is used, and an optional donation. R5's program, drawings, sounds, icon and translations: MIT.
+3. **Copyright holders.** Jonathan Villemure (1999-2000), R5 Operating System Contributors (2026).
+4. **What R5 uses.** Name, signature and rules: the kinds of actions with their reach, rest and damage. The program is written again. The pictures and sounds of BeBattle are not used, because the text speaks only of code: R5's five fighters are other characters, drawn by the program (`BattlePictures.cpp`), and `make-sounds.py` calculates the sounds.
+5. **Dependencies.** As the seven small games. The script stops at any other library.
+6. **Integration.** `games/bebattle`: R5's program. Nothing is fetched at build time.
+7. **Names.** The owner keeps the name. About and the package text say who made the first one, when, and that this is a new version.
+8. **What a binary release must ship.** `Readme.txt` with the licence, in `data/licenses`, and the credit in About. No source offer.
+9. **Lawyer.** Not a legal review.
+
 ### TowerUp, report of 26 Dec 2026
 
 The owner asked for a game about a city tower, with work of our own.
@@ -276,6 +290,7 @@ The repository, the package and the tests have no file of the game and nothing m
 | LibreSprite 1.1-dev | R5's patch, two files and build script in `libresprite`; seven archives, fetched by sha256, not stored in git. Package `libresprite-1.1.r5.1-1`, a GitHub Release | GPL-2.0-only (David Capello, Aseprite and LibreSprite contributors), MIT for R5's new files. Report above, "LibreSprite" | An app that a person installs, in place of HaikuPorts' libresprite-1.1~git-7. Offer the seven archives next to the package. Open point: OpenSSL through curl |
 | TakeNotes 1.5 (name, icons) | R5's program and build script in `takenotes`; the archive is fetched by sha256, not stored in git. Package `takenotes-1.5.0.r5.1-1`, a GitHub Release | GPL-2.0-only for the icons (Meanwhile, for Ilio Catallo, Stefano Celentano and Eleonora Ciceri), MIT for R5's program. Report above, "TakeNotes" | An app that a person installs, in place of HaikuPorts' takenotes-1.0.1~git-2. Offer the source archive next to the package |
 | TowerUp | R5's program, pictures and build script in `games`. One package, a GitHub Release | MIT. The people in the pictures are made from MakeHuman's shapes (CC0-1.0), one icon is made from Haiku's (MIT). Report above, "TowerUp" | A game that a person installs. Not in the image |
+| BeBattle 2.1 (name, rules) | R5's program, drawings, sounds and build script in `games`. Package `bebattle-2.1.r5.1-1` | "You can do what you want with this code", with credit (Jonathan Villemure), and MIT for R5's parts. Report above, "BeBattle" | A game that a person installs. Not in the image |
 | Seven small games (Snake, Rockfall, Peggy, HexVexed, Nonogram, Flood, Untangle) | R5's programs and build script in `games`; two icons are in git, Simon Tatham's puzzle collection is fetched by its commit. Seven packages, a GitHub Release | MIT (Simon Tatham and others, Andi Machovec, HaikuArchives, Alexey Kutepov, Tsotchke) and MIT for R5's parts. Report above, "Seven small games" | Games that a person installs. Peggy and HexVexed take the place of HaikuPorts' peggy-0.7.5-2 and hexvexed-1.8-1. Not in the image |
 | Lights Off 1.1 (puzzles, sounds, icon) | R5's program and build script in `lightsoff`; the puzzles and the icon are in git, the archive with the sounds is fetched by sha256. Package `lightsoff-1.1.r5.1-1`, a GitHub Release | MIT (DarkWyrm, Owen Pan, Humdinger) and MIT for R5's parts. Report above, "Lights Off" | A game that a person installs, in place of HaikuPorts' lightsoff-1.1-1. Not in the image |
 | FilWip 2.0.0 (name, icon, manual) | R5's program and build script in `filwip`; the archive is fetched by sha256, not stored in git. Package `filwip-2.0.0.r5.1-2`, a GitHub Release asset | "Somebody Public License" (Ramshankar), not a free-software licence: free of charge only, and not bundled without permission. MIT for R5's program. Report above, "FilWip" | An app that a person installs, in place of HaikuPorts' filwip-2.0.0-3. **Must not go into the image** |

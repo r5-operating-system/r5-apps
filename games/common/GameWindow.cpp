@@ -21,9 +21,11 @@
 #include <GameController.h>
 #include <GameTime.h>
 #include <R5Icons.h>
+#include <Themes.h>
 #include <ToolButton.h>
 #include <WindowEffects.h>
 
+#include <math.h>
 #include <string.h>
 
 #include <algorithm>
@@ -87,6 +89,7 @@ GameWindow::GameWindow(const char* title, const char* settingsName,
 	fNewPlace(-1),
 	fHasRestart(false),
 	fHasClock(false),
+	fGlass(false),
 	fActive(false),
 	fMinimized(false),
 	fEnded(false),
@@ -96,7 +99,6 @@ GameWindow::GameWindow(const char* title, const char* settingsName,
 	fSaveRunner(NULL)
 {
 	std::fill(fButtons, fButtons + kButtonCount, (BToolButton*)NULL);
-	BAppearanceKit::set_window_glass(this, true);
 	fField->SetListener(this);
 	fField->SetRendererTarget(BMessenger(this));
 	fClock.SetTarget(BMessenger(this), kMsgTick);
@@ -249,14 +251,75 @@ GameWindow::Begin()
 	_LoadSettings();
 	if (fPlaced)
 		keep_game_window_on_screen(this);
-	else {
-		ResizeToPreferred();
-		BSize largest;
-		const BRect room = game_window_room(this, largest);
-		ResizeTo(std::min(Frame().Width(), largest.width),
-			std::min(Frame().Height(), largest.height));
-		CenterIn(room);
+	else
+		_PlaceNew();
+	_UpdateZoom();
+}
+
+
+void
+GameWindow::ResizeToField()
+{
+	// Not ResizeToPreferred(): a group layout with more than one row takes
+	// the smallest height of each row for its preferred one.
+	const BPoint corner = Frame().LeftTop();
+	_PlaceNew();
+	MoveTo(corner);
+	keep_game_window_on_screen(this);
+	_UpdateZoom();
+}
+
+
+// The size of the window with the field at its largest, up to `most`, and
+// only the margin beside it. False when the field fills any window.
+bool
+GameWindow::_SizeForField(BSize most, BSize& size)
+{
+	Layout(false);
+	const BSize around(2 * kInset, GetLayout()->MinSize().height
+		- fCards->MinSize().height);
+	BSize largest;
+	game_window_room(this, largest);
+	size.Set(std::min(most.width, largest.width - around.width),
+		std::min(most.height, largest.height - around.height));
+	if (!fField->FittingSize(size))
+		return false;
+	size.width += around.width;
+	size.height += around.height;
+	return true;
+}
+
+
+void
+GameWindow::_PlaceNew()
+{
+	BSize size;
+	if (!_SizeForField(fField->PreferredSize(), size)) {
+		place_new_game_window(this, fCards, fField);
+		return;
 	}
+	ResizeTo(size.width, size.height);
+	BSize largest;
+	CenterIn(game_window_room(this, largest));
+}
+
+
+// The zoom button gives the largest size that fits the field.
+void
+GameWindow::_UpdateZoom()
+{
+	BSize size;
+	if (!_SizeForField(BSize(B_SIZE_UNLIMITED, B_SIZE_UNLIMITED), size))
+		return;
+	// BWindow::Zoom() takes the same whole number off on both sides, so an
+	// odd rest would cost the field a pixel.
+	BSize largest;
+	game_window_room(this, largest);
+	if (fmodf(largest.width - size.width, 2) != 0)
+		size.width++;
+	if (fmodf(largest.height - size.height, 2) != 0)
+		size.height++;
+	SetZoomLimits(size.width, size.height);
 }
 
 
@@ -265,16 +328,7 @@ GameWindow::Show()
 {
 	BWindow::Show();
 	if (Lock()) {
-		// Every view lets the window's glass show through.
-		BAppearanceKit::set_view_glass(fCards->Owner(), true);
-		BAppearanceKit::set_view_glass(fField, true);
-		BAppearanceKit::set_view_glass(fTop, true);
-		if (fScoreView != NULL)
-			BAppearanceKit::set_view_glass(fScoreView, true);
-		BAppearanceKit::set_view_glass(fButtons[kButtonMore]->Parent(),
-			true);
-		for (size_t i = 0; i < fButtonOrder.size(); i++)
-			BAppearanceKit::set_view_glass(fButtons[fButtonOrder[i]], true);
+		_UpdateGlass();
 		fField->StartRendering();
 		Unlock();
 	}
@@ -302,10 +356,22 @@ GameWindow::QuitRequested()
 
 
 void
+GameWindow::ScreenChanged(BRect frame, color_space mode)
+{
+	BWindow::ScreenChanged(frame, mode);
+	_UpdateZoom();
+}
+
+
+void
 GameWindow::WindowActivated(bool active)
 {
 	fActive = active;
-	if (!active) {
+	if (active) {
+		// Another theme may have been chosen meanwhile.
+		_UpdateGlass();
+		_UpdateZoom();
+	} else {
 		fController.StopRumble();
 		fController.Reset();
 	}
@@ -549,6 +615,30 @@ GameWindow::CardChosen()
 		_ShowScores();
 	else
 		StartNewGame();
+}
+
+
+// Classic (Haiku) has no glass, nor has a theme made from it.
+void
+GameWindow::_UpdateGlass()
+{
+	BAppearanceKit::theme_info theme;
+	const bool glass = BAppearanceKit::get_theme(&theme) != B_OK
+		|| strcmp(theme.base[0] != '\0' ? theme.base : theme.name,
+			"Classic (Haiku)") != 0;
+	if (glass == fGlass)
+		return;
+	fGlass = glass;
+	BAppearanceKit::set_window_glass(this, glass);
+	// Every view lets the window's glass show through.
+	BAppearanceKit::set_view_glass(fCards->Owner(), glass);
+	BAppearanceKit::set_view_glass(fField, glass);
+	BAppearanceKit::set_view_glass(fTop, glass);
+	if (fScoreView != NULL)
+		BAppearanceKit::set_view_glass(fScoreView, glass);
+	BAppearanceKit::set_view_glass(fButtons[kButtonMore]->Parent(), glass);
+	for (size_t i = 0; i < fButtonOrder.size(); i++)
+		BAppearanceKit::set_view_glass(fButtons[fButtonOrder[i]], glass);
 }
 
 
