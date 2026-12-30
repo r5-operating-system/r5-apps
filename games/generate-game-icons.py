@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
 # SPDX-License-Identifier: MIT
-"""Generate the HVIF icons of nine games for R5's store.
+"""Generate the HVIF icons of ten games for R5's store.
 
 Snake, Rockfall, Nonogram, Flood and Untangle (games): each is a
 board on Haiku's floor axes, as the tiles of Doubles, with a piece of its game
@@ -9,7 +9,7 @@ on it in the game's own colors. TowerUp is a
 tower with lit windows on a piece of grass. BeBattle has
 two robots' heads on its board, and Abombniball
 a ball and a bomb on a floor with holes. 4 Wins has four discs in a
-row. Peggy and HexVexed keep their own icons.
+row, and Atomic Tanks a tank that fires on a piece of grass. Peggy and HexVexed keep their own icons.
 R5's own drawing, MIT. Written with r5os:scripts/floor_icon.py;
 R5OS is the path of a checkout of r5os (scripts/r5os.sh).
 
@@ -261,12 +261,44 @@ def fourwins(board):
 			board.disc(x, y, 0.105, {"Y": YELLOW, "B": BLUE, ".": (0x5A, 0x69, 0x84)}[name], 18)
 
 
-ICONS = {"abombniball/Abombniball": abombniball, "bebattle/BeBattle": bebattle, "flood/Flood": flood, "fourwins/FourWins": fourwins, "nonogram/Nonogram": nonogram, "untangle/Untangle": untangle,
+def atomictanks(board):
+	px, py = board.at(0.42, 0.36)
+	line = (0x10, 0x15, 0x1F)
+
+	def add(points, color):
+		board.parts.append(([(px + 0.9 * x, py + 0.9 * y) for x, y in points], floor.solid(color)))
+
+	def disc(cx, cy, r, color, count=16):
+		add([(cx + r * math.cos(2 * math.pi * i / count),
+			cy + r * math.sin(2 * math.pi * i / count)) for i in range(count)], color)
+
+	def bar(x0, y0, x1, y1, wide, color):
+		length = math.hypot(x1 - x0, y1 - y0)
+		dx, dy = (x1 - x0) / length * wide / 2, (y1 - y0) / length * wide / 2
+		add([(x0 - dy, y0 + dx), (x1 - dy, y1 + dx), (x1 + dy, y1 - dx), (x0 + dy, y0 - dx)], color)
+
+	# the shot
+	disc(17, -31, 5, ORANGE, 12)
+	disc(17, -31, 2.8, YELLOW, 10)
+	# the barrel, the turret, the hull and the tracks
+	bar(0, -13, 12.5, -26, 6, line)
+	bar(0, -13, 11.6, -25, 3.4, BLUE)
+	disc(-1, -11, 9, line)
+	disc(-1, -11, 7.6, lighter(BLUE, 0.25))
+	add([(-16, -11), (14, -11), (19, -2), (-21, -2)], line)
+	add([(-15, -9.6), (13, -9.6), (16.6, -3), (-18.6, -3)], BLUE)
+	add([(-20, -3.5), (18, -3.5), (21, 0), (18, 5.5), (-20, 5.5), (-23, 0)], line)
+	for x in (-16, -8.5, -1, 6.5, 14):
+		disc(x, 1, 2.6, (0x9C, 0xA6, 0xB4), 10)
+
+
+ICONS = {"abombniball/Abombniball": abombniball, "atomictanks/AtomicTanks": atomictanks, "bebattle/BeBattle": bebattle, "flood/Flood": flood, "fourwins/FourWins": fourwins, "nonogram/Nonogram": nonogram, "untangle/Untangle": untangle,
 	"snake/Snake": snake, "rockfall/Rockfall": rockfall, "towerup/TowerUp": towerup}
 
 
 def parts_of(name):
-	board = Board(26, 3, GREEN) if name == "towerup/TowerUp" else Board()
+	board = {"towerup/TowerUp": lambda: Board(26, 3, GREEN),
+		"atomictanks/AtomicTanks": lambda: Board(color=GREEN)}.get(name, Board)()
 	ICONS[name](board)
 	return board.parts
 
