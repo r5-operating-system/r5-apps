@@ -18,6 +18,7 @@
 #include <MessageRunner.h>
 #include <PopUpMenu.h>
 
+#include <ChromeView.h>
 #include <GameController.h>
 #include <GameTime.h>
 #include <R5Icons.h>
@@ -80,6 +81,7 @@ GameWindow::GameWindow(const char* title, const char* settingsName,
 	fSettingsName(settingsName),
 	fField(field),
 	fTop(new TopView()),
+	fRow(NULL),
 	fCards(NULL),
 	fSize(0),
 	fHasScores(false),
@@ -202,7 +204,13 @@ GameWindow::Begin()
 	cards->SetViewUIColor(B_PANEL_BACKGROUND_COLOR);
 	fCards = new BCardLayout();
 	cards->SetLayout(fCards);
-	fCards->AddView(fField);
+	if (fRow != NULL) {
+		BGroupView* both = new BGroupView(B_VERTICAL, kSpacing);
+		both->GroupLayout()->AddView(fField);
+		both->GroupLayout()->AddView(fRow, 0);
+		fCards->AddView(both);
+	} else
+		fCards->AddView(fField);
 	if (fScoreView != NULL) {
 		fCards->AddView(fScoreView);
 		fScoreCard = new BestTimesCard(fCards, fScoreView, BMessenger(this),
@@ -258,6 +266,18 @@ GameWindow::Begin()
 
 
 void
+GameWindow::ShowRow(bool show)
+{
+	if (fRow == NULL || fRow->IsHidden(fRow) != show)
+		return;
+	if (show)
+		fRow->Show();
+	else
+		fRow->Hide();
+}
+
+
+void
 GameWindow::ResizeToField()
 {
 	// Not ResizeToPreferred(): a group layout with more than one row takes
@@ -276,8 +296,10 @@ bool
 GameWindow::_SizeForField(BSize most, BSize& size)
 {
 	Layout(false);
-	const BSize around(2 * kInset, GetLayout()->MinSize().height
+	BSize around(2 * kInset, GetLayout()->MinSize().height
 		- fCards->MinSize().height);
+	if (fRow != NULL && !fRow->IsHidden(fRow))
+		around.height += fRow->MinSize().height + 1 + kSpacing;
 	BSize largest;
 	game_window_room(this, largest);
 	size.Set(std::min(most.width, largest.width - around.width),
@@ -638,7 +660,12 @@ GameWindow::_UpdateGlass()
 	BAppearanceKit::set_window_glass(this, glass);
 	// Every view lets the window's glass show through.
 	BAppearanceKit::set_view_glass(fCards->Owner(), glass);
+	if (fField->Parent() != fCards->Owner())
+		BAppearanceKit::set_view_glass(fField->Parent(), glass);
 	BAppearanceKit::set_view_glass(fField, glass);
+	if (fRow != NULL)
+		BAppearanceKit::set_chrome_glass(fRow, glass);
+			// it and its controls
 	BAppearanceKit::set_view_glass(fTop, glass);
 	if (fScoreView != NULL)
 		BAppearanceKit::set_view_glass(fScoreView, glass);

@@ -16,6 +16,7 @@
 
 #include "../abombniball/AbombGame.cpp"
 #include "../abombniball/AbombLevels.cpp"
+#include "../atomictanks/TankGame.cpp"
 #include "../bebattle/BattleGame.cpp"
 #include "../flood/FloodGame.cpp"
 #include "../fourwins/FourGame.cpp"
@@ -676,10 +677,182 @@ test_fourwins()
 	CHECK(wins[0][0] > 2 * wins[0][1] && wins[1][0] > wins[1][1]);
 }
 
+// Lets a shot do its work, and what follows from it.
+static uint32_t
+play_shot(TankGame& game)
+{
+	uint32_t events = 0;
+	for (int i = 0; game.GetPhase() == TankGame::kFiring; i++) {
+		CHECK(i < 60 * 60);
+		events |= game.Advance(1 / 60.0f);
+		CHECK(game.Shots().size() < 200);
+	}
+	for (int x = 0; x < TankGame::kWide; x++)
+		CHECK(game.GroundAt(x) >= 0 && game.GroundAt(x) < TankGame::kHigh);
+	return events;
+}
+
+
+static void
+play_plan(TankGame& game)
+{
+	const TankGame::Plan plan = game.MakePlan();
+	if (plan.shield != TankGame::kNobody)
+		CHECK(game.RaiseShield(plan.shield));
+	CHECK(plan.angle >= 0 && plan.angle <= 180 && plan.power >= 0
+		&& plan.power <= TankGame::kMostPower);
+	CHECK(game.ChooseWeapon(plan.weapon));
+	game.Aim(plan.angle, plan.power);
+	CHECK(game.Fire());
+	play_shot(game);
+}
+
+
+static void
+test_tanks()
+{
+	typedef TankGame T;
+	T game;
+	T::Setup setup = T::FirstSetup();
+	CHECK(T::IsGoodSetup(setup));
+	setup.players[1] = setup.players[2] = T::kAbsent;
+	CHECK(!T::IsGoodSetup(setup) && !game.Start(setup, 3));
+	setup.players[0] = T::kEasy;
+	setup.players[1] = T::kHard;
+	CHECK(!T::IsGoodSetup(setup));
+	setup.players[0] = setup.players[1] = T::kPerson;
+	setup.rounds = 2;
+
+	// The same start gives the same game, and a kept game goes on.
+	CHECK(game.Start(setup, 5));
+	T other;
+	CHECK(other.Start(setup, 5) && other.Save() == game.Save());
+	CHECK(other.Start(setup, 6) && other.Save() != game.Save());
+	CHECK(other.Restore(game.Save()) && other.Save() == game.Save());
+	std::string text = game.Save();
+	CHECK(!other.Restore("") && !other.Restore(text + " 1"));
+	CHECK(!other.Restore(text.substr(0, text.size() / 2)));
+	for (size_t i = 0; i < text.size(); i += 3) {
+		std::string broken = text;
+		broken[i] = "9- x"[i % 4];
+		other.Restore(broken);
+	}
+
+	// Two persons, and a missile straight up comes down on who fired it.
+	const int first = game.Turn();
+	CHECK(game.GetPhase() == T::kAiming && game.TankAt(first).health == 100);
+	CHECK(!game.ChooseWeapon(5) && game.ChooseWeapon(0));
+	game.Aim(300, 5000);
+	CHECK(game.TankAt(first).angle == 180
+		&& game.TankAt(first).power == T::kMostPower);
+	game.Aim(90, 400);
+	CHECK(game.Fire() && !game.Fire() && game.Shots().size() == 1);
+	uint32_t events = play_shot(game);
+	CHECK((events & T::kSmallBlast) != 0 && (events & T::kTurnOver) != 0);
+	CHECK(game.TankAt(first).health < 100 && game.TankAt(first).score == 0);
+	CHECK(game.Turn() != first && game.GetPhase() == T::kAiming);
+	std::vector<T::Blast> blasts;
+	game.TakeBlasts(blasts);
+	CHECK(blasts.size() == 1);
+	game.TakeBlasts(blasts);
+	CHECK(blasts.empty());
+
+	// A shield takes the damage first.
+	const int second = game.Turn();
+	CHECK(game.RaiseShield(0) && !game.RaiseShield(0));
+	game.Aim(90, 400);
+	game.Fire();
+	play_shot(game);
+	CHECK(game.TankAt(second).strength < 40
+		&& game.TankAt(second).health > game.TankAt(first).health);
+
+	// The next weapon that is there, both ways round
+	for (int i = 0; i < 40; i++) {
+		game.StepWeapon(i < 20 ? 1 : -1);
+		CHECK(game.Has(game.Turn(), game.TankAt(game.Turn()).weapon));
+	}
+
+	// Until somebody wins: only straight up, so both fall in the end.
+	while (game.GetPhase() == T::kAiming) {
+		game.ChooseWeapon(0);
+		game.Aim(90, 400);
+		game.Fire();
+		play_shot(game);
+	}
+	CHECK(game.GetPhase() == T::kRoundOver && game.RoundWinner() >= 0);
+	CHECK(game.TankAt(game.RoundWinner()).score == 100);
+	CHECK(!game.Fire() && !game.Buy(1));
+	CHECK(other.Restore(game.Save()));
+	game.GoOn();
+
+	// The shop: each person after the other, and only this visit goes back.
+	CHECK(game.GetPhase() == T::kBuying && game.Buyer() == 0);
+	const int money = game.TankAt(0).money;
+	CHECK(!game.Buy(0) && !game.GiveBack(1) && game.Buy(1) && game.Buy(1));
+	CHECK(game.TankAt(0).money == money - 2 * T::PriceOf(1).money);
+	CHECK(other.Restore(game.Save()) && other.CanGiveBack(1));
+	CHECK(game.GiveBack(1) && game.GiveBack(1) && !game.GiveBack(1));
+	CHECK(game.TankAt(0).money == money);
+	while (game.Buy(T::kParachute)) {
+	}
+	CHECK(game.TankAt(0).money >= 0);
+	game.Ready();
+	CHECK(game.Buyer() == 1 && !game.CanGiveBack(T::kParachute));
+	game.Ready();
+	CHECK(game.GetPhase() == T::kAiming && game.Round() == 2);
+	while (game.GetPhase() == T::kAiming) {
+		game.Aim(90, 400);
+		game.Fire();
+		play_shot(game);
+	}
+	game.GoOn();
+	CHECK(game.GetPhase() == T::kGameOver && other.Restore(game.Save()));
+
+	// Every weapon, in the hands of a person against three computers
+	int wins[T::kPlayerCount] = {};
+	for (int i = 0; i < 9; i++) {
+		setup.players[0] = T::kPerson;
+		for (int j = 1; j < 4; j++)
+			setup.players[j] = T::kEasy + (i + j) % 3;
+		setup.rounds = 4;
+		setup.money = 200000;
+		setup.gravity = i % T::kGravityCount;
+		setup.order = i % T::kOrderCount;
+		CHECK(game.Start(setup, 100 + i));
+		int weapon = i;
+		while (game.GetPhase() != T::kGameOver) {
+			if (game.GetPhase() == T::kRoundOver) {
+				if (game.RoundWinner() >= 0)
+					wins[game.TankAt(game.RoundWinner()).player]++;
+				game.GoOn();
+			} else if (game.GetPhase() == T::kBuying) {
+				for (int j = 1; j < T::kItemCount; j++)
+					game.Buy((j + i) % T::kItemCount);
+				game.Ready();
+			} else if (game.TankAt(game.Turn()).player == T::kPerson) {
+				while (!game.ChooseWeapon(weapon++ % T::kWeaponCount)) {
+				}
+				if (game.BestShield(0) >= 0)
+					game.RaiseShield(game.BestShield(0));
+				game.Aim(20 + weapon * 37 % 140, 300 + weapon * 91 % 500);
+				CHECK(game.Fire());
+				play_shot(game);
+			} else
+				play_plan(game);
+			CHECK(other.Restore(game.Save()) && other.Save() == game.Save());
+		}
+	}
+	printf("tanks: rounds won by easy %d, normal %d, hard %d, blind %d\n",
+		wins[T::kEasy], wins[T::kNormal], wins[T::kHard], wins[T::kPerson]);
+	CHECK(wins[T::kHard] > wins[T::kNormal]
+		&& wins[T::kHard] > 2 * wins[T::kEasy]);
+}
+
 
 int
 main()
 {
+	test_tanks();
 	test_abombniball();
 	test_bebattle();
 	test_flood();

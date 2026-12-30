@@ -217,6 +217,20 @@ The owner chose 4 Wins, a game for BeOS of 1999, for a new version in R5's store
 8. **What a binary release must ship.** Nothing of the original is in it. The credit in About.
 9. **Lawyer.** Not a legal review.
 
+### Atomic Tanks, report of 30 Dec 2026
+
+The owner chose Atomic Tanks, a game for BeOS of 2000, for a new version in R5's store.
+
+1. **Project and source.** AtomicTanks 0.1, from the archive that the owner gave.
+2. **Licence.** The original: none found in `README.txt` or `tanks.c`, so nothing of it may be used. R5's program, drawings, sounds, icon and translations: MIT.
+3. **Copyright holders.** Steve Condie (2000-2001), with pictures by Trevor Paulsen and Ricky Galati, for the original. R5 Operating System Contributors (2026), for this one.
+4. **What R5 uses.** The name, the idea (tanks on hills that fire by turns, and a shop between the rounds) and the names of the weapons and shields. Read for that: `README.txt`, the texts on the screen, the tables of weapons and the bar at the top; the pictures were looked at. Not read: the parts of `tanks.c` with the flight of a shot, the ground and the damage. R5's prices, sizes, damage and flight are numbers of our own.
+5. **Dependencies.** As the seven small games. The script stops at any other library.
+6. **Integration.** `games/atomictanks`: R5's program. Nothing is fetched at build time.
+7. **Names.** The owner keeps the name. About and the package text say who made the first one, when, and that this is a new version. There is another game with this name, Atomic Tanks by Thomas Hudson (GPL-2.0-or-later); nothing of it was used or read. Trademark registers were not searched.
+8. **What a binary release must ship.** Nothing of the original is in it. The credit in About.
+9. **Lawyer.** Not a legal review.
+
 ### TowerUp, report of 26 Dec 2026
 
 The owner asked for a game about a city tower, with work of our own.
@@ -319,6 +333,7 @@ The repository, the package and the tests have no file of the game and nothing m
 | TakeNotes 1.5 (name, icons) | R5's program and build script in `takenotes`; the archive is fetched by sha256, not stored in git. Package `takenotes-1.5.0.r5.1-1`, a GitHub Release | GPL-2.0-only for the icons (Meanwhile, for Ilio Catallo, Stefano Celentano and Eleonora Ciceri), MIT for R5's program. Report above, "TakeNotes" | An app that a person installs, in place of HaikuPorts' takenotes-1.0.1~git-2. Offer the source archive next to the package |
 | TowerUp | R5's program, pictures and build script in `games`. One package, a GitHub Release | MIT. The people in the pictures are made from MakeHuman's shapes (CC0-1.0), one icon is made from Haiku's (MIT). Report above, "TowerUp" | A game that a person installs. Not in the image |
 | Abombniball 0.2b (name, idea) | R5's program, levels, drawings, sounds and build script in `games`. Package `abombniball-1.0-1` | MIT. The original is GPL-2.0-or-later, and nothing of it is used. Report above, "Abombniball" | A game that a person installs. Not in the image |
+| Atomic Tanks 0.1 (name, idea, names of the weapons) | R5's program, drawings, sounds and build script in `games`. Package `atomictanks-1.0-1` | MIT. No licence was found for the original, and nothing else of it is used. Report above, "Atomic Tanks" | A game that a person installs. Not in the image |
 | 4 Wins (name, idea) | R5's program, drawings, sounds and build script in `games`. Package `fourwins-1.0-1` | MIT. No licence was found for the original, and nothing of it is used. Report above, "4 Wins" | A game that a person installs. Not in the image |
 | BeBattle 2.1 (name, rules) | R5's program, drawings, sounds and build script in `games`. Package `bebattle-2.1.r5.1-1` | "You can do what you want with this code", with credit (Jonathan Villemure), and MIT for R5's parts. Report above, "BeBattle" | A game that a person installs. Not in the image |
 | Seven small games (Snake, Rockfall, Peggy, HexVexed, Nonogram, Flood, Untangle) | R5's programs and build script in `games`; two icons are in git, Simon Tatham's puzzle collection is fetched by its commit. Seven packages, a GitHub Release | MIT (Simon Tatham and others, Andi Machovec, HaikuArchives, Alexey Kutepov, Tsotchke) and MIT for R5's parts. Report above, "Seven small games" | Games that a person installs. Peggy and HexVexed take the place of HaikuPorts' peggy-0.7.5-2 and hexvexed-1.8-1. Not in the image |

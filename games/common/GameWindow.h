@@ -87,10 +87,14 @@ protected:
 								// The title and the heads stand in pixels:
 								// capitals A to Z only.
 			void				UseClock() { fHasClock = true; }
+			// Controls of the game's own, right under the field. They go
+			// with it when the best results are shown.
+			void				AddRow(BView* row) { fRow = row; }
 			// "Start again" in the menu: back to the first move.
 			void				UseRestart() { fHasRestart = true; }
 			// Lays out the window, reads the settings and starts a game.
 			void				Begin();
+			void				ShowRow(bool show);
 			// To the size that the field likes, on the same place.
 			void				ResizeToField();
 
@@ -188,6 +192,7 @@ private:
 			BString				fSettingsName;
 			GameField*			fField;
 			TopView*			fTop;
+			BView*				fRow;
 			BCardLayout*		fCards;
 			BAppearanceKit::BToolButton* fButtons[kButtonCount];
 			std::vector<GameButton> fButtonOrder;
