@@ -2,10 +2,11 @@
 <!-- SPDX-License-Identifier: MIT -->
 # Games for R5's store
 
-Each game is a package of its own. The programs are written for R5 (MIT). The seven small ones share one window; TowerUp is a large game with a window of its own.
+Each game is a package of its own. The programs are written for R5 (MIT). BeBattle and the seven small ones share one window; TowerUp is a large game with a window of its own.
 
 | Game | Package | What comes from elsewhere |
 |---|---|---|
+| BeBattle | `bebattle-2.1.r5.1-1` | name, signature and rules: [BeBattle](https://github.com/HaikuArchives/BeBattle) by Jonathan Villemure, 1999, with a licence of his own |
 | Snake | `snake-1.0-1` | the idea, the open edges and the speed: [smooth-snake](https://github.com/tsoding/smooth-snake) by Alexey Kutepov, MIT |
 | Rockfall | `rockfall-1.0-1` | the idea and how the ship moves: [asteroids](https://github.com/tsotchke/asteroids) by Tsotchke, MIT |
 | Peggy | `peggy-0.7.5.r5.1-1` | name, signature, rules and icon: [Peggy](https://codeberg.org/andimachovec/Peggy) by Andi Machovec, MIT |
@@ -24,7 +25,7 @@ Each game is a package of its own. The programs are written for R5 (MIT). The se
 | `tests/run.sh` | tests the rules of all games on the build computer |
 | `build-game.sh <game>` or `all` | builds the packages, in WSL, after a Haiku build and a Mesa build (for the Vulkan headers) |
 
-The renderer, the clock, the controller, the best results and the settings file are the code that R5's own games share (`r5os:distro/apps/doubles`). `../scripts/make-catalogs.py` puts the translations together. `games/generate-game-icons.py` writes the icons of the six games that had none of their own for Haiku.
+The renderer, the clock, the controller, the best results and the settings file are the code that R5's own games share (`r5os:distro/apps/doubles`). `../scripts/make-catalogs.py` puts the translations together. `games/generate-game-icons.py` writes the icons of the seven games that have a new one. `<game>/make-sounds.py` calculates the sounds of BeBattle and TowerUp.
 
 ## A new game
 
@@ -34,4 +35,4 @@ The renderer, the clock, the controller, the best results and the settings file 
 
 ## Licence
 
-R5's own files in this folder are MIT (`../LICENSE`). What comes from the makers in the table above is MIT too. The `LICENSE` in the folder of a game is the text of the game it comes from; the build takes the one of the puzzle collection from its source. The full report is in `docs/LICENSING.md`, "Seven small games" and "TowerUp".
+R5's own files in this folder are MIT (`../LICENSE`). What comes from the makers in the table above is MIT too, except for BeBattle: its licence lets everyone do what they want with it and asks for credit. The `LICENSE` in the folder of a game is the text of the game it comes from; the build takes the one of the puzzle collection from its source. The full report is in `docs/LICENSING.md`, "Seven small games", "TowerUp" and "BeBattle".

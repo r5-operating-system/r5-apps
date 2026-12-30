@@ -30,6 +30,8 @@ public:
 
 protected:
 	virtual	BWindow*			MakeWindow() = 0;
+			// After the version in About
+	virtual	const char*			VersionNote() const;
 			// What the game is, and who made what it comes from.
 	virtual	void				FillAbout(
 									BAppearanceKit::BAboutPanel* about) = 0;

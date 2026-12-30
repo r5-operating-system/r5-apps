@@ -51,6 +51,8 @@ public:
 	virtual	void				Show();
 	virtual	bool				QuitRequested();
 	virtual	void				WindowActivated(bool active);
+	virtual	void				ScreenChanged(BRect frame,
+									color_space mode);
 	virtual	void				Minimize(bool minimize);
 	virtual	void				MessageReceived(BMessage* message);
 
@@ -89,6 +91,8 @@ protected:
 			void				UseRestart() { fHasRestart = true; }
 			// Lays out the window, reads the settings and starts a game.
 			void				Begin();
+			// To the size that the field likes, on the same place.
+			void				ResizeToField();
 
 			// The game's part.
 	virtual	void				NewGame() = 0;
@@ -171,6 +175,10 @@ private:
 			void				_OpenUnder(BMenu* menu, GameButton button);
 			void				_ShowScores();
 			void				_CloseScores();
+			void				_UpdateGlass();
+			bool				_SizeForField(BSize most, BSize& size);
+			void				_PlaceNew();
+			void				_UpdateZoom();
 			void				_UpdateClock();
 			void				_PollController();
 
@@ -197,6 +205,7 @@ private:
 			bool				fHasClock;
 			GameClock			fClock;
 			ControllerInput		fController;
+			bool				fGlass;
 			bool				fActive;
 			bool				fMinimized;
 			bool				fEnded;

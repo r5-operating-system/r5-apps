@@ -1,0 +1,92 @@
+# SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
+# SPDX-License-Identifier: MIT
+fighters left	combattants restants
+%count% a side	%count% par camp
+Number of fighters	Nombre de combattants
+New game	Nouvelle partie
+Nobody is left	Il ne reste personne
+The last two went down together.	Les deux derniers sont tombés ensemble.
+Fighters left: %count%	Combattants restants : %count%
+You won!	Vous avez gagné !
+The computer won	L’ordinateur a gagné
+Blue won!	Les bleus ont gagné !
+Red won!	Les rouges ont gagné !
+Blue	Bleu
+Red	Rouge
+to move	à jouer
+Against the computer	Contre l’ordinateur
+Two players	Deux joueurs
+New look	Nouvelle apparence
+Look of 1999	Apparence de 1999
+Sound	Son
+The game	Le jeu
+Blue and red have the same fighters: robots, bulls, wizards, genies and gremlins. Whoever has the last one standing wins.	Les bleus et les rouges ont les mêmes combattants : robots, taureaux, magiciens, génies et gremlins. Celui qui garde le dernier debout gagne.
+A turn	Un tour
+The fighter with the ring has the turn. Choose what it does at the side, then click a square or a fighter. The colored squares are within its reach. It can move or do something else, not both.	Le combattant entouré d’un anneau joue. Choisissez son action sur le côté, puis cliquez sur une case ou un combattant. Les cases colorées sont à sa portée. Il peut se déplacer ou faire autre chose, pas les deux.
+Rest	Repos
+After a turn a fighter rests. The bigger the action, the longer it rests, and the later its next turn. The row \"Next\" shows who follows.	Après son tour, un combattant se repose. Plus l’action est grande, plus il se repose et plus son prochain tour est loin. La rangée \"Ensuite\" montre qui suit.
+Health	Santé
+Every fighter starts with 10 health. A robot can repair itself, and a genie can heal its friends. Point at a fighter to see how it is doing.	Chaque combattant commence avec 10 points de santé. Un robot peut se réparer et un génie peut soigner ses amis. Pointez un combattant pour voir comment il va.
+What can happen to a fighter	Ce qui peut arriver à un combattant
+Poison takes 2 health after each of its turns. A stunned fighter has to wait longer for its turn. A slow one has fewer turns, a fast one more. The genie's \"Purify\" takes all of that away, also what was good.	Le poison coûte 2 points de santé après chacun de ses tours. Un combattant étourdi attend son tour plus longtemps. Un lent joue moins souvent, un rapide plus souvent. \"Purifier\" du génie enlève tout cela, même ce qui était bon.
+Changing sides	Changer de camp
+A wizard can win an enemy over. The weaker it is, the better the chance. It never works on a fighter in full health.	Un magicien peut rallier un ennemi. Plus celui-ci est faible, plus il a de chances. Cela ne marche jamais sur un combattant en pleine santé.
+Keyboard	Clavier
+The keys 1 to 6 choose an action. With the arrow keys you choose a square, and Enter or the space bar does it.	Les touches 1 à 6 choisissent une action. Les flèches choisissent une case, et Entrée ou la barre d’espace la fait.
+Game controller	Manette de jeu
+The stick or the direction buttons choose a square, and A does it. B and X go through the actions, and so do the shoulder buttons.	Le stick ou les touches de direction choisissent une case, et A fait l’action. B et X, ou les gâchettes hautes, parcourent les actions.
+BeBattle	BeBattle
+New version for R5 Operating System	Nouvelle version pour R5 Operating System
+A board battle between five kinds of fighters.	Un combat sur plateau entre cinq sortes de combattants.
+The original is %years% years old	L’original a %years% ans
+%name%, for BeOS in %year%	%name%, pour BeOS en %year%
+slower turns	tours plus lents
+%number% damage a turn	%number% dégâts par tour
+changes sides	change de camp
+takes effects away	enlève les effets
+takes both out	élimine les deux
+faster turns	tours plus rapides
+%least% to %most%, may stun	%least% à %most%, étourdit parfois
+takes over %least% to %most%	prend %least% à %most%
+up to %number% squares	jusqu’à %number% cases
+do nothing	ne rien faire
+%most% damage	%most% dégâts
+%least% to %most% damage	%least% à %most% dégâts
+%most% health back	%most% de santé rendus
+%least% to %most% health back	%least% à %most% rendus
+Next	Ensuite
+poisoned	empoisonné
+stunned	étourdi
+slow	lent
+fast	rapide
+No!	Non !
+Robot	Robot
+Bull	Taureau
+Wizard	Magicien
+Genie	Génie
+Gremlin	Gremlin
+Punch	Coup de poing
+Flying head	Tête volante
+Loose arm	Bras détaché
+Repair	Réparer
+Fury	Furie
+Shotgun	Fusil
+Slow down	Ralentir
+Zap	Éclair
+Fireball	Boule de feu
+Poison	Poison
+Win over	Rallier
+Star	Étoile
+Heal	Soigner
+Purify	Purifier
+Drain	Drainer
+Big bat	Grosse batte
+Bazooka	Bazooka
+Dynamite	Dynamite
+Speed up	Accélérer
+Move	Bouger
+Wait	Attendre
+%what%, rest %rest%	%what%, repos %rest%
+Rest: %rest%	Repos : %rest%
+Reach: %range%	Portée : %range%
+%now% of %full% health	%now% sur %full% de santé

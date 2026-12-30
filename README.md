@@ -7,6 +7,7 @@ Apps and games made or enhanced for [R5 Operating System](https://github.com/r5-
 | App | What it does | Folder | Licence of the package |
 |---|---|---|---|
 | A-Book | Your appointments, month by month, with reminders | `abook` | MIT |
+| BeBattle | A board battle between five kinds of fighters | `games/bebattle` | MIT; the first BeBattle: do what you want, with credit |
 | BeMines | Find the mines without stepping on one | `bemines` | MIT; the sounds are CC-BY-3.0 |
 | BeShare | Share files and chat | `beshare` | Public domain according to HaikuPorts, BSD-3-Clause, Zlib and MIT |
 | ClipUp | Find what you copied before | `clipup` | MIT |

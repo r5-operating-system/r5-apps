@@ -1,0 +1,92 @@
+# SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
+# SPDX-License-Identifier: MIT
+fighters left	Kämpfer übrig
+%count% a side	%count% pro Seite
+Number of fighters	Anzahl der Kämpfer
+New game	Neues Spiel
+Nobody is left	Niemand ist übrig
+The last two went down together.	Die letzten beiden gingen zusammen zu Boden.
+Fighters left: %count%	Kämpfer übrig: %count%
+You won!	Du hast gewonnen!
+The computer won	Der Computer hat gewonnen
+Blue won!	Blau hat gewonnen!
+Red won!	Rot hat gewonnen!
+Blue	Blau
+Red	Rot
+to move	ist am Zug
+Against the computer	Gegen den Computer
+Two players	Zwei Spieler
+New look	Neues Aussehen
+Look of 1999	Aussehen von 1999
+Sound	Ton
+The game	Das Spiel
+Blue and red have the same fighters: robots, bulls, wizards, genies and gremlins. Whoever has the last one standing wins.	Blau und Rot haben die gleichen Kämpfer: Roboter, Stiere, Zauberer, Flaschengeister und Gremlins. Wer den letzten übrig hat, gewinnt.
+A turn	Ein Zug
+The fighter with the ring has the turn. Choose what it does at the side, then click a square or a fighter. The colored squares are within its reach. It can move or do something else, not both.	Der Kämpfer mit dem Ring ist am Zug. Wähle an der Seite, was er tut, und klicke dann auf ein Feld oder einen Kämpfer. Die farbigen Felder kann er erreichen. Er kann laufen oder etwas anderes tun, nicht beides.
+Rest	Ruhe
+After a turn a fighter rests. The bigger the action, the longer it rests, and the later its next turn. The row \"Next\" shows who follows.	Nach einem Zug ruht ein Kämpfer. Je größer die Aktion, desto länger ruht er und desto später ist er wieder am Zug. Die Reihe \"Danach\" zeigt, wer folgt.
+Health	Gesundheit
+Every fighter starts with 10 health. A robot can repair itself, and a genie can heal its friends. Point at a fighter to see how it is doing.	Jeder Kämpfer beginnt mit 10 Gesundheit. Ein Roboter kann sich selbst reparieren, und ein Flaschengeist kann seine Freunde heilen. Zeige auf einen Kämpfer, um zu sehen, wie es ihm geht.
+What can happen to a fighter	Was einem Kämpfer passieren kann
+Poison takes 2 health after each of its turns. A stunned fighter has to wait longer for its turn. A slow one has fewer turns, a fast one more. The genie's \"Purify\" takes all of that away, also what was good.	Gift kostet nach jedem eigenen Zug 2 Gesundheit. Ein betäubter Kämpfer muss länger auf seinen Zug warten. Ein langsamer hat weniger Züge, ein schneller mehr. \"Reinigen\" des Flaschengeists nimmt das alles weg, auch was gut war.
+Changing sides	Überlaufen
+A wizard can win an enemy over. The weaker it is, the better the chance. It never works on a fighter in full health.	Ein Zauberer kann einen Gegner für sich gewinnen. Je schwächer der ist, desto besser die Chance. Bei voller Gesundheit klappt es nie.
+Keyboard	Tastatur
+The keys 1 to 6 choose an action. With the arrow keys you choose a square, and Enter or the space bar does it.	Die Tasten 1 bis 6 wählen eine Aktion. Mit den Pfeiltasten wählst du ein Feld, mit Enter oder der Leertaste führst du sie aus.
+Game controller	Gamecontroller
+The stick or the direction buttons choose a square, and A does it. B and X go through the actions, and so do the shoulder buttons.	Der Stick oder die Richtungstasten wählen ein Feld, und A führt die Aktion aus. Mit B und X oder den Schultertasten gehst du durch die Aktionen.
+BeBattle	BeBattle
+New version for R5 Operating System	Neue Version für R5 Operating System
+A board battle between five kinds of fighters.	Ein Brettkampf zwischen fünf Arten von Kämpfern.
+The original is %years% years old	Das Original ist %years% Jahre alt
+%name%, for BeOS in %year%	%name%, für BeOS im Jahr %year%
+slower turns	langsamere Züge
+%number% damage a turn	%number% Schaden pro Zug
+changes sides	wechselt die Seite
+takes effects away	nimmt Effekte weg
+takes both out	schaltet beide aus
+faster turns	schnellere Züge
+%least% to %most%, may stun	%least% bis %most%, betäubt evtl.
+takes over %least% to %most%	entzieht %least% bis %most%
+up to %number% squares	bis zu %number% Felder
+do nothing	nichts tun
+%most% damage	%most% Schaden
+%least% to %most% damage	%least% bis %most% Schaden
+%most% health back	%most% Gesundheit zurück
+%least% to %most% health back	%least% bis %most% zurück
+Next	Danach
+poisoned	vergiftet
+stunned	betäubt
+slow	langsam
+fast	schnell
+No!	Nein!
+Robot	Roboter
+Bull	Stier
+Wizard	Zauberer
+Genie	Flaschengeist
+Gremlin	Gremlin
+Punch	Schlag
+Flying head	Fliegender Kopf
+Loose arm	Loser Arm
+Repair	Reparieren
+Fury	Raserei
+Shotgun	Schrotflinte
+Slow down	Bremsen
+Zap	Blitz
+Fireball	Feuerball
+Poison	Gift
+Win over	Abwerben
+Star	Stern
+Heal	Heilen
+Purify	Reinigen
+Drain	Aussaugen
+Big bat	Große Keule
+Bazooka	Bazooka
+Dynamite	Dynamit
+Speed up	Beschleunigen
+Move	Laufen
+Wait	Warten
+%what%, rest %rest%	%what%, Ruhe %rest%
+Rest: %rest%	Ruhe: %rest%
+Reach: %range%	Reichweite: %range%
+%now% of %full% health	%now% von %full% Gesundheit
