@@ -128,6 +128,8 @@ protected:
 	static	float				Unit();
 			void				SetBoard(BRect board) { fBoard = board; }
 			BRect				Board() const { return fBoard; }
+			// The card at the end is in the middle of this.
+	virtual	BRect				CardArea() const { return fBoard; }
 			// For kMsgFieldEvents, from DrawField().
 			void				Report(uint32 events)
 									{ fEvents |= events; }

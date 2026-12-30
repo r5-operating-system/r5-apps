@@ -6,6 +6,7 @@ Apps and games made or enhanced for [R5 Operating System](https://github.com/r5-
 
 | App | What it does | Folder | Licence of the package |
 |---|---|---|---|
+| 4 Wins | Be the first with four in a row | `games/fourwins` | MIT |
 | A-Book | Your appointments, month by month, with reminders | `abook` | MIT |
 | Abombniball | Defuse the bombs before the floor is gone | `games/abombniball` | MIT |
 | BeBattle | A board battle between five kinds of fighters | `games/bebattle` | MIT; the first BeBattle: do what you want, with credit |

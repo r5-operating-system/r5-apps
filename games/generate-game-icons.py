@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
 # SPDX-License-Identifier: MIT
-"""Generate the HVIF icons of eight games for R5's store.
+"""Generate the HVIF icons of nine games for R5's store.
 
 Snake, Rockfall, Nonogram, Flood and Untangle (games): each is a
 board on Haiku's floor axes, as the tiles of Doubles, with a piece of its game
 on it in the game's own colors. TowerUp is a
 tower with lit windows on a piece of grass. BeBattle has
 two robots' heads on its board, and Abombniball
-a ball and a bomb on a floor with holes. Peggy and HexVexed keep their own icons.
+a ball and a bomb on a floor with holes. 4 Wins has four discs in a
+row. Peggy and HexVexed keep their own icons.
 R5's own drawing, MIT. Written with r5os:scripts/floor_icon.py;
 R5OS is the path of a checkout of r5os (scripts/r5os.sh).
 
@@ -249,7 +250,18 @@ def abombniball(board):
 	ball(0.66, 0.2, 3.7, YELLOW)
 
 
-ICONS = {"abombniball/Abombniball": abombniball, "bebattle/BeBattle": bebattle, "flood/Flood": flood, "nonogram/Nonogram": nonogram, "untangle/Untangle": untangle,
+def fourwins(board):
+	rows = ("...Y", ".BYB", "BYBY", "YBYB")
+	for row, line in enumerate(rows):
+		for column, name in enumerate(line):
+			x, y = (column + 0.5) / 4, 1 - (row + 0.5) / 4
+			four = row + column == 3
+			if four:
+				board.disc(x, y, 0.135, WHITE, 18)
+			board.disc(x, y, 0.105, {"Y": YELLOW, "B": BLUE, ".": (0x5A, 0x69, 0x84)}[name], 18)
+
+
+ICONS = {"abombniball/Abombniball": abombniball, "bebattle/BeBattle": bebattle, "flood/Flood": flood, "fourwins/FourWins": fourwins, "nonogram/Nonogram": nonogram, "untangle/Untangle": untangle,
 	"snake/Snake": snake, "rockfall/Rockfall": rockfall, "towerup/TowerUp": towerup}
 
 

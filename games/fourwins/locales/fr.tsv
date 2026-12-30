@@ -1,0 +1,50 @@
+# SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
+# SPDX-License-Identifier: MIT
+Easy	Facile
+Normal	Normal
+Hard	Difficile
+Two players	Deux joueurs
+Take back	Reprendre
+Hint	Indice
+New game	Nouvelle partie
+Who you play against	Votre adversaire
+Play again	Rejouer
+A draw	Match nul
+The board is full, and nobody has four in a row.	Le plateau est plein et personne n’a aligné quatre jetons.
+Turns: %count%	Coups : %count%
+The computer won	L’ordinateur a gagné
+Yellow won!	Les jaunes ont gagné !
+Blue won!	Les bleus ont gagné !
+You won!	Vous avez gagné !
+In %count% turns, against %level%	En %count% coups, niveau %level%
+the board is full	le plateau est plein
+has four in a row	a aligné quatre jetons
+to move	à jouer
+Your turn	À vous
+you are yellow	vous êtes jaune
+Computer	Ordinateur
+it is blue	est bleu
+games won	parties gagnées
+You begin	Vous commencez
+The computer begins	L’ordinateur commence
+Sound	Son
+The game	Le jeu
+Two players drop discs into the board by turns. Whoever has four in a row first wins: up, to the side or on a slope.	Deux joueurs font tomber des jetons dans le plateau à tour de rôle. Le premier qui en aligne quatre gagne : en hauteur, en largeur ou en diagonale.
+A turn	Un coup
+Click a column. The disc falls to the lowest free place.	Cliquez sur une colonne. Le jeton tombe à la place libre la plus basse.
+The computer	L’ordinateur
+Easy overlooks things now and then. Normal looks a few turns ahead. Hard looks as far as it can.	Facile oublie parfois quelque chose. Normal prévoit quelques coups. Difficile prévoit aussi loin que possible.
+Who begins	Qui commence
+Choose it in the menu with the three dots. Two players begin by turns.	Choisissez-le dans le menu aux trois points. Deux joueurs commencent à tour de rôle.
+The light bulb shows where Hard would play. You can also take your last turn back, until the game is over.	L’ampoule montre où jouerait Difficile. Vous pouvez aussi reprendre votre dernier coup, tant que la partie n’est pas finie.
+Keyboard	Clavier
+The keys 1 to 7 drop a disc into that column. Or choose one with the left and right arrow keys, and press the down arrow, Enter or the space bar. Backspace takes a turn back.	Les touches 1 à 7 font tomber un jeton dans cette colonne. Ou choisissez-en une avec les flèches gauche et droite, puis appuyez sur la flèche bas, Entrée ou la barre d’espace. Retour arrière reprend un coup.
+Game controller	Manette
+The stick or the direction buttons choose a column, and A drops the disc. B takes a turn back and X gives a hint.	Le stick ou les touches de direction choisissent une colonne, et A fait tomber le jeton. B reprend un coup et X donne un indice.
+Yellow	Jaune
+Blue	Bleu
+4 Wins	4 Wins
+New version for R5 Operating System	Nouvelle version pour R5 Operating System
+Be the first with four in a row.	Soyez le premier à aligner quatre jetons.
+The original is %years% years old	L’original a %years% ans
+%name%, for BeOS in %year%	%name%, pour BeOS en %year%
