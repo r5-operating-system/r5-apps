@@ -80,14 +80,18 @@ def win():
 	return out
 
 
-if __name__ == "__main__":
-	folder = pathlib.Path(sys.argv[1])
-	for make in (step, shot, magic, hit, heal, fall, win):
+def write_all(folder, makers):
+	"""Writes a file for each, with the name of what makes it."""
+	for make in makers:
 		samples = make()
 		# no click at the end, and never too loud
 		tail = int(0.01 * sounds.RATE)
 		for i in range(tail):
 			samples[-1 - i] *= i / tail
 		loudest = max(0.95, max(map(abs, samples)))
-		sounds.write(folder / f"{make.__name__}.wav",
+		sounds.write(pathlib.Path(folder) / f"{make.__name__}.wav",
 			[[s * 0.95 / loudest for s in samples]], sounds.RATE)
+
+
+if __name__ == "__main__":
+	write_all(sys.argv[1], (step, shot, magic, hit, heal, fall, win))

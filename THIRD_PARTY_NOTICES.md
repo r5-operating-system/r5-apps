@@ -94,6 +94,12 @@ Location: built by `games/build-game.sh` from `games/bebattle`. A package that a
 
 The name, the signature and the rules come from BeBattle 2.1, https://github.com/HaikuArchives/BeBattle, commit `2dc7fba2265971a963ec0d6c72cc5d5e896a41ba`. Copyright 1999-2000 Jonathan Villemure. License: "You can do what you want with this code", with the wish for credit, in its `Readme.txt`. That text is `games/bebattle/LICENSE`, and in the package in `data/licenses`. Its pictures and sounds are not used.
 
+### Abombniball
+
+Location: built by `games/build-game.sh` from `games/abombniball`. A package that a person installs, `abombniball-1.0-1`, and not part of the image. The program, the levels, the drawings, the icon and the sounds are R5's own: MIT, copyright 2026 R5 Operating System Contributors.
+
+The name and the idea come from Abombniball 0.2b, copyright 2001 Martin Donlon, GPL-2.0-or-later, which was itself made after a game for the Atari ST. R5 wrote the rules from what its `README` tells the player. No code, level, picture, letter or sound of it is used.
+
 ### TowerUp
 
 Location: built by `games/build-game.sh` from `games/towerup`. A package that a person installs, `towerup-1.7-1`, and not part of the image. The program, the pictures, the music and the sounds are R5's own: MIT, copyright 2026 R5 Operating System Contributors.
