@@ -1,0 +1,50 @@
+# SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
+# SPDX-License-Identifier: MIT
+Easy	Einfach
+Normal	Normal
+Hard	Schwer
+Two players	Zwei Spieler
+Take back	Zurücknehmen
+Hint	Tipp
+New game	Neues Spiel
+Who you play against	Gegen wen du spielst
+Play again	Noch einmal
+A draw	Unentschieden
+The board is full, and nobody has four in a row.	Das Brett ist voll, und niemand hat vier in einer Reihe.
+Turns: %count%	Züge: %count%
+The computer won	Der Computer hat gewonnen
+Yellow won!	Gelb hat gewonnen!
+Blue won!	Blau hat gewonnen!
+You won!	Du hast gewonnen!
+In %count% turns, against %level%	In %count% Zügen, Stufe %level%
+the board is full	das Brett ist voll
+has four in a row	hat vier in einer Reihe
+to move	ist am Zug
+Your turn	Du bist dran
+you are yellow	du bist Gelb
+Computer	Computer
+it is blue	ist Blau
+games won	gewonnen
+You begin	Du fängst an
+The computer begins	Der Computer fängt an
+Sound	Ton
+The game	Das Spiel
+Two players drop discs into the board by turns. Whoever has four in a row first wins: up, to the side or on a slope.	Zwei Spieler lassen abwechselnd Scheiben in das Brett fallen. Wer zuerst vier in einer Reihe hat, gewinnt: senkrecht, waagerecht oder schräg.
+A turn	Ein Zug
+Click a column. The disc falls to the lowest free place.	Klicke auf eine Spalte. Die Scheibe fällt auf den untersten freien Platz.
+The computer	Der Computer
+Easy overlooks things now and then. Normal looks a few turns ahead. Hard looks as far as it can.	Einfach übersieht ab und zu etwas. Normal schaut ein paar Züge voraus. Schwer schaut so weit wie möglich.
+Who begins	Wer anfängt
+Choose it in the menu with the three dots. Two players begin by turns.	Wähle es im Menü mit den drei Punkten. Zwei Spieler fangen abwechselnd an.
+The light bulb shows where Hard would play. You can also take your last turn back, until the game is over.	Die Glühbirne zeigt, wo Schwer spielen würde. Du kannst deinen letzten Zug auch zurücknehmen, bis das Spiel vorbei ist.
+Keyboard	Tastatur
+The keys 1 to 7 drop a disc into that column. Or choose one with the left and right arrow keys, and press the down arrow, Enter or the space bar. Backspace takes a turn back.	Die Tasten 1 bis 7 lassen eine Scheibe in diese Spalte fallen. Oder wähle eine mit den Pfeiltasten nach links und rechts und drücke Pfeil nach unten, Enter oder die Leertaste. Die Rücktaste nimmt einen Zug zurück.
+Game controller	Gamecontroller
+The stick or the direction buttons choose a column, and A drops the disc. B takes a turn back and X gives a hint.	Der Stick oder die Richtungstasten wählen eine Spalte, und A lässt die Scheibe fallen. B nimmt einen Zug zurück, und X gibt einen Tipp.
+Yellow	Gelb
+Blue	Blau
+4 Wins	4 Wins
+New version for R5 Operating System	Neue Version für R5 Operating System
+Be the first with four in a row.	Sei der Erste mit vier in einer Reihe.
+The original is %years% years old	Das Original ist %years% Jahre alt
+%name%, for BeOS in %year%	%name%, für BeOS im Jahr %year%
