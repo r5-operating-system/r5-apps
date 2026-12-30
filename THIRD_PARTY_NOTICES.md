@@ -106,6 +106,12 @@ Location: built by `games/build-game.sh` from `games/fourwins`. A package that a
 
 The name and the idea come from 4 Wins for BeOS, 1999, by Michael Pfeiffer. No licence was found for it, so no code, picture, sound or text of it is used.
 
+### Atomic Tanks
+
+Location: built by `games/build-game.sh` from `games/atomictanks`. A package that a person installs, `atomictanks-1.0-1`, and not part of the image. The program, the drawings, the icon and the sounds are R5's own: MIT, copyright 2026 R5 Operating System Contributors.
+
+The name, the idea and the names of the weapons come from Atomic Tanks for BeOS, 2000-2001, by Steve Condie. No licence was found for it, so no code, picture, sound or table of numbers of it is used.
+
 ### TowerUp
 
 Location: built by `games/build-game.sh` from `games/towerup`. A package that a person installs, `towerup-1.7-1`, and not part of the image. The program, the pictures, the music and the sounds are R5's own: MIT, copyright 2026 R5 Operating System Contributors.

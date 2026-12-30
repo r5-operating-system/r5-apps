@@ -1,0 +1,114 @@
+# SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
+# SPDX-License-Identifier: MIT
+%count% for %price%	%count% für %price%
+%name%, for BeOS in %year%	%name%, für BeOS im Jahr %year%
+%name%: %left% of %all%	%name%: %left% von %all%
+%tank% wins round %number%	%tank% gewinnt Runde %number%
+%tank% won!	%tank% hat gewonnen!
+A draw	Unentschieden
+A shield takes the damage until it is used up. Putting one up costs no turn. A Deflector Shield throws missiles back. A parachute opens by itself when you fall.	Ein Schild fängt den Schaden ab, bis er verbraucht ist. Ihn einzuschalten kostet keinen Zug. Ein Ablenkschild wirft Raketen zurück. Ein Fallschirm öffnet sich von selbst, wenn du fällst.
+A spread fires more missiles at once. A roller rolls down the hill. A cluster falls apart in the air, and a funky bomb throws new bombs around.	Ein Fächer schießt mehrere Raketen auf einmal ab. Ein Roller rollt den Hügel hinunter. Eine Streubombe zerfällt in der Luft, und eine verrückte Bombe wirft neue Bomben umher.
+Aiming	Zielen
+All damage that you do counts as points. A tank that you blow up gives 50 more, and a round that you win 100. There is a list of high scores for each number of rounds.	Jeder Schaden, den du machst, zählt als Punkte. Ein Panzer, den du sprengst, bringt 50 dazu, und eine gewonnene Runde 100. Für jede Zahl von Runden gibt es eine eigene Bestenliste.
+Angle	Winkel
+Angle: %number%	Winkel: %number%
+Armageddon	Armageddon
+Atomic Tanks	Atomic Tanks
+Blast radius: %number%	Radius: %number%
+Blue	Blau
+Cancel	Abbrechen
+Choose at least two tanks, one of them for a person.	Wähle mindestens zwei Panzer, davon einen für eine Person.
+Choose the angle and the power, and press Fire. Dots show where the last shot went.	Wähle den Winkel und die Kraft und drücke auf Feuer. Punkte zeigen, wohin der letzte Schuss ging.
+Click to buy. Click with the right button to give it back.	Klicke, um zu kaufen. Mit der rechten Taste gibst du es zurück.
+Cluster Bomb	Streubombe
+Clusters	Streubomben
+Damage: %number%	Schaden: %number%
+Death Head	Totenkopf
+Death Roller	Todesroller
+Death Spread	Todesfächer
+Deflector Shield	Ablenkschild
+Drag in the field to aim: farther from your tank is more power. The right button fires.	Ziehe im Feld, um zu zielen: Weiter weg vom Panzer ist mehr Kraft. Die rechte Taste feuert.
+Easy	Leicht
+Every hit gives money. Between two rounds you buy weapons and protection with it. What you do not use, you keep.	Jeder Treffer bringt Geld. Zwischen zwei Runden kaufst du davon Waffen und Schutz. Was du nicht benutzt, behältst du.
+Fire	Feuer
+Funky Bomb	Verrückte Bombe
+Funky Death	Verrückter Tod
+Game controller	Gamecontroller
+Gravity:	Schwerkraft:
+Green	Grün
+HIGH SCORES	BESTENLISTE
+Hard	Schwer
+High	Hoch
+High scores	Bestenliste
+Hull: %number%	Rumpf: %number%
+Keyboard	Tastatur
+Large Missile	Große Rakete
+Large Roller	Großer Roller
+Large Shield	Großer Schild
+Large Spread	Großer Fächer
+Last one	Letzter
+Leader	Führender
+Light Shield	Leichter Schild
+Look of 2000	Aussehen von 2000
+Low	Niedrig
+Medium Missile	Mittlere Rakete
+Medium Shield	Mittlerer Schild
+Medium Spread	Mittlerer Fächer
+Missiles	Raketen
+Money at the start:	Geld am Anfang:
+Mouse	Maus
+New game	Neues Spiel
+New game…	Neues Spiel…
+New look	Neues Aussehen
+New version for R5 Operating System	Neue Version für R5 Operating System
+No shield	Kein Schild
+Nobody	Niemand
+Nobody won this round	Niemand hat diese Runde gewonnen
+None	Keiner
+Normal	Normal
+Nuke	Atombombe
+POINTS	PUNKTE
+Parachute	Fallschirm
+Person	Person
+Play again	Noch einmal
+Points	Punkte
+Points: %number%	Punkte: %number%
+Power	Kraft
+Power: %number%	Kraft: %number%
+Protection	Schutz
+Random	Zufällig
+Ready	Fertig
+Red	Rot
+Rollers	Roller
+Round %number%	Runde %number%
+Rounds:	Runden:
+Shield	Schild
+Shield energy: %number%	Schildkraft: %number%
+Shoot the other tanks off the hills.	Schieß die anderen Panzer von den Hügeln.
+Small Missile	Kleine Rakete
+Small Nuke	Kleine Atombombe
+Small Roller	Kleiner Roller
+Small Spread	Kleiner Fächer
+Sound	Ton
+Spreads	Fächer
+Start	Starten
+Super Cluster	Superstreubombe
+Super Spread	Superfächer
+The game	Das Spiel
+The left and right arrow keys turn the barrel, up and down change the power. Hold Shift for larger steps. Page Up and Page Down choose the weapon, S puts up a shield, and the space bar fires. In the shop Enter buys and Delete gives back.	Die Pfeiltasten links und rechts drehen das Rohr, hoch und runter ändern die Kraft. Mit der Umschalttaste sind die Schritte größer. Bild auf und Bild ab wählen die Waffe, S schaltet einen Schild ein, und die Leertaste feuert. Im Laden kaufst du mit der Eingabetaste und gibst mit Entf zurück.
+The original is %years% years old	Das Original ist %years% Jahre alt
+The shop	Der Laden
+The stick aims and A fires. X takes the next weapon, B puts up a shield and Y shows the high scores. In the shop A buys and X gives back.	Der Stick zielt und A feuert. X nimmt die nächste Waffe, B schaltet einen Schild ein und Y zeigt die Bestenliste. Im Laden kauft A, und X gibt zurück.
+To the shop	Zum Laden
+Two to four tanks stand in the hills and fire by turns. The last one that is whole wins the round. Hills break, and a tank falls when the ground below it goes.	Zwei bis vier Panzer stehen in den Hügeln und schießen abwechselnd. Der letzte, der noch heil ist, gewinnt die Runde. Hügel gehen kaputt, und ein Panzer fällt, wenn der Boden darunter verschwindet.
+Weapon	Waffe
+Weapons	Waffen
+Who goes first:	Wer beginnt:
+Yellow	Gelb
+always free	immer gratis
+buys for round %number%	kauft für Runde %number%
+fires	feuert
+left to spend	noch übrig
+of %number%	von %number%
+the computer aims	der Computer zielt
+to fire	ist dran

@@ -1,0 +1,114 @@
+# SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
+# SPDX-License-Identifier: MIT
+%count% for %price%	%count% pour %price%
+%name%, for BeOS in %year%	%name%, pour BeOS en %year%
+%name%: %left% of %all%	%name% : %left% sur %all%
+%tank% wins round %number%	Le %tank% gagne la manche %number%
+%tank% won!	Le %tank% a gagné !
+A draw	Match nul
+A shield takes the damage until it is used up. Putting one up costs no turn. A Deflector Shield throws missiles back. A parachute opens by itself when you fall.	Un bouclier absorbe les dégâts jusqu'à ce qu'il soit usé. L'activer ne coûte pas de tour. Un bouclier déflecteur renvoie les missiles. Un parachute s'ouvre tout seul quand vous tombez.
+A spread fires more missiles at once. A roller rolls down the hill. A cluster falls apart in the air, and a funky bomb throws new bombs around.	Un éventail tire plusieurs missiles à la fois. Un rouleur descend la colline en roulant. Une bombe à fragmentation se divise en l'air, et une bombe folle jette de nouvelles bombes autour d'elle.
+Aiming	Viser
+All damage that you do counts as points. A tank that you blow up gives 50 more, and a round that you win 100. There is a list of high scores for each number of rounds.	Tous les dégâts que vous faites comptent comme points. Un char que vous faites exploser en donne 50 de plus, et une manche gagnée 100. Il y a une liste des meilleurs scores pour chaque nombre de manches.
+Angle	Angle
+Angle: %number%	Angle : %number%
+Armageddon	Armageddon
+Atomic Tanks	Atomic Tanks
+Blast radius: %number%	Rayon : %number%
+Blue	Bleu
+Cancel	Annuler
+Choose at least two tanks, one of them for a person.	Choisissez au moins deux chars, dont un pour une personne.
+Choose the angle and the power, and press Fire. Dots show where the last shot went.	Choisissez l'angle et la puissance, puis appuyez sur Feu. Des points montrent où est allé le dernier tir.
+Click to buy. Click with the right button to give it back.	Cliquez pour acheter. Cliquez avec le bouton droit pour rendre l'article.
+Cluster Bomb	Bombe à fragmentation
+Clusters	Fragmentation
+Damage: %number%	Dégâts : %number%
+Death Head	Tête de mort
+Death Roller	Rouleur de la mort
+Death Spread	Éventail de la mort
+Deflector Shield	Bouclier déflecteur
+Drag in the field to aim: farther from your tank is more power. The right button fires.	Faites glisser dans le terrain pour viser : plus loin du char, plus de puissance. Le bouton droit tire.
+Easy	Facile
+Every hit gives money. Between two rounds you buy weapons and protection with it. What you do not use, you keep.	Chaque coup au but rapporte de l'argent. Entre deux manches, vous achetez des armes et des protections. Ce que vous n'utilisez pas, vous le gardez.
+Fire	Feu
+Funky Bomb	Bombe folle
+Funky Death	Mort folle
+Game controller	Manette de jeu
+Gravity:	Gravité :
+Green	Vert
+HIGH SCORES	MEILLEURS SCORES
+Hard	Difficile
+High	Forte
+High scores	Meilleurs scores
+Hull: %number%	Coque : %number%
+Keyboard	Clavier
+Large Missile	Grand missile
+Large Roller	Grand rouleur
+Large Shield	Grand bouclier
+Large Spread	Grand éventail
+Last one	Dernier
+Leader	Premier
+Light Shield	Bouclier léger
+Look of 2000	Aspect de 2000
+Low	Faible
+Medium Missile	Missile moyen
+Medium Shield	Bouclier moyen
+Medium Spread	Éventail moyen
+Missiles	Missiles
+Money at the start:	Argent au départ :
+Mouse	Souris
+New game	Nouvelle partie
+New game…	Nouvelle partie…
+New look	Nouvel aspect
+New version for R5 Operating System	Nouvelle version pour R5 Operating System
+No shield	Pas de bouclier
+Nobody	Personne
+Nobody won this round	Personne n'a gagné cette manche
+None	Aucun
+Normal	Normal
+Nuke	Bombe atomique
+POINTS	POINTS
+Parachute	Parachute
+Person	Humain
+Play again	Rejouer
+Points	Points
+Points: %number%	Points : %number%
+Power	Puissance
+Power: %number%	Puissance : %number%
+Protection	Protection
+Random	Au hasard
+Ready	Prêt
+Red	Rouge
+Rollers	Rouleurs
+Round %number%	Manche %number%
+Rounds:	Manches :
+Shield	Bouclier
+Shield energy: %number%	Énergie : %number%
+Shoot the other tanks off the hills.	Délogez les autres chars des collines.
+Small Missile	Petit missile
+Small Nuke	Petite bombe atomique
+Small Roller	Petit rouleur
+Small Spread	Petit éventail
+Sound	Son
+Spreads	Éventails
+Start	Commencer
+Super Cluster	Super-fragmentation
+Super Spread	Super-éventail
+The game	Le jeu
+The left and right arrow keys turn the barrel, up and down change the power. Hold Shift for larger steps. Page Up and Page Down choose the weapon, S puts up a shield, and the space bar fires. In the shop Enter buys and Delete gives back.	Les flèches gauche et droite tournent le canon, haut et bas changent la puissance. Gardez Maj enfoncée pour de plus grands pas. Page précédente et Page suivante choisissent l'arme, S active un bouclier et la barre d'espace tire. Au magasin, Entrée achète et Suppr rend l'article.
+The original is %years% years old	L'original a %years% ans
+The shop	Le magasin
+The stick aims and A fires. X takes the next weapon, B puts up a shield and Y shows the high scores. In the shop A buys and X gives back.	Le stick vise et A tire. X prend l'arme suivante, B active un bouclier et Y montre les meilleurs scores. Au magasin, A achète et X rend l'article.
+To the shop	Au magasin
+Two to four tanks stand in the hills and fire by turns. The last one that is whole wins the round. Hills break, and a tank falls when the ground below it goes.	Deux à quatre chars se tiennent dans les collines et tirent à tour de rôle. Le dernier encore entier gagne la manche. Les collines se brisent, et un char tombe quand le sol disparaît sous lui.
+Weapon	Arme
+Weapons	Armes
+Who goes first:	Qui commence :
+Yellow	Jaune
+always free	toujours gratuit
+buys for round %number%	achète pour la manche %number%
+fires	tire
+left to spend	à dépenser
+of %number%	sur %number%
+the computer aims	l'ordinateur vise
+to fire	à vous de tirer

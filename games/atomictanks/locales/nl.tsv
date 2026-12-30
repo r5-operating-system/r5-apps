@@ -1,0 +1,114 @@
+# SPDX-FileCopyrightText: 2026 R5 Operating System Contributors
+# SPDX-License-Identifier: MIT
+%count% for %price%	%count% voor %price%
+%name%, for BeOS in %year%	%name%, voor BeOS in %year%
+%name%: %left% of %all%	%name%: %left% van %all%
+%tank% wins round %number%	%tank% wint ronde %number%
+%tank% won!	%tank% heeft gewonnen!
+A draw	Gelijkspel
+A shield takes the damage until it is used up. Putting one up costs no turn. A Deflector Shield throws missiles back. A parachute opens by itself when you fall.	Een schild vangt de schade op tot het op is. Een schild opzetten kost geen beurt. Een kaatsschild gooit raketten terug. Een parachute gaat vanzelf open als je valt.
+A spread fires more missiles at once. A roller rolls down the hill. A cluster falls apart in the air, and a funky bomb throws new bombs around.	Een waaier schiet meer raketten tegelijk af. Een roller rolt de heuvel af. Een clusterbom valt in de lucht uit elkaar, en een gekke bom gooit nieuwe bommen in het rond.
+Aiming	Richten
+All damage that you do counts as points. A tank that you blow up gives 50 more, and a round that you win 100. There is a list of high scores for each number of rounds.	Alle schade die je maakt telt als punten. Een tank die je opblaast geeft er 50 extra, en een ronde die je wint 100. Er is een topscorelijst voor elk aantal rondes.
+Angle	Hoek
+Angle: %number%	Hoek: %number%
+Armageddon	Armageddon
+Atomic Tanks	Atomic Tanks
+Blast radius: %number%	Bereik: %number%
+Blue	Blauw
+Cancel	Annuleren
+Choose at least two tanks, one of them for a person.	Kies minstens twee tanks, waarvan één voor een persoon.
+Choose the angle and the power, and press Fire. Dots show where the last shot went.	Kies de hoek en de kracht, en druk op Vuur. Stippen laten zien waar het vorige schot heen ging.
+Click to buy. Click with the right button to give it back.	Klik om te kopen. Klik met de rechterknop om het terug te geven.
+Cluster Bomb	Clusterbom
+Clusters	Clusterbommen
+Damage: %number%	Schade: %number%
+Death Head	Doodskop
+Death Roller	Dodenroller
+Death Spread	Dodenwaaier
+Deflector Shield	Kaatsschild
+Drag in the field to aim: farther from your tank is more power. The right button fires.	Sleep in het veld om te richten: verder van je tank is meer kracht. De rechterknop vuurt.
+Easy	Makkelijk
+Every hit gives money. Between two rounds you buy weapons and protection with it. What you do not use, you keep.	Elke treffer levert geld op. Tussen twee rondes koop je daar wapens en bescherming van. Wat je niet gebruikt, houd je.
+Fire	Vuur
+Funky Bomb	Gekke bom
+Funky Death	Gekke dood
+Game controller	Gamecontroller
+Gravity:	Zwaartekracht:
+Green	Groen
+HIGH SCORES	TOPSCORES
+Hard	Moeilijk
+High	Hoog
+High scores	Topscores
+Hull: %number%	Romp: %number%
+Keyboard	Toetsenbord
+Large Missile	Grote raket
+Large Roller	Grote roller
+Large Shield	Groot schild
+Large Spread	Grote waaier
+Last one	Laatste
+Leader	Koploper
+Light Shield	Licht schild
+Look of 2000	Uiterlijk van 2000
+Low	Laag
+Medium Missile	Middelgrote raket
+Medium Shield	Middelgroot schild
+Medium Spread	Middelgrote waaier
+Missiles	Raketten
+Money at the start:	Geld aan het begin:
+Mouse	Muis
+New game	Nieuw spel
+New game…	Nieuw spel…
+New look	Nieuw uiterlijk
+New version for R5 Operating System	Nieuwe versie voor R5 Operating System
+No shield	Geen schild
+Nobody	Niemand
+Nobody won this round	Niemand won deze ronde
+None	Geen
+Normal	Normaal
+Nuke	Atoombom
+POINTS	PUNTEN
+Parachute	Parachute
+Person	Persoon
+Play again	Opnieuw spelen
+Points	Punten
+Points: %number%	Punten: %number%
+Power	Kracht
+Power: %number%	Kracht: %number%
+Protection	Bescherming
+Random	Willekeurig
+Ready	Klaar
+Red	Rood
+Rollers	Rollers
+Round %number%	Ronde %number%
+Rounds:	Rondes:
+Shield	Schild
+Shield energy: %number%	Schildkracht: %number%
+Shoot the other tanks off the hills.	Schiet de andere tanks van de heuvels.
+Small Missile	Kleine raket
+Small Nuke	Kleine atoombom
+Small Roller	Kleine roller
+Small Spread	Kleine waaier
+Sound	Geluid
+Spreads	Waaiers
+Start	Beginnen
+Super Cluster	Superclusterbom
+Super Spread	Superwaaier
+The game	Het spel
+The left and right arrow keys turn the barrel, up and down change the power. Hold Shift for larger steps. Page Up and Page Down choose the weapon, S puts up a shield, and the space bar fires. In the shop Enter buys and Delete gives back.	Met de pijltjes links en rechts draai je de loop, met omhoog en omlaag verander je de kracht. Houd Shift ingedrukt voor grotere stappen. Page Up en Page Down kiezen het wapen, S zet een schild op en de spatiebalk vuurt. In de winkel koop je met Enter en geef je terug met Delete.
+The original is %years% years old	Het origineel is %years% jaar oud
+The shop	De winkel
+The stick aims and A fires. X takes the next weapon, B puts up a shield and Y shows the high scores. In the shop A buys and X gives back.	De stick richt en A vuurt. X neemt het volgende wapen, B zet een schild op en Y toont de topscores. In de winkel koopt A en geeft X terug.
+To the shop	Naar de winkel
+Two to four tanks stand in the hills and fire by turns. The last one that is whole wins the round. Hills break, and a tank falls when the ground below it goes.	Twee tot vier tanks staan in de heuvels en schieten om de beurt. De laatste die nog heel is, wint de ronde. Heuvels gaan stuk, en een tank valt als de grond eronder verdwijnt.
+Weapon	Wapen
+Weapons	Wapens
+Who goes first:	Wie begint:
+Yellow	Geel
+always free	altijd gratis
+buys for round %number%	koopt voor ronde %number%
+fires	vuurt
+left to spend	nog te besteden
+of %number%	van %number%
+the computer aims	de computer richt
+to fire	is aan de beurt
